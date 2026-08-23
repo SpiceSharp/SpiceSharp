@@ -1,6 +1,8 @@
+using SpiceSharp.Algebra;
 using SpiceSharp.Attributes;
 using SpiceSharp.Behaviors;
 using SpiceSharp.Components;
+using SpiceSharp.Components.CommonBehaviors;
 using SpiceSharp.Components.NoiseSources;
 using SpiceSharp.ParameterSets;
 using SpiceSharp.Simulations;
@@ -58,16 +60,12 @@ public partial class NoiseInjector : Component<NoiseInjectorParameters>
 }
 
 /// <summary>
-/// The noise source of a <see cref="NoiseInjector"/>: a current whose one-sided power spectral
-/// density is whatever the caller says it is.
+/// A time-domain white noise source that just straight-up sets the noise spectral density.
 /// </summary>
-/// <remarks>
-/// There is no such primitive in the framework, because every device in it follows either the
-/// thermal or the shot law. This is what a device that follows neither has to write, and it is
-/// deliberately the whole of it.
-/// </remarks>
-public class FlatNoiseSource : TimeNoiseCurrentSource
+public class FlatNoiseSource : TimeNoiseSource
 {
+    private readonly ElementSet<double> _elements;
+
     /// <summary>
     /// Initializes a new instance of the <see cref="FlatNoiseSource"/> class.
     /// </summary>
@@ -78,8 +76,10 @@ public class FlatNoiseSource : TimeNoiseCurrentSource
     /// <param name="neg">The negative node.</param>
     public FlatNoiseSource(string name, ITimeNoiseSimulationState noise, IBiasingSimulationState biasing,
         IVariable<double> pos, IVariable<double> neg)
-        : base(name, noise, biasing, pos, neg)
+        : base(name, noise, 1)
     {
+        var variables = new OnePort<double>(pos, neg);
+        _elements = new(biasing.Solver, null, variables.GetRhsIndices(biasing.Map));
     }
 
     /// <summary>
@@ -87,6 +87,9 @@ public class FlatNoiseSource : TimeNoiseCurrentSource
     /// </summary>
     /// <param name="density">The density, in A^2/Hz.</param>
     public void Compute(double density) => SetNoiseDensity(density);
+
+    /// <inheritdoc />
+    public override void InjectNoise() => _elements.Add(-Current, Current);
 }
 
 /// <summary>

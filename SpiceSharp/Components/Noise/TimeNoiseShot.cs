@@ -1,20 +1,18 @@
+using SpiceSharp.Algebra;
+using SpiceSharp.Components.CommonBehaviors;
 using SpiceSharp.Simulations;
 using System;
 
 namespace SpiceSharp.Components.NoiseSources;
 
 /// <summary>
-/// A time-domain noise source that can be described using shot noise models. It is a noise current
-/// that is injected between two nodes.
+/// A time-domain noise source that can be described using shot noise models.
 /// </summary>
-/// <remarks>
-/// The time-domain counterpart of <see cref="NoiseShot"/>. It produces the raw power spectral
-/// density instead of one that has already been referred to the output of the circuit, because a
-/// transient noise analysis stamps a current rather than solving an adjoint system.
-/// </remarks>
-/// <seealso cref="TimeNoiseCurrentSource"/>
-public class TimeNoiseShot : TimeNoiseCurrentSource
+/// <seealso cref="TimeNoiseSource"/>
+public class TimeNoiseShot : TimeNoiseSource
 {
+    private readonly ElementSet<double> _elements;
+
     /// <summary>
     /// Initializes a new instance of the <see cref="TimeNoiseShot" /> class.
     /// </summary>
@@ -26,8 +24,11 @@ public class TimeNoiseShot : TimeNoiseCurrentSource
     /// <exception cref="ArgumentNullException">Thrown if any of the arguments is <c>null</c>.</exception>
     public TimeNoiseShot(string name, ITimeNoiseSimulationState noise, IBiasingSimulationState biasing,
         IVariable<double> pos, IVariable<double> neg)
-        : base(name, noise, biasing, pos, neg)
+        : base(name, noise, 1)
     {
+        biasing.ThrowIfNull(nameof(biasing));
+        var variables = new OnePort<double>(pos, neg);
+        _elements = new(biasing.Solver, null, variables.GetRhsIndices(biasing.Map));
     }
 
     /// <summary>
@@ -36,4 +37,8 @@ public class TimeNoiseShot : TimeNoiseCurrentSource
     /// <param name="current">The current.</param>
     public void Compute(double current)
         => SetNoiseDensity(2.0 * Constants.Charge * Math.Abs(current));
+
+    /// <inheritdoc />
+    public override void InjectNoise()
+        => _elements.Add(-Current, Current);
 }
