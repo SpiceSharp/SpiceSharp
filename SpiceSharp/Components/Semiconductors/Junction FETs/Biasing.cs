@@ -195,28 +195,29 @@ namespace SpiceSharp.Components.JFETs
             double vds = vgs - vgd;
 
             // Determine dc current and derivatives 
+            double gmin = _iteration.Gmin;
             if (vgs <= -5 * Parameters.Temperature * Constants.KOverQ)
             {
-                ggs = -csat / vgs + BiasingParameters.Gmin;
+                ggs = -csat / vgs + gmin;
                 cg = ggs * vgs;
             }
             else
             {
                 double evgs = Math.Exp(vgs / (Parameters.Temperature * Constants.KOverQ));
-                ggs = csat * evgs / (Parameters.Temperature * Constants.KOverQ) + BiasingParameters.Gmin;
-                cg = csat * (evgs - 1) + BiasingParameters.Gmin * vgs;
+                ggs = csat * evgs / (Parameters.Temperature * Constants.KOverQ) + gmin;
+                cg = csat * (evgs - 1) + gmin * vgs;
             }
 
             if (vgd <= -5 * (Parameters.Temperature * Constants.KOverQ))
             {
-                ggd = -csat / vgd + BiasingParameters.Gmin;
+                ggd = -csat / vgd + gmin;
                 cgd = ggd * vgd;
             }
             else
             {
                 double evgd = Math.Exp(vgd / (Parameters.Temperature * Constants.KOverQ));
-                ggd = csat * evgd / (Parameters.Temperature * Constants.KOverQ) + BiasingParameters.Gmin;
-                cgd = csat * (evgd - 1) + BiasingParameters.Gmin * vgd;
+                ggd = csat * evgd / (Parameters.Temperature * Constants.KOverQ) + gmin;
+                cgd = csat * (evgd - 1) + gmin * vgd;
             }
 
             cg += cgd;

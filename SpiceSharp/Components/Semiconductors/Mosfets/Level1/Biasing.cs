@@ -154,27 +154,28 @@ namespace SpiceSharp.Components.Mosfets.Level1
              *   here we just evaluate the ideal diode current and the
              *   corresponding derivative (conductance).
              */
+            double gmin = _iteration.Gmin;
             if (vbs <= -3 * vt)
             {
-                con.Bs.G = _config.Gmin;
+                con.Bs.G = gmin;
                 con.Bs.C = con.Bs.G * vbs - SourceSatCur;
             }
             else
             {
                 double evbs = Math.Exp(Math.Min(MaximumExponentArgument, vbs / vt));
-                con.Bs.G = SourceSatCur * evbs / vt + _config.Gmin;
-                con.Bs.C = SourceSatCur * (evbs - 1) + _config.Gmin * vbs;
+                con.Bs.G = SourceSatCur * evbs / vt + gmin;
+                con.Bs.C = SourceSatCur * (evbs - 1) + gmin * vbs;
             }
             if (vbd <= -3 * vt)
             {
-                con.Bd.G = _config.Gmin;
+                con.Bd.G = gmin;
                 con.Bd.C = con.Bd.G * vbd - DrainSatCur;
             }
             else
             {
                 double evbd = Math.Exp(Math.Min(MaximumExponentArgument, vbd / vt));
-                con.Bd.G = DrainSatCur * evbd / vt + _config.Gmin;
-                con.Bd.C = DrainSatCur * (evbd - 1) + _config.Gmin * vbd;
+                con.Bd.G = DrainSatCur * evbd / vt + gmin;
+                con.Bd.C = DrainSatCur * (evbd - 1) + gmin * vbd;
             }
             // Now to determine whether the user was able to correctly identify the source and drain of his device
             if (vds >= 0)

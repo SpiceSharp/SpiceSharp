@@ -110,29 +110,30 @@ namespace SpiceSharp.Components.Diodes
              */
             double csat = TempSaturationCurrent * Parameters.Area;
             double gspr = ModelTemperature.Conductance * Parameters.Area;
+            double gmin = _iteration.Gmin;
 
             // compute dc current and derivatives
             if (vd >= -3 * Vte)
             {
                 // Forward bias
                 double evd = Math.Exp(vd / Vte);
-                cd = csat * (evd - 1) + BiasingParameters.Gmin * vd;
-                gd = csat * evd / Vte + BiasingParameters.Gmin;
+                cd = csat * (evd - 1) + gmin * vd;
+                gd = csat * evd / Vte + gmin;
             }
             else if (!ModelParameters.BreakdownVoltage.Given || vd >= -TempBreakdownVoltage)
             {
                 // Reverse bias
                 double arg = 3 * Vte / (vd * Math.E);
                 arg = arg * arg * arg;
-                cd = -csat * (1 + arg) + BiasingParameters.Gmin * vd;
-                gd = csat * 3 * arg / vd + BiasingParameters.Gmin;
+                cd = -csat * (1 + arg) + gmin * vd;
+                gd = csat * 3 * arg / vd + gmin;
             }
             else
             {
                 // Reverse breakdown
                 double evrev = Math.Exp(-(TempBreakdownVoltage + vd) / Vte);
-                cd = -csat * evrev + BiasingParameters.Gmin * vd;
-                gd = csat * evrev / Vte + BiasingParameters.Gmin;
+                cd = -csat * evrev + gmin * vd;
+                gd = csat * evrev / Vte + gmin;
             }
 
             // Check convergence

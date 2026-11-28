@@ -1,4 +1,4 @@
-﻿using SpiceSharp.Algebra;
+using SpiceSharp.Algebra;
 using System;
 
 namespace SpiceSharp.Simulations
@@ -117,6 +117,41 @@ namespace SpiceSharp.Simulations
             {
                 for (int i = 1; i <= matrix.Size; i++)
                     matrix[i, i] += gmin;
+            }
+        }
+
+        /// <summary>
+        /// Applies an additional conductance to the diagonal elements of voltage nodes in a solver
+        /// constructed using Modified Nodal Analysis (MNA).
+        /// </summary>
+        /// <param name="solver">The solver.</param>
+        /// <param name="map">The variable map identifying variable units and external indices.</param>
+        /// <param name="gmin">The conductance to be added to each voltage-node diagonal.</param>
+        /// <exception cref="ArgumentNullException">Thrown if <paramref name="solver"/> or <paramref name="map"/> is <c>null</c>.</exception>
+        public static void ApplyDiagonalGmin(ISolver<double> solver, IVariableMap map, double gmin)
+        {
+            solver.ThrowIfNull(nameof(solver));
+            map.ThrowIfNull(nameof(map));
+
+            // Skip if not necessary
+            if (gmin <= 0.0)
+                return;
+
+            if (solver is ISparseSolver<double> sparse)
+            {
+                foreach (var pair in map)
+                {
+                    if (pair.Value > 0 && pair.Key.Unit == Units.Volt)
+                        sparse.GetElement(new MatrixLocation(pair.Value, pair.Value)).Value += gmin;
+                }
+            }
+            else
+            {
+                foreach (var pair in map)
+                {
+                    if (pair.Value > 0 && pair.Key.Unit == Units.Volt)
+                        solver[pair.Value, pair.Value] += gmin;
+                }
             }
         }
 
