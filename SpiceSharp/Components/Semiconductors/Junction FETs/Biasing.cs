@@ -55,7 +55,7 @@ namespace SpiceSharp.Components.JFETs
         /// The gate-source voltage.
         /// </value>
         [ParameterName("vgs"), ParameterInfo("Voltage G-S")]
-        public double Vgs { get; private set; }
+        public double Vgs { get; protected set; }
 
         /// <summary>
         /// Gets the gate-drain voltage.
@@ -64,7 +64,7 @@ namespace SpiceSharp.Components.JFETs
         /// The gate-drain voltage.
         /// </value>
         [ParameterName("vgd"), ParameterInfo("Voltage G-D")]
-        public double Vgd { get; private set; }
+        public double Vgd { get; protected set; }
 
         /// <summary>
         /// Gets the gate current.

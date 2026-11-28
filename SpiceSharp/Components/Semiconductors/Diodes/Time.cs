@@ -10,13 +10,19 @@ namespace SpiceSharp.Components.Diodes
     /// </summary>
     /// <seealso cref="Dynamic"/>
     /// <seealso cref="ITimeBehavior"/>
+    /// <seealso cref="IAcceptBehavior"/>
     [BehaviorFor(typeof(Diode)), AddBehaviorIfNo(typeof(ITimeBehavior))]
     [GeneratedParameters]
     public partial class Time : Dynamic,
-        ITimeBehavior
+        ITimeBehavior,
+        IAcceptBehavior
     {
         private readonly IDerivative _capCharge;
         private readonly ITimeSimulationState _time;
+        private readonly IIntegrationMethod _method;
+        private readonly IBiasingSimulationState _biasingState;
+        private readonly int _posPrimeNode, _negNode;
+        private double _acceptedLocalVoltage;
 
         /// <summary>
         /// Gets the diode capacitor current.
@@ -36,8 +42,11 @@ namespace SpiceSharp.Components.Diodes
             : base(context)
         {
             _time = context.GetState<ITimeSimulationState>();
-            var method = context.GetState<IIntegrationMethod>();
-            _capCharge = method.CreateDerivative();
+            _biasingState = context.GetState<IBiasingSimulationState>();
+            _posPrimeNode = _biasingState.Map[Variables.PosPrime];
+            _negNode = _biasingState.Map[Variables.Negative];
+            _method = context.GetState<IIntegrationMethod>();
+            _capCharge = _method.CreateDerivative();
         }
 
         /// <inheritdoc/>
@@ -46,8 +55,29 @@ namespace SpiceSharp.Components.Diodes
             double vd = _time.UseIc && Parameters.InitCond.Given ?
                 Parameters.InitCond.Value / Parameters.SeriesMultiplier :
                 (Variables.PosPrime.Value - Variables.Negative.Value) / Parameters.SeriesMultiplier;
+            if (_time.UseIc)
+                LocalVoltage = vd;
+            _acceptedLocalVoltage = LocalVoltage;
             CalculateCapacitance(vd);
             _capCharge.Value = LocalCapCharge;
+        }
+
+        /// <inheritdoc/>
+        void IAcceptBehavior.Probe()
+        {
+            var prev = _method.GetPreviousSolution(1);
+            if (prev == null ||
+                (_biasingState.Solution[_posPrimeNode].Equals(prev[_posPrimeNode]) &&
+                 _biasingState.Solution[_negNode].Equals(prev[_negNode])))
+            {
+                LocalVoltage = _acceptedLocalVoltage;
+            }
+        }
+
+        /// <inheritdoc/>
+        void IAcceptBehavior.Accept()
+        {
+            _acceptedLocalVoltage = LocalVoltage;
         }
 
         /// <inheritdoc/>
