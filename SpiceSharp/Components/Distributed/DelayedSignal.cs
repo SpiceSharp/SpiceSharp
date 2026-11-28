@@ -167,6 +167,32 @@ namespace SpiceSharp.Components.Distributed
         }
 
         /// <summary>
+        /// Sets the probed value for a single-element delayed signal.
+        /// </summary>
+        /// <param name="value0">The value.</param>
+        /// <exception cref="ArgumentException">Thrown if <see cref="Size"/> is not equal to 1.</exception>
+        public void SetProbedValues(double value0)
+        {
+            if (Size != 1)
+                throw new ArgumentException(Properties.Resources.Parameters_ArgumentCountMismatch.FormatString(nameof(value0), 1, Size));
+            _probed.Values[0] = value0;
+        }
+
+        /// <summary>
+        /// Sets the probed values for a two-element delayed signal.
+        /// </summary>
+        /// <param name="value0">The first value.</param>
+        /// <param name="value1">The second value.</param>
+        /// <exception cref="ArgumentException">Thrown if <see cref="Size"/> is not equal to 2.</exception>
+        public void SetProbedValues(double value0, double value1)
+        {
+            if (Size != 2)
+                throw new ArgumentException(Properties.Resources.Parameters_ArgumentCountMismatch.FormatString(nameof(value0), 2, Size));
+            _probed.Values[0] = value0;
+            _probed.Values[1] = value1;
+        }
+
+        /// <summary>
         /// Accepts the last probed values.
         /// </summary>
         public void AcceptProbedValues()

@@ -16,6 +16,8 @@ namespace SpiceSharp.Simulations.IntegrationMethods
                 private readonly int _index;
                 private readonly Instance _method;
                 private readonly IHistory<SpiceIntegrationState> _states;
+                private readonly double[] _diff;
+                private readonly double[] _deltmp;
 
                 /// <inheritdoc/>
                 public double Derivative => _states.Value.State[_index + 1];
@@ -37,6 +39,8 @@ namespace SpiceSharp.Simulations.IntegrationMethods
                     _method = method.ThrowIfNull(nameof(method));
                     _states = _method.States;
                     _index = index;
+                    _diff = new double[_method.MaxOrder + 2];
+                    _deltmp = new double[_states.Length];
                 }
 
                 /// <inheritdoc/>
@@ -95,9 +99,6 @@ namespace SpiceSharp.Simulations.IntegrationMethods
                     var current = _states.Value.State;
                     var previous = _states.GetPreviousValue(1).State;
 
-                    double[] diff = new double[_method.MaxOrder + 2];
-                    double[] deltmp = new double[_states.Length];
-
                     // Calculate the tolerance
                     double volttol =
                         parameters.AbsoluteTolerance + parameters.RelativeTolerance * Math.Max(Math.Abs(current[derivativeIndex]), Math.Abs(previous[derivativeIndex]));
@@ -106,23 +107,23 @@ namespace SpiceSharp.Simulations.IntegrationMethods
                     double tol = Math.Max(volttol, chargetol);
 
                     // Now compute divided differences
-                    int j = 0;
-                    foreach (var state in _states)
+                    int count = _method.Order + 2;
+                    for (int k = 0; k < count; k++)
                     {
-                        diff[j] = state.State[_index];
-                        deltmp[j] = state.Delta;
-                        j++;
+                        var state = _states.GetPreviousValue(k);
+                        _diff[k] = state.State[_index];
+                        _deltmp[k] = state.Delta;
                     }
 
-                    j = _method.Order;
+                    int j = _method.Order;
                     while (true)
                     {
                         for (int i = 0; i <= j; i++)
-                            diff[i] = (diff[i] - diff[i + 1]) / deltmp[i];
+                            _diff[i] = (_diff[i] - _diff[i + 1]) / _deltmp[i];
                         if (--j < 0)
                             break;
                         for (int i = 0; i <= j; i++)
-                            deltmp[i] = deltmp[i + 1] + _states.GetPreviousValue(i).Delta;
+                            _deltmp[i] = _deltmp[i + 1] + _states.GetPreviousValue(i).Delta;
                     }
 
                     // Calculate the new timestep
@@ -137,7 +138,7 @@ namespace SpiceSharp.Simulations.IntegrationMethods
                             break;
                     }
 
-                    double del = parameters.TrTol * tol / Math.Max(parameters.AbsoluteTolerance, factor * Math.Abs(diff[0]));
+                    double del = parameters.TrTol * tol / Math.Max(parameters.AbsoluteTolerance, factor * Math.Abs(_diff[0]));
                     if (_method.Order == 2)
                         del = Math.Sqrt(del);
                     return del;
