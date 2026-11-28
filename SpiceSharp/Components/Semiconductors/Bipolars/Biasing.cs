@@ -295,12 +295,13 @@ namespace SpiceSharp.Components.Bipolars
             Initialize(out double vbe, out double vbc);
 
             // Determine dc current and derivitives
+            double gmin = Iteration.Gmin;
             double vtn = Vt * ModelParameters.EmissionCoefficientForward;
             if (vbe > -5 * vtn)
             {
                 double evbe = Math.Exp(vbe / vtn);
-                CurrentBe = csat * (evbe - 1) + BaseConfiguration.Gmin * vbe;
-                CondBe = csat * evbe / vtn + BaseConfiguration.Gmin;
+                CurrentBe = csat * (evbe - 1) + gmin * vbe;
+                CondBe = csat * evbe / vtn + gmin;
                 if (c2.Equals(0)) // Avoid Exp()
                 {
                     cben = 0;
@@ -315,7 +316,7 @@ namespace SpiceSharp.Components.Bipolars
             }
             else
             {
-                CondBe = -csat / vbe + BaseConfiguration.Gmin;
+                CondBe = -csat / vbe + gmin;
                 CurrentBe = CondBe * vbe;
                 gben = -c2 / vbe;
                 cben = gben * vbe;
@@ -325,8 +326,8 @@ namespace SpiceSharp.Components.Bipolars
             if (vbc > -5 * vtn)
             {
                 double evbc = Math.Exp(vbc / vtn);
-                CurrentBc = csat * (evbc - 1) + BaseConfiguration.Gmin * vbc;
-                CondBc = csat * evbc / vtn + BaseConfiguration.Gmin;
+                CurrentBc = csat * (evbc - 1) + gmin * vbc;
+                CondBc = csat * evbc / vtn + gmin;
                 if (c4.Equals(0)) // Avoid Exp()
                 {
                     cbcn = 0;
@@ -341,7 +342,7 @@ namespace SpiceSharp.Components.Bipolars
             }
             else
             {
-                CondBc = -csat / vbc + BaseConfiguration.Gmin;
+                CondBc = -csat / vbc + gmin;
                 CurrentBc = CondBc * vbc;
                 gbcn = -c4 / vbc;
                 cbcn = gbcn * vbc;

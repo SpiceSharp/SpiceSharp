@@ -154,60 +154,59 @@ namespace SpiceSharp.Components.Mosfets.Level3
             double vbd = vbs - vds;
             double vgd = vgs - vds;
 
+            double gmin = _iteration.Gmin;
             if (ModelParameters.Version == ModelParameters.Versions.NgSpice)
             {
                 if (vbs <= -3 * Properties.TempVt)
                 {
                     double arg = 3 * Properties.TempVt / (vbs * Math.E);
                     arg = arg * arg * arg;
-                    con.Bs.C = -SourceSatCur * (1 + arg) + _config.Gmin * vbs;
-                    con.Bs.G = SourceSatCur * 3 * arg / vbs + _config.Gmin;
+                    con.Bs.C = -SourceSatCur * (1 + arg) + gmin * vbs;
+                    con.Bs.G = SourceSatCur * 3 * arg / vbs + gmin;
                 }
                 else
                 {
                     double evbs = Math.Exp(Math.Min(MaximumExponentArgument, vbs / Properties.TempVt));
-                    con.Bs.G = SourceSatCur * evbs / Properties.TempVt + _config.Gmin;
-                    con.Bs.C = SourceSatCur * (evbs - 1) + _config.Gmin * vbs;
+                    con.Bs.G = SourceSatCur * evbs / Properties.TempVt + gmin;
+                    con.Bs.C = SourceSatCur * (evbs - 1) + gmin * vbs;
                 }
                 if (vbd <= -3 * Properties.TempVt)
                 {
                     double arg = 3 * Properties.TempVt / (vbd * Math.E);
                     arg = arg * arg * arg;
-                    con.Bd.C = -DrainSatCur * (1 + arg) + _config.Gmin * vbd;
-                    con.Bd.G = DrainSatCur * 3 * arg / vbd + _config.Gmin;
+                    con.Bd.C = -DrainSatCur * (1 + arg) + gmin * vbd;
+                    con.Bd.G = DrainSatCur * 3 * arg / vbd + gmin;
                 }
                 else
                 {
                     double evbd = Math.Exp(Math.Min(MaximumExponentArgument, vbd / Properties.TempVt));
-                    con.Bd.G = DrainSatCur * evbd / Properties.TempVt + _config.Gmin;
-                    con.Bd.C = DrainSatCur * (evbd - 1) + _config.Gmin * vbd;
+                    con.Bd.G = DrainSatCur * evbd / Properties.TempVt + gmin;
+                    con.Bd.C = DrainSatCur * (evbd - 1) + gmin * vbd;
                 }
             }
             else
             {
                 if (vbs <= 0)
                 {
-                    con.Bs.G = SourceSatCur / Properties.TempVt;
+                    con.Bs.G = SourceSatCur / Properties.TempVt + gmin;
                     con.Bs.C = con.Bs.G * vbs;
-                    con.Bs.G += _config.Gmin;
                 }
                 else
                 {
                     double evbs = Math.Exp(Math.Min(MaximumExponentArgument, vbs / Properties.TempVt));
-                    con.Bs.G = SourceSatCur * evbs / Properties.TempVt + _config.Gmin;
-                    con.Bs.C = SourceSatCur * (evbs - 1);
+                    con.Bs.G = SourceSatCur * evbs / Properties.TempVt + gmin;
+                    con.Bs.C = SourceSatCur * (evbs - 1) + gmin * vbs;
                 }
                 if (vbd <= 0)
                 {
-                    con.Bd.G = DrainSatCur / Properties.TempVt;
+                    con.Bd.G = DrainSatCur / Properties.TempVt + gmin;
                     con.Bd.C = con.Bd.G * vbd;
-                    con.Bd.G += _config.Gmin;
                 }
                 else
                 {
                     double evbd = Math.Exp(Math.Min(MaximumExponentArgument, vbd / Properties.TempVt));
-                    con.Bd.G = DrainSatCur * evbd / Properties.TempVt + _config.Gmin;
-                    con.Bd.C = DrainSatCur * (evbd - 1);
+                    con.Bd.G = DrainSatCur * evbd / Properties.TempVt + gmin;
+                    con.Bd.C = DrainSatCur * (evbd - 1) + gmin * vbd;
                 }
             }
 
@@ -714,8 +713,8 @@ namespace SpiceSharp.Components.Mosfets.Level3
 
             // Right hand side contributions
             double xnrm, xrev;
-            con.Bs.C = ModelParameters.MosfetType * (con.Bs.C - (con.Bs.G - _config.Gmin) * vbs);
-            con.Bd.C = ModelParameters.MosfetType * (con.Bd.C - (con.Bd.G - _config.Gmin) * vbd);
+            con.Bs.C = ModelParameters.MosfetType * (con.Bs.C - con.Bs.G * vbs);
+            con.Bd.C = ModelParameters.MosfetType * (con.Bd.C - con.Bd.G * vbd);
             if (Mode >= 0)
             {
                 xnrm = 1;

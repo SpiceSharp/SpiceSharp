@@ -1,4 +1,4 @@
-﻿using SpiceSharp.Algebra;
+using SpiceSharp.Algebra;
 using SpiceSharp.Behaviors;
 using SpiceSharp.Entities;
 using SpiceSharp.ParameterSets;
@@ -252,32 +252,77 @@ namespace SpiceSharp.Simulations
             for (int i = 0; i <= _state.Solution.Length; i++)
                 _state.Solution[i] = 0.0;
 
-            // Let's make it a bit easier for our iterations to converge
+            // Compute a bounded starting conductance so large configured Gmin values do not short junctions
             double original = Iteration.Gmin;
-            if (Iteration.Gmin <= 0)
-                Iteration.Gmin = 1e-12;
-            for (int i = 0; i < steps; i++)
-                Iteration.Gmin *= 10.0;
+            double target = original <= 0.0 ? 1e-12 : original;
+            double scaled = Math.Max(target, 1e-12) * Math.Pow(10.0, steps);
+            double currentGmin = Math.Min(scaled, Math.Max(target * 10.0, 1e-2));
 
-            // Start GMIN stepping
-            Iteration.Mode = IterationModes.Junction;
-            for (int i = 0; i <= steps; i++)
+            var lastAccepted = new double[_state.Solution.Length + 1];
+            bool hasAccepted = false;
+            double lastGoodGmin = currentGmin;
+            double factor = 10.0;
+            int backtracks = 0;
+            const int maxBacktracks = 6;
+            int maxTotalSteps = Math.Max(steps * 4, 40);
+            bool converged = false;
+
+            try
             {
-                Iteration.IsConvergent = false;
-                if (!Iterate(maxIterations))
+                // Start GMIN stepping with adaptive backtracking on steep transitions
+                Iteration.Mode = IterationModes.Junction;
+                for (int attempt = 0; attempt < maxTotalSteps; attempt++)
                 {
-                    Iteration.Gmin = original;
-                    SpiceSharpWarning.Warning(this, Properties.Resources.Simulation_Biasing_GminSteppingFailed);
-                    break;
-                }
+                    Iteration.Gmin = currentGmin;
+                    Iteration.IsConvergent = false;
+                    if (Iterate(maxIterations))
+                    {
+                        for (int i = 0; i <= _state.Solution.Length; i++)
+                            lastAccepted[i] = _state.Solution[i];
+                        hasAccepted = true;
+                        lastGoodGmin = currentGmin;
+                        backtracks = 0;
 
-                // Success! Let's try to get more accurate now
-                Iteration.Gmin /= 10.0;
-                Iteration.Mode = IterationModes.Float;
+                        if (currentGmin <= target * 1.0001)
+                        {
+                            converged = true;
+                            break;
+                        }
+
+                        if (factor < 10.0)
+                            factor = Math.Min(10.0, factor * 2.0);
+                        currentGmin = Math.Max(target, currentGmin / factor);
+                        Iteration.Mode = IterationModes.Float;
+                    }
+                    else if (hasAccepted && backtracks < maxBacktracks && factor > 1.05)
+                    {
+                        // Restore last converged solution and retry with a smaller step reduction
+                        for (int i = 0; i <= _state.Solution.Length; i++)
+                            _state.Solution[i] = lastAccepted[i];
+                        factor = Math.Sqrt(factor);
+                        backtracks++;
+                        currentGmin = Math.Max(target, lastGoodGmin / factor);
+                        Iteration.Mode = IterationModes.Float;
+                    }
+                    else
+                    {
+                        SpiceSharpWarning.Warning(this, Properties.Resources.Simulation_Biasing_GminSteppingFailed);
+                        return false;
+                    }
+                }
+            }
+            finally
+            {
+                Iteration.Gmin = original;
+            }
+
+            if (!converged)
+            {
+                SpiceSharpWarning.Warning(this, Properties.Resources.Simulation_Biasing_GminSteppingFailed);
+                return false;
             }
 
             // Try one more time with the original gmin
-            Iteration.Gmin = original;
             return Iterate(maxIterations);
         }
 
@@ -291,41 +336,98 @@ namespace SpiceSharp.Simulations
         /// </returns>
         protected bool IterateDiagonalGminStepping(int maxIterations, int steps)
         {
-            // We will add a DC path to ground to all nodes to aid convergence
+            // We will add a DC path to ground to all voltage nodes to aid convergence
             SpiceSharpWarning.Warning(this, Properties.Resources.Simulations_Biasing_StartDiagonalGminStepping);
 
-            // We'll hack into the loading algorithm to apply our diagonal contributions
-            double diagonalGmin = Math.Min(Iteration.Gmin, 1e-12);
+            // Bind external diagonal elements for voltage nodes once so pivoting never misdirects the shunt
+            var voltageDiagonals = new List<Element<double>>();
+            foreach (var pair in _state.Map)
+            {
+                if (pair.Value > 0 && pair.Key.Unit == Units.Volt)
+                    voltageDiagonals.Add(_state.Solver.GetElement(new MatrixLocation(pair.Value, pair.Value)));
+            }
+
+            double target = Iteration.Gmin <= 0.0 ? 1e-12 : Math.Min(Iteration.Gmin, 1e-12);
+            double scaled = target * Math.Pow(10.0, steps);
+            double diagonalGmin = Math.Min(scaled, 1e-2);
+
             void ApplyGminStep(object sender, LoadStateEventArgs args)
-                => _state.Solver.Precondition((matrix, vector) => ModifiedNodalAnalysisHelper<double>.ApplyDiagonalGmin(matrix, diagonalGmin));
-            AfterLoad += ApplyGminStep;
+            {
+                if (diagonalGmin <= 0.0)
+                    return;
+                for (int i = 0; i < voltageDiagonals.Count; i++)
+                    voltageDiagonals[i].Value += diagonalGmin;
+            }
 
             // We could've ended up with some crazy value, so let's reset it
             for (int i = 0; i <= _state.Solution.Length; i++)
                 _state.Solution[i] = 0.0;
 
-            // Let's make it a bit easier for our iterations to converge
-            for (int i = 0; i < steps; i++)
-                diagonalGmin *= 10.0;
+            var lastAccepted = new double[_state.Solution.Length + 1];
+            bool hasAccepted = false;
+            double lastGoodGmin = diagonalGmin;
+            double factor = 10.0;
+            int backtracks = 0;
+            const int maxBacktracks = 6;
+            int maxTotalSteps = Math.Max(steps * 4, 40);
+            bool converged = false;
 
-            // Start GMIN stepping
-            Iteration.Mode = IterationModes.Junction;
-            for (int i = 0; i <= steps; i++)
+            AfterLoad += ApplyGminStep;
+            try
             {
-                Iteration.IsConvergent = false;
-                if (!Iterate(maxIterations))
+                // Start diagonal GMIN stepping with adaptive backtracking
+                Iteration.Mode = IterationModes.Junction;
+                for (int attempt = 0; attempt < maxTotalSteps; attempt++)
                 {
-                    diagonalGmin = 0.0;
-                    SpiceSharpWarning.Warning(this, Properties.Resources.Simulation_Biasing_GminSteppingFailed);
-                    break;
+                    Iteration.IsConvergent = false;
+                    if (Iterate(maxIterations))
+                    {
+                        for (int i = 0; i <= _state.Solution.Length; i++)
+                            lastAccepted[i] = _state.Solution[i];
+                        hasAccepted = true;
+                        lastGoodGmin = diagonalGmin;
+                        backtracks = 0;
+
+                        if (diagonalGmin <= target * 1.0001)
+                        {
+                            converged = true;
+                            break;
+                        }
+
+                        if (factor < 10.0)
+                            factor = Math.Min(10.0, factor * 2.0);
+                        diagonalGmin = Math.Max(target, diagonalGmin / factor);
+                        Iteration.Mode = IterationModes.Float;
+                    }
+                    else if (hasAccepted && backtracks < maxBacktracks && factor > 1.05)
+                    {
+                        for (int i = 0; i <= _state.Solution.Length; i++)
+                            _state.Solution[i] = lastAccepted[i];
+                        factor = Math.Sqrt(factor);
+                        backtracks++;
+                        diagonalGmin = Math.Max(target, lastGoodGmin / factor);
+                        Iteration.Mode = IterationModes.Float;
+                    }
+                    else
+                    {
+                        SpiceSharpWarning.Warning(this, Properties.Resources.Simulation_Biasing_GminSteppingFailed);
+                        return false;
+                    }
                 }
-                diagonalGmin /= 10.0;
-                Iteration.Mode = IterationModes.Float;
+            }
+            finally
+            {
+                AfterLoad -= ApplyGminStep;
+                diagonalGmin = 0.0;
             }
 
-            // Try one more time without the gmin stepping
-            AfterLoad -= ApplyGminStep;
-            diagonalGmin = 0.0;
+            if (!converged)
+            {
+                SpiceSharpWarning.Warning(this, Properties.Resources.Simulation_Biasing_GminSteppingFailed);
+                return false;
+            }
+
+            // Try one more time without the diagonal gmin stepping
             return Iterate(maxIterations);
         }
 
