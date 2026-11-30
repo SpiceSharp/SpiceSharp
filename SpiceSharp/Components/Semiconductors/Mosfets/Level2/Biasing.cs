@@ -27,6 +27,7 @@ namespace SpiceSharp.Components.Mosfets.Level2
         private readonly BiasingParameters _config;
         private readonly Contributions<double> _contributions = new();
         private readonly MosfetContributionEventArgs _args;
+        private readonly double[] _a4 = new double[4], _b4 = new double[4], _x4 = new double[8], _poly4 = new double[8];
         private static readonly double[] _sig1 = [1.0, -1.0, 1.0, -1.0];
         private static readonly double[] _sig2 = [1.0, 1.0, -1.0, -1.0];
 
@@ -199,7 +200,7 @@ namespace SpiceSharp.Components.Mosfets.Level2
 
                 double arg;
                 double sarg;
-                double[] a4 = new double[4], b4 = new double[4], x4 = new double[8], poly4 = new double[8];
+                double[] a4 = _a4, b4 = _b4, x4 = _x4, poly4 = _poly4;
                 double beta1;
                 double dsrgdb;
                 double d2sdb2;

@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Threading.Tasks;
 
 namespace SpiceSharp.Components.ParallelComponents
 {
@@ -14,10 +13,16 @@ namespace SpiceSharp.Components.ParallelComponents
         public void Execute(IReadOnlyList<Action> methods)
         {
             methods.ThrowIfNull(nameof(methods));
-            var tasks = new Task[methods.Count];
-            for (int i = 0; i < methods.Count; i++)
-                tasks[i] = Task.Run(methods[i]);
-            Task.WaitAll(tasks);
+            int count = methods.Count;
+            if (count == 0)
+                return;
+            if (count == 1)
+            {
+                methods[0]();
+                return;
+            }
+
+            System.Threading.Tasks.Parallel.For(0, count, i => methods[i]());
         }
 
         /// <inheritdoc/>

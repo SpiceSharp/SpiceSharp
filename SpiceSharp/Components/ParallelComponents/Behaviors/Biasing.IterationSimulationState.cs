@@ -13,7 +13,7 @@ namespace SpiceSharp.Components.ParallelComponents
         protected class IterationSimulationState : IIterationSimulationState
         {
             private readonly IIterationSimulationState _parent;
-            private readonly ReaderWriterLockSlim _lock = new(LockRecursionPolicy.NoRecursion);
+            private int _isConvergent;
 
             /// <inheritdoc/>
             IterationModes IIterationSimulationState.Mode => _parent.Mode;
@@ -29,27 +29,13 @@ namespace SpiceSharp.Components.ParallelComponents
             {
                 get
                 {
-                    _lock.EnterReadLock();
-                    try
-                    {
-                        return _parent.IsConvergent;
-                    }
-                    finally
-                    {
-                        _lock.ExitReadLock();
-                    }
+                    Volatile.Read(ref _isConvergent);
+                    return _parent.IsConvergent;
                 }
                 set
                 {
-                    _lock.EnterWriteLock();
-                    try
-                    {
-                        _parent.IsConvergent = value;
-                    }
-                    finally
-                    {
-                        _lock.ExitWriteLock();
-                    }
+                    _parent.IsConvergent = value;
+                    Volatile.Write(ref _isConvergent, value ? 1 : 0);
                 }
             }
 
@@ -61,6 +47,7 @@ namespace SpiceSharp.Components.ParallelComponents
             public IterationSimulationState(IIterationSimulationState parent)
             {
                 _parent = parent.ThrowIfNull(nameof(parent));
+                _isConvergent = _parent.IsConvergent ? 1 : 0;
             }
         }
     }
