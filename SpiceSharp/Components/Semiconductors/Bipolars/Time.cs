@@ -12,10 +12,12 @@ namespace SpiceSharp.Components.Bipolars
     /// </summary>
     /// <seealso cref="Dynamic"/>
     /// <seealso cref="ITimeBehavior"/>
+    /// <seealso cref="IAcceptBehavior"/>
     [BehaviorFor(typeof(BipolarJunctionTransistor)), AddBehaviorIfNo(typeof(ITimeBehavior))]
     [GeneratedParameters]
     public partial class Time : Dynamic,
-        ITimeBehavior
+        ITimeBehavior,
+        IAcceptBehavior
     {
         private readonly IDerivative _biasingStateChargeBe, _biasingStateChargeBc, _biasingStateChargeCs, _biasingStateChargeBx;
         private readonly StateValue<double> _biasingStateExcessPhaseCurrentBc;
@@ -23,6 +25,7 @@ namespace SpiceSharp.Components.Bipolars
         private readonly int _baseNode, _substrateNode, _collectorPrimeNode, _basePrimeNode, _emitterPrimeNode;
         private readonly ITimeSimulationState _time;
         private readonly ElementSet<double> _elements;
+        private double _acceptedVoltageBe, _acceptedVoltageBc;
 
         /// <summary>
         /// Gets the base-emitter capacitor current.
@@ -155,6 +158,8 @@ namespace SpiceSharp.Components.Bipolars
                 vbc = vbe - vce;
                 vbx = vbc;
                 vcs = 0;
+                VoltageBe = vbe;
+                VoltageBc = vbc;
             }
             else
             {
@@ -163,8 +168,31 @@ namespace SpiceSharp.Components.Bipolars
                 vbx = ModelParameters.BipolarType * (BiasingState.Solution[_baseNode] - BiasingState.Solution[_collectorPrimeNode]);
                 vcs = ModelParameters.BipolarType * (BiasingState.Solution[_substrateNode] - BiasingState.Solution[_collectorPrimeNode]);
             }
+            _acceptedVoltageBe = VoltageBe;
+            _acceptedVoltageBc = VoltageBc;
             CalculateCapacitances(vbe, vbc, vbx, vcs);
             _biasingStateExcessPhaseCurrentBc.Value = CapCurrentBe / BaseCharge;
+        }
+
+        /// <inheritdoc/>
+        void IAcceptBehavior.Probe()
+        {
+            var prev = _method.GetPreviousSolution(1);
+            if (prev == null ||
+                (BiasingState.Solution[_basePrimeNode].Equals(prev[_basePrimeNode]) &&
+                 BiasingState.Solution[_emitterPrimeNode].Equals(prev[_emitterPrimeNode]) &&
+                 BiasingState.Solution[_collectorPrimeNode].Equals(prev[_collectorPrimeNode])))
+            {
+                VoltageBe = _acceptedVoltageBe;
+                VoltageBc = _acceptedVoltageBc;
+            }
+        }
+
+        /// <inheritdoc/>
+        void IAcceptBehavior.Accept()
+        {
+            _acceptedVoltageBe = VoltageBe;
+            _acceptedVoltageBc = VoltageBc;
         }
 
         /// <inheritdoc/>

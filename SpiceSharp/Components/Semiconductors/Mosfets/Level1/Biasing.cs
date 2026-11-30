@@ -99,6 +99,23 @@ namespace SpiceSharp.Components.Mosfets.Level1
         public double Vbd { get; private set; }
 
         /// <summary>
+        /// Restores the internal branch and turn-on voltages to previously accepted values.
+        /// </summary>
+        /// <param name="vgs">The gate-source voltage.</param>
+        /// <param name="vds">The drain-source voltage.</param>
+        /// <param name="vbs">The bulk-source voltage.</param>
+        /// <param name="vbd">The bulk-drain voltage.</param>
+        /// <param name="von">The turn-on voltage.</param>
+        internal void RestoreVoltages(double vgs, double vds, double vbs, double vbd, double von)
+        {
+            Vgs = vgs;
+            Vds = vds;
+            Vbs = vbs;
+            Vbd = vbd;
+            Von = von;
+        }
+
+        /// <summary>
         /// Initializes a new instance of the <see cref="Biasing"/> class.
         /// </summary>
         /// <param name="context">The context.</param>

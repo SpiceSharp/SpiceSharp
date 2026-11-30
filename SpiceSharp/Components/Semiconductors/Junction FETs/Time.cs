@@ -11,14 +11,18 @@ namespace SpiceSharp.Components.JFETs
     /// </summary>
     /// <seealso cref="Biasing"/>
     /// <seealso cref="ITimeBehavior"/>
+    /// <seealso cref="IAcceptBehavior"/>
     [BehaviorFor(typeof(JFET)), AddBehaviorIfNo(typeof(ITimeBehavior))]
     public class Time : Biasing,
-        ITimeBehavior
+        ITimeBehavior,
+        IAcceptBehavior
     {
         private readonly int _gateNode, _drainPrimeNode, _sourcePrimeNode;
         private readonly ITimeSimulationState _time;
+        private readonly IIntegrationMethod _method;
         private readonly ElementSet<double> _elements;
         private readonly IDerivative _qgs, _qgd;
+        private double _acceptedVgs, _acceptedVgd;
 
         /// <summary>
         /// Gets the gate-source capacitance.
@@ -44,9 +48,9 @@ namespace SpiceSharp.Components.JFETs
         public Time(IComponentBindingContext context) : base(context)
         {
             _time = context.GetState<ITimeSimulationState>();
-            var method = context.GetState<IIntegrationMethod>();
-            _qgs = method.CreateDerivative();
-            _qgd = method.CreateDerivative();
+            _method = context.GetState<IIntegrationMethod>();
+            _qgs = _method.CreateDerivative();
+            _qgd = _method.CreateDerivative();
 
             _gateNode = BiasingState.Map[BiasingState.GetSharedVariable(context.Nodes[1])];
             _drainPrimeNode = BiasingState.Map[DrainPrime];
@@ -71,7 +75,35 @@ namespace SpiceSharp.Components.JFETs
             double vds = _time.UseIc && Parameters.InitialVds.Given ?
                 Parameters.InitialVds.Value : -Vgd - Vgs;
             double vgd = vgs - vds;
+            if (_time.UseIc)
+            {
+                Vgs = vgs;
+                Vgd = vgd;
+            }
+            _acceptedVgs = Vgs;
+            _acceptedVgd = Vgd;
             CalculateStates(vgs, vgd);
+        }
+
+        /// <inheritdoc/>
+        void IAcceptBehavior.Probe()
+        {
+            var prev = _method.GetPreviousSolution(1);
+            if (prev == null ||
+                (BiasingState.Solution[_gateNode].Equals(prev[_gateNode]) &&
+                 BiasingState.Solution[_drainPrimeNode].Equals(prev[_drainPrimeNode]) &&
+                 BiasingState.Solution[_sourcePrimeNode].Equals(prev[_sourcePrimeNode])))
+            {
+                Vgs = _acceptedVgs;
+                Vgd = _acceptedVgd;
+            }
+        }
+
+        /// <inheritdoc/>
+        void IAcceptBehavior.Accept()
+        {
+            _acceptedVgs = Vgs;
+            _acceptedVgd = Vgd;
         }
 
         /// <inheritdoc/>

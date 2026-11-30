@@ -11,6 +11,7 @@ namespace SpiceSharp.Components.Mosfets
     /// </summary>
     /// <seealso cref="Behavior"/>
     /// <seealso cref="ITimeBehavior"/>
+    /// <seealso cref="IAcceptBehavior"/>
     [BehaviorFor(typeof(Mosfet1))]
     [BehaviorFor(typeof(Mosfet2))]
     [BehaviorFor(typeof(Mosfet3))]
@@ -18,15 +19,20 @@ namespace SpiceSharp.Components.Mosfets
     [BehaviorRequires(typeof(IMosfetBiasingBehavior))]
     [GeneratedParameters]
     public partial class Time : Behavior,
-        ITimeBehavior
+        ITimeBehavior,
+        IAcceptBehavior
     {
         private readonly ITimeSimulationState _time;
+        private readonly IBiasingSimulationState _biasingState;
+        private readonly IIntegrationMethod _method;
+        private readonly int _drainNode, _gateNode, _sourceNode, _bulkNode;
         private readonly IDerivative _qbs, _qbd, _qgs, _qgd, _qgb;
         private readonly StateValue<double> _cgs, _cgd, _cgb, _vgs, _vbs, _vds;
         private readonly Charges _charges = new();
         private readonly IMosfetBiasingBehavior _behavior;
         private readonly ModelParameters _mp;
         private readonly Parameters _bp;
+        private double _acceptedVgs, _acceptedVds, _acceptedVbs, _acceptedVbd, _acceptedVon;
 
         /// <include file='../common/docs.xml' path='docs/members/GateSourceCharge/*'/>
         [ParameterName("qgs"), ParameterInfo("Gate-source charge storage", Units = "C")]
@@ -78,21 +84,26 @@ namespace SpiceSharp.Components.Mosfets
         {
             context.ThrowIfNull(nameof(context));
             _time = context.GetState<ITimeSimulationState>();
+            _biasingState = context.GetState<IBiasingSimulationState>();
+            _drainNode = _biasingState.Map[_biasingState.GetSharedVariable(context.Nodes[0])];
+            _gateNode = _biasingState.Map[_biasingState.GetSharedVariable(context.Nodes[1])];
+            _sourceNode = _biasingState.Map[_biasingState.GetSharedVariable(context.Nodes[2])];
+            _bulkNode = _biasingState.Map[_biasingState.GetSharedVariable(context.Nodes[3])];
             _behavior = context.Behaviors.GetValue<IMosfetBiasingBehavior>();
             _mp = context.ModelBehaviors.GetParameterSet<ModelParameters>();
             _bp = context.GetParameterSet<Parameters>();
-            var method = context.GetState<IIntegrationMethod>();
-            _vgs = new StateValue<double>(2); method.RegisterState(_vgs);
-            _vds = new StateValue<double>(2); method.RegisterState(_vds);
-            _vbs = new StateValue<double>(2); method.RegisterState(_vbs);
-            _cgs = new StateValue<double>(2); method.RegisterState(_cgs);
-            _cgd = new StateValue<double>(2); method.RegisterState(_cgd);
-            _cgb = new StateValue<double>(2); method.RegisterState(_cgb);
-            _qgs = method.CreateDerivative();
-            _qgd = method.CreateDerivative();
-            _qgb = method.CreateDerivative();
-            _qbd = method.CreateDerivative();
-            _qbs = method.CreateDerivative();
+            _method = context.GetState<IIntegrationMethod>();
+            _vgs = new StateValue<double>(2); _method.RegisterState(_vgs);
+            _vds = new StateValue<double>(2); _method.RegisterState(_vds);
+            _vbs = new StateValue<double>(2); _method.RegisterState(_vbs);
+            _cgs = new StateValue<double>(2); _method.RegisterState(_cgs);
+            _cgd = new StateValue<double>(2); _method.RegisterState(_cgd);
+            _cgb = new StateValue<double>(2); _method.RegisterState(_cgb);
+            _qgs = _method.CreateDerivative();
+            _qgd = _method.CreateDerivative();
+            _qgb = _method.CreateDerivative();
+            _qbd = _method.CreateDerivative();
+            _qbs = _method.CreateDerivative();
             _behavior.UpdateContributions += UpdateTime;
         }
 
@@ -124,6 +135,54 @@ namespace SpiceSharp.Components.Mosfets
             _vgs.Value = vgs;
             _vds.Value = vds;
             _vbs.Value = vbs;
+
+            if (_time.UseIc)
+                RestoreVoltages(vgs, vds, vbs, vbs - vds, _behavior.Von);
+            _acceptedVgs = _behavior.Vgs;
+            _acceptedVds = _behavior.Vds;
+            _acceptedVbs = _behavior.Vbs;
+            _acceptedVbd = _behavior.Vbd;
+            _acceptedVon = _behavior.Von;
+        }
+
+        /// <inheritdoc/>
+        void IAcceptBehavior.Probe()
+        {
+            var prev = _method.GetPreviousSolution(1);
+            if (prev == null ||
+                (_biasingState.Solution[_drainNode].Equals(prev[_drainNode]) &&
+                 _biasingState.Solution[_gateNode].Equals(prev[_gateNode]) &&
+                 _biasingState.Solution[_sourceNode].Equals(prev[_sourceNode]) &&
+                 _biasingState.Solution[_bulkNode].Equals(prev[_bulkNode])))
+            {
+                RestoreVoltages(_acceptedVgs, _acceptedVds, _acceptedVbs, _acceptedVbd, _acceptedVon);
+            }
+        }
+
+        /// <inheritdoc/>
+        void IAcceptBehavior.Accept()
+        {
+            _acceptedVgs = _behavior.Vgs;
+            _acceptedVds = _behavior.Vds;
+            _acceptedVbs = _behavior.Vbs;
+            _acceptedVbd = _behavior.Vbd;
+            _acceptedVon = _behavior.Von;
+        }
+
+        private void RestoreVoltages(double vgs, double vds, double vbs, double vbd, double von)
+        {
+            switch (_behavior)
+            {
+                case Level1.Biasing level1:
+                    level1.RestoreVoltages(vgs, vds, vbs, vbd, von);
+                    break;
+                case Level2.Biasing level2:
+                    level2.RestoreVoltages(vgs, vds, vbs, vbd, von);
+                    break;
+                case Level3.Biasing level3:
+                    level3.RestoreVoltages(vgs, vds, vbs, vbd, von);
+                    break;
+            }
         }
 
         /// <inheritdoc/>

@@ -34,7 +34,7 @@ namespace SpiceSharp.Components.Bipolars
         /// The base-emitter voltage.
         /// </value>
         [ParameterName("vbe"), ParameterInfo("B-E voltage")]
-        public double VoltageBe { get; private set; }
+        public double VoltageBe { get; protected set; }
 
         /// <summary>
         /// Gets the base-collector voltage.
@@ -43,7 +43,7 @@ namespace SpiceSharp.Components.Bipolars
         /// The base-collector voltage.
         /// </value>
         [ParameterName("vbc"), ParameterInfo("B-C voltage")]
-        public double VoltageBc { get; private set; }
+        public double VoltageBc { get; protected set; }
 
         /// <summary>
         /// Gets the collector current.
