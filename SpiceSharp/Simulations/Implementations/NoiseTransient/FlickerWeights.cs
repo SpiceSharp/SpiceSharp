@@ -6,11 +6,8 @@ namespace SpiceSharp.Simulations;
 /// <summary>
 /// The per-section amplitude weights that make the ladder of a
 /// <see cref="ITimeNoiseSimulationState.FlickerLadder"/> realize a <c>1/f^beta</c> power spectral
-/// density.
+/// density. The weights can remain constant for a full simulation run.
 /// </summary>
-/// <remarks>
-/// Based on exponent in 1/f^beta, and weights are constant for the whole run.
-/// </remarks>
 /// <seealso cref="ITimeNoiseSimulationState"/>
 public sealed class FlickerWeights
 {
@@ -54,17 +51,15 @@ public sealed class FlickerWeights
     /// <paramref name="order"/> is not between 1 and <see cref="TimeNoisePoint.MaximumOrder"/>.</exception>
     public FlickerWeights(double exponent, IReadOnlyList<double> rates, int order)
     {
-        rates.ThrowIfNull(nameof(rates));
-        if (!(exponent > MinimumExponent) || !(exponent < MaximumExponent))
+        if (exponent <= MinimumExponent || exponent >= MaximumExponent)
             throw new ArgumentOutOfRangeException(nameof(exponent));
         if (order < 1 || order > TimeNoisePoint.MaximumOrder)
             throw new ArgumentOutOfRangeException(nameof(order));
-        if (rates.Count < 2)
+        if (rates.ThrowIfNull(nameof(rates)).Count < 2)
             throw new ArgumentException(Properties.Resources.Simulations_NoiseTransient_FlickerLadderTooShort, nameof(rates));
         Exponent = exponent;
 
-        // The spacing of the ladder. It is recovered from the rates themselves rather than passed
-        // separately, so that the weights cannot disagree with the poles they belong to.
+        // Calculate the spacing
         double ratio = Math.Log(rates[rates.Count - 1] / rates[0]) / (rates.Count - 1);
 
         double c = Math.Sin(Math.PI * exponent / 2.0) * Math.Pow(2.0 * Math.PI, exponent - 1.0);
@@ -75,11 +70,8 @@ public sealed class FlickerWeights
         double[] amplitudes = new double[rates.Count];
         for (int i = 0; i < amplitudes.Length; i++)
         {
-            if (!(rates[i] > 0.0))
+            if (rates[i] <= 0.0)
                 throw new ArgumentException(Properties.Resources.Simulations_NoiseTransient_FlickerLadderInvalidRate, nameof(rates));
-
-            // Math.Pow(x, 0.0) is exactly 1, so a 1/f density gets the equal-weight ladder without
-            // any rounding of its own.
             amplitudes[i] = Math.Sqrt(scale * Math.Pow(rates[i], 1.0 - exponent));
         }
         Amplitudes = amplitudes;
