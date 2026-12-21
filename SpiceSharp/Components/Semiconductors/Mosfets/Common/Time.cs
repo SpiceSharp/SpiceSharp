@@ -109,6 +109,8 @@ public partial class Time : Behavior,
         double vgb = vgs - vbs;
 
         _charges.Calculate(_behavior, _mp);
+        _qbd.Value = _charges.Qbd;
+        _qbs.Value = _charges.Qbs;
 
         double GateSourceOverlapCap = _mp.GateSourceOverlapCapFactor * _behavior.Parameters.ParallelMultiplier * _behavior.Parameters.Width;
         double GateDrainOverlapCap = _mp.GateDrainOverlapCapFactor * _behavior.Parameters.ParallelMultiplier * _behavior.Parameters.Width;

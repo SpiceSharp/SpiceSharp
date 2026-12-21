@@ -1,0 +1,82 @@
+using NUnit.Framework;
+using SpiceSharp;
+using SpiceSharp.Components;
+using SpiceSharp.Entities;
+using SpiceSharp.Simulations;
+
+namespace SpiceSharpTest.Models;
+
+/// <summary>
+/// Tests for the transient behavior that is shared by all mosfet levels.
+/// </summary>
+[TestFixture]
+public class MosfetTransientTests : Framework
+{
+    private static IEntity[] CreateMosfet(int level, bool nmos)
+    {
+        Component mos;
+        IEntity model;
+        switch (level)
+        {
+            case 1:
+                mos = new Mosfet1("M1") { Model = "MM" };
+                model = new Mosfet1Model("MM");
+                break;
+            case 2:
+                mos = new Mosfet2("M1") { Model = "MM" };
+                model = new Mosfet2Model("MM");
+                break;
+            default:
+                mos = new Mosfet3("M1") { Model = "MM" };
+                model = new Mosfet3Model("MM");
+                break;
+        }
+        mos.Connect("d", "g", "0", "b");
+        mos.SetParameter("w", 10e-6);
+        mos.SetParameter("l", 1e-6);
+        model.SetParameter(nmos ? "nmos" : "pmos", true);
+        model.SetParameter("vto", nmos ? 1.0 : -1.0);
+        model.SetParameter("kp", 1e-4);
+        model.SetParameter("cbd", 1e-12);
+        model.SetParameter("cbs", 1e-12);
+        return [mos, model];
+    }
+
+    [Test]
+    public void When_ConstantBiasTransient_Expect_ConstantCurrents(
+        [Values(1, 2, 3)] int level, [Values] bool nmos)
+    {
+        // The bulk junctions are biased, so they store charge at the operating point. That charge
+        // should already be there at t = 0, instead of being delivered in the first timestep.
+        double sign = nmos ? 1.0 : -1.0;
+        var ckt = new Circuit(
+            new VoltageSource("Vd", "d", "0", sign * 5.0),
+            new VoltageSource("Vg", "g", "0", sign * 2.0),
+            new VoltageSource("Vb", "b", "0", sign * -1.0));
+        foreach (var entity in CreateMosfet(level, nmos))
+            ckt.Add(entity);
+
+        var op = new OP("op");
+        var opDrain = new RealPropertyExport(op, "Vd", "i");
+        var opBulk = new RealPropertyExport(op, "Vb", "i");
+        double drain = 0, bulk = 0;
+        foreach (int _ in op.Run(ckt, OP.ExportOperatingPoint))
+        {
+            drain = opDrain.Value;
+            bulk = opBulk.Value;
+        }
+        Assert.That(System.Math.Abs(drain), Is.GreaterThan(1e-5));
+
+        var tran = new Transient("tran", 1e-9, 100e-9);
+        var tranDrain = new RealPropertyExport(tran, "Vd", "i");
+        var tranBulk = new RealPropertyExport(tran, "Vb", "i");
+        int points = 0;
+        foreach (int _ in tran.Run(ckt, Transient.ExportTransient))
+        {
+            Assert.That(tranDrain.Value, Is.EqualTo(drain).Within(1e-9));
+            Assert.That(tranBulk.Value, Is.EqualTo(bulk).Within(1e-9));
+            points++;
+        }
+        Assert.That(points, Is.GreaterThan(1));
+    }
+}
