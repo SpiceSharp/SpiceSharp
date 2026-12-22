@@ -148,7 +148,6 @@ public partial class Time : Behavior,
         _qbd.Derive();
         c.Bd.G += _qbd.GetContributions(_charges.Cbd).Jacobian;
         c.Bd.C += _qbd.Derivative;
-        c.Ds.C -= _qbd.Derivative;
 
         _qbs.Value = _charges.Qbs;
         _qbs.Derive();

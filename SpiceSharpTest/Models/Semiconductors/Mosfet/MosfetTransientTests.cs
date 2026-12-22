@@ -79,4 +79,37 @@ public class MosfetTransientTests : Framework
         }
         Assert.That(points, Is.GreaterThan(1));
     }
+
+    [Test]
+    public void When_DrainRampWhileOff_Expect_BulkDrainCapacitorCurrent(
+        [Values(1, 2, 3)] int level, [Values] bool nmos)
+    {
+        // The channel is off, so the only current is the one through the bulk-drain capacitor. It
+        // should flow from drain to bulk, and nothing should reach the source.
+        double sign = nmos ? 1.0 : -1.0;
+        var ckt = new Circuit(
+            new VoltageSource("Vd", "d", "0", new Pwl() { Points = [new(0, sign * 1.0), new(10e-9, sign * 1.0), new(20e-9, sign * 3.0)] }),
+            new VoltageSource("Vg", "g", "0", 0.0),
+            new VoltageSource("Vb", "b", "0", sign * -1.0));
+        foreach (var entity in CreateMosfet(level, nmos))
+            ckt.Add(entity);
+        ckt["MM"].SetParameter("mj", 1e-6); // Practically constant junction capacitance
+
+        double expected = sign * 1e-12 * 2.0 / 10e-9;
+        var tran = new Transient("tran", 1e-10, 20e-9, 1e-10);
+        var drain = new RealPropertyExport(tran, "Vd", "i");
+        var gate = new RealPropertyExport(tran, "Vg", "i");
+        var bulk = new RealPropertyExport(tran, "Vb", "i");
+        int points = 0;
+        foreach (int _ in tran.Run(ckt, Transient.ExportTransient))
+        {
+            if (tran.Time < 10.5e-9 || tran.Time > 19.5e-9)
+                continue;
+            Assert.That(drain.Value, Is.EqualTo(-expected).Within(1e-8));
+            Assert.That(bulk.Value, Is.EqualTo(expected).Within(1e-8));
+            Assert.That(drain.Value + gate.Value + bulk.Value, Is.EqualTo(0.0).Within(1e-8)); // Source current
+            points++;
+        }
+        Assert.That(points, Is.GreaterThan(1));
+    }
 }
