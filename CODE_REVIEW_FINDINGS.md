@@ -139,6 +139,11 @@ By reading.
 **A30. Inductor AC power has no conjugate.** [Inductors/Frequency.cs:37](SpiceSharp/Components/RLC/Inductors/Frequency.cs#L37)
 Confirmed: an ideal inductor in series with a resistor reports a real power of -0.048 W, which should be 0. Capacitor and inductor also use the opposite sign convention from the resistor in the time domain ([Capacitors/Time.cs:33](SpiceSharp/Components/RLC/Capacitors/Time.cs#L33), [Inductors/Biasing.cs:38](SpiceSharp/Components/RLC/Inductors/Biasing.cs#L38); by reading).
 
+**A31. MOSFET gate capacitances are not initialised (all levels).** [Common/Time.cs:100](SpiceSharp/Components/Semiconductors/Mosfets/Common/Time.cs#L100)
+`InitializeStates` sets the gate charges and voltages but not `_cgs`, `_cgd` and `_cgb`. Each timestep adds half of the Meyer capacitance at the present point to half at the previous point, and at the first timestep that previous half is still 0. The first timestep then uses only about half of the Meyer capacitance, which matters if the gate voltage is already changing at t = 0.
+By reading. Found while fixing A3, after the original review.
+Fix: set `_cgs.Value`, `_cgd.Value` and `_cgb.Value` after `_charges.Calculate`.
+
 ### Low (by reading unless noted)
 
 - [Common/Time.cs:118](SpiceSharp/Components/Semiconductors/Mosfets/Common/Time.cs#L118): initial `capgd` uses `Cgs` instead of `Cgd`. Clearly a typo, but I saw no effect on the current in a test, because later updates are incremental.
