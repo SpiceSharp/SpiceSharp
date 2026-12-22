@@ -631,6 +631,44 @@ public class JFETTests : Framework
     }
 
     [Test]
+    public void When_ConstantBiasTransient_Expect_ConstantCurrents([Values] bool njf)
+    {
+        // The gate junctions are biased, so they store charge at the operating point. That charge
+        // should already be there at t = 0, instead of being delivered in the first timestep.
+        double sign = njf ? 1.0 : -1.0;
+        var model = CreateJFETModel("JX", "BETA=1e-3 VTO=-2 CGS=1e-12 CGD=1e-12");
+        model.SetParameter(njf ? "njf" : "pjf", true);
+        var ckt = new Circuit(
+            new VoltageSource("Vd", "d", "0", sign * 5.0),
+            new VoltageSource("Vg", "g", "0", sign * -1.0),
+            CreateJFET("J1", "d", "g", "0", "JX"),
+            model);
+
+        var op = new OP("op");
+        var opDrain = new RealPropertyExport(op, "Vd", "i");
+        var opGate = new RealPropertyExport(op, "Vg", "i");
+        double drain = 0, gate = 0;
+        foreach (int _ in op.Run(ckt, OP.ExportOperatingPoint))
+        {
+            drain = opDrain.Value;
+            gate = opGate.Value;
+        }
+        Assert.That(drain, Is.EqualTo(sign * -1e-3).Within(1e-6));
+
+        var tran = new Transient("tran", 1e-9, 100e-9);
+        var tranDrain = new RealPropertyExport(tran, "Vd", "i");
+        var tranGate = new RealPropertyExport(tran, "Vg", "i");
+        int points = 0;
+        foreach (int _ in tran.Run(ckt, Transient.ExportTransient))
+        {
+            Assert.That(tranDrain.Value, Is.EqualTo(drain).Within(1e-9));
+            Assert.That(tranGate.Value, Is.EqualTo(gate).Within(1e-9));
+            points++;
+        }
+        Assert.That(points, Is.GreaterThan(1));
+    }
+
+    [Test]
     public void When_ParallelMultiplier_Expect_Reference()
     {
         // Build the circuit

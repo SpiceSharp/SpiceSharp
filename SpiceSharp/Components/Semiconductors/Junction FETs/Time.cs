@@ -69,7 +69,7 @@ public class Time : Biasing,
         double vgs = _time.UseIc && Parameters.InitialVgs.Given ?
             Parameters.InitialVgs.Value : Vgs;
         double vds = _time.UseIc && Parameters.InitialVds.Given ?
-            Parameters.InitialVds.Value : -Vgd - Vgs;
+            Parameters.InitialVds.Value : Vgs - Vgd;
         double vgd = vgs - vds;
         CalculateStates(vgs, vgd);
     }
