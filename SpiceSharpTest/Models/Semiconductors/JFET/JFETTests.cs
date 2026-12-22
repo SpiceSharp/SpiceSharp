@@ -724,4 +724,35 @@ public class JFETTests : Framework
         Compare(ac, ckt_ref, ckt_act, exports);
         DestroyExports(exports);
     }
+
+    [Test]
+    public void When_ParallelMultiplierTransient_Expect_Reference([Values] bool njf)
+    {
+        // Ramp the gate and drain, such that both gate capacitances carry current
+        double sign = njf ? 1.0 : -1.0;
+        Circuit Build(params JFET[] fets)
+        {
+            var model = CreateJFETModel("JX", "BETA=1e-3 VTO=-2 CGS=1e-12 CGD=5e-12");
+            model.SetParameter(njf ? "njf" : "pjf", true);
+            var ckt = new Circuit(
+                new VoltageSource("V1", "g", "0", new Pulse(sign * -3.0, sign * -1.0, 10e-9, 10e-9, 10e-9, 20e-9, 100e-9)),
+                new VoltageSource("V2", "d", "0", new Pulse(sign * 5.0, sign * 2.0, 25e-9, 10e-9, 10e-9, 20e-9, 100e-9)),
+                model);
+            foreach (var fet in fets)
+                ckt.Add(fet);
+            return ckt;
+        }
+        var ckt_ref = Build(
+            CreateJFET("J1", "d", "g", "0", "JX"),
+            CreateJFET("J2", "d", "g", "0", "JX"));
+        var multiplied = CreateJFET("J1", "d", "g", "0", "JX");
+        multiplied.SetParameter("m", 2.0);
+        var ckt_act = Build(multiplied);
+
+        var tran = new Transient("tran", 1e-9, 100e-9);
+        tran.BiasingParameters.Gmin = 0.0; // May interfere with comparison
+        var exports = new[] { new RealCurrentExport(tran, "V1"), new RealCurrentExport(tran, "V2") };
+        Compare(tran, ckt_ref, ckt_act, exports);
+        DestroyExports(exports);
+    }
 }

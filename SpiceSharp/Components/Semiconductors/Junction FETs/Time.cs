@@ -96,26 +96,24 @@ public class Time : Biasing,
         double cd = -_qgd.Derivative;
         double cgd = _qgd.Derivative;
 
-        double m = Parameters.ParallelMultiplier;
-        ggd *= m;
-        ggs *= m;
-        double ceqgd = ModelParameters.JFETType * (cgd - ggd * vgd) * m;
-        double ceqgs = ModelParameters.JFETType * (cg - cgd - ggs * vgs) * m;
-        double cdreq = ModelParameters.JFETType * (cd + cgd) * m;
+        double ceqgd = ModelParameters.JFETType * (cgd - ggd * vgd);
+        double ceqgs = ModelParameters.JFETType * (cg - cgd - ggs * vgs);
+        double cdreq = ModelParameters.JFETType * (cd + cgd);
 
+        double m = Parameters.ParallelMultiplier;
         _elements.Add(
             // Y-matrix
-            -ggd,
-            -ggs,
-            -ggd,
-            -ggs,
-            (ggd + ggs),
-            ggd,
-            ggs,
+            -ggd * m,
+            -ggs * m,
+            -ggd * m,
+            -ggs * m,
+            (ggd + ggs) * m,
+            ggd * m,
+            ggs * m,
             // RHS vector
-            -ceqgs - ceqgd,
-            -cdreq + ceqgd,
-            cdreq + ceqgs);
+            (-ceqgs - ceqgd) * m,
+            (-cdreq + ceqgd) * m,
+            (cdreq + ceqgs) * m);
     }
 
     /// <summary>
