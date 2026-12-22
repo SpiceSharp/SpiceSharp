@@ -112,4 +112,38 @@ public class MosfetTransientTests : Framework
         }
         Assert.That(points, Is.GreaterThan(1));
     }
+
+    [Test]
+    public void When_GateRampInAccumulation_Expect_GateBulkCapacitorCurrent(
+        [Values(1, 2, 3)] int level, [Values] bool nmos)
+    {
+        // In accumulation, the full oxide capacitance sits between gate and bulk. The ramp current
+        // should flow from gate to bulk, and nothing should reach the drain or source.
+        double sign = nmos ? 1.0 : -1.0;
+        var ckt = new Circuit(
+            new VoltageSource("Vd", "d", "0", 0.0),
+            new VoltageSource("Vg", "g", "0", new Pwl() { Points = [new(0, sign * -2.0), new(10e-9, sign * -2.0), new(20e-9, sign * -4.0)] }),
+            new VoltageSource("Vb", "b", "0", 0.0));
+        foreach (var entity in CreateMosfet(level, nmos))
+            ckt.Add(entity);
+        ckt["MM"].SetParameter("tox", 100e-9);
+
+        double cox = 3.9 * 8.854214871e-12 / 100e-9 * 10e-6 * 1e-6;
+        double expected = -sign * cox * 2.0 / 10e-9;
+        var tran = new Transient("tran", 1e-10, 20e-9, 1e-10);
+        var drain = new RealPropertyExport(tran, "Vd", "i");
+        var gate = new RealPropertyExport(tran, "Vg", "i");
+        var bulk = new RealPropertyExport(tran, "Vb", "i");
+        int points = 0;
+        foreach (int _ in tran.Run(ckt, Transient.ExportTransient))
+        {
+            if (tran.Time < 10.5e-9 || tran.Time > 19.5e-9)
+                continue;
+            Assert.That(gate.Value, Is.EqualTo(-expected).Within(1e-9));
+            Assert.That(bulk.Value, Is.EqualTo(expected).Within(1e-9));
+            Assert.That(drain.Value, Is.EqualTo(0.0).Within(1e-9));
+            points++;
+        }
+        Assert.That(points, Is.GreaterThan(1));
+    }
 }

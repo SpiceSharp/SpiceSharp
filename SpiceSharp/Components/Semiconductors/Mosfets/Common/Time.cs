@@ -173,7 +173,7 @@ public partial class Time : Behavior,
         _vbs.Value = vbs;
         _qgs.Value = (vgs - vgs1) * capgs + _qgs.GetPreviousValue(1);
         _qgd.Value = (vgd - vgd1) * capgd + _qgd.GetPreviousValue(1);
-        _qgb.Value = (vgb1 - vgb1) * capgb + _qgb.GetPreviousValue(1);
+        _qgb.Value = (vgb - vgb1) * capgb + _qgb.GetPreviousValue(1);
 
         _qgs.Derive();
         var info = _qgs.GetContributions(capgs, vgs);
