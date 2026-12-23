@@ -88,7 +88,10 @@ public class NodeHistory<T> : IHistory<T>
         Length = length;
 
         // Create a cycle
-        var first = new Node();
+        var first = new Node
+        {
+            Value = defaultValue
+        };
         var current = first;
         for (int i = 1; i < length; i++)
         {
@@ -114,7 +117,7 @@ public class NodeHistory<T> : IHistory<T>
         generator.ThrowIfNull(nameof(generator));
         Length = length;
 
-        // Create a cycle
+        // Create a cycle, going back in time like Set() and GetPreviousValue()
         var first = new Node
         {
             Value = generator(0)
@@ -122,15 +125,15 @@ public class NodeHistory<T> : IHistory<T>
         var current = first;
         for (int i = 1; i < length; i++)
         {
-            current.Next = new Node
+            current.Previous = new Node
             {
-                Previous = current,
+                Next = current,
                 Value = generator(i)
             };
-            current = current.Next;
+            current = current.Previous;
         }
-        current.Next = first;
-        first.Previous = current;
+        current.Previous = first;
+        first.Next = current;
         _currentPoint = first;
     }
 
