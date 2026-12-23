@@ -375,6 +375,30 @@ public class NoiseTransientDeviceTests
     }
 
     [Test]
+    public void When_MosfetParallelMultiplier_Expect_FlickerNoiseDensity(
+        [Values(1, 2, 3)] int level, [Values(1.0, 1.5)] double af)
+    {
+        // The drain current is that of all parallel transistors, while the flicker noise density is
+        // m times the one of a single transistor.
+        const double m = 4.0, width = 10e-6, length = 2e-6, tox = 20e-9, kf = 1e-25;
+        var ckt = CreateDiodeConnectedMosfetCircuit(level);
+        ckt["M1"].SetParameter("m", m);
+        ckt["M1"].SetParameter("w", width);
+        ckt["M1"].SetParameter("l", length);
+        ckt["MM"].SetParameter("tox", tox);
+        ckt["MM"].SetParameter("kf", kf);
+        ckt["MM"].SetParameter("af", af);
+        double conductance = OperatingPoint(ckt, "M1", "gm") + OperatingPoint(ckt, "M1", "gds");
+        var tran = CreateSimulation(conductance, 2, timeConstants: 20);
+        var behavior = RunAndGetBehavior(tran, ckt, "M1");
+
+        double cox = 3.9 * 8.854214871e-12 / tox;
+        double expected = m * kf * Math.Pow(BiasCurrent / m, af) / (width * length * cox * cox);
+        Assert.That(behavior.GetProperty<ITimeNoiseSource>("flicker").NoiseDensity,
+            Is.EqualTo(expected).Within(1.0).Percent);
+    }
+
+    [Test]
     public void When_CustomNoiseSource_Expect_SpecifiedDensity()
     {
         // A density that a device outside the framework supplies through its own subclass of
