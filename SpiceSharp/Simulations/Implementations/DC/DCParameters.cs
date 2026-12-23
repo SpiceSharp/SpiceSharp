@@ -33,7 +33,8 @@ public partial class DCParameters : ParameterSet, ICloneable<DCParameters>
     {
         var clone = new DCParameters
         {
-            SweepMaxIterations = SweepMaxIterations
+            SweepMaxIterations = SweepMaxIterations,
+            FrequencyBehaviors = FrequencyBehaviors
         };
         foreach (var sweep in Sweeps)
             clone.Sweeps.Add(sweep.Clone());

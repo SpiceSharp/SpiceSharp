@@ -284,6 +284,18 @@ public class DCTests : Framework
         Assert.That(count, Is.EqualTo(6));
     }
 
+    [Test]
+    public void When_DCParametersClone_Expect_Reference()
+    {
+        var parameters = new DCParameters { SweepMaxIterations = 5, FrequencyBehaviors = true };
+        parameters.Sweeps.Add(new ParameterSweep("V1", new LinearSweep(0, 5, 1)));
+
+        var clone = parameters.Clone();
+        Assert.That(clone.SweepMaxIterations, Is.EqualTo(5));
+        Assert.That(clone.FrequencyBehaviors, Is.True);
+        Assert.That(clone.Sweeps, Has.Count.EqualTo(1));
+    }
+
     private static Circuit CreateSweepCircuit() => new(
         new VoltageSource("V1", "in", "0", 1.0),
         new Resistor("R1", "in", "out", 1e3),
