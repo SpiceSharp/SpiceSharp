@@ -19,7 +19,7 @@ public class MosfetOffTests : Framework
     /// <summary>
     /// The state of a mosfet right after it was loaded.
     /// </summary>
-    private record LoadResult(IterationModes Mode, bool IsLimited, bool IsConvergent);
+    private record LoadResult(IterationModes Mode, double Vgs, double Vds, double Vbs, bool IsLimited, bool IsConvergent);
 
     /// <summary>
     /// An entity that tracks the state of mosfet "M1" for each iteration. It needs to be loaded after the mosfet.
@@ -34,9 +34,10 @@ public class MosfetOffTests : Framework
             void IBiasingBehavior.Load()
             {
                 // The source is grounded, so without limiting vbs is the bulk voltage
-                double vbs = simulation.EntityBehaviors["M1"].GetProperty<double>("vbs");
+                var mos = simulation.EntityBehaviors["M1"];
+                double vbs = mos.GetProperty<double>("vbs");
                 bool isLimited = Math.Abs(vbs - _state.GetSharedVariable("b").Value) > 1e-9;
-                results.Add(new(_iteration.Mode, isLimited, _iteration.IsConvergent));
+                results.Add(new(_iteration.Mode, mos.GetProperty<double>("vgs"), mos.GetProperty<double>("vds"), vbs, isLimited, _iteration.IsConvergent));
             }
         }
 
@@ -51,7 +52,7 @@ public class MosfetOffTests : Framework
         public override IEntity Clone() => new LoadTracker(results);
     }
 
-    private static List<LoadResult> Run(int level, bool off)
+    private static List<LoadResult> Run(int level, bool off, bool transient = false)
     {
         Component mos = level switch
         {
@@ -80,7 +81,16 @@ public class MosfetOffTests : Framework
             new Resistor("Rb", "in", "b", 1e3),
             mos, model,
             new LoadTracker(results));
-        foreach (int _ in new OP("op").Run(ckt, OP.ExportOperatingPoint)) { }
+        if (transient)
+        {
+            // Only keep the iterations for the operating point
+            foreach (int _ in new Transient("tran", 1e-9, 1e-8).Run(ckt, Transient.ExportOperatingPoint))
+                return [.. results];
+        }
+        else
+        {
+            foreach (int _ in new OP("op").Run(ckt, OP.ExportOperatingPoint)) { }
+        }
         return results;
     }
 
@@ -100,5 +110,15 @@ public class MosfetOffTests : Framework
         var results = Run(level, true).Where(r => r.Mode == IterationModes.Fix).ToList();
         Assert.That(results, Is.Not.Empty);
         Assert.That(results.Select(r => r.IsConvergent), Is.All.True);
+    }
+
+    [Test]
+    public void When_TransientOperatingPoint_Expect_SameIterationsAsOP([Values(1, 2, 3)] int level, [Values] bool off)
+    {
+        // The operating point of a transient should start from the same initial voltages as OP
+        var expected = Run(level, off);
+        Assert.That(expected[0].Mode, Is.EqualTo(IterationModes.Junction));
+        Assert.That(expected[0].Vgs, Is.EqualTo(off ? 0.0 : 1.0).Within(1e-9));
+        Assert.That(Run(level, off, true), Is.EqualTo(expected));
     }
 }

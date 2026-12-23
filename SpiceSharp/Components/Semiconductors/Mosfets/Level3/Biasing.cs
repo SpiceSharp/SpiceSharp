@@ -771,7 +771,7 @@ public partial class Biasing : Temperature,
     {
         check = true;
 
-        if (_iteration.Mode == IterationModes.Float || (_method != null && _method.BaseTime.Equals(0.0)) ||
+        if (_iteration.Mode == IterationModes.Float || (_time != null && !_time.UseDc && _method != null && _method.BaseTime.Equals(0.0)) ||
             _iteration.Mode == IterationModes.Fix && !Parameters.Off)
         {
             // General iteration
