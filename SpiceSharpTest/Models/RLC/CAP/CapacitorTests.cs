@@ -293,6 +293,34 @@ public class CapacitorTests : Framework
         DestroyExports(exports);
     }
 
+    [TestCase(null, 20.0)]
+    [TestCase(17.0, 10.0)]
+    public void When_NominalTemperature_Expect_Reference(double? modelNominal, double difference)
+    {
+        // The nominal temperature of the model has priority over the one of the simulation
+        var model = new CapacitorModel("M1");
+        model.Parameters.TemperatureCoefficient1 = 0.01;
+        if (modelNominal.HasValue)
+            model.Parameters.NominalTemperatureCelsius = modelNominal.Value;
+        var ckt = new Circuit(
+            new VoltageSource("V1", "in", "0", 1.0),
+            new Capacitor("C1", "in", "0", 1e-6) { Model = "M1" },
+            model);
+
+        var op = new OP("op");
+        op.BiasingParameters.TemperatureCelsius = 27.0;
+        op.BiasingParameters.NominalTemperatureCelsius = 7.0;
+        var export = new RealPropertyExport(op, "C1", "cap");
+        foreach (int _ in op.Run(ckt))
+            Assert.That(export.Value, Is.EqualTo(1e-6 * (1.0 + 0.01 * difference)).Within(1e-9).Percent);
+
+        // Changes also apply to a rerun
+        op.BiasingParameters.NominalTemperatureCelsius = 27.0;
+        difference = modelNominal.HasValue ? difference : 0.0;
+        foreach (int _ in op.Rerun())
+            Assert.That(export.Value, Is.EqualTo(1e-6 * (1.0 + 0.01 * difference)).Within(1e-9).Percent);
+    }
+
     [Test]
     public void When_CapacitanceExported_Expect_Reference()
     {

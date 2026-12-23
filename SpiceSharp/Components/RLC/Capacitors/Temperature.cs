@@ -82,7 +82,11 @@ public partial class Temperature : Behavior,
 
         if (_mbp != null)
         {
-            double temperatureDiff = Parameters.Temperature - _mbp.NominalTemperature;
+            // Without a nominal temperature on the model, use the one of the simulation
+            double nominalTemperature = _mbp.NominalTemperature.Given
+                ? _mbp.NominalTemperature.Value
+                : _temperature.NominalTemperature;
+            double temperatureDiff = Parameters.Temperature - nominalTemperature;
             factor = 1.0 + _mbp.TemperatureCoefficient1 * temperatureDiff + _mbp.TemperatureCoefficient2 * temperatureDiff * temperatureDiff;
         }
 

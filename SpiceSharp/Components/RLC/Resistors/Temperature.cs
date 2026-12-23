@@ -75,7 +75,11 @@ public partial class Temperature : Behavior,
                 }
             }
 
-            double difference = Parameters.Temperature - _mbp.NominalTemperature;
+            // Without a nominal temperature on the model, use the one of the simulation
+            double nominalTemperature = _mbp.NominalTemperature.Given
+                ? _mbp.NominalTemperature.Value
+                : _temperature.NominalTemperature;
+            double difference = Parameters.Temperature - nominalTemperature;
 
             if (_mbp.ExponentialCoefficient.Given)
                 factor = Math.Pow(1.01, _mbp.ExponentialCoefficient * difference);
