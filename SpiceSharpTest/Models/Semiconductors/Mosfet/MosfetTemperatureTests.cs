@@ -83,4 +83,18 @@ public class MosfetTemperatureTests : Framework
         DrainCurrent(ckt, 400.0, 300.0);
         Assert.That(DrainCurrent(ckt, 400.0, 350.0), Is.EqualTo(expected).Within(1e-9));
     }
+
+    [Test]
+    public void When_DefaultTemperatureRunAgain_Expect_NewTemperature([Values(1, 2, 3)] int level, [Values(0.0, 20.0)] double dtemp)
+    {
+        // The simulation temperature should not stick to the instance after the first simulation.
+        var reference = CreateCircuit(level);
+        reference["M1"].SetParameter("dtemp", dtemp);
+        double expected = DrainCurrent(reference, 400.0, 300.0);
+
+        var ckt = CreateCircuit(level);
+        ckt["M1"].SetParameter("dtemp", dtemp);
+        DrainCurrent(ckt, 300.0, 300.0);
+        Assert.That(DrainCurrent(ckt, 400.0, 300.0), Is.EqualTo(expected).Within(1e-9));
+    }
 }
