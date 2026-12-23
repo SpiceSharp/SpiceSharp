@@ -260,15 +260,7 @@ public partial class Transient : BiasingSimulation,
 
                 // Detect the end of the simulation
                 if (_method.Time >= TimeParameters.StopTime)
-                {
-                    // Keep our statistics
-                    Statistics.TransientTime.Stop();
-                    Statistics.TransientIterations += stats.Iterations - startIters;
-                    Statistics.TransientSolveTime += stats.SolveTime.Elapsed - startselapsed;
-
-                    // Finished!
                     yield break;
-                }
 
                 // Continue integration
                 foreach (var behavior in _truncatingBehaviors)
@@ -306,6 +298,7 @@ public partial class Transient : BiasingSimulation,
         }
         finally
         {
+            // Keep our statistics, also if the simulation did not finish
             Statistics.TransientTime.Stop();
             Statistics.TransientIterations += stats.Iterations - startIters;
             Statistics.TransientSolveTime += stats.SolveTime.Elapsed - startselapsed;
@@ -405,6 +398,9 @@ public partial class Transient : BiasingSimulation,
                 // Reset ground nodes
                 state.Solution[0] = 0.0;
                 state.OldSolution[0] = 0.0;
+
+                // Allow behaviors to update with the new solution
+                UpdateBehaviors();
 
                 // Exceeded maximum number of iterations
                 if (iterno > maxIterations)

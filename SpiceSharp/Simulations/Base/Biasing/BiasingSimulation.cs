@@ -476,9 +476,8 @@ public abstract partial class BiasingSimulation : Simulation,
                 _state.Solution[0] = 0.0;
                 _state.OldSolution[0] = 0.0;
 
-                // Update 
-                foreach (var behavior in _updateBehaviors)
-                    behavior.Update();
+                // Allow behaviors to update with the new solution
+                UpdateBehaviors();
 
                 // Exceeded maximum number of iterations
                 if (iterno > maxIterations)
@@ -559,6 +558,15 @@ public abstract partial class BiasingSimulation : Simulation,
     /// Stores the solution.
     /// </summary>
     protected void StoreSolution() => _state.StoreSolution();
+
+    /// <summary>
+    /// Updates all behaviors that need the new solution after solving an iteration.
+    /// </summary>
+    protected void UpdateBehaviors()
+    {
+        foreach (var behavior in _updateBehaviors)
+            behavior.Update();
+    }
 
     /// <summary>
     /// Load the current simulation state solver.
