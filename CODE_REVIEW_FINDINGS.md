@@ -144,6 +144,11 @@ Confirmed: an ideal inductor in series with a resistor reports a real power of -
 By reading. Found while fixing A3, after the original review.
 Fix: set `_cgs.Value`, `_cgd.Value` and `_cgb.Value` after `_charges.Calculate`.
 
+**A32. JFET with `rd` or `rs` does not conduct.** [Junction FETs/ModelParameters.cs:230](SpiceSharp/Components/Semiconductors/Junction%20FETs/ModelParameters.cs#L230)
+`CalculateDefaults` calculates the drain and source conductances, but nothing in the library calls it, so they stay 0. The internal nodes are still created, and are left without a connection to the drain and source.
+Confirmed: with `beta=1e-3, vto=-2`, Vgs = 0 and Vds = 5 V, the drain current is 4 mA without series resistances and 0 with `rd=10 rs=10`. Found while fixing A21, after the original review.
+Fix: calculate the conductances in the temperature behavior of the model, so that they also follow changes between runs.
+
 ### Low (by reading unless noted)
 
 - [Common/Time.cs:118](SpiceSharp/Components/Semiconductors/Mosfets/Common/Time.cs#L118): initial `capgd` uses `Cgs` instead of `Cgd`. Clearly a typo, but I saw no effect on the current in a test, because later updates are incremental.
