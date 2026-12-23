@@ -105,7 +105,7 @@ public class TemperatureProperties
         }
         else if (mp.SheetResistance.Given)
         {
-            if (mp.SheetResistance != 0)
+            if (mp.SheetResistance != 0 && p.DrainSquares != 0)
                 DrainConductance = p.ParallelMultiplier / (mp.SheetResistance * p.DrainSquares);
             else
                 DrainConductance = 0;

@@ -12,7 +12,7 @@ namespace SpiceSharpTest.Models;
 [TestFixture]
 public class MosfetSeriesResistanceTests : Framework
 {
-    private static double DrainCurrent(int level, double? rd, double? rs, double? rsh)
+    private static double DrainCurrent(int level, double? rd, double? rs, double? rsh, double nrd = 2.0, double nrs = 3.0)
     {
         Component mos = level switch
         {
@@ -23,8 +23,8 @@ public class MosfetSeriesResistanceTests : Framework
         mos.Connect("d", "g", "0", "0");
         mos.SetParameter("w", 20e-6);
         mos.SetParameter("l", 2e-6);
-        mos.SetParameter("nrd", 2.0);
-        mos.SetParameter("nrs", 3.0);
+        mos.SetParameter("nrd", nrd);
+        mos.SetParameter("nrs", nrs);
         IEntity model = level switch
         {
             1 => new Mosfet1Model("MM"),
@@ -70,6 +70,24 @@ public class MosfetSeriesResistanceTests : Framework
             {
                 double expected = DrainCurrent(level, expectedRd, expectedRs, null);
                 double actual = DrainCurrent(level, rd, rs, rsh);
+                Assert.That(expected, Is.GreaterThan(1e-6));
+                Assert.That(actual, Is.EqualTo(expected).Within(1e-6 * expected), $"Level {level}");
+            }
+        });
+    }
+
+    // Number of squares, and the rd/rs that should be used for rsh = 100
+    [TestCase(0.0, 0.0, null, null)]
+    [TestCase(0.0, 3.0, null, 300.0)]
+    [TestCase(2.0, 0.0, 200.0, null)]
+    public void When_ZeroSquares_Expect_NoSeriesResistance(double nrd, double nrs, double? expectedRd, double? expectedRs)
+    {
+        Assert.Multiple(() =>
+        {
+            for (int level = 1; level <= 3; level++)
+            {
+                double expected = DrainCurrent(level, expectedRd, expectedRs, null);
+                double actual = DrainCurrent(level, null, null, 100.0, nrd, nrs);
                 Assert.That(expected, Is.GreaterThan(1e-6));
                 Assert.That(actual, Is.EqualTo(expected).Within(1e-6 * expected), $"Level {level}");
             }

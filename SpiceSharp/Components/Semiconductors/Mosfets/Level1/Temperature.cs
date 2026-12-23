@@ -228,7 +228,7 @@ public partial class Temperature : Behavior,
         }
         else if (ModelParameters.SheetResistance.Given)
         {
-            if (ModelParameters.SheetResistance != 0)
+            if (ModelParameters.SheetResistance != 0 && Parameters.DrainSquares != 0)
                 Properties.DrainConductance = Parameters.ParallelMultiplier / (ModelParameters.SheetResistance * Parameters.DrainSquares);
             else
                 Properties.DrainConductance = 0;
