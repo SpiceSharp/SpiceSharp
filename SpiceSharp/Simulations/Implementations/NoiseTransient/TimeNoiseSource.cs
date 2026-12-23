@@ -149,6 +149,11 @@ public abstract class TimeNoiseSource : ITimeNoiseSource, IIntegrationState
     public abstract void InjectNoise();
 
     /// <inheritdoc/>
+    void IIntegrationState.InitializeHistory()
+    {
+    }
+
+    /// <inheritdoc/>
     void IIntegrationState.Accept()
     {
         // Swap rather than copy. The arrays are never handed out, so nothing can alias the last

@@ -125,10 +125,13 @@ public partial class FixedTrapezoidal
         /// <inheritdoc />
         public void Accept()
         {
-            if (BaseTime.Equals(0.0))
+            // Assume that all states were constant before t = 0
+            if (Time.Equals(0.0))
             {
                 foreach (var state in _states)
                     _states.Value.CopyTo(state);
+                foreach (var state in _registeredStates)
+                    state.InitializeHistory();
             }
             foreach (var state in _registeredStates)
                 state.Accept();

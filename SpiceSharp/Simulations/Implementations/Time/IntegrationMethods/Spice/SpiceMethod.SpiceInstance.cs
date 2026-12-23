@@ -211,14 +211,16 @@ public abstract partial class SpiceMethod
             // Store the accepted solution
             State.Solution.CopyTo(States.Value.Solution);
 
-            // When just starting out, we want to copy all the states to the previous states.
-            if (BaseTime.Equals(0.0))
+            // Assume that all states were constant before t = 0
+            if (Time.Equals(0.0))
             {
                 foreach (var istate in States)
                 {
                     istate.Delta = Parameters.MaxStep;
                     States.Value.State.CopyTo(istate.State);
                 }
+                foreach (var state in RegisteredStates)
+                    state.InitializeHistory();
             }
 
             // Accept all the registered states

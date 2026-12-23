@@ -48,6 +48,9 @@ public class StateValue<T> : IIntegrationState
         _history = history.ThrowIfNull(nameof(history));
     }
 
+    /// <inheritdoc/>
+    public void InitializeHistory() => _history.Set(_history.Value);
+
     /// <summary>
     /// Accepts the current point and moves on to the next.
     /// </summary>
