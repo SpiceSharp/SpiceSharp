@@ -148,6 +148,43 @@ public class MosfetTransientTests : Framework
     }
 
     [Test]
+    public void When_GateRampFromStart_Expect_FullGateCapacitance(
+        [Values(1, 2, 3)] int level, [Values] bool nmos,
+        [Values("accumulation", "saturation", "linear")] string region)
+    {
+        // The gate voltage already changes at t = 0, so the first timestep should already use the
+        // full Meyer capacitance. The capacitance is constant in each of these regions.
+        (double vd, double vg1, double vg2, double factor) = region switch
+        {
+            "accumulation" => (0.0, -2.0, -4.0, 1.0), // Only gate-bulk
+            "saturation" => (5.0, 2.0, 4.0, 2.0 / 3.0), // Only gate-source
+            _ => (0.0, 2.0, 4.0, 1.0), // Half gate-source, half gate-drain
+        };
+        double sign = nmos ? 1.0 : -1.0;
+        var ckt = new Circuit(
+            new VoltageSource("Vd", "d", "0", sign * vd),
+            new VoltageSource("Vg", "g", "0", new Pwl() { Points = [new(0, sign * vg1), new(10e-9, sign * vg2)] }),
+            new VoltageSource("Vb", "b", "0", 0.0));
+        foreach (var entity in CreateMosfet(level, nmos))
+            ckt.Add(entity);
+        ckt["MM"].SetParameter("tox", 100e-9);
+
+        double cox = 3.9 * 8.854214871e-12 / 100e-9 * 10e-6 * 1e-6;
+        double expected = -factor * cox * (sign * (vg2 - vg1)) / 10e-9;
+        var tran = new Transient("tran", 1e-10, 10e-9, 1e-10);
+        var gate = new RealPropertyExport(tran, "Vg", "i");
+        int points = 0;
+        foreach (int _ in tran.Run(ckt, Transient.ExportTransient))
+        {
+            if (tran.Time <= 0.0 || tran.Time > 9.5e-9)
+                continue;
+            Assert.That(gate.Value, Is.EqualTo(expected).Within(1e-9), $"t = {tran.Time}");
+            points++;
+        }
+        Assert.That(points, Is.GreaterThan(1));
+    }
+
+    [Test]
     public void When_InitialConditions_Expect_NoGateCurrent(
         [Values(1, 2, 3)] int level, [Values] bool nmos)
     {

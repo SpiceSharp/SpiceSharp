@@ -112,6 +112,11 @@ public partial class Time : Behavior,
         _qbd.Value = _charges.Qbd;
         _qbs.Value = _charges.Qbs;
 
+        // The first timestep uses these as the half of the Meyer capacitances at the previous point
+        _cgs.Value = _charges.Cgs;
+        _cgd.Value = _charges.Cgd;
+        _cgb.Value = _charges.Cgb;
+
         double GateSourceOverlapCap = _mp.GateSourceOverlapCapFactor * _behavior.Parameters.ParallelMultiplier * _behavior.Parameters.Width;
         double GateDrainOverlapCap = _mp.GateDrainOverlapCapFactor * _behavior.Parameters.ParallelMultiplier * _behavior.Parameters.Width;
         double GateBulkOverlapCap = _mp.GateBulkOverlapCapFactor * _behavior.Parameters.ParallelMultiplier * _behavior.Properties.EffectiveLength;
