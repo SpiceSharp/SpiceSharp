@@ -222,6 +222,26 @@ public class CurrentSwitchTests : Framework
     }
 
     [Test]
+    public void When_PowerSmallSignal_Expect_Reference()
+    {
+        // The switch is off, so it forms a voltage divider with R1. The AC phase makes sure that the conjugate matters.
+        var ckt = new Circuit(
+            new CurrentSource("I1", "0", "in", -1),
+            new VoltageSource("V1", "in", "0", 0),
+            CreateCurrentSwitch("S1", "out", "0", "V1", "myswitch"),
+            CreateCurrentSwitchModel("myswitch", "IT=0.5 RON=1 ROFF=1e3 IH=0.2001"),
+            new VoltageSource("Vdd", "vdd", "0", 5).SetParameter("ac", new[] { 1.0, 90.0 }),
+            new Resistor("R1", "out", "vdd", 1e3)
+            );
+
+        var ac = new AC("ac", new DecadeSweep(1, 1e6, 2));
+        var exports = new IExport<Complex>[] { new ComplexPropertyExport(ac, "S1", "p") };
+        var reference = new Func<double, Complex>[] { f => 0.25e-3 };
+        AnalyzeAC(ac, ckt, exports, reference);
+        DestroyExports(exports);
+    }
+
+    [Test]
     public void When_SimpleSwitchTransient_Expect_Spice3f5Reference()
     {
         // Build the switch
