@@ -203,7 +203,7 @@ public struct SIUnits : IEquatable<SIUnits>
         return new SIUnits(
             left._s + right._s,
             left._m + right._m,
-            left._kg + right._k,
+            left._kg + right._kg,
             left._a + right._a,
             left._k + right._k,
             left._mol + right._mol,
@@ -224,7 +224,7 @@ public struct SIUnits : IEquatable<SIUnits>
         return new SIUnits(
             left._s - right._s,
             left._m - right._m,
-            left._kg - right._k,
+            left._kg - right._kg,
             left._a - right._a,
             left._k - right._k,
             left._mol - right._mol,
