@@ -1,7 +1,9 @@
 ﻿using NUnit.Framework;
 using SpiceSharp;
+using SpiceSharp.Behaviors;
 using SpiceSharp.Components;
 using SpiceSharp.Simulations;
+using System.Collections.Generic;
 using System.Numerics;
 
 namespace SpiceSharpTest.Models;
@@ -350,5 +352,66 @@ public class BipolarJunctionTransistorTests : Framework
         var exports = new[] { new ComplexVoltageExport(ac, "out") };
         Compare(ac, ckt_ref, ckt_act, exports);
         DestroyExports(exports);
+    }
+
+    [Test]
+    public void When_ParallelMultiplierNoise_Expect_Reference()
+    {
+        // A transistor with a parallel multiplier has the same noise as that many transistors in
+        // parallel. The sources are compared one by one, because the small ones would otherwise
+        // disappear in the total.
+        const int m = 4;
+        Circuit Build(int count, double multiplier)
+        {
+            var ckt = new Circuit(
+                new VoltageSource("Vsupply", "vdd", "0", 5.0),
+                new VoltageSource("V1", "in", "0", 0.7)
+                    .SetParameter("acmag", 1.0),
+                new Resistor("R1", "vdd", "out", 1.0e3),
+                new Resistor("R2", "in", "b", 1.0e3),
+                CreateBJTModel("QM", "IS=1e-15 BF=100 RB=100 RC=20 RE=5 CJE=1e-12 CJC=1e-12 KF=1e-12 AF=1.5"));
+            for (int i = 1; i <= count; i++)
+                ckt.Add(CreateBJT("Q" + i, "out", "b", "0", "0", "QM").SetParameter("m", multiplier));
+            return ckt;
+        }
+
+        List<double[]> Run(Circuit ckt, int count)
+        {
+            var noise = new Noise("noise", "V1", "out", new DecadeSweep(10, 1e9, 2));
+            noise.BiasingParameters.Gmin = 0.0; // May interfere with comparison
+            var results = new List<double[]>();
+            foreach (int _ in noise.Run(ckt, Noise.ExportNoise))
+            {
+                var sums = new double[6];
+                for (int i = 1; i <= count; i++)
+                {
+                    var behavior = (SpiceSharp.Components.Bipolars.Noise)noise.EntityBehaviors["Q" + i].GetValue<INoiseBehavior>();
+                    sums[0] += behavior.ThermalCollectorResistor.OutputNoiseDensity;
+                    sums[1] += behavior.ThermalBaseResistor.OutputNoiseDensity;
+                    sums[2] += behavior.ThermalEmitterResistor.OutputNoiseDensity;
+                    sums[3] += behavior.ShotCollectorCurrent.OutputNoiseDensity;
+                    sums[4] += behavior.ShotBaseCurrent.OutputNoiseDensity;
+                    sums[5] += behavior.Flicker.OutputNoiseDensity;
+                }
+                results.Add(sums);
+            }
+            return results;
+        }
+
+        var expected = Run(Build(m, 1.0), m);
+        var actual = Run(Build(1, m), 1);
+        string[] names = ["rc", "rb", "re", "ic", "ib", "flicker"];
+        Assert.That(actual, Has.Count.EqualTo(expected.Count));
+        Assert.Multiple(() =>
+        {
+            for (int i = 0; i < expected.Count; i++)
+            {
+                for (int k = 0; k < names.Length; k++)
+                {
+                    Assert.That(expected[i][k], Is.GreaterThan(0.0), names[k]);
+                    Assert.That(actual[i][k], Is.EqualTo(expected[i][k]).Within(0.1).Percent, names[k]);
+                }
+            }
+        });
     }
 }
