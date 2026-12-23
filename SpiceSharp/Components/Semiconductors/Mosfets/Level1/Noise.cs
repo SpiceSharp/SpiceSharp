@@ -103,5 +103,11 @@ public partial class Noise : Frequency,
             Math.Log(Math.Max(Math.Abs(Behavior.Id / m), 1e-38))) /
             (_state.Point.Value.Frequency * Behavior.Parameters.Width *
             (Behavior.Parameters.Length - 2 * ModelParameters.LateralDiffusion) * coxSquared));
+
+        // Update the integrated noise
+        _rd.Integrate(_state);
+        _rs.Integrate(_state);
+        _id.Integrate(_state);
+        _flicker.Integrate(_state);
     }
 }

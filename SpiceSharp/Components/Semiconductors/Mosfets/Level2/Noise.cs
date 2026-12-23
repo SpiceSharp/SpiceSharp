@@ -96,5 +96,11 @@ public partial class Noise : Frequency,
              (_state.Point.Value.Frequency * Behavior.Parameters.Width *
              (Behavior.Parameters.Length - 2 * ModelParameters.LateralDiffusion) *
              _properties.OxideCapFactor * _properties.OxideCapFactor));
+
+        // Update the integrated noise
+        _rd.Integrate(_state);
+        _rs.Integrate(_state);
+        _id.Integrate(_state);
+        _flicker.Integrate(_state);
     }
 }

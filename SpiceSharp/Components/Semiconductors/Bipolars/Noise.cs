@@ -138,5 +138,13 @@ public partial class Noise : Frequency, INoiseBehavior
         _ib.Compute(LocalBaseCurrent * m);
         _flicker.Compute(ModelParameters.FlickerNoiseCoefficient * m * Math.Exp(ModelParameters.FlickerNoiseExponent
             * Math.Log(Math.Max(Math.Abs(LocalBaseCurrent), 1e-38))) / _noise.Point.Value.Frequency);
+
+        // Update the integrated noise
+        _rc.Integrate(_noise);
+        _rb.Integrate(_noise);
+        _re.Integrate(_noise);
+        _ic.Integrate(_noise);
+        _ib.Integrate(_noise);
+        _flicker.Integrate(_noise);
     }
 }
