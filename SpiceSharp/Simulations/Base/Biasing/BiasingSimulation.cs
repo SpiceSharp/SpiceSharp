@@ -300,7 +300,7 @@ public abstract partial class BiasingSimulation : Simulation,
         SpiceSharpWarning.Warning(this, Properties.Resources.Simulations_Biasing_StartDiagonalGminStepping);
 
         // We'll hack into the loading algorithm to apply our diagonal contributions
-        double diagonalGmin = Math.Min(Iteration.Gmin, 1e-12);
+        double diagonalGmin = Math.Max(Iteration.Gmin, 1e-12);
         void ApplyGminStep(object sender, LoadStateEventArgs args)
             => _state.Solver.Precondition((matrix, vector) => ModifiedNodalAnalysisHelper<double>.ApplyDiagonalGmin(matrix, diagonalGmin));
         AfterLoad += ApplyGminStep;

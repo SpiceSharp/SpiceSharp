@@ -2,6 +2,7 @@
 using SpiceSharp.Components;
 using SpiceSharp.Simulations;
 using SpiceSharp;
+using System.Collections.Generic;
 
 namespace SpiceSharpTest.Simulations;
 
@@ -58,5 +59,52 @@ public class OPTests
             points++;
         }
         Assert.That(points, Is.EqualTo(1));
+    }
+
+    [TestCase(0.0, 1e-2)]
+    [TestCase(1e-12, 1e-2)]
+    [TestCase(1e-9, 10.0)]
+    public void When_DiagonalGminStepping_Expect_InitialConductance(double gmin, double expectedConductance)
+    {
+        var ckt = new Circuit(
+            new CurrentSource("I1", "0", "a", 1.0),
+            new Resistor("R1", "a", "0", 1e3));
+
+        var op = new DiagonalGminOP("op 1");
+        op.BiasingParameters.Gmin = gmin;
+        var export = new RealVoltageExport(op, "a");
+
+        // Track the first solution, which should be shunted by the largest conductance
+        double first = 0.0;
+        op.BeforeLoad += (sender, args) =>
+        {
+            if (first == 0.0)
+                first = export.Value;
+        };
+
+        double final = 0.0;
+        foreach (int _ in op.Run(ckt, OP.ExportOperatingPoint))
+            final = export.Value;
+
+        double expected = 1.0 / (1e-3 + expectedConductance);
+        Assert.That(first, Is.EqualTo(expected).Within(1e-6 * expected));
+        Assert.That(final, Is.EqualTo(1e3).Within(1e-6));
+        Assert.That(op.Success, Is.True);
+    }
+
+    /// <summary>
+    /// An operating point analysis that only uses diagonal gmin stepping.
+    /// </summary>
+    private class DiagonalGminOP(string name) : BiasingSimulation(name)
+    {
+        public bool Success { get; private set; }
+
+        protected override IEnumerable<int> Execute(int mask)
+        {
+            foreach (int exportType in base.Execute(mask))
+                yield return exportType;
+            Success = IterateDiagonalGminStepping(BiasingParameters.DcMaxIterations, 10);
+            yield return OP.ExportOperatingPoint;
+        }
     }
 }
