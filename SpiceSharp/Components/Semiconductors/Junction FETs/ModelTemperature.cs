@@ -98,6 +98,7 @@ public class ModelTemperature : Behavior,
     {
         if (!Parameters.NominalTemperature.Given)
             Parameters.NominalTemperature = new GivenParameter<double>(_temperature.NominalTemperature, false);
+        Parameters.CalculateDefaults();
 
         double vtnom = Constants.KOverQ * Parameters.NominalTemperature;
         double fact1 = Parameters.NominalTemperature / Constants.ReferenceTemperature;

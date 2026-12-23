@@ -3,6 +3,7 @@ using SpiceSharp;
 using SpiceSharp.Behaviors;
 using SpiceSharp.Components;
 using SpiceSharp.Simulations;
+using SpiceSharp.Simulations.IntegrationMethods;
 using System;
 using System.Collections.Generic;
 using System.Numerics;
@@ -910,6 +911,122 @@ public class JFETTests : Framework
                 result.Add(Array.ConvertAll(exports, export => export.Value));
             return result;
         }, names);
+    }
+
+    /// <summary>
+    /// Creates an amplifier where the series resistances are either part of the JFET or separate resistors.
+    /// </summary>
+    private Circuit CreateSeriesResistanceCircuit(string type, double sign, double rd, double rs, bool external)
+    {
+        // The series resistances scale with the area and the parallel multiplier
+        const double area = 2.0, multiplier = 3.0;
+        var model = CreateJFETModel("JX", "IS=1e-14 BETA=1e-3 VTO=-2 LAMBDA=0.01 CGS=1e-12 CGD=2e-12");
+        model.SetParameter(type, true);
+        var ckt = new Circuit(
+            new VoltageSource("Vg", "g", "0", new Sine(sign * -0.5, 0.2, 1e7)).SetParameter("acmag", 1.0),
+            new VoltageSource("Vd", "d", "0", sign * 5.0),
+            model);
+        bool drain = external && rd > 0.0, source = external && rs > 0.0;
+        if (drain)
+            ckt.Add(new Resistor("Rd", "d", "di", rd / area / multiplier));
+        else
+            model.SetParameter("rd", rd);
+        if (source)
+            ckt.Add(new Resistor("Rs", "0", "si", rs / area / multiplier));
+        else
+            model.SetParameter("rs", rs);
+        ckt.Add(CreateJFET("J1", drain ? "di" : "d", "g", source ? "si" : "0", "JX")
+            .SetParameter("area", area)
+            .SetParameter("m", multiplier));
+        return ckt;
+    }
+
+    [TestCase("njf", 1.0, 100.0, 0.0)]
+    [TestCase("njf", 1.0, 0.0, 100.0)]
+    [TestCase("njf", 1.0, 200.0, 100.0)]
+    [TestCase("pjf", -1.0, 200.0, 100.0)]
+    public void When_SeriesResistances_Expect_ExternalResistors(string type, double sign, double rd, double rs)
+    {
+        double[] Bias(bool external)
+        {
+            var op = new OP("op");
+            var current = new RealPropertyExport(op, "Vd", "i");
+            var result = new List<double>();
+            foreach (int _ in op.Run(CreateSeriesResistanceCircuit(type, sign, rd, rs, external), OP.ExportOperatingPoint))
+                result.Add(current.Value);
+            return [.. result];
+        }
+
+        Complex[] SmallSignal(bool external)
+        {
+            var ac = new AC("ac", new DecadeSweep(1e6, 1e11, 2));
+            var drain = new ComplexPropertyExport(ac, "Vd", "i");
+            var gate = new ComplexPropertyExport(ac, "Vg", "i");
+            var result = new List<Complex>();
+            foreach (int _ in ac.Run(CreateSeriesResistanceCircuit(type, sign, rd, rs, external), AC.ExportSmallSignal))
+            {
+                result.Add(drain.Value);
+                result.Add(gate.Value);
+            }
+            return [.. result];
+        }
+
+        double[] TransientCurrents(bool external)
+        {
+            var tran = new Transient("tran", new FixedEuler { Step = 1e-9, StopTime = 2e-7 });
+            var drain = new RealPropertyExport(tran, "Vd", "i");
+            var gate = new RealPropertyExport(tran, "Vg", "i");
+            var result = new List<double>();
+            foreach (int _ in tran.Run(CreateSeriesResistanceCircuit(type, sign, rd, rs, external), Transient.ExportTransient))
+            {
+                result.Add(drain.Value);
+                result.Add(gate.Value);
+            }
+            return [.. result];
+        }
+
+        double[] bias = Bias(false);
+        Assert.That(bias, Is.Not.Empty);
+        Assert.That(System.Math.Abs(bias[0]), Is.GreaterThan(1e-3));
+        Assert.That(bias, Is.EqualTo(Bias(true)).Within(1e-3).Percent);
+
+        Complex[] actual = SmallSignal(false), expected = SmallSignal(true);
+        Assert.That(actual, Is.Not.Empty);
+        Assert.That(actual, Has.Length.EqualTo(expected.Length));
+        for (int i = 0; i < actual.Length; i++)
+            Assert.That((actual[i] - expected[i]).Magnitude, Is.LessThan(1e-5 * expected[i].Magnitude));
+
+        double[] transient = TransientCurrents(false);
+        Assert.That(transient, Is.Not.Empty);
+        Assert.That(transient, Is.EqualTo(TransientCurrents(true)).Within(1e-6));
+    }
+
+    [Test]
+    public void When_SeriesResistancesRerun_Expect_NewResistances()
+    {
+        static double Last(IEnumerable<int> run, IExport<double> export)
+        {
+            double result = double.NaN;
+            foreach (int _ in run)
+                result = export.Value;
+            return result;
+        }
+
+        var ckt = CreateSeriesResistanceCircuit("njf", 1.0, 100.0, 100.0, false);
+        var op = new OP("op");
+        var current = new RealPropertyExport(op, "Vd", "i");
+        double first = Last(op.Run(ckt, OP.ExportOperatingPoint), current);
+
+        ckt["JX"].SetParameter("rd", 300.0);
+        ckt["JX"].SetParameter("rs", 200.0);
+        double second = Last(op.Rerun(OP.ExportOperatingPoint), current);
+
+        var reference = new OP("reference");
+        double expected = Last(
+            reference.Run(CreateSeriesResistanceCircuit("njf", 1.0, 300.0, 200.0, false), OP.ExportOperatingPoint),
+            new RealPropertyExport(reference, "Vd", "i"));
+        Assert.That(second, Is.EqualTo(expected).Within(1e-3).Percent);
+        Assert.That(System.Math.Abs(second), Is.LessThan(0.95 * System.Math.Abs(first)));
     }
 
     /// <summary>
