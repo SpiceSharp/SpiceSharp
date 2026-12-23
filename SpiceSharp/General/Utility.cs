@@ -211,6 +211,18 @@ public static class Utility
     }
 
     /// <summary>
+    /// Specifies a lower limit for the value. If it is smaller, it is set to the limit value
+    /// while raising a warning. A value that is not given is not limited.
+    /// </summary>
+    /// <param name="value">The value.</param>
+    /// <param name="source">The source.</param>
+    /// <param name="name">The name.</param>
+    /// <param name="limit">The limit.</param>
+    /// <returns>The limited value.</returns>
+    public static GivenParameter<double> LowerLimit(this GivenParameter<double> value, object source, string name, double limit)
+        => value.Given ? value.Value.LowerLimit(source, name, limit) : value;
+
+    /// <summary>
     /// Specifies an upper limit for the value. If it is larger, it is set to the limit value
     /// while raising a warning.
     /// </summary>

@@ -29,7 +29,8 @@ public class ParameterSweep : ParameterSet, ISweep
     public string Property { get; }
 
     /// <summary>
-    /// Gets the method called when the value has been updated.
+    /// Gets the method called when the value has been updated. This includes restoring
+    /// the original value at the end of the sweep.
     /// </summary>
     /// <value>
     /// The update method.
@@ -96,25 +97,69 @@ public class ParameterSweep : ParameterSet, ISweep
     {
         var behaviors = simulation.EntityBehaviors[Name];
         Action<double> setter = null;
+        Action restore = null;
         foreach (var behavior in behaviors)
         {
             foreach (var ps in behavior.ParameterSets)
             {
                 setter = ps.CreateParameterSetter<double>(Property);
                 if (setter != null)
+                {
+                    restore = CreateRestore(ps, setter);
                     break;
+                }
             }
             if (setter != null)
                 break;
         }
 
         // Enumerate the points
-        foreach (double pt in Points)
+        try
         {
-            setter(pt);
-            Update?.Invoke(behaviors);
-            yield return pt;
+            foreach (double pt in Points)
+            {
+                setter(pt);
+                Update?.Invoke(behaviors);
+                yield return pt;
+            }
         }
+        finally
+        {
+            // The parameters can be shared with the entity, so don't leave the last point behind
+            if (restore != null)
+            {
+                restore();
+                Update?.Invoke(behaviors);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Creates an action that restores the current value of the swept property.
+    /// </summary>
+    /// <param name="parameters">The parameter set that contains the property.</param>
+    /// <param name="setter">The method that sets the property.</param>
+    /// <returns>
+    /// The action, or <c>null</c> if the current value cannot be read.
+    /// </returns>
+    private Action CreateRestore(IParameterSet parameters, Action<double> setter)
+    {
+        // Also restore whether or not the parameter was given if possible
+        var givenSetter = parameters.CreateParameterSetter<GivenParameter<double>>(Property);
+        var givenGetter = parameters.CreatePropertyGetter<GivenParameter<double>>(Property);
+        if (givenSetter != null && givenGetter != null)
+        {
+            var original = givenGetter();
+            return () => givenSetter(original);
+        }
+
+        var getter = parameters.CreatePropertyGetter<double>(Property);
+        if (getter != null)
+        {
+            double original = getter();
+            return () => setter(original);
+        }
+        return null;
     }
 
     /// <inheritdoc/>

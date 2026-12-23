@@ -228,4 +228,105 @@ public class DCTests : Framework
         }
         Assert.That(hasNoneZero, Is.True);
     }
+
+    private static Circuit CreateSweepCircuit() => new(
+        new VoltageSource("V1", "in", "0", 1.0),
+        new Resistor("R1", "in", "out", 1e3),
+        new Resistor("R2", "out", "0", 2e3));
+
+    private static DC CreateNestedSweep() => new("dc", [
+        new ParameterSweep("R2", "resistance", new LinearSweep(1e3, 3e3, 1e3),
+            container => container.GetValue<ITemperatureBehavior>().Temperature()),
+        new ParameterSweep("V1", new LinearSweep(0, 5, 1.0))
+    ]);
+
+    private static void CheckRestored(Circuit ckt)
+    {
+        Assert.That(ckt["V1"].GetProperty<double>("dc"), Is.EqualTo(1.0));
+        Assert.That(ckt["R2"].GetProperty<double>("resistance"), Is.EqualTo(2e3));
+
+        // Other simulations shouldn't be affected by the sweep
+        var op = new OP("op");
+        foreach (int _ in op.Run(ckt))
+            Assert.That(op.GetVoltage("out"), Is.EqualTo(2.0 / 3.0).Within(1e-9));
+    }
+
+    [Test]
+    public void When_SweepEnds_Expect_OriginalValues()
+    {
+        var ckt = CreateSweepCircuit();
+        var dc = CreateNestedSweep();
+
+        // The rerun should give the same points
+        for (int run = 0; run < 2; run++)
+        {
+            int count = 0;
+            foreach (int _ in run == 0 ? dc.Run(ckt) : dc.Rerun())
+            {
+                double[] sweep = dc.GetCurrentSweepValue();
+                Assert.That(sweep, Is.EqualTo(new double[] { (count / 6 + 1) * 1e3, count % 6 }).Within(1e-9));
+                Assert.That(dc.GetVoltage("out"), Is.EqualTo(sweep[1] * sweep[0] / (sweep[0] + 1e3)).Within(1e-9));
+                count++;
+            }
+            Assert.That(count, Is.EqualTo(18));
+            CheckRestored(ckt);
+        }
+    }
+
+    [Test]
+    public void When_SweepStoppedEarly_Expect_OriginalValues()
+    {
+        var ckt = CreateSweepCircuit();
+        int count = 0;
+        foreach (int _ in CreateNestedSweep().Run(ckt))
+        {
+            if (++count == 9)
+                break;
+        }
+        CheckRestored(ckt);
+    }
+
+    [Test]
+    public void When_SweepFails_Expect_OriginalValues()
+    {
+        // A negative resistance is not allowed, so the second point throws an exception
+        var ckt = CreateSweepCircuit();
+        var dc = new DC("dc", [
+            new ParameterSweep("V1", new double[] { 3.0 }),
+            new ParameterSweep("R2", "resistance", new double[] { 1e3, -1.0 })
+        ]);
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+        {
+            foreach (int _ in dc.Run(ckt)) { }
+        });
+        CheckRestored(ckt);
+    }
+
+    [Test]
+    public void When_SweepParameterNotGiven_Expect_StillNotGiven()
+    {
+        // The resistance is calculated by the model, and the source uses its waveform if there is no DC value
+        var model = new ResistorModel("RM");
+        model.Parameters.SheetResistance = 50.0;
+        var r1 = new Resistor("R1", "in", "0", "RM");
+        r1.Parameters.Length = 10e-6;
+        r1.Parameters.Width = 1e-6;
+        var v1 = new VoltageSource("V1", "in", "0", new Pulse(2.0, 5.0, 1e-3, 1e-6, 1e-6, 1e-3, 2e-3));
+        var ckt = new Circuit(v1, r1, model);
+
+        var dc = new DC("dc", [
+            new ParameterSweep("R1", "resistance", new LinearSweep(1e3, 3e3, 1e3),
+                container => container.GetValue<ITemperatureBehavior>().Temperature()),
+            new ParameterSweep("V1", new LinearSweep(0, 5, 1.0))
+        ]);
+        foreach (int _ in dc.Run(ckt)) { }
+
+        Assert.That(r1.Parameters.Resistance.Given, Is.False);
+        Assert.That(v1.Parameters.DcValue.Given, Is.False);
+
+        var op = new OP("op");
+        var current = new RealPropertyExport(op, "V1", "i");
+        foreach (int _ in op.Run(ckt))
+            Assert.That(current.Value, Is.EqualTo(-2.0 / 500.0).Within(1e-9));
+    }
 }

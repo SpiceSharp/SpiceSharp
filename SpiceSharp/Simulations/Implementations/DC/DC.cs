@@ -125,50 +125,59 @@ public partial class DC : BiasingSimulation,
         // Initialize
         var sweeps = DCParameters.Sweeps.ToArray();
         _sweepEnumerators = new IEnumerator<double>[DCParameters.Sweeps.Count];
-        for (int i = 0; i < sweeps.Length; i++)
+        try
         {
-            _sweepEnumerators[i] = sweeps[i].CreatePoints(this);
-            if (!_sweepEnumerators[i].MoveNext())
-                throw new SpiceSharpException(Properties.Resources.Simulations_DC_NoSweepPoints.FormatString(sweeps[i].Name));
+            for (int i = 0; i < sweeps.Length; i++)
+            {
+                _sweepEnumerators[i] = sweeps[i].CreatePoints(this);
+                if (!_sweepEnumerators[i].MoveNext())
+                    throw new SpiceSharpException(Properties.Resources.Simulations_DC_NoSweepPoints.FormatString(sweeps[i].Name));
+            }
+
+            // Execute the sweeps
+            int level = sweeps.Length - 1;
+            while (level >= 0)
+            {
+                // Fill the values up again by resetting
+                while (level < sweeps.Length - 1)
+                {
+                    level++;
+                    _sweepEnumerators[level] = sweeps[level].CreatePoints(this);
+                    if (!_sweepEnumerators[level].MoveNext())
+                        throw new SpiceSharpException(Properties.Resources.Simulations_DC_NoSweepPoints.FormatString(sweeps[level].Name));
+                    Iteration.Mode = IterationModes.Junction;
+                }
+
+                // Calculate the solution
+                if (!Iterate(DCParameters.SweepMaxIterations))
+                {
+                    IterationFailed?.Invoke(this, EventArgs.Empty);
+                    Op(BiasingParameters.DcMaxIterations);
+                }
+
+                // If specified, also calculate the frequency behaviors
+                if (_frequencyBehaviors is not null)
+                {
+                    foreach (var behavior in _frequencyBehaviors)
+                        behavior.InitializeParameters();
+                }
+
+                // Export data
+                if ((mask & ExportSweep) != 0)
+                    yield return ExportSweep;
+
+                // Remove all values that are greater or equal to the maximum value
+                while (level >= 0 && !_sweepEnumerators[level].MoveNext())
+                    level--;
+                if (level < 0)
+                    break;
+            }
         }
-
-        // Execute the sweeps
-        int level = sweeps.Length - 1;
-        while (level >= 0)
+        finally
         {
-            // Fill the values up again by resetting
-            while (level < sweeps.Length - 1)
-            {
-                level++;
-                _sweepEnumerators[level] = sweeps[level].CreatePoints(this);
-                if (!_sweepEnumerators[level].MoveNext())
-                    throw new SpiceSharpException(Properties.Resources.Simulations_DC_NoSweepPoints.FormatString(sweeps[level].Name));
-                Iteration.Mode = IterationModes.Junction;
-            }
-
-            // Calculate the solution
-            if (!Iterate(DCParameters.SweepMaxIterations))
-            {
-                IterationFailed?.Invoke(this, EventArgs.Empty);
-                Op(BiasingParameters.DcMaxIterations);
-            }
-
-            // If specified, also calculate the frequency behaviors
-            if (_frequencyBehaviors is not null)
-            {
-                foreach (var behavior in _frequencyBehaviors)
-                    behavior.InitializeParameters();
-            }
-
-            // Export data
-            if ((mask & ExportSweep) != 0)
-                yield return ExportSweep;
-
-            // Remove all values that are greater or equal to the maximum value
-            while (level >= 0 && !_sweepEnumerators[level].MoveNext())
-                level--;
-            if (level < 0)
-                break;
+            // Let the sweeps restore the original values, the last sweep that was started goes first
+            for (int i = _sweepEnumerators.Length - 1; i >= 0; i--)
+                _sweepEnumerators[i]?.Dispose();
         }
     }
 
