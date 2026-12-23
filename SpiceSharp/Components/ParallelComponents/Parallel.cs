@@ -40,8 +40,11 @@ public class Parallel : Entity<Parameters>,
         : base(name)
     {
         var collection = new EntityCollection();
-        foreach (var entity in entities)
-            collection.Add(entity);
+        if (entities != null)
+        {
+            foreach (var entity in entities)
+                collection.Add(entity);
+        }
         Parameters.Entities = collection;
     }
 
@@ -55,8 +58,11 @@ public class Parallel : Entity<Parameters>,
         : base(name)
     {
         var collection = new EntityCollection();
-        foreach (var entity in entities)
-            collection.Add(entity);
+        if (entities != null)
+        {
+            foreach (var entity in entities)
+                collection.Add(entity);
+        }
         Parameters.Entities = collection;
     }
 
@@ -64,7 +70,7 @@ public class Parallel : Entity<Parameters>,
     public override void CreateBehaviors(ISimulation simulation)
     {
         var behaviors = new BehaviorContainer(Name);
-        if (Parameters.Entities != null || Parameters.Entities.Count > 0)
+        if (Parameters.Entities != null && Parameters.Entities.Count > 0)
         {
             // Create our local simulation and binding context to allow behaviors to do stuff
             var localSim = new ParallelSimulation(simulation, this);
@@ -102,6 +108,9 @@ public class Parallel : Entity<Parameters>,
     /// <inheritdoc/>
     public void Apply(IRules rules)
     {
+        if (Parameters.Entities == null)
+            return;
+
         foreach (var entity in Parameters.Entities)
         {
             if (entity is IRuleSubject subject)

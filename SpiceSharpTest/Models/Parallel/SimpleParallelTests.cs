@@ -102,6 +102,32 @@ public class SimpleParallelTests : Framework
         DestroyExports(exports);
     }
 
+    [TestCaseSource(typeof(SimpleParallelTests), nameof(WithoutEntities))]
+    public void When_ParallelWithoutEntities_Expect_Reference(Func<Parallel> factory)
+    {
+        // The parallel component should not have any effect, also not on validation
+        var ckt = new Circuit(
+            new VoltageSource("V1", "in", "0", 1.0).SetParameter("acmag", 1.0),
+            new Resistor("R1", "in", "out", 1e3),
+            new Resistor("R2", "out", "0", 1e3),
+            factory());
+
+        var op = new OP("op");
+        var opExports = new IExport<double>[] { new RealVoltageExport(op, "out") };
+        AnalyzeOp(op, ckt, opExports, [0.5]);
+        DestroyExports(opExports);
+
+        var ac = new AC("ac", new DecadeSweep(1, 1e3, 1));
+        var acExports = new IExport<Complex>[] { new ComplexVoltageExport(ac, "out") };
+        AnalyzeAC(ac, ckt, acExports, new Func<double, Complex>[] { f => 0.5 });
+        DestroyExports(acExports);
+
+        var tran = new Transient("tran", 1e-7, 10e-6);
+        var tranExports = new IExport<double>[] { new RealVoltageExport(tran, "out") };
+        AnalyzeTransient(tran, ckt, tranExports, new Func<double, double>[] { time => 0.5 });
+        DestroyExports(tranExports);
+    }
+
     [Test]
     public void TestParallelSolve()
     {
@@ -202,6 +228,17 @@ public class SimpleParallelTests : Framework
         }
         watch.Stop();
         Assert.That(maxPower, Is.Not.EqualTo(0.0));
+    }
+
+    public static IEnumerable<TestCaseData> WithoutEntities
+    {
+        get
+        {
+            yield return new TestCaseData((Func<Parallel>)(() => new Parallel("PC1"))).SetArgDisplayNames("name only");
+            yield return new TestCaseData((Func<Parallel>)(() => new Parallel("PC1", (IEntity[])null))).SetArgDisplayNames("null array");
+            yield return new TestCaseData((Func<Parallel>)(() => new Parallel("PC1", (IEnumerable<IEntity>)null))).SetArgDisplayNames("null enumerable");
+            yield return new TestCaseData((Func<Parallel>)(() => new Parallel("PC1", new List<IEntity>()))).SetArgDisplayNames("empty");
+        }
     }
 
     public static IEnumerable<TestCaseData> WorkDistributor
