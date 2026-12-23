@@ -5,6 +5,7 @@ using SpiceSharp.ParameterSets;
 using SpiceSharp.Simulations.Biasing;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace SpiceSharp.Simulations;
 
@@ -386,8 +387,10 @@ public abstract partial class BiasingSimulation : Simulation,
     /// <returns>
     ///   <c>true</c> if the iterations converged to a solution; otherwise, <c>false</c>.
     /// </returns>
-    /// <exception cref="SpiceSharpException">Thrown if any behavior cannot load the matrix and/or right hand side vector, or if the solution
-    /// is not a number (NaN).</exception>
+    /// <remarks>
+    /// A solution that is not a number (NaN) is treated as a failure to converge, such that other methods can still be tried.
+    /// </remarks>
+    /// <exception cref="SpiceSharpException">Thrown if any behavior cannot load the matrix and/or right hand side vector.</exception>
     /// <exception cref="SingularException">Thrown if the equation matrix is singular.</exception>
     protected virtual bool Iterate(int maxIterations)
     {
@@ -482,7 +485,19 @@ public abstract partial class BiasingSimulation : Simulation,
                     return false;
 
                 if (Iteration.IsConvergent && iterno != 1)
-                    Iteration.IsConvergent = IsConvergent();
+                {
+                    try
+                    {
+                        Iteration.IsConvergent = IsConvergent();
+                    }
+                    catch (Exception ex) when (IsNotANumber(ex))
+                    {
+                        // More iterations won't help, but another method (e.g. source stepping) might
+                        Iteration.IsConvergent = false;
+                        SpiceSharpWarning.Warning(this, ex.GetBaseException().Message);
+                        return false;
+                    }
+                }
                 else
                     Iteration.IsConvergent = false;
 
@@ -523,6 +538,21 @@ public abstract partial class BiasingSimulation : Simulation,
         {
             Statistics.Iterations += iterno;
         }
+    }
+
+    /// <summary>
+    /// Determines whether an exception was only caused by solutions that are not a number.
+    /// </summary>
+    /// <param name="exception">The exception.</param>
+    /// <returns>
+    ///   <c>true</c> if the exception was caused by a solution that is not a number; otherwise, <c>false</c>.
+    /// </returns>
+    private static bool IsNotANumber(Exception exception)
+    {
+        // Convergence tests that run in parallel have their exceptions wrapped
+        if (exception is AggregateException aggregate)
+            return aggregate.Flatten().InnerExceptions.All(ex => ex is SolutionNotANumberException);
+        return exception is SolutionNotANumberException;
     }
 
     /// <summary>
@@ -576,7 +606,7 @@ public abstract partial class BiasingSimulation : Simulation,
     /// <returns>
     ///   <c>true</c> if the solution converges; otherwise, <c>false</c>.
     /// </returns>
-    /// <exception cref="SpiceSharpException">Thrown if a solution is not a number (NaN).</exception>
+    /// <exception cref="SolutionNotANumberException">Thrown if a solution is not a number (NaN).</exception>
     protected bool IsConvergent()
     {
         // Check convergence for each node
@@ -587,7 +617,10 @@ public abstract partial class BiasingSimulation : Simulation,
             double o = _state.OldSolution[v.Value];
 
             if (double.IsNaN(n))
-                throw new SpiceSharpException(Properties.Resources.Simulation_VariableNotANumber.FormatString(v));
+            {
+                ProblemVariable = node;
+                throw new SolutionNotANumberException(node);
+            }
 
             if (node.Unit == Units.Volt)
             {

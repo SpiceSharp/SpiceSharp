@@ -97,7 +97,7 @@ public partial class Biasing : SubcircuitBehavior<IBiasingBehavior>,
                 double o = _state.OldSolution[v.Value];
 
                 if (double.IsNaN(n))
-                    throw new SpiceSharpException(Properties.Resources.Simulation_VariableNotANumber.FormatString(v));
+                    throw new SolutionNotANumberException(node);
 
                 if (node.Unit == Units.Volt)
                 {
