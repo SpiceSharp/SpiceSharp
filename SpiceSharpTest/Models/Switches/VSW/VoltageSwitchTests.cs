@@ -422,4 +422,51 @@ public class VoltageSwitchTests : Framework
         AnalyzeAC(ac, ckt, complexExports, new Func<double, Complex>[] { _ => new Complex(0.0, 3.0), _ => 3.0 });
         DestroyExports(complexExports);
     }
+
+    [Test]
+    public void When_TimestepRejected_Expect_HysteresisRestored([Values(0.0, 4e3, 7e3, 12e3)] double frequency)
+    {
+        // The control goes up and down slowly. A rejected timepoint can be past the point where the switch toggles while
+        // the next attempt is not, in which case the switch should not have toggled yet.
+        var ckt = new Circuit(
+            new VoltageSource("V1", "in", "0", new Pwl() { Points = [new(0, 0), new(1e-3, 1), new(2e-3, 0)] }),
+            CreateVoltageSwitch("S1", "out", "0", "in", "0", "myswitch"),
+            CreateVoltageSwitchModel("myswitch", "VT=0.5 RON=1 ROFF=1e6 VH=0.2"),
+            new VoltageSource("V2", "out", "0", 1.0));
+        if (frequency > 0.0)
+        {
+            // Independent circuit that makes the integration method reject timepoints. The frequencies are chosen such
+            // that this happens when the switch is about to toggle.
+            ckt.Add(new VoltageSource("V3", "a", "0", new Sine(0, 1, frequency)));
+            ckt.Add(new Resistor("R1", "a", "b", 1e3));
+            ckt.Add(new Capacitor("C1", "b", "0", 1e-7));
+        }
+
+        var tran = new Transient("tran", 1e-5, 2e-3, 1e-4);
+        double lastTime = 0.0;
+        if (frequency == 0.0)
+        {
+            // Do not let large timesteps converge
+            tran.AfterLoad += (sender, args) =>
+            {
+                if (tran.GetState<IIntegrationMethod>().Time - lastTime > 2e-5)
+                    tran.GetState<IIterationSimulationState>().IsConvergent = false;
+            };
+        }
+
+        bool expected = false;
+        int toggled = 0;
+        foreach (int _ in tran.Run(ckt, Transient.ExportTransient))
+        {
+            lastTime = tran.GetState<IIntegrationMethod>().Time;
+            double control = lastTime < 1e-3 ? lastTime / 1e-3 : 2.0 - lastTime / 1e-3;
+            bool next = control > 0.7 || (control >= 0.3 && expected);
+            if (next != expected)
+                toggled++;
+            expected = next;
+            Assert.That(tran.EntityBehaviors["S1"].GetProperty<bool>("state"), Is.EqualTo(expected), $"Control is {control} at {lastTime} s");
+        }
+        Assert.That(toggled, Is.EqualTo(2));
+        Assert.That(tran.Statistics.Rejected, Is.GreaterThan(0));
+    }
 }

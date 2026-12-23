@@ -29,12 +29,15 @@ public partial class Accept : Biasing,
     /// <inheritdoc/>
     void IAcceptBehavior.Probe()
     {
+        // The last timepoint may have been rejected, so go back to the last accepted state
+        UseOldState = true;
+        PreviousState = AcceptedState;
+        CurrentState = AcceptedState;
     }
 
     /// <inheritdoc/>
     void IAcceptBehavior.Accept()
     {
-        UseOldState = true;
-        PreviousState = CurrentState;
+        AcceptedState = CurrentState;
     }
 }

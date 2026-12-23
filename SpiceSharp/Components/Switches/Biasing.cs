@@ -44,6 +44,14 @@ public partial class Biasing : Behavior, IBiasingBehavior,
     protected bool PreviousState { get; set; }
 
     /// <summary>
+    /// Gets or sets the state of the switch at the last accepted timepoint.
+    /// </summary>
+    /// <value>
+    /// The state of the switch at the last accepted timepoint.
+    /// </value>
+    protected bool AcceptedState { get; set; }
+
+    /// <summary>
     /// Flag for using the old state or not.
     /// </summary>
     /// <value>
@@ -127,6 +135,11 @@ public partial class Biasing : Behavior, IBiasingBehavior,
                 CurrentState = false;
                 currentState = false;
             }
+
+            // Any state from before the initialization is not relevant anymore
+            PreviousState = currentState;
+            AcceptedState = currentState;
+            UseOldState = false;
         }
         else
         {
@@ -134,14 +147,9 @@ public partial class Biasing : Behavior, IBiasingBehavior,
             double ctrl = _controller();
             if (UseOldState)
             {
-                // Calculate the current state
-                if (ctrl > ModelTemperature.Parameters.Threshold + ModelTemperature.Hysteresis)
-                    currentState = true;
-                else if (ctrl < ModelTemperature.Parameters.Threshold - ModelTemperature.Hysteresis)
-                    currentState = false;
-                else
-                    currentState = PreviousState;
-                CurrentState = currentState;
+                // First iteration of a new timepoint. The controlling value is not used, because it can still be the one
+                // of a rejected timepoint.
+                currentState = PreviousState;
                 UseOldState = false;
             }
             else
