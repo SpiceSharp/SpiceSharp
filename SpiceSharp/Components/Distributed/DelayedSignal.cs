@@ -39,7 +39,7 @@ public class DelayedSignal
     public int Size { get; }
 
     /// <summary>
-    /// Gets the current value with the specified index.
+    /// Gets the current value with the specified index. See <see cref="Values"/>.
     /// </summary>
     /// <value>
     /// The value.
@@ -51,11 +51,18 @@ public class DelayedSignal
     /// <summary>
     /// The derivative of the delayed signal with respect to the input.
     /// </summary>
+    /// <remarks>
+    /// This is only nonzero if the delayed timepoint falls after the last accepted timepoint.
+    /// </remarks>
     public double InputDerivative { get; private set; }
 
     /// <summary>
-    /// Gets the values at the probed point.
+    /// Gets the part of the delayed values that is determined by the accepted timepoints.
     /// </summary>
+    /// <remarks>
+    /// The input at the probed timepoint is still being solved, so its contribution is not included.
+    /// The delayed value is the sum of this value and <see cref="InputDerivative"/> times the input.
+    /// </remarks>
     public IReadOnlyList<double> Values => _values;
 
     /// <summary>
@@ -99,24 +106,19 @@ public class DelayedSignal
         // Move the reference to the closest delayed timepoint
         MoveReferenceCloseTo(refTime);
 
-        // There is no point before the reference, assume constant
+        for (int i = 0; i < Size; i++)
+            _values[i] = 0.0;
         if (refTime <= _reference.Time)
         {
+            // There is no point before the reference, assume constant
             if (_reference.Older == null)
-            {
-                for (int i = 0; i < Size; i++)
-                    _values[i] = _reference.Values[i];
-                if (_reference == _probed)
-                    InputDerivative = 1.0;
-            }
+                AddContribution(_reference, 1.0);
             else
             {
                 double f1 = (refTime - _reference.Time) / (_reference.Older.Time - _reference.Time);
                 double f2 = (refTime - _reference.Older.Time) / (_reference.Time - _reference.Older.Time);
-                for (int i = 0; i < Size; i++)
-                    _values[i] = f1 * _reference.Older.Values[i] + f2 * _reference.Values[i];
-                if (_reference == _probed)
-                    InputDerivative = f2;
+                AddContribution(_reference.Older, f1);
+                AddContribution(_reference, f2);
             }
         }
         else
@@ -127,10 +129,8 @@ public class DelayedSignal
                 // Linear interpolation
                 double f1 = (refTime - _reference.Newer.Time) / (_reference.Time - _reference.Newer.Time);
                 double f2 = (refTime - _reference.Time) / (_reference.Newer.Time - _reference.Time);
-                for (int i = 0; i < Size; i++)
-                    _values[i] = f1 * _reference.Values[i] + f2 * _reference.Newer.Values[i];
-                if (_reference.Newer == _probed)
-                    InputDerivative = f2;
+                AddContribution(_reference, f1);
+                AddContribution(_reference.Newer, f2);
             }
             else
             {
@@ -143,16 +143,28 @@ public class DelayedSignal
                 double f3 = (refTime - _reference.Older.Time) * (refTime - _reference.Time) /
                          (_reference.Newer.Time - _reference.Older.Time) /
                          (_reference.Newer.Time - _reference.Time);
-                for (int i = 0; i < Size; i++)
-                {
-                    _values[i] = f1 * _reference.Older.Values[i] +
-                                f2 * _reference.Values[i] +
-                                f3 * _reference.Newer.Values[i];
-                }
-                if (_reference == _probed)
-                    InputDerivative = f3;
+                AddContribution(_reference.Older, f1);
+                AddContribution(_reference, f2);
+                AddContribution(_reference.Newer, f3);
             }
         }
+    }
+
+    /// <summary>
+    /// Adds the contribution of a timepoint to the delayed signal.
+    /// </summary>
+    /// <param name="node">The timepoint.</param>
+    /// <param name="factor">The interpolation factor of the timepoint.</param>
+    private void AddContribution(Node node, double factor)
+    {
+        if (node == _probed)
+        {
+            // The values are not known yet, they are solved for using the derivative
+            InputDerivative = factor;
+            return;
+        }
+        for (int i = 0; i < Size; i++)
+            _values[i] += factor * node.Values[i];
     }
 
     /// <summary>
@@ -287,6 +299,7 @@ public class DelayedSignal
         };
 
         // Clear values
+        InputDerivative = 0.0;
         for (int i = 0; i < Size; i++)
             _values[i] = 0.0;
     }

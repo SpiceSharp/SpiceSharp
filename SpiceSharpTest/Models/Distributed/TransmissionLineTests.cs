@@ -3,6 +3,7 @@ using SpiceSharp;
 using SpiceSharp.Components;
 using SpiceSharp.Simulations;
 using System;
+using System.Collections.Generic;
 using System.Numerics;
 
 namespace SpiceSharpTest.Models;
@@ -407,6 +408,36 @@ public class TransmissionLineTests : Framework
         CompareAbsTol = 1e-6; // Relaxing constraints, I believe this is because the match is not "perfect" with the series resistor
         var exports = new[] { new ComplexVoltageExport(ac, "a"), new ComplexVoltageExport(ac, "b") };
         Compare(ac, ckt_ref, ckt_act, exports);
+    }
+
+    [Test]
+    public void When_DelayShorterThanTimestep_Expect_Reference()
+    {
+        // The line is matched, so the output is half of the source, delayed
+        double frequency = 20e6, delay = 0.3e-9;
+        var ckt = new Circuit(
+            new VoltageSource("V1", "in", "0", new Sine(1, 1, frequency)),
+            new Resistor("Rsource", "in", "a", 50),
+            new LosslessTransmissionLine("T1", "a", "0", "b", "0", 50.0, delay),
+            new Resistor("Rload", "b", "0", 50));
+        var tran = new Transient("tran", 1e-9, 200e-9, 1e-9);
+        var export = new RealVoltageExport(tran, "b");
+
+        // Also check a rerun, the operating point should not depend on the previous run
+        void Check(IEnumerable<int> run)
+        {
+            int count = 0;
+            foreach (int _ in run)
+            {
+                double t = Math.Max(tran.Time - delay, 0.0);
+                double expected = 0.5 * (1 + Math.Sin(2 * Math.PI * frequency * t));
+                Assert.That(export.Value, Is.EqualTo(expected).Within(5e-3), $"t = {tran.Time}");
+                count++;
+            }
+            Assert.That(count, Is.GreaterThan(200));
+        }
+        Check(tran.Run(ckt, Transient.ExportTransient));
+        Check(tran.Rerun(Transient.ExportTransient));
     }
 
     [Test]
