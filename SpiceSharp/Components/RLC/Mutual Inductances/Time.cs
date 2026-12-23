@@ -18,6 +18,7 @@ public class Time : Temperature,
 {
     private readonly ElementSet<double> _elements;
     private double _conductance;
+    private readonly Inductors.Time _load1, _load2;
     private readonly IVariable<double> _branch1, _branch2;
     private readonly ITimeSimulationState _time;
 
@@ -30,14 +31,14 @@ public class Time : Temperature,
     {
         _time = context.GetState<ITimeSimulationState>();
         var state = context.GetState<IBiasingSimulationState>();
-        var load1 = context.Inductor1Behaviors.GetValue<Inductors.Time>();
-        _branch1 = load1.Branch;
-        var load2 = context.Inductor2Behaviors.GetValue<Inductors.Time>();
-        _branch2 = load2.Branch;
+        _load1 = context.Inductor1Behaviors.GetValue<Inductors.Time>();
+        _branch1 = _load1.Branch;
+        _load2 = context.Inductor2Behaviors.GetValue<Inductors.Time>();
+        _branch2 = _load2.Branch;
 
         // Register events for modifying the flux through the inductors
-        load1.UpdateFlux += UpdateFlux1;
-        load2.UpdateFlux += UpdateFlux2;
+        _load1.UpdateFlux += UpdateFlux1;
+        _load2.UpdateFlux += UpdateFlux2;
 
         int br1 = state.Map[_branch1];
         int br2 = state.Map[_branch2];
@@ -47,12 +48,32 @@ public class Time : Temperature,
     }
 
     /// <summary>
+    /// Gets the current through an inductor while the states are being initialized.
+    /// </summary>
+    /// <param name="load">The inductor behavior.</param>
+    /// <returns>The initial current.</returns>
+    private double GetInitialCurrent(Inductors.Time load)
+    {
+        // The initial condition of an inductor is not part of the solution
+        if (_time.UseIc && load.Parameters.InitialCondition.Given)
+            return load.Parameters.InitialCondition;
+        return load.Branch.Value;
+    }
+
+    /// <summary>
     /// Update the flux through the secondary inductor.
     /// </summary>
     /// <param name="sender">Sender</param>
     /// <param name="args">Arguments</param>
     private void UpdateFlux2(object sender, Inductors.UpdateFluxEventArgs args)
     {
+        // The flux is being initialized, there is no timestep yet
+        if (_time.UseDc)
+        {
+            args.Flux.Value += Factor * GetInitialCurrent(_load1);
+            return;
+        }
+
         args.Flux.Value += Factor * _branch1.Value;
     }
 
@@ -63,6 +84,13 @@ public class Time : Temperature,
     /// <param name="args">Arguments</param>
     private void UpdateFlux1(object sender, Inductors.UpdateFluxEventArgs args)
     {
+        // The flux is being initialized, there is no timestep yet
+        if (_time.UseDc)
+        {
+            args.Flux.Value += Factor * GetInitialCurrent(_load2);
+            return;
+        }
+
         _conductance = args.Flux.GetContributions(Factor).Jacobian;
         args.Flux.Value += Factor * _branch2.Value;
     }

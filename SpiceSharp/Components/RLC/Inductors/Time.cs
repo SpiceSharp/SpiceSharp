@@ -62,9 +62,21 @@ public partial class Time : Biasing,
     {
         // Get the current through
         if (_time.UseIc && Parameters.InitialCondition.Given)
-            _flux.Value = Parameters.InitialCondition * Inductance;
+            CalculateFlux(Parameters.InitialCondition);
         else
-            _flux.Value = Branch.Value * Inductance;
+            CalculateFlux(Branch.Value);
+    }
+
+    /// <summary>
+    /// Calculates the flux, including the contributions of coupled inductors.
+    /// </summary>
+    /// <param name="current">The current through the inductor.</param>
+    private void CalculateFlux(double current)
+    {
+        _flux.Value = Inductance * current;
+
+        // Allow alterations of the flux
+        UpdateFlux?.Invoke(this, new UpdateFluxEventArgs(Inductance, current, _flux));
     }
 
     /// <inheritdoc/>
@@ -74,15 +86,7 @@ public partial class Time : Biasing,
         if (_time.UseDc)
             return;
 
-        // Initialize
-        _flux.Value = Inductance * Branch.Value;
-
-        // Allow alterations of the flux
-        if (UpdateFlux != null)
-        {
-            var args = new UpdateFluxEventArgs(Inductance, Branch.Value, _flux);
-            UpdateFlux.Invoke(this, args);
-        }
+        CalculateFlux(Branch.Value);
 
         // Finally load the Y-matrix
         _flux.Derive();
