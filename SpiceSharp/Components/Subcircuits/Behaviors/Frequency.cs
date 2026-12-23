@@ -32,7 +32,6 @@ public partial class Frequency : SubcircuitBehavior<IFrequencyBehavior>,
         : base(context)
     {
         var parameters = context.GetParameterSet<Parameters>();
-        UpdateBehaviors = context.GetBehaviors<IFrequencyUpdateBehavior>();
         var parent = context.GetState<IComplexSimulationState>();
         if (parameters.LocalSolver)
         {
@@ -47,6 +46,7 @@ public partial class Frequency : SubcircuitBehavior<IFrequencyBehavior>,
     public override void FetchBehaviors(SubcircuitBindingContext context)
     {
         base.FetchBehaviors(context);
+        UpdateBehaviors = context.GetBehaviors<IFrequencyUpdateBehavior>();
         _state?.Initialize(context.Bridges);
     }
 

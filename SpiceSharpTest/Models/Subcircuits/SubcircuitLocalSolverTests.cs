@@ -529,6 +529,90 @@ public class SubcircuitLocalSolverTests : Framework
     }
 
     [Test]
+    public void When_NestedAC_Expect_NonLocal([Values] bool localParent)
+    {
+        CompareAC(localSolver =>
+        {
+            var inner = new SubcircuitDefinition(new Circuit(
+                new Resistor("R1", "a", "x", 1e3),
+                new Capacitor("C1", "x", "0", 1e-9),
+                new Resistor("R2", "x", "b", 2e3)),
+                "a", "b");
+            var outer = new SubcircuitDefinition(new Circuit(
+                new Subcircuit("X1", inner, "a", "y").SetParameter("localsolver", localSolver),
+                new Resistor("R1", "y", "b", 3e3)),
+                "a", "b");
+            return new Circuit(
+                new VoltageSource("V1", "in", "0", 0.0).SetParameter("acmag", 1.0),
+                new Subcircuit("X1", outer, "in", "out").SetParameter("localsolver", localSolver && localParent),
+                new Resistor("Rl", "out", "0", 10e3));
+        }, simulation =>
+        [
+            new ComplexVoltageExport(simulation, "out"),
+            new ComplexVoltageExport(simulation, new[] { "X1", "y" }),
+            new ComplexVoltageExport(simulation, new[] { "X1", "X1", "x" })
+        ], new DecadeSweep(1, 1e9, 5));
+    }
+
+    /// <summary>
+    /// An entity that keeps the voltage of a node when it is updated.
+    /// </summary>
+    private class UpdateTracker(string name, string node) : Entity(name)
+    {
+        private class Tracker(UpdateTracker parent, IVariable<double> variable, IVariable<Complex> complexVariable) : Behavior(parent.Name),
+            IBiasingBehavior, IBiasingUpdateBehavior, IFrequencyBehavior, IFrequencyUpdateBehavior
+        {
+            void IBiasingBehavior.Load() { }
+            void IBiasingUpdateBehavior.Update() => parent.Voltage = variable.Value;
+            void IFrequencyBehavior.InitializeParameters() { }
+            void IFrequencyBehavior.Load() { }
+            void IFrequencyUpdateBehavior.Update() => parent.ComplexVoltage = complexVariable.Value;
+        }
+
+        public double Voltage { get; private set; } = double.NaN;
+        public Complex ComplexVoltage { get; private set; } = double.NaN;
+
+        public override void CreateBehaviors(ISimulation simulation)
+        {
+            var variable = simulation.GetState<IBiasingSimulationState>().GetSharedVariable(node);
+            var complexVariable = simulation.GetState<IComplexSimulationState>().GetSharedVariable(node);
+            simulation.EntityBehaviors.Add(new BehaviorContainer(Name) { new Tracker(this, variable, complexVariable) });
+        }
+
+        public override IEntity Clone() => new UpdateTracker(Name, node);
+    }
+
+    [Test]
+    public void When_NestedUpdateBehaviors_Expect_UpdatedWithSolution([Values] bool localParent, [Values] bool localChild)
+    {
+        var tracker = new UpdateTracker("tracker", "x");
+        var inner = new SubcircuitDefinition(new Circuit(
+            new Resistor("R1", "a", "x", 1e3),
+            new Resistor("R2", "x", "b", 1e3),
+            tracker),
+            "a", "b");
+        var outer = new SubcircuitDefinition(new Circuit(
+            new Subcircuit("X1", inner, "a", "y").SetParameter("localsolver", localChild),
+            new Resistor("R1", "y", "b", 1e3)),
+            "a", "b");
+        var ckt = new Circuit(
+            new VoltageSource("V1", "in", "0", 4.0).SetParameter("acmag", 8.0),
+            new Subcircuit("X1", outer, "in", "out").SetParameter("localsolver", localParent),
+            new Resistor("Rl", "out", "0", 1e3));
+
+        var ac = new AC("ac", new[] { 1.0 });
+        int points = 0;
+        foreach (int _ in ac.Run(ckt, AC.ExportSmallSignal))
+        {
+            Assert.That(tracker.Voltage, Is.EqualTo(3.0).Within(1e-9));
+            Assert.That(tracker.ComplexVoltage.Real, Is.EqualTo(6.0).Within(1e-9));
+            Assert.That(tracker.ComplexVoltage.Imaginary, Is.EqualTo(0.0).Within(1e-9));
+            points++;
+        }
+        Assert.That(points, Is.EqualTo(1));
+    }
+
+    [Test]
     public void When_ExampleCircuitOP02_Expect_NonLocal()
     {
         int seed = new Random(DateTime.Now.Second).Next(); // Random seed, but needs to be the same when comparing

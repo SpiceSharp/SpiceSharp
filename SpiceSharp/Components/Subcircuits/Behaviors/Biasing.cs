@@ -36,7 +36,6 @@ public partial class Biasing : SubcircuitBehavior<IBiasingBehavior>,
         : base(context)
     {
         var parameters = context.GetParameterSet<Parameters>();
-        UpdateBehaviors = context.GetBehaviors<IBiasingUpdateBehavior>();
         var parent = context.GetState<IBiasingSimulationState>();
         if (parameters.LocalSolver)
         {
@@ -52,6 +51,7 @@ public partial class Biasing : SubcircuitBehavior<IBiasingBehavior>,
     public override void FetchBehaviors(SubcircuitBindingContext context)
     {
         base.FetchBehaviors(context);
+        UpdateBehaviors = context.GetBehaviors<IBiasingUpdateBehavior>();
         _convergenceBehaviors = context.GetBehaviors<IConvergenceBehavior>();
         _state?.Initialize(context.Bridges);
     }
