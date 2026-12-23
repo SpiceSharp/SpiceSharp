@@ -3,6 +3,7 @@ using SpiceSharp;
 using SpiceSharp.Components;
 using SpiceSharp.Simulations;
 using System;
+using System.Collections.Generic;
 using System.Numerics;
 
 namespace SpiceSharpTest.Models;
@@ -64,6 +65,47 @@ public class VoltageSourceTests : Framework
         };
         AnalyzeAC(ac, ckt, exports, references);
         DestroyExports(exports);
+    }
+
+    [Test]
+    public void When_WaveformSourceStepping_Expect_ScaledWaveform()
+    {
+        // Source stepping should also ramp up waveforms for the operating point of a transient analysis
+        var ckt = new Circuit(
+            new VoltageSource("V1", "a", "0", new Sine(2.0, 0.0, 1e3)),
+            new Resistor("R1", "a", "0", 1.0));
+
+        // Skip everything but source stepping
+        var tran = new Transient("tran", 1e-6, 1e-5);
+        tran.BiasingParameters.NoOperatingPointIterate = true;
+        tran.BiasingParameters.GminSteps = 0;
+        tran.BiasingParameters.SourceSteps = 4;
+
+        // Track the different values that are loaded for the operating point
+        var source = new RealPropertyExport(tran, "V1", "v");
+        var output = new RealVoltageExport(tran, "a");
+        var loaded = new List<double>();
+        void Track(object sender, LoadStateEventArgs args)
+        {
+            if (loaded.Count == 0 || loaded[^1] != source.Value)
+                loaded.Add(source.Value);
+        }
+        tran.AfterLoad += Track;
+
+        bool isOperatingPoint = true;
+        foreach (int _ in tran.Run(ckt, Transient.ExportOperatingPoint | Transient.ExportTransient))
+        {
+            if (isOperatingPoint)
+            {
+                Assert.That(loaded, Is.EqualTo(new[] { 0.0, 0.5, 1.0, 1.5, 2.0 }).Within(1e-12));
+                isOperatingPoint = false;
+            }
+
+            // The waveform should not be scaled anymore after source stepping
+            Assert.That(output.Value, Is.EqualTo(2.0).Within(1e-9));
+        }
+        Assert.That(isOperatingPoint, Is.False);
+        tran.AfterLoad -= Track;
     }
 
     /*

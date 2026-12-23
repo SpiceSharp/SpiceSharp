@@ -104,20 +104,11 @@ public partial class Biasing : Behavior,
     /// <inheritdoc/>
     void IBiasingBehavior.Load()
     {
-        double value;
+        // Time domain analysis uses the waveform if possible, AC and DC analysis use the DC value
+        double value = _method != null && Waveform != null ? Waveform.Value : Parameters.DcValue;
 
-        if (_method != null)
-        {
-            // Use the waveform if possible
-            if (Waveform != null)
-                value = Waveform.Value;
-            else
-                value = Parameters.DcValue * _iteration.SourceFactor;
-        }
-        else
-        {
-            value = Parameters.DcValue * _iteration.SourceFactor;
-        }
+        // The source factor is only different from 1 while source stepping to an operating point
+        value *= _iteration.SourceFactor;
 
         Voltage = value;
         _elements.Add(1, 1, -1, -1, value);
