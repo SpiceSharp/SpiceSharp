@@ -135,6 +135,8 @@ public abstract partial class SpiceMethod
             // Breakpoints
             Break = true;
             Breakpoints.Clear();
+
+            Breakpoints.MinBreak = Parameters.MinStep;
             Breakpoints.SetBreakpoint(Parameters.StartTime);
             Breakpoints.SetBreakpoint(Parameters.StopTime);
 
