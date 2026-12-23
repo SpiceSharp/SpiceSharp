@@ -457,6 +457,15 @@ namespace SpiceSharp.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to No resistance or model was specified for resistor &apos;{0}&apos;..
+        /// </summary>
+        public static string Resistors_NoResistance {
+            get {
+                return ResourceManager.GetString("Resistors.NoResistance", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to {0}: Model describes short-circuit, 1kOhm used..
         /// </summary>
         public static string Resistors_ZeroResistance {

@@ -1048,4 +1048,36 @@ public class JFETTests : Framework
                 Assert.That(total[k][i], Is.EqualTo(2.0 * single[k][i]).Within(1e-6 * max), names[i]);
         }
     }
+
+    [Test]
+    public void When_DeviceConvergence_Expect_CurrentsChecked(
+        [Values("njf", "pjf")] string type, [Values] bool reversed)
+    {
+        // The node voltages are hardly checked with a large voltage tolerance, so the iterations
+        // stop before the currents of the JFET match the solution. The JFET should detect that.
+        double sign = type == "njf" ? 1.0 : -1.0;
+        bool IsConvergent(double voltageTolerance)
+        {
+            var model = CreateJFETModel("JX", "IS=1e-14 BETA=1e-3 VTO=-2 LAMBDA=0.01");
+            model.SetParameter(type, true);
+            var ckt = new Circuit(
+                new VoltageSource("Vg", "g", "0", sign * -0.5),
+                new CurrentSource("Id", "0", "d", sign * 3e-3),
+                new Resistor("Rd", "d", "0", 1.7e3),
+                new Resistor("Rs", "s", "0", 100.0),
+                reversed ? CreateJFET("J1", "s", "g", "d", "JX") : CreateJFET("J1", "d", "g", "s", "JX"),
+                model);
+
+            var op = new OP("op");
+            op.BiasingParameters.VoltageTolerance = voltageTolerance;
+            bool? result = null;
+            foreach (int _ in op.Run(ckt, OP.ExportOperatingPoint))
+                result = op.EntityBehaviors["J1"].GetValue<IConvergenceBehavior>().IsConvergent();
+            Assert.That(result, Is.Not.Null);
+            return result.Value;
+        }
+
+        Assert.That(IsConvergent(1e-9), Is.True);
+        Assert.That(IsConvergent(10.0), Is.False);
+    }
 }

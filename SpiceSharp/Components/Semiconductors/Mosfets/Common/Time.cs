@@ -34,7 +34,7 @@ public partial class Time : Behavior,
 
     /// <include file='../common/docs.xml' path='docs/members/GateSourceCapacitance/*'/>
     [ParameterName("cgs"), ParameterInfo("Gate-source capacitance", Units = "F")]
-    public double Cgs => _charges.Cgs;
+    public double Cgs => 2 * _charges.Cgs;
 
     /// <include file='../common/docs.xml' path='docs/members/GateDrainCharges/*'/>
     [ParameterName("qgd"), ParameterInfo("Gate-drain charge storage", Units = "C")]
@@ -42,7 +42,7 @@ public partial class Time : Behavior,
 
     /// <include file='../common/docs.xml' path='docs/members/GateDrainCapacitance/*'/>
     [ParameterName("cgd"), ParameterInfo("Gate-drain capacitance", Units = "F")]
-    public double Cgd => _charges.Cgd;
+    public double Cgd => 2 * _charges.Cgd;
 
     /// <include file='../common/docs.xml' path='docs/members/GateBulkCharge/*'/>
     [ParameterName("qgb"), ParameterInfo("Gate-bulk charge storage", Units = "C")]
@@ -50,7 +50,7 @@ public partial class Time : Behavior,
 
     /// <include file='../common/docs.xml' path='docs/members/GateBulkCapacitance/*'/>
     [ParameterName("cgb"), ParameterInfo("Gate-bulk capacitance", Units = "F")]
-    public double Cgb => _charges.Cgb;
+    public double Cgb => 2 * _charges.Cgb;
 
     /// <include file='../common/docs.xml' path='docs/members/BulkSourceCharge/*'/>
     [ParameterName("qbs"), ParameterInfo("Bulk-source charge storage", Units = "C")]
@@ -117,12 +117,12 @@ public partial class Time : Behavior,
         _cgd.Value = _charges.Cgd;
         _cgb.Value = _charges.Cgb;
 
-        double GateSourceOverlapCap = _mp.GateSourceOverlapCapFactor * _behavior.Parameters.ParallelMultiplier * _behavior.Parameters.Width;
-        double GateDrainOverlapCap = _mp.GateDrainOverlapCapFactor * _behavior.Parameters.ParallelMultiplier * _behavior.Parameters.Width;
+        double GateSourceOverlapCap = _mp.GateSourceOverlapCapFactor * _behavior.Parameters.ParallelMultiplier * _behavior.Properties.EffectiveWidth;
+        double GateDrainOverlapCap = _mp.GateDrainOverlapCapFactor * _behavior.Parameters.ParallelMultiplier * _behavior.Properties.EffectiveWidth;
         double GateBulkOverlapCap = _mp.GateBulkOverlapCapFactor * _behavior.Parameters.ParallelMultiplier * _behavior.Properties.EffectiveLength;
 
         double capgs = 2 * _charges.Cgs + GateSourceOverlapCap;
-        double capgd = 2 * _charges.Cgs + GateDrainOverlapCap;
+        double capgd = 2 * _charges.Cgd + GateDrainOverlapCap;
         double capgb = 2 * _charges.Cgb + GateBulkOverlapCap;
 
         _qgs.Value = capgs * vgs;
@@ -160,8 +160,8 @@ public partial class Time : Behavior,
         c.Bs.C += _qbs.Derivative;
 
         // Gate capacitances
-        double GateSourceOverlapCap = _mp.GateSourceOverlapCapFactor * _behavior.Parameters.ParallelMultiplier * _behavior.Parameters.Width;
-        double GateDrainOverlapCap = _mp.GateDrainOverlapCapFactor * _behavior.Parameters.ParallelMultiplier * _behavior.Parameters.Width;
+        double GateSourceOverlapCap = _mp.GateSourceOverlapCapFactor * _behavior.Parameters.ParallelMultiplier * _behavior.Properties.EffectiveWidth;
+        double GateDrainOverlapCap = _mp.GateDrainOverlapCapFactor * _behavior.Parameters.ParallelMultiplier * _behavior.Properties.EffectiveWidth;
         double GateBulkOverlapCap = _mp.GateBulkOverlapCapFactor * _behavior.Parameters.ParallelMultiplier * _behavior.Properties.EffectiveLength;
 
         double vgs1 = _vgs.GetPreviousValue(1);

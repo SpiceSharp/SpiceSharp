@@ -140,4 +140,43 @@ public class MosfetTemperatureTests : Framework
         Assert.That(actual.Drain, Is.EqualTo(expected.Drain).Within(1e-6).Percent);
         Assert.That(actual.Source, Is.EqualTo(expected.Source).Within(1e-6).Percent);
     }
+
+    [Test]
+    public void When_Mosfet2VelocitySaturation_Expect_TemperatureAdjustedMobility()
+    {
+        // A model that is specified at the simulated temperature, using the temperature-adjusted
+        // parameters, should be the same transistor.
+        const double temperature = 400.0, tnom = 300.0;
+        static Circuit Create()
+        {
+            var ckt = CreateCircuit(2);
+            ckt["MM"].SetParameter("gamma", 0.5);
+            ckt["MM"].SetParameter("uo", 600.0);
+            ckt["MM"].SetParameter("vmax", 5e4);
+            ckt["MM"].SetParameter("ucrit", 1e4);
+            ckt["MM"].SetParameter("uexp", 0.1);
+            return ckt;
+        }
+
+        var op = new OP("op");
+        op.BiasingParameters.Temperature = temperature;
+        op.BiasingParameters.NominalTemperature = tnom;
+        var ckt = Create();
+        var export = new RealPropertyExport(op, "Vd", "i");
+        double actual = double.NaN;
+        var reference = Create();
+        foreach (int _ in op.Run(ckt, OP.ExportOperatingPoint))
+        {
+            actual = -export.Value;
+            var properties = op.EntityBehaviors["M1"].GetValue<SpiceSharp.Components.Mosfets.IMosfetBiasingBehavior>().Properties;
+            reference["MM"].SetParameter("vto", properties.TempVt0);
+            reference["MM"].SetParameter("phi", properties.TempPhi);
+            reference["MM"].SetParameter("kp", properties.TempTransconductance);
+            reference["MM"].SetParameter("uo", properties.TempSurfaceMobility);
+        }
+
+        double expected = DrainCurrent(reference, temperature, temperature);
+        Assert.That(expected, Is.GreaterThan(1e-5));
+        Assert.That(actual, Is.EqualTo(expected).Within(1e-3).Percent);
+    }
 }

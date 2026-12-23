@@ -199,7 +199,7 @@ public abstract partial class ModelParameters : ParameterSet, ICloneable<ModelPa
     /// <value>
     /// The sidewall capacitance.
     /// </value>
-    [ParameterName("cjsw"), ParameterInfo("Side junction cap. per area", Units = "F/m^2")]
+    [ParameterName("cjsw"), ParameterInfo("Side junction cap. per meter", Units = "F/m")]
     [GreaterThanOrEquals(0), Finite]
     private GivenParameter<double> _sidewallCapFactor;
 

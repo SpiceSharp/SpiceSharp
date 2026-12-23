@@ -13,10 +13,12 @@ namespace SpiceSharp.Components.JFETs;
 /// </summary>
 /// <seealso cref="Temperature"/>
 /// <seealso cref="IBiasingBehavior"/>
+/// <seealso cref="IConvergenceBehavior"/>
 [BehaviorFor(typeof(JFET)), AddBehaviorIfNo(typeof(IBiasingBehavior))]
 [GeneratedParameters]
 public partial class Biasing : Temperature,
-    IBiasingBehavior
+    IBiasingBehavior,
+    IConvergenceBehavior
 {
     private readonly IIntegrationMethod _method;
     private readonly int _drainNode, _gateNode, _sourceNode, _drainPrimeNode, _sourcePrimeNode;
@@ -142,7 +144,7 @@ public partial class Biasing : Temperature,
     /// <value>
     /// The small-signal gate-source conductance.
     /// </value>
-    [ParameterName("ggs"), ParameterName("Conductance G-S")]
+    [ParameterName("ggs"), ParameterInfo("Conductance G-S")]
     public double Ggs => LocalGgs * Parameters.ParallelMultiplier;
 
     /// <summary>
@@ -385,6 +387,38 @@ public partial class Biasing : Temperature,
 
     /// <inheritdoc/>
     void IBiasingBehavior.Load() => Load();
+
+    /// <inheritdoc/>
+    bool IConvergenceBehavior.IsConvergent()
+    {
+        var state = BiasingState;
+        double vgs = ModelParameters.JFETType * (state.Solution[_gateNode] - state.Solution[_sourcePrimeNode]);
+        double vgd = ModelParameters.JFETType * (state.Solution[_gateNode] - state.Solution[_drainPrimeNode]);
+        double delvgs = vgs - Vgs;
+        double delvgd = vgd - Vgd;
+        double delvds = delvgs - delvgd;
+
+        // Compare the currents with those that are expected from the linearized model
+        double cg = LocalCg;
+        double cd = LocalCd;
+        double cghat = cg + LocalGgd * delvgd + LocalGgs * delvgs;
+        double cdhat = cd + LocalGm * delvgs + LocalGds * delvds - LocalGgd * delvgd;
+
+        double tol = BiasingParameters.RelativeTolerance * Math.Max(Math.Abs(cghat), Math.Abs(cg)) + BiasingParameters.AbsoluteTolerance;
+        if (Math.Abs(cghat - cg) > tol)
+        {
+            _iteration.IsConvergent = false;
+            return false;
+        }
+
+        tol = BiasingParameters.RelativeTolerance * Math.Max(Math.Abs(cdhat), Math.Abs(cd)) + BiasingParameters.AbsoluteTolerance;
+        if (Math.Abs(cdhat - cd) > tol)
+        {
+            _iteration.IsConvergent = false;
+            return false;
+        }
+        return true;
+    }
 
     /// <summary>
     /// Initializes the voltages for the current iteration.

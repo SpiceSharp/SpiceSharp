@@ -91,7 +91,7 @@ public partial class TimeNoise : Biasing,
         double m = Parameters.ParallelMultiplier;
         _flicker.Compute(
             m * ModelParameters.FlickerNoiseCoefficient /
-            (Parameters.Width * (Parameters.Length - (2 * ModelParameters.LateralDiffusion)) *
+            (Properties.EffectiveWidth * Properties.EffectiveLength *
             _properties.OxideCapFactor * _properties.OxideCapFactor),
             ModelParameters.FlickerNoiseExponent, Id / m);
 

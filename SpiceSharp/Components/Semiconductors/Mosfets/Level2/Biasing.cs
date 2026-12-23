@@ -488,14 +488,14 @@ public partial class Biasing : Temperature,
             if (udenom <= tmp)
                 goto line410;
             ufact = Math.Exp(ModelParameters.CriticalFieldExp * Math.Log(tmp / udenom));
-            ueff = ModelParameters.SurfaceMobility * 1e-4 /*(m**2/cm**2) */ * ufact;
+            ueff = Properties.TempSurfaceMobility * 1e-4 /*(m**2/cm**2) */ * ufact;
             dudvgs = -ufact * ModelParameters.CriticalFieldExp / udenom;
             dudvds = 0.0;
             dudvbs = ModelParameters.CriticalFieldExp * ufact * dodvbs / vgst;
             goto line500;
         line410:
             ufact = 1.0;
-            ueff = ModelParameters.SurfaceMobility * 1e-4 /*(m**2/cm**2) */ ;
+            ueff = Properties.TempSurfaceMobility * 1e-4 /*(m**2/cm**2) */ ;
             dudvgs = 0.0;
             dudvds = 0.0;
             dudvbs = 0.0;

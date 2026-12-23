@@ -259,6 +259,7 @@ public class Temperature : Behavior,
                 - Properties.TempDepCap * Properties.F2s;
 
         Properties.EffectiveLength = Parameters.Length - 2 * ModelParameters.LateralDiffusion;
+        Properties.EffectiveWidth = Parameters.Width;
         Properties.OxideCap = ModelTemperature.Properties.OxideCapFactor * Properties.EffectiveLength * Parameters.ParallelMultiplier * Parameters.Width;
     }
 }

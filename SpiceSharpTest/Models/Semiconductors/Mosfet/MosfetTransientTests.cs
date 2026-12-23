@@ -219,4 +219,103 @@ public class MosfetTransientTests : Framework
         }
         Assert.That(points, Is.GreaterThan(0));
     }
+
+    [Test]
+    public void When_GateCapacitanceProperties_Expect_TotalGateCapacitance(
+        [Values(1, 2, 3)] int level, [Values(-3.0, 1.5, 2.0, 4.0)] double vgs, [Values(0.1, 5.0)] double vds)
+    {
+        // Without overlap, the gate capacitances together are what is seen at the gate
+        const double frequency = 1e6;
+        var ckt = new Circuit(
+            new VoltageSource("Vd", "d", "0", vds),
+            new VoltageSource("Vg", "g", "0", vgs).SetParameter("acmag", 1.0),
+            new VoltageSource("Vb", "b", "0", 0.0));
+        foreach (var entity in CreateMosfet(level, true))
+            ckt.Add(entity);
+        ckt["MM"].SetParameter("tox", 20e-9);
+
+        string[] names = ["cgs", "cgd", "cgb"];
+        var ac = new AC("ac", new[] { frequency });
+        var current = new ComplexPropertyExport(ac, "Vg", "i");
+        var acExports = System.Array.ConvertAll(names, name => new RealPropertyExport(ac, "M1", name));
+        double[] expected = null;
+        foreach (int _ in ac.Run(ckt, AC.ExportSmallSignal))
+        {
+            expected = System.Array.ConvertAll(acExports, export => export.Value);
+            double total = -current.Value.Imaginary / (2.0 * System.Math.PI * frequency);
+            Assert.That(total, Is.GreaterThan(1e-16));
+            Assert.That(expected[0] + expected[1] + expected[2], Is.EqualTo(total).Within(1e-3).Percent);
+        }
+
+        // The voltages are constant, so the charges are those of the initial capacitances
+        var tran = new Transient("tran", 1e-9, 10e-9);
+        var tranExports = System.Array.ConvertAll(names, name => new RealPropertyExport(tran, "M1", name));
+        var qgs = new RealPropertyExport(tran, "M1", "qgs");
+        var qgd = new RealPropertyExport(tran, "M1", "qgd");
+        var qgb = new RealPropertyExport(tran, "M1", "qgb");
+        int points = 0;
+        foreach (int _ in tran.Run(ckt, Transient.ExportTransient))
+        {
+            for (int i = 0; i < names.Length; i++)
+                Assert.That(tranExports[i].Value, Is.EqualTo(expected[i]).Within(1e-20), names[i]);
+            Assert.That(qgs.Value, Is.EqualTo(expected[0] * vgs).Within(1e-20));
+            Assert.That(qgd.Value, Is.EqualTo(expected[1] * (vgs - vds)).Within(1e-20));
+            Assert.That(qgb.Value, Is.EqualTo(expected[2] * vgs).Within(1e-20));
+            points++;
+        }
+        Assert.That(points, Is.GreaterThan(1));
+    }
+
+    [Test]
+    public void When_Mosfet3WidthCorrection_Expect_EffectiveWidth()
+    {
+        // The overlap capacitances and the flicker noise use the same width as the drain current
+        Circuit CreateCircuit(double w, double l, double wd, double xw, double xl)
+        {
+            var model = new Mosfet3Model("MM");
+            model.SetParameter("vto", 1.0);
+            model.SetParameter("kp", 1e-4);
+            model.SetParameter("cgso", 1e-9);
+            model.SetParameter("cgdo", 2e-9);
+            model.SetParameter("cgbo", 3e-9);
+            model.SetParameter("kf", 1e-22);
+            model.SetParameter("ld", 0.1e-6);
+            model.SetParameter("wd", wd);
+            model.SetParameter("xw", xw);
+            model.SetParameter("xl", xl);
+            var mos = new Mosfet3("M1") { Model = "MM" };
+            mos.Connect("out", "in", "0", "0");
+            mos.SetParameter("w", w);
+            mos.SetParameter("l", l);
+            return new Circuit(
+                new VoltageSource("Vg", "in", "0", new Sine(2.0, 0.5, 1e7)).SetParameter("dc", 2.0).SetParameter("acmag", 1.0),
+                new VoltageSource("Vd", "vdd", "0", 5.0),
+                new Resistor("R1", "vdd", "out", 1e3),
+                mos, model);
+        }
+        var reference = CreateCircuit(8.5e-6, 1.7e-6, 0.0, 0.0, 0.0);
+        var corrected = CreateCircuit(10e-6, 2e-6, 1e-6, 0.5e-6, -0.3e-6);
+
+        var ac = new AC("ac", new DecadeSweep(1e3, 1e9, 1));
+        IExport<System.Numerics.Complex>[] acExports = [new ComplexPropertyExport(ac, "Vg", "i"), new ComplexPropertyExport(ac, "Vd", "i")];
+        Compare(ac, reference, corrected, acExports);
+        DestroyExports(acExports);
+
+        var tran = new Transient("tran", 1e-9, 2e-7);
+        IExport<double>[] tranExports = [new RealPropertyExport(tran, "Vg", "i"), new RealPropertyExport(tran, "Vd", "i")];
+        Compare(tran, reference, corrected, tranExports);
+        DestroyExports(tranExports);
+
+        double FlickerNoise(Circuit ckt)
+        {
+            var noise = new Noise("noise", "Vg", "out", new[] { 10.0 });
+            double result = double.NaN;
+            foreach (int _ in noise.Run(ckt, Noise.ExportNoise))
+                result = ((SpiceSharp.Components.Mosfets.Level3.Noise)noise.EntityBehaviors["M1"].GetValue<SpiceSharp.Behaviors.INoiseBehavior>()).Flicker.OutputNoiseDensity;
+            return result;
+        }
+        double expected = FlickerNoise(reference);
+        Assert.That(expected, Is.GreaterThan(0.0));
+        Assert.That(FlickerNoise(corrected), Is.EqualTo(expected).Within(1e-3).Percent);
+    }
 }

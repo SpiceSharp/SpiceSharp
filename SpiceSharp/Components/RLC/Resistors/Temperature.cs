@@ -49,6 +49,7 @@ public partial class Temperature : Behavior,
     }
 
     /// <inheritdoc/>
+    /// <exception cref="SpiceSharpException">Thrown if neither a resistance nor a model was specified.</exception>
     void ITemperatureBehavior.Temperature()
     {
         double factor;
@@ -83,6 +84,8 @@ public partial class Temperature : Behavior,
         }
         else
         {
+            if (!Parameters.Resistance.Given)
+                throw new SpiceSharpException(Properties.Resources.Resistors_NoResistance.FormatString(Name));
             factor = 1.0;
         }
 

@@ -2,6 +2,7 @@
 using SpiceSharp;
 using SpiceSharp.Behaviors;
 using SpiceSharp.Components;
+using SpiceSharp.Entities;
 using SpiceSharp.Simulations;
 using SpiceSharp.Simulations.IntegrationMethods;
 using System;
@@ -719,5 +720,69 @@ public class BipolarJunctionTransistorTests : Framework
             for (int k = 0; k < single.Count; k++)
                 Assert.That(total[k][i], Is.EqualTo(2.0 * single[k][i]).Within(1e-6 * max), names[i]);
         }
+    }
+
+    [Test]
+    public void When_JunctionCapacitance_Expect_SameTemperatureDependenceAsDiode(
+        [Values(-40.0, 27.0, 125.0)] double temperature, [Values(27.0, 80.0)] double tnom)
+    {
+        // Both junctions are reverse biased, so the base current only charges the junctions
+        const double frequency = 1e6;
+        double Capacitance(params IEntity[] entities)
+        {
+            var ckt = new Circuit(
+                new VoltageSource("VB", "b", "0", 0.0).SetParameter("acmag", 1.0),
+                new VoltageSource("VE", "e", "0", 1.0),
+                new VoltageSource("VC", "c", "0", 3.0));
+            foreach (var entity in entities)
+                ckt.Add(entity);
+            var ac = new AC("ac", new[] { frequency });
+            ac.BiasingParameters.Temperature = temperature + Constants.CelsiusKelvin;
+            var current = new ComplexPropertyExport(ac, "VB", "i");
+            double result = double.NaN;
+            foreach (int _ in ac.Run(ckt, AC.ExportSmallSignal))
+                result = -current.Value.Imaginary / (2.0 * System.Math.PI * frequency);
+            return result;
+        }
+
+        var emitterModel = new DiodeModel("DE");
+        ApplyParameters(emitterModel, "CJO=2e-12 VJ=0.8 M=0.4");
+        emitterModel.SetParameter("tnom", tnom);
+        var collectorModel = new DiodeModel("DC");
+        ApplyParameters(collectorModel, "CJO=1e-12 VJ=0.6 M=0.3");
+        collectorModel.SetParameter("tnom", tnom);
+        double expected = Capacitance(
+            new Diode("D1", "b", "e", "DE"), new Diode("D2", "b", "c", "DC"), emitterModel, collectorModel);
+
+        var model = CreateBJTModel("QM", "CJE=2e-12 VJE=0.8 MJE=0.4 CJC=1e-12 VJC=0.6 MJC=0.3");
+        model.SetParameter("tnom", tnom);
+        double actual = Capacitance(CreateBJT("Q1", "c", "b", "e", "0", "QM"), model);
+
+        Assert.That(expected, Is.GreaterThan(1e-12));
+        Assert.That(actual, Is.EqualTo(expected).Within(1e-3).Percent);
+    }
+
+    [Test]
+    public void When_NoiseSourceNames_Expect_NoiseSources()
+    {
+        var ckt = new Circuit(
+            new VoltageSource("VB", "b", "0", 0.7).SetParameter("acmag", 1.0),
+            new VoltageSource("VC", "vcc", "0", 5.0),
+            new Resistor("RC", "vcc", "c", 1e3),
+            CreateBJT("Q1", "c", "b", "0", "0", "QM"),
+            CreateBJTModel("QM", "IS=1e-15 BF=100 RB=100 RC=10 RE=10 KF=1e-15"));
+
+        var noise = new Noise("noise", "VB", "c", new[] { 1e3 });
+        int points = 0;
+        foreach (int _ in noise.Run(ckt, Noise.ExportNoise))
+        {
+            foreach (string name in new[] { "rc", "rb", "re", "ic", "ib", "flicker" })
+            {
+                var source = noise.EntityBehaviors["Q1"].GetProperty<INoiseSource>(name);
+                Assert.That(source.OutputNoiseDensity, Is.GreaterThan(0.0), name);
+            }
+            points++;
+        }
+        Assert.That(points, Is.EqualTo(1));
     }
 }

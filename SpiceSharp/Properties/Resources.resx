@@ -249,6 +249,9 @@
   <data name="Reflection.SameName" xml:space="preserve">
     <value>The parameter or property '{0}' points to both {1} and {2}.</value>
   </data>
+  <data name="Resistors.NoResistance" xml:space="preserve">
+    <value>No resistance or model was specified for resistor '{0}'.</value>
+  </data>
   <data name="Resistors.ZeroResistance" xml:space="preserve">
     <value>{0}: Model describes short-circuit, 1kOhm used.</value>
   </data>

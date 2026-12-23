@@ -298,4 +298,17 @@ public class ResistorTests : Framework
         };
         noise.Run(ckt);
     }
+
+    [Test]
+    public void When_NoResistanceOrModel_Expect_Exception()
+    {
+        var ckt = new Circuit(
+            new CurrentSource("I1", "in", "0", 1),
+            new Resistor("R1"));
+        ((Component)ckt["R1"]).Connect("in", "0");
+
+        var op = new OP("op");
+        var ex = Assert.Throws<SpiceSharpException>(() => op.RunToEnd(ckt));
+        Assert.That(ex.Message, Does.Contain("R1"));
+    }
 }

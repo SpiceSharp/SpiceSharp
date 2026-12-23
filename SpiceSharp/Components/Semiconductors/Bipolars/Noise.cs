@@ -10,7 +10,8 @@ namespace SpiceSharp.Components.Bipolars;
 /// Noise behavior for <see cref="BipolarJunctionTransistor"/>
 /// </summary>
 [BehaviorFor(typeof(BipolarJunctionTransistor)), AddBehaviorIfNo(typeof(INoiseBehavior))]
-public class Noise : Frequency, INoiseBehavior
+[GeneratedParameters]
+public partial class Noise : Frequency, INoiseBehavior
 {
     private readonly INoiseSimulationState _noise;
     private readonly NoiseThermal _rc, _rb, _re;
@@ -44,7 +45,7 @@ public class Noise : Frequency, INoiseBehavior
     /// <value>
     /// The thermal noise source.
     /// </value>
-    [ParameterName("rb"), ParameterInfo("Ther thermal noise at the base")]
+    [ParameterName("rb"), ParameterInfo("The thermal noise at the base")]
     public INoiseSource ThermalBaseResistor => _rb;
 
     /// <summary>
@@ -53,6 +54,7 @@ public class Noise : Frequency, INoiseBehavior
     /// <value>
     /// The thermal noise source.
     /// </value>
+    [ParameterName("re"), ParameterInfo("The thermal noise at the emitter")]
     public INoiseSource ThermalEmitterResistor => _re;
 
     /// <summary>

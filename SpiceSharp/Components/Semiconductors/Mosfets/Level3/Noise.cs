@@ -93,8 +93,8 @@ public partial class Noise : Frequency,
         _flicker.Compute(m * ModelParameters.FlickerNoiseCoefficient *
              Math.Exp(ModelParameters.FlickerNoiseExponent *
              Math.Log(Math.Max(Math.Abs(Behavior.Id / m), 1e-38))) /
-             (_state.Point.Value.Frequency * Behavior.Parameters.Width *
-             (Behavior.Parameters.Length - 2 * ModelParameters.LateralDiffusion) *
+             (_state.Point.Value.Frequency * Behavior.Properties.EffectiveWidth *
+             Behavior.Properties.EffectiveLength *
              _properties.OxideCapFactor * _properties.OxideCapFactor));
     }
 }

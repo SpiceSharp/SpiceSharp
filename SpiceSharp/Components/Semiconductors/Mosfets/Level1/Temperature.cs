@@ -253,6 +253,7 @@ public partial class Temperature : Behavior,
             Properties.SourceConductance = 0;
 
         Properties.EffectiveLength = Parameters.Length - 2 * ModelParameters.LateralDiffusion;
+        Properties.EffectiveWidth = Parameters.Width;
         Properties.OxideCap = ModelTemperature.Properties.OxideCapFactor * Properties.EffectiveLength * Parameters.ParallelMultiplier * Parameters.Width;
     }
 }

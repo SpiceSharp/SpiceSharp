@@ -37,6 +37,7 @@ public class TemperatureProperties
     public double F3s { get; set; }
     public double F4s { get; set; }
     public double EffectiveLength { get; set; }
+    public double EffectiveWidth { get; set; }
     public double OxideCap { get; set; }
     public double TempSatCurDensity { get; set; }
     public double TempSatCur { get; set; }
@@ -131,6 +132,7 @@ public class TemperatureProperties
             SourceConductance = 0;
 
         EffectiveLength = p.Length - (2 * mp.LateralDiffusion);
+        EffectiveWidth = p.Width;
 
         double gmaold = (mp.BulkJunctionPotential - pbo) / pbo;
         double capfact = 1 / (1 + (mp.BulkJunctionBotGradingCoefficient *
