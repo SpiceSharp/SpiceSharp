@@ -718,8 +718,10 @@ public partial class Biasing : Temperature,
 
         // Right hand side contributions
         double xnrm, xrev;
-        con.Bs.C = ModelParameters.MosfetType * (con.Bs.C - (con.Bs.G - _config.Gmin) * vbs);
-        con.Bd.C = ModelParameters.MosfetType * (con.Bd.C - (con.Bd.G - _config.Gmin) * vbd);
+        // The junction currents only include the current through Gmin for the ngSpice version
+        double gmin = ModelParameters.Version == ModelParameters.Versions.NgSpice ? 0.0 : _config.Gmin;
+        con.Bs.C = ModelParameters.MosfetType * (con.Bs.C - (con.Bs.G - gmin) * vbs);
+        con.Bd.C = ModelParameters.MosfetType * (con.Bd.C - (con.Bd.G - gmin) * vbd);
         if (Mode >= 0)
         {
             xnrm = 1;
