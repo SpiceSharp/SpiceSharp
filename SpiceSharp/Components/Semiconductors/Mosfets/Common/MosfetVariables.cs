@@ -164,8 +164,9 @@ public readonly struct MosfetVariables<T>
                 return false;
             if (!Bulk.Equals(mv.Bulk))
                 return false;
+            return true;
         }
-        return true;
+        return false;
     }
 
     /// <summary>
