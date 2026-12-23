@@ -117,7 +117,7 @@ public partial class Subcircuit : Entity, IParameterized<Parameters>,
         nodes.ThrowIfNull(nameof(nodes));
         _connections = new string[nodes.Length];
         for (int i = 0; i < nodes.Length; i++)
-            _connections[i] = nodes[i].ThrowIfNull($"node {0}".FormatString(i + 1));
+            _connections[i] = nodes[i].ThrowIfNull("node {0}".FormatString(i + 1));
         return this;
     }
 

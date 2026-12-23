@@ -86,6 +86,7 @@ public partial class ParallelSolver<T> : ISparsePivotingSolver<T>
     void ISolver<T>.Clear()
     {
         _sharedMatrixElements.Clear();
+        _sharedVectorElements.Clear();
         _bridgeElements.Clear();
     }
 

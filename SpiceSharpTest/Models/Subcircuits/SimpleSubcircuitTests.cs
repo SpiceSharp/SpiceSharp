@@ -12,6 +12,14 @@ namespace SpiceSharpTest.Models;
 public class SimpleSubcircuitTests : Framework
 {
     [Test]
+    public void When_ConnectNullNode_Expect_NodeIndexInException()
+    {
+        var subckt = new SubcircuitDefinition(new Circuit(new Resistor("R1", "a", "b", 1e3)), "a", "b");
+        var ex = Assert.Throws<ArgumentNullException>(() => new Subcircuit("X1", subckt, "in", null));
+        Assert.That(ex.ParamName, Is.EqualTo("node 2"));
+    }
+
+    [Test]
     public void When_SimpleSubcircuit_Expect_Reference()
     {
         // Define the subcircuit

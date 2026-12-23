@@ -612,6 +612,90 @@ public class SubcircuitLocalSolverTests : Framework
         Assert.That(points, Is.EqualTo(1));
     }
 
+    /// <summary>
+    /// An entity that keeps the solvers that it is given.
+    /// </summary>
+    private class SolverTracker(string name) : Entity(name)
+    {
+        public ISparsePivotingSolver<double> Solver { get; private set; }
+        public ISparsePivotingSolver<Complex> ComplexSolver { get; private set; }
+
+        public override void CreateBehaviors(ISimulation simulation)
+        {
+            Solver = simulation.GetState<IBiasingSimulationState>().Solver;
+            ComplexSolver = simulation.GetState<IComplexSimulationState>().Solver;
+            simulation.EntityBehaviors.Add(new BehaviorContainer(Name));
+        }
+
+        public override IEntity Clone() => new SolverTracker(Name);
+    }
+
+    [Test]
+    public void When_PivotThresholds_Expect_UsedByLocalSolver([Values] SolverTypes type)
+    {
+        var tracker = new SolverTracker("tracker");
+        var subckt = new SubcircuitDefinition(new Circuit(
+            new Resistor("R1", "a", "x", 1e3),
+            new Resistor("R2", "x", "b", 1e3),
+            tracker),
+            "a", "b");
+        var ckt = new Circuit(
+            new VoltageSource("V1", "in", "0", 4.0).SetParameter("acmag", 8.0),
+            new Subcircuit("X1", subckt, "in", "out").SetParameter("localsolver", true),
+            new Resistor("Rl", "out", "0", 2e3));
+
+        var ac = new AC("ac", new[] { 1.0 });
+        ac.BiasingParameters.Solver = type;
+        ac.BiasingParameters.RelativePivotThreshold = 0.25;
+        ac.BiasingParameters.AbsolutePivotThreshold = 1e-10;
+        ac.FrequencyParameters.Solver = type;
+        ac.FrequencyParameters.RelativePivotThreshold = 0.5;
+        ac.FrequencyParameters.AbsolutePivotThreshold = 1e-9;
+        var export = new ComplexVoltageExport(ac, "out");
+        int points = 0;
+        foreach (int _ in ac.Run(ckt, AC.ExportSmallSignal))
+        {
+            Assert.That(export.Value.Real, Is.EqualTo(4.0).Within(1e-9));
+            points++;
+        }
+        Assert.That(points, Is.EqualTo(1));
+        DestroyExports([export]);
+
+        // The KLU solver cannot be used as a local solver
+        Assert.That(tracker.Solver, Is.InstanceOf<SparseRealSolver>());
+        var parameters = ((SparseRealSolver)tracker.Solver).Parameters;
+        Assert.That(parameters.RelativePivotThreshold, Is.EqualTo(0.25));
+        Assert.That(parameters.AbsolutePivotThreshold, Is.EqualTo(1e-10));
+
+        Assert.That(tracker.ComplexSolver, Is.InstanceOf<SparseComplexSolver>());
+        var complexParameters = ((SparseComplexSolver)tracker.ComplexSolver).Parameters;
+        Assert.That(complexParameters.RelativePivotThreshold, Is.EqualTo(0.5));
+        Assert.That(complexParameters.AbsolutePivotThreshold, Is.EqualTo(1e-9));
+    }
+
+    [Test]
+    public void When_DCFrequencyBehaviors_Expect_Reference()
+    {
+        // A DC analysis has a complex state, but no frequency parameters
+        var subckt = new SubcircuitDefinition(new Circuit(
+            new Resistor("R1", "a", "x", 1e3),
+            new Resistor("R2", "x", "b", 1e3)),
+            "a", "b");
+        var ckt = new Circuit(
+            new VoltageSource("V1", "in", "0", 0.0),
+            new Subcircuit("X1", subckt, "in", "out").SetParameter("localsolver", true),
+            new Resistor("Rl", "out", "0", 2e3));
+
+        var dc = new DC("dc", "V1", 1.0, 3.0, 1.0);
+        dc.DCParameters.FrequencyBehaviors = true;
+        var export = new RealVoltageExport(dc, "out");
+        var values = new List<double>();
+        foreach (int _ in dc.Run(ckt, DC.ExportSweep))
+            values.Add(export.Value);
+        Assert.That(values, Is.EqualTo(new[] { 0.5, 1.0, 1.5 }).Within(1e-9));
+        DestroyExports([export]);
+    }
+
     [Test]
     public void When_ExampleCircuitOP02_Expect_NonLocal()
     {

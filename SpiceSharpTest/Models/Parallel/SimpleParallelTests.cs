@@ -1,5 +1,6 @@
 ﻿using NUnit.Framework;
 using SpiceSharp;
+using SpiceSharp.Algebra;
 using SpiceSharp.Behaviors;
 using SpiceSharp.Components;
 using SpiceSharp.Components.ParallelComponents;
@@ -14,6 +15,26 @@ namespace SpiceSharpTest.Models;
 [TestFixture]
 public class SimpleParallelTests : Framework
 {
+    [Test]
+    public void When_ParallelSolverClear_Expect_DirectElements()
+    {
+        var parent = new SparseRealSolver();
+        var location = new MatrixLocation(1, 1);
+        var matrixElement = parent.GetElement(location);
+        var vectorElement = parent.GetElement(1);
+
+        // Only the first one can have direct access to the element
+        ISparsePivotingSolver<double> solver = new ParallelSolver<double>(parent);
+        Assert.That(solver.GetElement(location), Is.SameAs(matrixElement));
+        Assert.That(solver.GetElement(location), Is.Not.SameAs(matrixElement));
+        Assert.That(solver.GetElement(1), Is.SameAs(vectorElement));
+        Assert.That(solver.GetElement(1), Is.Not.SameAs(vectorElement));
+
+        solver.Clear();
+        Assert.That(solver.GetElement(location), Is.SameAs(matrixElement));
+        Assert.That(solver.GetElement(1), Is.SameAs(vectorElement));
+    }
+
     [TestCaseSource(typeof(SimpleParallelTests), nameof(WorkDistributor))]
     public void When_ParallelBiasingLoadOp_Expect_Reference(IWorkDistributor workDistributor)
     {

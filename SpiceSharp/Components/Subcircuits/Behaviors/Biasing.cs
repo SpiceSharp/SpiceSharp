@@ -37,14 +37,18 @@ public partial class Biasing : SubcircuitBehavior<IBiasingBehavior>,
     {
         var parameters = context.GetParameterSet<Parameters>();
         var parent = context.GetState<IBiasingSimulationState>();
+        _biasingParameters = context.GetSimulationParameterSet<BiasingParameters>();
         if (parameters.LocalSolver)
         {
-            _state = new LocalSimulationState(Name, parent, new SparseRealSolver());
+            // A local solver only factors a part of its matrix, which the KLU solver does not support
+            var solver = new SparseRealSolver();
+            solver.Parameters.AbsolutePivotThreshold = _biasingParameters.AbsolutePivotThreshold;
+            solver.Parameters.RelativePivotThreshold = _biasingParameters.RelativePivotThreshold;
+            _state = new LocalSimulationState(Name, parent, solver);
             context.AddLocalState<IBiasingSimulationState>(_state);
         }
         else
             context.AddLocalState<IBiasingSimulationState>(new FlatSimulationState(Name, parent, context.Bridges));
-        _biasingParameters = context.GetSimulationParameterSet<BiasingParameters>();
     }
 
     /// <inheritdoc/>

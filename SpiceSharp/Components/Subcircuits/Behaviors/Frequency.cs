@@ -35,7 +35,16 @@ public partial class Frequency : SubcircuitBehavior<IFrequencyBehavior>,
         var parent = context.GetState<IComplexSimulationState>();
         if (parameters.LocalSolver)
         {
-            _state = new LocalSimulationState(Name, parent, new SparseComplexSolver());
+            // A local solver only factors a part of its matrix, which the KLU solver does not support
+            var solver = new SparseComplexSolver();
+
+            // A DC analysis can have frequency behaviors, but it does not have frequency parameters
+            if (context.TryGetSimulationParameterSet<FrequencyParameters>(out var frequencyParameters))
+            {
+                solver.Parameters.AbsolutePivotThreshold = frequencyParameters.AbsolutePivotThreshold;
+                solver.Parameters.RelativePivotThreshold = frequencyParameters.RelativePivotThreshold;
+            }
+            _state = new LocalSimulationState(Name, parent, solver);
             context.AddLocalState<IComplexSimulationState>(_state);
         }
         else
