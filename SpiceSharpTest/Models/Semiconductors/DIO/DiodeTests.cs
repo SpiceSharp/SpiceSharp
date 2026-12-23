@@ -288,6 +288,72 @@ public class DiodeTests : Framework
         DestroyExports(exports);
     }
 
+    [TestCase(1.0, 1.0)]
+    [TestCase(3.0, 1.0)]
+    [TestCase(1.0, 2.0)]
+    [TestCase(3.0, 2.0)]
+    public void When_SmallSignalProperties_Expect_SourceReference(double m, double n)
+    {
+        // Without series resistance, the diode properties should match those of the source
+        var ckt = new Circuit(
+            new VoltageSource("V1", "in", "0", 0.6 * n).SetParameter("acmag", 1.0),
+            CreateDiodeModel("DM", "Is=2.52e-9 N=1.752 Cjo=4e-12 M=0.4 tt=20e-9"),
+            new Diode("D1", "in", "0", "DM").SetParameter("m", m).SetParameter("n", n));
+
+        var ac = new AC("ac", new DecadeSweep(1e3, 1e9, 2));
+        var voltage = new ComplexPropertyExport(ac, "D1", "v");
+        var current = new ComplexPropertyExport(ac, "D1", "i");
+        var power = new ComplexPropertyExport(ac, "D1", "p");
+        var sourceCurrent = new ComplexCurrentExport(ac, "V1");
+
+        foreach (int _ in ac.Run(ckt, AC.ExportSmallSignal))
+        {
+            var expectedCurrent = -sourceCurrent.Value;
+            var expectedPower = Complex.Conjugate(expectedCurrent); // The source is 1V
+            double tol = expectedCurrent.Magnitude * 1e-9;
+            Assert.That((voltage.Value - Complex.One).Magnitude, Is.LessThan(1e-9));
+            Assert.That((current.Value - expectedCurrent).Magnitude, Is.LessThan(tol));
+            Assert.That((power.Value - expectedPower).Magnitude, Is.LessThan(tol));
+        }
+    }
+
+    [TestCase(3.0, 1.0)]
+    [TestCase(1.0, 2.0)]
+    [TestCase(3.0, 2.0)]
+    public void When_MultipliersProperties_Expect_CombinedDiodes(double m, double n)
+    {
+        // Each diode in the array sees the same voltage as the single diode
+        // The junction is swept while charging, such that all properties are non-zero
+        var ckt = new Circuit(
+            new VoltageSource("V1", "a", "0", new Pulse(0, 0.6, 0, 1e-6, 1e-6, 1e-6, 4e-6)),
+            new VoltageSource("V2", "b", "0", new Pulse(0, 0.6 * n, 0, 1e-6, 1e-6, 1e-6, 4e-6)),
+            CreateDiodeModel("DM", "Is=2.52e-9 N=1.752 Cjo=4e-12 M=0.4 tt=20e-9"),
+            new Diode("D1", "a", "0", "DM"),
+            new Diode("D2", "b", "0", "DM").SetParameter("m", m).SetParameter("n", n));
+
+        var tran = new Transient("tran", 1e-8, 4e-6);
+        tran.BiasingParameters.Gmin = 0.0; // May interfere with comparison
+        (string Name, double Factor)[] properties =
+        [
+            ("v", n), ("i", m), ("p", m * n), ("gd", m / n), ("cd", m / n), ("charge", m), ("capcur", m)
+        ];
+        var single = Array.ConvertAll(properties, p => new RealPropertyExport(tran, "D1", p.Name));
+        var combined = Array.ConvertAll(properties, p => new RealPropertyExport(tran, "D2", p.Name));
+        var largest = new double[properties.Length];
+
+        foreach (int _ in tran.Run(ckt, Transient.ExportTransient))
+        {
+            for (int i = 0; i < properties.Length; i++)
+            {
+                double expected = single[i].Value * properties[i].Factor;
+                largest[i] = Math.Max(largest[i], Math.Abs(expected));
+                Assert.That(combined[i].Value, Is.EqualTo(expected).Within(Math.Abs(expected) * 1e-6 + 1e-15), properties[i].Name);
+            }
+        }
+        for (int i = 0; i < properties.Length; i++)
+            Assert.That(largest[i], Is.GreaterThan(1e-12), properties[i].Name);
+    }
+
     [Test]
     public void When_MultipliersNoise_Expect_Reference()
     {

@@ -54,7 +54,7 @@ public partial class Biasing : Temperature,
     /// The small-signal conductance.
     /// </value>
     [ParameterName("gd"), ParameterInfo("Small-signal conductance")]
-    public double Conductance => LocalConductance * Parameters.ParallelMultiplier;
+    public double Conductance => LocalConductance * Parameters.ParallelMultiplier / Parameters.SeriesMultiplier;
 
     /// <include file='./Components/Common/docs.xml' path='docs/members[@name="biasing"]/Power/*'/>
     /// <remarks>

@@ -89,7 +89,7 @@ public partial class TimeNoise : Time,
         // Shot noise comes from the conduction current of the junction. The capacitor current that
         // Time.Load() folded into the local current is a displacement current and carries none, and
         // neither does it carry flicker noise.
-        double conduction = LocalCurrent - CapCurrent;
+        double conduction = LocalCurrent - LocalCapCurrent;
         _id.Compute(conduction * m / n);
 
         // The multipliers land on the coefficient rather than on the current, mirroring the
