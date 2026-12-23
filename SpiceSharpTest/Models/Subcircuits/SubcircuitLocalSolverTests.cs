@@ -448,6 +448,87 @@ public class SubcircuitLocalSolverTests : Framework
     }
 
     [Test]
+    public void When_ResistorNoise_Expect_Reference()
+    {
+        // The noise of the output resistance is 4kTR
+        var subckt = new SubcircuitDefinition(new Circuit(
+            new Resistor("R1", "a", "x", 3e3),
+            new Resistor("R2", "x", "b", 1e3)),
+            "a", "b");
+        var ckt = new Circuit(
+            new VoltageSource("V1", "in", "0", 1.0).SetParameter("acmag", 1.0),
+            new Subcircuit("X1", subckt, "in", "out")
+                .SetParameter("localsolver", true));
+
+        var noise = new Noise("noise", "V1", "out", new DecadeSweep(1, 100, 3));
+        var export = new OutputNoiseDensityExport(noise);
+        double expected = 4.0 * Constants.Boltzmann * Constants.ReferenceTemperature * 4e3;
+        int points = 0;
+        foreach (int _ in noise.Run(ckt, Noise.ExportNoise))
+        {
+            Assert.That(export.Value, Is.EqualTo(expected).Within(expected * 1e-6));
+            points++;
+        }
+        Assert.That(points, Is.GreaterThan(0));
+        DestroyExports([export]);
+    }
+
+    [Test]
+    public void When_NonReciprocalNoise_Expect_NonLocal()
+    {
+        // The controlled source makes the matrix asymmetric, which is needed to test the transposed solution
+        CompareNoise(localSolver =>
+        {
+            var def = new SubcircuitDefinition(new Circuit(
+                new Resistor("R1", "a", "x", 1e3),
+                new Capacitor("C1", "x", "0", 1e-9),
+                new Resistor("R2", "x", "0", 10e3),
+                new VoltageControlledCurrentSource("G1", "y", "0", "x", "0", 1e-3),
+                new Resistor("R3", "y", "0", 5e3),
+                new Capacitor("C2", "x", "y", 1e-12),
+                new Resistor("R4", "y", "b", 100)),
+                "a", "b");
+            return new Circuit(
+                new VoltageSource("V1", "in", "0", 0.0).SetParameter("acmag", 1.0),
+                new Resistor("Rs", "in", "a", 50),
+                new Subcircuit("X1", def, "a", "b").SetParameter("localsolver", localSolver),
+                new Subcircuit("X2", def, "b", "out").SetParameter("localsolver", localSolver),
+                new Resistor("Rl", "out", "0", 10e3));
+        }, "V1", "out", simulation =>
+        [
+            new InputNoiseDensityExport(simulation),
+            new OutputNoiseDensityExport(simulation)
+        ], new DecadeSweep(1, 1e9, 5));
+    }
+
+    [Test]
+    public void When_NestedNoise_Expect_NonLocal()
+    {
+        CompareNoise(localSolver =>
+        {
+            var inner = new SubcircuitDefinition(new Circuit(
+                new Resistor("R1", "a", "x", 1e3),
+                new Capacitor("C1", "x", "0", 1e-9),
+                new VoltageControlledCurrentSource("G1", "b", "0", "x", "0", 1e-3),
+                new Resistor("R2", "b", "0", 5e3)),
+                "a", "b");
+            var outer = new SubcircuitDefinition(new Circuit(
+                new Subcircuit("X1", inner, "a", "y").SetParameter("localsolver", localSolver),
+                new Resistor("R1", "y", "z", 2e3),
+                new Resistor("R2", "z", "b", 3e3)),
+                "a", "b");
+            return new Circuit(
+                new VoltageSource("V1", "in", "0", 0.0).SetParameter("acmag", 1.0),
+                new Subcircuit("X1", outer, "in", "out").SetParameter("localsolver", localSolver),
+                new Resistor("Rl", "out", "0", 10e3));
+        }, "V1", "out", simulation =>
+        [
+            new InputNoiseDensityExport(simulation),
+            new OutputNoiseDensityExport(simulation)
+        ], new DecadeSweep(1, 1e9, 5));
+    }
+
+    [Test]
     public void When_ExampleCircuitOP02_Expect_NonLocal()
     {
         int seed = new Random(DateTime.Now.Second).Next(); // Random seed, but needs to be the same when comparing

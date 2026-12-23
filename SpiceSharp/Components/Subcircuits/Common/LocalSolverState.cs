@@ -246,7 +246,7 @@ public abstract partial class LocalSolverState<T, S> : SubcircuitSolverState<T, 
     public virtual void ApplyTransposed()
     {
         // Apply contributions
-        Solver.ForwardSubstitute(Solution);
+        Solver.ForwardSubstituteTransposed(Solution);
         foreach (var pair in _rhsElements)
         {
             // Add the RHS element directly
@@ -282,9 +282,9 @@ public abstract partial class LocalSolverState<T, S> : SubcircuitSolverState<T, 
         if (Updated)
             return;
 
-        // Fill in the sahred variables
+        // Fill in the shared variables
         foreach (var pair in _nodeIndices)
-            Solution[pair.Local] = Parent.Solver[pair.Global];
+            Solution[pair.Local] = Parent.Solution[pair.Global];
         Solver.BackwardSubstituteTransposed(Solution);
         Solution[0] = default;
         Updated = true;
