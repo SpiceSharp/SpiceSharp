@@ -286,4 +286,12 @@ public class DelayTests : Framework
         AnalyzeAC(ac, ckt, exports, references);
         DestroyExports(exports);
     }
+
+    [TestCase(0.0)]
+    [TestCase(-1e-6)]
+    public void When_DelayNotPositive_Expect_Exception(double delay)
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => new VoltageDelay("Delay1", "out", "0", "in", "0", delay));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new VoltageDelay("Delay1").SetParameter("td", delay));
+    }
 }

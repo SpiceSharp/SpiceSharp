@@ -97,4 +97,10 @@ public class PulseTests
             }
         }
     }
+
+    [Test]
+    public void When_PulseToString_Expect_OnlyValues()
+    {
+        Assert.That(new Pulse(0, 1, 2, 3, 4, 5, 6).ToString(), Is.EqualTo("pulse(0 1 2 3 4 5 6)"));
+    }
 }

@@ -48,7 +48,7 @@ public partial class AM : ParameterSet<IWaveformDescription>,
     /// <summary>
     /// Gets or sets the carrier phase.
     /// </summary>
-    [ParameterName("phasec"), ParameterInfo("Carrier phsae", Units = "\u00b0")]
+    [ParameterName("phasec"), ParameterInfo("Carrier phase", Units = "\u00b0")]
     public double CarrierPhase { get; set; }
 
     /// <summary>

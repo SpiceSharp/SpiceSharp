@@ -24,6 +24,7 @@ public class CurrentSwitchBindingContext : CurrentControlledBindingContext,
     /// <param name="simulation">The simulation for which the behavior is created.</param>
     /// <param name="behaviors">The created behaviors.</param>
     /// <exception cref="ArgumentNullException">Thrown if <paramref name="component"/>, <paramref name="simulation"/> or <paramref name="behaviors"/> is <c>null</c>.</exception>
+    /// <exception cref="SpiceSharpException">Thrown if <paramref name="component"/> does not specify a controlling source.</exception>
     public CurrentSwitchBindingContext(ICurrentControllingComponent component, ISimulation simulation, IBehaviorContainer behaviors)
         : base(component, simulation, behaviors)
     {

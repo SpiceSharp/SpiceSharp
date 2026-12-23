@@ -460,4 +460,17 @@ public class CurrentSwitchTests : Framework
         Assert.That(toggled, Is.EqualTo(2));
         Assert.That(tran.Statistics.Rejected, Is.GreaterThan(0));
     }
+
+    [Test]
+    public void When_NoControllingSource_Expect_Exception()
+    {
+        var ckt = new Circuit(
+            CreateCurrentSwitch("S1", "out", "0", null, "M1"),
+            CreateCurrentSwitchModel("M1", ""),
+            new Resistor("R1", "out", "0", 1.0));
+
+        var op = new OP("op");
+        var ex = Assert.Throws<SpiceSharpException>(() => op.RunToEnd(ckt));
+        Assert.That(ex.Message, Does.Contain("controlling source").And.Contain("S1"));
+    }
 }

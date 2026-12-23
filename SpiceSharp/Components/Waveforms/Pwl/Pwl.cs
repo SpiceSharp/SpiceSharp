@@ -30,11 +30,12 @@ public partial class Pwl : ParameterSet,
     /// Sets the waveform points using a vector sequence of times and values.
     /// </summary>
     /// <param name="vector">The array of alternating timepoints and values.</param>
+    /// <exception cref="ArgumentException">Thrown if <paramref name="vector"/> is empty or has an odd number of elements.</exception>
     [ParameterName("points"), ParameterInfo("The vector of time and point values")]
     public void SetPoints(params double[] vector)
     {
         vector.ThrowIfNull(nameof(vector));
-        int n = Math.Max(vector.Length / 2, 2);
+        int n = Math.Max(vector.Length / 2, 1);
         vector.ThrowIfNotLength(nameof(vector), n * 2);
         Point[] arr = new Point[n];
         for (int i = 0; i < n; i++)

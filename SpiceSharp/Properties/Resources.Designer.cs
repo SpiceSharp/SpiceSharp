@@ -142,6 +142,15 @@ namespace SpiceSharp.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to No controlling source was specified for component &apos;{0}&apos;..
+        /// </summary>
+        public static string Components_NoControllingSource {
+            get {
+                return ResourceManager.GetString("Components.NoControllingSource", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Node mismatch: {0} nodes expected, but {1} were given..
         /// </summary>
         public static string Components_NodeMismatch {

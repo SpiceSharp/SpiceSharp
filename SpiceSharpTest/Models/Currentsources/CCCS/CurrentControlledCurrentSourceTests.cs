@@ -144,4 +144,16 @@ public class CurrentControlledCurrentSourceTests : Framework
         AnalyzeAC(ac, ckt, complexExports, new Func<double, Complex>[] { _ => new Complex(0.0, 3.0), _ => 18.0 });
         DestroyExports(complexExports);
     }
+
+    [Test]
+    public void When_NoControllingSource_Expect_Exception()
+    {
+        var ckt = new Circuit(
+            new CurrentControlledCurrentSource("F1", "out", "0", null, 1.0),
+            new Resistor("R1", "out", "0", 1.0));
+
+        var op = new OP("op");
+        var ex = Assert.Throws<SpiceSharpException>(() => op.RunToEnd(ckt));
+        Assert.That(ex.Message, Does.Contain("controlling source").And.Contain("F1"));
+    }
 }

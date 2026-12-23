@@ -202,4 +202,22 @@ public class PwlTests : Framework
         Check(tran.Run(ckt, Transient.ExportTransient));
         Check(tran.Rerun(Transient.ExportTransient));
     }
+
+    [Test]
+    public void When_PwlVectorHasOnePoint_Expect_Reference()
+    {
+        var pwl = new Pwl();
+        pwl.SetPoints(1.0, 2.0);
+        Assert.That(pwl.Points, Is.EqualTo(new[] { new Point(1.0, 2.0) }));
+        Assert.That(pwl.Create(null).Value, Is.EqualTo(2.0));
+    }
+
+    [TestCase(new double[] { })]
+    [TestCase(new[] { 1.0 })]
+    [TestCase(new[] { 1.0, 2.0, 3.0 })]
+    [TestCase(new[] { 1.0, 2.0, 3.0, 4.0, 5.0 })]
+    public void When_PwlVectorIsIncomplete_Expect_Exception(double[] vector)
+    {
+        Assert.Throws<ArgumentException>(() => new Pwl().SetPoints(vector));
+    }
 }
