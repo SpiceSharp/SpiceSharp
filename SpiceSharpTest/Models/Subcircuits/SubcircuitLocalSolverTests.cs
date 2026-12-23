@@ -1,5 +1,6 @@
 ﻿using NUnit.Framework;
 using SpiceSharp;
+using SpiceSharp.Algebra;
 using SpiceSharp.Behaviors;
 using SpiceSharp.Components;
 using SpiceSharp.Entities;
@@ -151,7 +152,12 @@ public class SubcircuitLocalSolverTests : Framework
 
         var op = new OP("op");
         IExport<double>[] exports = [new RealVoltageExport(op, "out")];
-        Assert.Throws<NoEquivalentSubcircuitException>(() => op.RunToEnd(ckt));
+        var ex = Assert.Throws<NoEquivalentSubcircuitException>(() => op.RunToEnd(ckt));
+        Assert.That(ex.Message, Does.Contain("'X1'"));
+
+        // The first equation is the shared node, the second one is the branch of the voltage source
+        Assert.That(ex.InnerException, Is.InstanceOf<SingularException>());
+        Assert.That(((SingularException)ex.InnerException).Index, Is.EqualTo(2));
     }
 
     [Test]

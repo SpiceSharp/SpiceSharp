@@ -12,7 +12,7 @@ namespace SpiceSharp.Algebra;
 public class SingularException : AlgebraException
 {
     /// <summary>
-    /// Gets the index where the first zero-diagonal element was found.
+    /// Gets the index of the equation that could not be eliminated, or -1 if it is not known.
     /// </summary>
     public virtual int Index { get; } = -1;
 
@@ -51,7 +51,7 @@ public class SingularException : AlgebraException
     /// <summary>
     /// Initializes a new instance of the <see cref="SingularException"/> class.
     /// </summary>
-    /// <param name="index">The row/column index where the exception occurred.</param>
+    /// <param name="index">The index of the equation that could not be eliminated.</param>
     public SingularException(int index)
         : base(Properties.Resources.Algebra_SingularMatrixIndexed.FormatString(index))
     {

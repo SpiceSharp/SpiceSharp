@@ -208,7 +208,11 @@ public abstract partial class LocalSolverState<T, S> : SubcircuitSolverState<T, 
         if (_shouldReorder)
         {
             if (Solver.OrderAndFactor() < Solver.Size - Solver.Degeneracy)
-                throw new NoEquivalentSubcircuitException();
+            {
+                throw new NoEquivalentSubcircuitException(
+                    Properties.Resources.Subcircuits_NoEquivalent.FormatString(Name),
+                    new SingularException(Solver.SingularRow));
+            }
             _shouldReorder = false;
         }
         else

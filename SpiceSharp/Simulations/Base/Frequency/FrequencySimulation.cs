@@ -160,7 +160,7 @@ public abstract partial class FrequencySimulation : BiasingSimulation,
             {
                 int eliminated = solver.OrderAndFactor();
                 if (eliminated < solver.Size)
-                    throw new SingularException(eliminated + 1);
+                    throw new SingularException(solver.SingularRow);
                 _shouldReorderAc = false;
             }
             finally

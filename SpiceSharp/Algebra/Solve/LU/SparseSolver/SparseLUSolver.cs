@@ -69,6 +69,7 @@ public abstract partial class SparseLUSolver<T> : SparsePivotingSolver<T>,
     public override int OrderAndFactor()
     {
         IsFactored = false;
+        SingularRow = 0;
         int step = 1;
         int order = Size - Degeneracy;
         int max = Size - PivotSearchReduction;
@@ -109,7 +110,10 @@ public abstract partial class SparseLUSolver<T> : SparsePivotingSolver<T>,
                 pivot = new Pivot<ISparseMatrixElement<T>>(elt, elt != null ? PivotInfo.Good : PivotInfo.None);
             }
             if (pivot.Info == PivotInfo.None)
+            {
+                SingularRow = Row.Reverse(step);
                 return step - 1;
+            }
             else if (pivot.Info == PivotInfo.Bad)
             {
                 var loc = InternalToExternal(new MatrixLocation(step, step));

@@ -35,6 +35,7 @@ public abstract partial class BiasingSimulation : Simulation,
     private bool _isPreordered, _shouldReorder;
     private SimulationState _state;
     private TemperatureSimulationState _temperature;
+    private double _lastTemperature, _lastNominalTemperature;
 
     /// <summary>
     /// Represents the action before doing temperature-dependent calculations.
@@ -133,7 +134,9 @@ public abstract partial class BiasingSimulation : Simulation,
     protected override void CreateStates()
     {
         // Create simulation states
-        _temperature = new TemperatureSimulationState(BiasingParameters.Temperature, BiasingParameters.NominalTemperature);
+        _lastTemperature = BiasingParameters.Temperature;
+        _lastNominalTemperature = BiasingParameters.NominalTemperature;
+        _temperature = new TemperatureSimulationState(_lastTemperature, _lastNominalTemperature);
         _state = new SimulationState(BiasingParameters.CreateSolver(), BiasingParameters.NodeComparer);
         Iteration.Gmin = BiasingParameters.Gmin;
         _isPreordered = false;
@@ -174,6 +177,8 @@ public abstract partial class BiasingSimulation : Simulation,
     /// <inheritdoc/>
     protected override IEnumerable<int> Execute(int mask)
     {
+        UpdateTemperatureState();
+
         if ((mask & BeforeTemperature) != 0)
             yield return BeforeTemperature;
 
@@ -187,6 +192,24 @@ public abstract partial class BiasingSimulation : Simulation,
         // Apply nodesets if they are specified
         if (_nodesets.Count > 0)
             AfterLoad += LoadNodeSets;
+    }
+
+    /// <summary>
+    /// Copies the temperatures to the temperature state if the parameters have changed. If they haven't, then
+    /// the state is left alone because it can also be changed directly.
+    /// </summary>
+    private void UpdateTemperatureState()
+    {
+        if (!BiasingParameters.Temperature.Equals(_lastTemperature))
+        {
+            _lastTemperature = BiasingParameters.Temperature;
+            _temperature.Temperature = _lastTemperature;
+        }
+        if (!BiasingParameters.NominalTemperature.Equals(_lastNominalTemperature))
+        {
+            _lastNominalTemperature = BiasingParameters.NominalTemperature;
+            _temperature.NominalTemperature = _lastNominalTemperature;
+        }
     }
 
     /// <inheritdoc/>
@@ -428,7 +451,7 @@ public abstract partial class BiasingSimulation : Simulation,
                         {
                             // We should avoid throwing an exception here, because this may just be a starting
                             // error...
-                            SpiceSharpWarning.Warning(this, Properties.Resources.Algebra_SingularMatrixIndexed.FormatString(eliminated + 1));
+                            SpiceSharpWarning.Warning(this, Properties.Resources.Algebra_SingularMatrixIndexed.FormatString(solver.SingularRow));
                             return false;
                         }
                         _shouldReorder = false;

@@ -87,6 +87,7 @@ public abstract partial class DenseLUSolver<T> : PivotingSolver<IMatrix<T>,
     /// <inheritdoc/>
     public override int OrderAndFactor()
     {
+        SingularRow = 0;
         int size = Size;
         int step = 1;
         int order = Size - Degeneracy;
@@ -116,7 +117,10 @@ public abstract partial class DenseLUSolver<T> : PivotingSolver<IMatrix<T>,
         {
             var pivot = Parameters.FindPivot(Matrix, step, max);
             if (pivot.Info == PivotInfo.None)
+            {
+                SingularRow = Row.Reverse(step);
                 return step - 1;
+            }
             SwapRows(pivot.Element.Row, step);
             SwapColumns(pivot.Element.Column, step);
             Eliminate(step, size);

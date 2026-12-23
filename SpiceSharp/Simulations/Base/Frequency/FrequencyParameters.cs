@@ -20,6 +20,11 @@ public partial class FrequencyParameters : ParameterSet, ICloneable<FrequencyPar
     /// <value>
     ///   <c>true</c> if operating point information should be exported; otherwise, <c>false</c>.
     /// </value>
+    /// <remarks>
+    /// This property has no effect. Whether the operating point is exported depends on the mask that is used
+    /// for running the simulation, for example <see cref="AC.ExportOperatingPoint"/>.
+    /// </remarks>
+    [Obsolete("This property has no effect. Use the mask when running the simulation to choose whether the operating point is exported.")]
     public bool KeepOpInfo { get; set; } = false;
 
     /// <summary>

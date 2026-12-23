@@ -43,17 +43,22 @@ public struct Fraction : IEquatable<Fraction>, IFormattable
     /// <param name="numerator">The numerator.</param>
     /// <param name="denominator">The denominator.</param>
     /// <exception cref="DivideByZeroException">Thrown if the denominator is zero.</exception>
-    /// <exception cref="ArgumentException">Thrown if the numerator is not in the range -16 to +15, or if the denominator is not in the range 1 to 8.</exception>
+    /// <exception cref="ArgumentException">Thrown if the simplified numerator is not in the range -16 to +15, or if the simplified denominator is not in the range 1 to 8.</exception>
+    /// <remarks>
+    /// The fraction is simplified, and the sign of a negative denominator is moved to the numerator.
+    /// </remarks>
     public Fraction(int numerator, int denominator)
     {
         if (denominator == 0)
             throw new DivideByZeroException();
-        if (numerator != 0)
-        {
-            int gcd = Gcd(numerator, denominator);
-            numerator /= gcd;
-            denominator /= gcd;
-        }
+
+        // Use a single representation for equal fractions: simplified, and with a positive denominator
+        // The greatest common divisor for a numerator of 0 is the denominator, so this leads to 0/1
+        int gcd = Gcd(numerator, denominator);
+        if ((gcd < 0) != (denominator < 0))
+            gcd = -gcd;
+        numerator /= gcd;
+        denominator /= gcd;
         _fraction = (sbyte)((numerator << 3) | ((denominator - 1) & 0x07));
 
         // Double-check that the numerator and denominator are represented correctly
