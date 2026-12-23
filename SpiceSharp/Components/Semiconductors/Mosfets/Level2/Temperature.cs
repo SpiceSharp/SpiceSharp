@@ -85,6 +85,10 @@ public class Temperature : Behavior,
     {
         if (!Parameters.Temperature.Given)
             Parameters.Temperature = new GivenParameter<double>(_temperature.Temperature + Parameters.DeltaTemperature, false);
+        if (!Parameters.Width.Given)
+            Parameters.Width = new GivenParameter<double>(ModelParameters.Width, false);
+        if (!Parameters.Length.Given)
+            Parameters.Length = new GivenParameter<double>(ModelParameters.Length, false);
         // Parameters.ParallelMultiplierode = 1;
         // here->MOS2von = 0;
 
