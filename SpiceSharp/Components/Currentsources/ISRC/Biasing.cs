@@ -74,11 +74,18 @@ public partial class Biasing : Behavior,
         // Give some warnings if no value is given
         if (!Parameters.DcValue.Given)
         {
-            // no DC value - either have a transient value or none
-            SpiceSharpWarning.Warning(this,
-                Waveform != null
-                    ? Properties.Resources.IndependentSources_NoDcUseWaveform.FormatString(Name)
-                    : Properties.Resources.IndependentSources_NoDc.FormatString(Name));
+            // No DC value: either have a transient value or none
+            if (Waveform != null)
+            {
+                SpiceSharpWarning.Warning(this,
+                    Properties.Resources.IndependentSources_NoDcUseWaveform.FormatString(Name));
+                Parameters.DcValue = new GivenParameter<double>(Waveform.Value, false);
+            }
+            else
+            {
+                SpiceSharpWarning.Warning(this,
+                    Properties.Resources.IndependentSources_NoDc.FormatString(Name));
+            }
         }
 
         _elements = new ElementSet<double>(_biasing.Solver, null, _variables.GetRhsIndices(_biasing.Map));

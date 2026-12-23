@@ -181,4 +181,46 @@ public class CurrentSourceTests : Framework
         Compare(op, ckt_ref, ckt_act, exports);
         DestroyExports(exports);
     }
+
+    [Test]
+    public void When_WaveformWithoutDcValue_Expect_WaveformValue()
+    {
+        // Without a DC value, the starting value of the waveform is used, just like for voltage sources
+        var ckt = new Circuit(
+            new CurrentSource("I1", "0", "i", new Sine(2.0, 1.0, 1e3)),
+            new Resistor("R1", "i", "0", 1.0),
+            new VoltageSource("V1", "v", "0", new Sine(2.0, 1.0, 1e3)));
+
+        var op = new OP("op");
+        var exports = new IExport<double>[]
+        {
+            new RealPropertyExport(op, "I1", "i"),
+            new RealVoltageExport(op, "i"),
+            new RealVoltageExport(op, "v")
+        };
+        AnalyzeOp(op, ckt, exports, [2.0, 2.0, 2.0]);
+        DestroyExports(exports);
+    }
+
+    [Test]
+    public void When_WaveformWithDcValue_Expect_DcValue()
+    {
+        // An explicit DC value has priority over the waveform, even if it is 0
+        var ckt = new Circuit(
+            new CurrentSource("I1", "0", "a", new Sine(2.0, 1.0, 1e3))
+                .SetParameter("dc", 0.0),
+            new CurrentSource("I2", "0", "b", new Sine(2.0, 1.0, 1e3))
+                .SetParameter("dc", 3.0),
+            new Resistor("R1", "a", "0", 1.0),
+            new Resistor("R2", "b", "0", 1.0));
+
+        var op = new OP("op");
+        var exports = new IExport<double>[]
+        {
+            new RealVoltageExport(op, "a"),
+            new RealVoltageExport(op, "b")
+        };
+        AnalyzeOp(op, ckt, exports, [0.0, 3.0]);
+        DestroyExports(exports);
+    }
 }
