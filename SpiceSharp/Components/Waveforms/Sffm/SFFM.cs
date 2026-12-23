@@ -61,11 +61,11 @@ public partial class SFFM : ParameterSet<IWaveformDescription>,
     /// Sets all SFFM parameters.
     /// </summary>
     /// <param name="sffm">The SFFM parameters.</param>
-    /// <exception cref="ArgumentException">Thrown if <paramref name="sffm"/> does not have 1 - 5 parameters.</exception>
+    /// <exception cref="ArgumentException">Thrown if <paramref name="sffm"/> does not have 1 - 7 parameters.</exception>
     [ParameterName("sffm"), ParameterInfo("Specify the waveform as a vector")]
     public void SetSffm(double[] sffm)
     {
-        sffm.ThrowIfNotLength(nameof(sffm), 1, 5);
+        sffm.ThrowIfNotLength(nameof(sffm), 1, 7);
         switch (sffm.Length)
         {
             case 7:
