@@ -344,7 +344,7 @@ public abstract partial class ModelParameters : ParameterSet, ICloneable<ModelPa
 
     /// <inheritdoc/>
     public virtual ModelParameters Clone()
-        => (ModelParameters)Clone();
+        => (ModelParameters)MemberwiseClone();
 
     /// <summary>
     /// Gets the name of the type.
