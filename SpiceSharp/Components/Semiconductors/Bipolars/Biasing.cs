@@ -272,27 +272,89 @@ public partial class Biasing : Temperature,
     /// <inheritdoc/>
     protected virtual void Load()
     {
-        double gben;
-        double cben;
-        double gbcn;
-        double cbcn;
-
         // DC model parameters
-        double csat = TempSaturationCurrent * Parameters.Area;
         double rbpr = ModelParameters.MinimumBaseResistance / Parameters.Area;
         double rbpi = ModelParameters.BaseResist / Parameters.Area - rbpr;
         double gcpr = ModelTemperature.CollectorConduct * Parameters.Area;
         double gepr = ModelTemperature.EmitterConduct * Parameters.Area;
+        double xjrb = ModelParameters.BaseCurrentHalfResist * Parameters.Area;
+
+        // Get the current voltages
+        Initialize(out double vbe, out double vbc);
+
+        // Determine dc current and derivitives
+        CalculateCurrents(vbe, vbc, out double cben, out double gben, out double cbcn, out double gbcn);
+
+        // Excess phase calculation
+        double cc = 0.0;
+        double cex = CurrentBe;
+        double gex = CondBe;
+        ExcessPhaseCalculation(ref cc, ref cex, ref gex);
+
+        // Determine dc incremental conductances
+        cc = cc + (cex - CurrentBc) / BaseCharge - CurrentBc / TempBetaReverse - cbcn;
+        double cb = CurrentBe / TempBetaForward + cben + CurrentBc / TempBetaReverse + cbcn;
+        double gx = rbpr + rbpi / BaseCharge;
+        if (!xjrb.Equals(0)) // Avoid calculations
+        {
+            double arg1 = Math.Max(cb / xjrb, 1e-9);
+            double arg2 = (-1 + Math.Sqrt(1 + 14.59025 * arg1)) / 2.4317 / Math.Sqrt(arg1);
+            arg1 = Math.Tan(arg2);
+            gx = rbpr + 3 * rbpi * (arg1 - arg2) / arg2 / arg1 / arg1;
+        }
+        if (!gx.Equals(0)) // Do not divide by 0
+            gx = 1 / gx;
+        double gpi = CondBe / TempBetaForward + gben;
+        double gmu = CondBc / TempBetaReverse + gbcn;
+        double go = (CondBc + (cex - CurrentBc) * Dqbdvc / BaseCharge) / BaseCharge;
+        double gm = (gex - (cex - CurrentBc) * Dqbdve / BaseCharge) / BaseCharge - go;
+
+        VoltageBe = vbe;
+        VoltageBc = vbc;
+        CollectorCurrent = cc;
+        BaseCurrent = cb;
+        ConductancePi = gpi;
+        ConductanceMu = gmu;
+        Transconductance = gm;
+        OutputConductance = go;
+        ConductanceX = gx;
+
+        // Load current excitation vector
+        double ceqbe = ModelParameters.BipolarType * (cc + cb - vbe * (gm + go + gpi) + vbc * go);
+        double ceqbc = ModelParameters.BipolarType * (-cc + vbe * (gm + go) - vbc * (gmu + go));
+
+        double m = Parameters.ParallelMultiplier;
+        _elements.Add(
+            // Y-matrix
+            gcpr * m, gx * m, gepr * m, (gmu + go + gcpr) * m, (gx + gpi + gmu) * m, (gpi + gepr + gm + go) * m,
+            -gcpr * m, -gx * m, -gepr * m, -gcpr * m, (-gmu + gm) * m, (-gm - go) * m, -gx * m, -gmu * m, -gpi * m,
+            -gepr * m, -go * m, (-gpi - gm) * m,
+            // RHS vector
+            ceqbc * m, (-ceqbe - ceqbc) * m, ceqbe * m);
+    }
+
+    /// <inheritdoc/>
+    void IBiasingBehavior.Load() => Load();
+
+    /// <summary>
+    /// Calculates the junction currents, their conductances and the base charge.
+    /// </summary>
+    /// <param name="vbe">The base-emitter voltage.</param>
+    /// <param name="vbc">The base-collector voltage.</param>
+    /// <param name="cben">The base-emitter leakage current.</param>
+    /// <param name="gben">The base-emitter leakage conductance.</param>
+    /// <param name="cbcn">The base-collector leakage current.</param>
+    /// <param name="gbcn">The base-collector leakage conductance.</param>
+    private protected void CalculateCurrents(double vbe, double vbc,
+        out double cben, out double gben, out double cbcn, out double gbcn)
+    {
+        double csat = TempSaturationCurrent * Parameters.Area;
         double oik = ModelTemperature.InverseRollOffForward / Parameters.Area;
         double c2 = TempBeLeakageCurrent * Parameters.Area;
         double vte = ModelParameters.LeakBeEmissionCoefficient * Vt;
         double oikr = ModelTemperature.InverseRollOffReverse / Parameters.Area;
         double c4 = TempBcLeakageCurrent * Parameters.Area;
         double vtc = ModelParameters.LeakBcEmissionCoefficient * Vt;
-        double xjrb = ModelParameters.BaseCurrentHalfResist * Parameters.Area;
-
-        // Get the current voltages
-        Initialize(out double vbe, out double vbc);
 
         // Determine dc current and derivitives
         double vtn = Vt * ModelParameters.EmissionCoefficientForward;
@@ -366,57 +428,7 @@ public partial class Biasing : Temperature,
             Dqbdve = q1 * (BaseCharge * ModelTemperature.InverseEarlyVoltReverse + oik * CondBe / sqarg);
             Dqbdvc = q1 * (BaseCharge * ModelTemperature.InverseEarlyVoltForward + oikr * CondBc / sqarg);
         }
-
-        // Excess phase calculation
-        double cc = 0.0;
-        double cex = CurrentBe;
-        double gex = CondBe;
-        ExcessPhaseCalculation(ref cc, ref cex, ref gex);
-
-        // Determine dc incremental conductances
-        cc = cc + (cex - CurrentBc) / BaseCharge - CurrentBc / TempBetaReverse - cbcn;
-        double cb = CurrentBe / TempBetaForward + cben + CurrentBc / TempBetaReverse + cbcn;
-        double gx = rbpr + rbpi / BaseCharge;
-        if (!xjrb.Equals(0)) // Avoid calculations
-        {
-            double arg1 = Math.Max(cb / xjrb, 1e-9);
-            double arg2 = (-1 + Math.Sqrt(1 + 14.59025 * arg1)) / 2.4317 / Math.Sqrt(arg1);
-            arg1 = Math.Tan(arg2);
-            gx = rbpr + 3 * rbpi * (arg1 - arg2) / arg2 / arg1 / arg1;
-        }
-        if (!gx.Equals(0)) // Do not divide by 0
-            gx = 1 / gx;
-        double gpi = CondBe / TempBetaForward + gben;
-        double gmu = CondBc / TempBetaReverse + gbcn;
-        double go = (CondBc + (cex - CurrentBc) * Dqbdvc / BaseCharge) / BaseCharge;
-        double gm = (gex - (cex - CurrentBc) * Dqbdve / BaseCharge) / BaseCharge - go;
-
-        VoltageBe = vbe;
-        VoltageBc = vbc;
-        CollectorCurrent = cc;
-        BaseCurrent = cb;
-        ConductancePi = gpi;
-        ConductanceMu = gmu;
-        Transconductance = gm;
-        OutputConductance = go;
-        ConductanceX = gx;
-
-        // Load current excitation vector
-        double ceqbe = ModelParameters.BipolarType * (cc + cb - vbe * (gm + go + gpi) + vbc * go);
-        double ceqbc = ModelParameters.BipolarType * (-cc + vbe * (gm + go) - vbc * (gmu + go));
-
-        double m = Parameters.ParallelMultiplier;
-        _elements.Add(
-            // Y-matrix
-            gcpr * m, gx * m, gepr * m, (gmu + go + gcpr) * m, (gx + gpi + gmu) * m, (gpi + gepr + gm + go) * m,
-            -gcpr * m, -gx * m, -gepr * m, -gcpr * m, (-gmu + gm) * m, (-gm - go) * m, -gx * m, -gmu * m, -gpi * m,
-            -gepr * m, -go * m, (-gpi - gm) * m,
-            // RHS vector
-            ceqbc * m, (-ceqbe - ceqbc) * m, ceqbe * m);
     }
-
-    /// <inheritdoc/>
-    void IBiasingBehavior.Load() => Load();
 
     /// <summary>
     /// Excess phase calculation.

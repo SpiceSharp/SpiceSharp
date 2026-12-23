@@ -155,6 +155,9 @@ public partial class Time : Dynamic,
             vbc = vbe - vce;
             vbx = vbc;
             vcs = 0;
+
+            // There is no operating point, so the currents and base charge still need to be calculated
+            CalculateCurrents(vbe, vbc, out _, out _, out _, out _);
         }
         else
         {
@@ -164,7 +167,7 @@ public partial class Time : Dynamic,
             vcs = ModelParameters.BipolarType * (BiasingState.Solution[_substrateNode] - BiasingState.Solution[_collectorPrimeNode]);
         }
         CalculateCapacitances(vbe, vbc, vbx, vcs);
-        _biasingStateExcessPhaseCurrentBc.Value = CapCurrentBe / BaseCharge;
+        _biasingStateExcessPhaseCurrentBc.Value = CurrentBe / BaseCharge;
     }
 
     /// <inheritdoc/>
@@ -249,8 +252,9 @@ public partial class Time : Dynamic,
     protected override void ExcessPhaseCalculation(ref double cc, ref double cex, ref double gex)
     {
         double td = ModelTemperature.ExcessPhaseFactor;
-        if (td.Equals(0))
+        if (td.Equals(0) || _time.UseDc)
         {
+            // There is no excess phase for a constant current
             _biasingStateExcessPhaseCurrentBc.Value = cex;
             return;
         }
@@ -269,12 +273,6 @@ public partial class Time : Dynamic,
         arg1 = arg2 * arg1;
         double denom = 1 + arg1 + arg2;
         double arg3 = arg1 / denom;
-        /* Still need a place for this...
-        if (state.Init == State.InitFlags.InitTransient)
-        {
-            state.States[1][State + Cexbc] = cbe / qb;
-            state.States[2][State + Cexbc] = state.States[1][State + Cexbc];
-        } */
 
         cc = (_biasingStateExcessPhaseCurrentBc.GetPreviousValue(1) * (1 + delta / prevdelta + arg2)
             - _biasingStateExcessPhaseCurrentBc.GetPreviousValue(2) * delta / prevdelta) / denom;

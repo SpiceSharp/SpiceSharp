@@ -3,6 +3,7 @@ using SpiceSharp;
 using SpiceSharp.Behaviors;
 using SpiceSharp.Components;
 using SpiceSharp.Simulations;
+using SpiceSharp.Simulations.IntegrationMethods;
 using System.Collections.Generic;
 using System.Numerics;
 
@@ -447,5 +448,94 @@ public class BipolarJunctionTransistorTests : Framework
             points++;
         }
         Assert.That(points, Is.GreaterThan(0));
+    }
+
+    static IEnumerable<TimeParameters> ExcessPhaseMethods()
+    {
+        yield return new Trapezoidal { InitialStep = 1e-11, StopTime = 1e-8 };
+        yield return new Gear { InitialStep = 1e-11, StopTime = 1e-8 };
+        yield return new FixedEuler { Step = 1e-11, StopTime = 1e-8 };
+        yield return new FixedTrapezoidal { Step = 1e-11, StopTime = 1e-8 };
+    }
+
+    [Test]
+    public void When_ExcessPhaseConstantBias_Expect_ConstantCurrent(
+        [ValueSource(nameof(ExcessPhaseMethods))] TimeParameters method,
+        [Values("npn", "pnp")] string type,
+        [Values] bool useIc)
+    {
+        double sign = type == "npn" ? 1.0 : -1.0;
+        var model = CreateBJTModel("QM", "IS=1e-15 BF=100 VAF=50 IKF=1e-3 CJE=1e-12 CJC=1e-12 TF=1e-10 PTF=30");
+        model.SetParameter(type, true);
+        var ckt = new Circuit(
+            new VoltageSource("VB", "b", "0", sign * 0.7),
+            new VoltageSource("VC", "c", "0", sign * 5.0),
+            CreateBJT("Q1", "c", "b", "0", "0", "QM"),
+            model);
+
+        // The operating point is the reference
+        double expected = 0.0;
+        var op = new OP("op");
+        var opCurrent = new RealPropertyExport(op, "Q1", "ic");
+        foreach (int _ in op.Run(ckt))
+            expected = opCurrent.Value;
+
+        var tran = new Transient("tran", method);
+        method.UseIc = useIc;
+        if (useIc)
+        {
+            method.InitialConditions["b"] = sign * 0.7;
+            method.InitialConditions["c"] = sign * 5.0;
+        }
+        var current = new RealPropertyExport(tran, "Q1", "ic");
+
+        int points = 0;
+        void Check()
+        {
+            // The solution at t = 0 is not calculated when using initial conditions
+            if (useIc && tran.Time <= 0.0)
+                return;
+            Assert.That(current.Value, Is.EqualTo(expected).Within(1e-6 * expected));
+            points++;
+        }
+        foreach (int _ in tran.Run(ckt, Transient.ExportTransient))
+            Check();
+        foreach (int _ in tran.Rerun(Transient.ExportTransient))
+            Check();
+        Assert.That(points, Is.GreaterThan(0));
+    }
+
+    [Test]
+    public void When_ExcessPhaseTransient_Expect_DelayedCurrent()
+    {
+        // For signals that are slow compared to the excess phase delay, the collector current
+        // is the static collector current delayed by td = PTF * pi / 180 * TF.
+        double tf = 1e-9, ptf = 60.0, td = ptf * System.Math.PI / 180.0 * tf;
+        double offset = 0.65, amplitude = 5e-3, frequency = 5e6;
+        double saturation = 1e-15;
+        var ckt = new Circuit(
+            new VoltageSource("VB", "b", "0", new Sine(offset, amplitude, frequency)),
+            new VoltageSource("VC", "c", "0", 5.0),
+            CreateBJT("Q1", "c", "b", "0", "0", "QM"),
+            CreateBJTModel("QM", "IS=1e-15 BF=100 TF=1e-9 PTF=60"));
+
+        var tran = new Transient("tran", 1e-10, 4e-7, 1e-10);
+        var current = new RealPropertyExport(tran, "Q1", "ic");
+        double vt = Constants.KOverQ * Constants.ReferenceTemperature;
+        double Static(double t) => saturation * System.Math.Exp(
+            (offset + amplitude * System.Math.Sin(2.0 * System.Math.PI * frequency * t)) / vt);
+
+        // The delay changes the current by up to 0.6%, so the tolerance has to be well below that
+        double maxDelayEffect = 0.0;
+        foreach (int _ in tran.Run(ckt, Transient.ExportTransient))
+        {
+            // Skip the start-up
+            if (tran.Time < 2e-8)
+                continue;
+            double expected = Static(tran.Time - td);
+            Assert.That(current.Value, Is.EqualTo(expected).Within(1e-3 * expected));
+            maxDelayEffect = System.Math.Max(maxDelayEffect, System.Math.Abs(Static(tran.Time) / expected - 1.0));
+        }
+        Assert.That(maxDelayEffect, Is.GreaterThan(5e-3));
     }
 }
