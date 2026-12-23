@@ -491,4 +491,37 @@ public class DiodeTests : Framework
         foreach (int _ in op.Run(ckt))
             Assert.That(current.Value, Is.EqualTo(1e-3 * area).Within(1e-5 * area));
     }
+
+    [TestCase(-40.0)]
+    [TestCase(27.0)]
+    [TestCase(125.0)]
+    public void When_JunctionCharge_Expect_IntegratedCapacitance(double temperature)
+    {
+        // The junction charge should be the integral of the capacitance at any temperature. The sweep goes
+        // through the depletion region, and through the linearized region above FC times the junction potential.
+        var ckt = new Circuit(
+            new VoltageSource("V1", "a", "0", new Pulse(-1, 0.8, 0, 1e-6, 1e-6, 1e-6, 4e-6)),
+            CreateDiodeModel("DM", "Is=1e-14 Cjo=4e-12 M=0.4 Vj=0.8 Fc=0.5 tnom=27"),
+            new Diode("D1", "a", "0", "DM").SetParameter("temp", temperature));
+
+        var tran = new Transient("tran", 1e-9, 1e-6, 2e-9);
+        var voltage = new RealPropertyExport(tran, "D1", "v");
+        var capacitance = new RealPropertyExport(tran, "D1", "cd");
+        var charge = new RealPropertyExport(tran, "D1", "charge");
+
+        double lastV = double.NaN, lastC = double.NaN, lastQ = double.NaN;
+        foreach (int _ in tran.Run(ckt, Transient.ExportTransient))
+        {
+            double v = voltage.Value, c = capacitance.Value, q = charge.Value;
+            if (!double.IsNaN(lastV))
+            {
+                double expected = 0.5 * (c + lastC) * (v - lastV);
+                Assert.That(q - lastQ, Is.EqualTo(expected).Within(1e-17), $"Between {lastV} V and {v} V");
+            }
+            lastV = v;
+            lastC = c;
+            lastQ = q;
+        }
+        Assert.That(lastV, Is.EqualTo(0.8).Within(1e-6));
+    }
 }
