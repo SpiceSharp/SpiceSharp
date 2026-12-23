@@ -174,6 +174,7 @@ public abstract class Dynamic : Biasing
         double xtf = ModelParameters.TransitTimeBiasCoefficientForward;
         double ovtf = ModelTemperature.TransitTimeVoltageBcFactor;
         double xjtf = ModelParameters.TransitTimeHighCurrentForward * Parameters.Area;
+        Geqcb = 0; // Do not keep the value of a previous bias point
         if (!tf.Equals(0) && vbe > 0) // Avoid computations
         {
             double argtf = 0;

@@ -660,6 +660,47 @@ public class BipolarJunctionTransistorTests : Framework
         }, ["cpi", "cmu", "cbx", "ccs"]);
     }
 
+    [TestCase(-1.0, 1e-10)]
+    [TestCase(0.0, 1e-10)]
+    [TestCase(0.7, 0.0)]
+    public void When_RerunWithoutForwardTransitCharge_Expect_SameAsNewSimulation(double vbe, double tf)
+    {
+        // The first run has a forward transit charge that depends on the base-collector voltage.
+        // It disappears for the second run, which should not remember anything of the first one.
+        Circuit CreateCircuit(double vbe, double tf)
+        {
+            var model = CreateBJTModel("QM", "IS=1e-15 BF=100 VAF=50");
+            model.SetParameter("tf", tf);
+            return new Circuit(
+                new VoltageSource("VB", "b", "0", vbe).SetParameter("acmag", 1.0),
+                new VoltageSource("VC", "c", "0", 3.0),
+                CreateBJT("Q1", "c", "b", "0", "0", "QM"),
+                model);
+        }
+
+        var reference = new AC("ac", new DecadeSweep(1e3, 1e9, 1));
+        var referenceCurrent = new ComplexPropertyExport(reference, "VB", "i");
+        var expected = new List<Complex>();
+        foreach (int _ in reference.Run(CreateCircuit(vbe, tf), AC.ExportSmallSignal))
+            expected.Add(referenceCurrent.Value);
+
+        var ac = new AC("ac", new DecadeSweep(1e3, 1e9, 1));
+        var current = new ComplexPropertyExport(ac, "VB", "i");
+        var ckt = CreateCircuit(0.7, 1e-10);
+        foreach (int _ in ac.Run(ckt, AC.ExportSmallSignal)) { }
+
+        ckt["VB"].SetParameter("dc", vbe);
+        ckt["QM"].SetParameter("tf", tf);
+        var actual = new List<Complex>();
+        foreach (int _ in ac.Rerun(AC.ExportSmallSignal))
+            actual.Add(current.Value);
+
+        Assert.That(expected, Is.Not.Empty);
+        Assert.That(actual, Has.Count.EqualTo(expected.Count));
+        for (int i = 0; i < expected.Count; i++)
+            Assert.That((actual[i] - expected[i]).Magnitude, Is.LessThanOrEqualTo(1e-6 * expected[i].Magnitude));
+    }
+
     /// <summary>
     /// Checks that the values with a parallel multiplier of 2 are twice those of a single device.
     /// </summary>
