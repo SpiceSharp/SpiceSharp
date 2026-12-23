@@ -45,7 +45,7 @@ public partial class Trapezoidal
                 double g = coefficient / _method.Slope;
                 return new JacobianInfo(
                     g,
-                    Derivative - g * currentValue);
+                    Value - g * currentValue);
             }
 
             /// <inheritdoc/>
