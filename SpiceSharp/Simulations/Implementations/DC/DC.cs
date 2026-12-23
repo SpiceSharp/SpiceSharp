@@ -97,7 +97,7 @@ public partial class DC : BiasingSimulation,
     {
         base.CreateStates();
         if (DCParameters.FrequencyBehaviors)
-            _complexSimulationState = new ComplexSimulationState();
+            _complexSimulationState = new ComplexSimulationState(BiasingParameters.NodeComparer);
         else
             _complexSimulationState = null;
     }

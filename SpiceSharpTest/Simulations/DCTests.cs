@@ -6,6 +6,7 @@ using SpiceSharp.Simulations;
 using SpiceSharpTest.Models;
 using System;
 using System.Collections.Generic;
+using System.Numerics;
 
 namespace SpiceSharpTest.Simulations;
 
@@ -227,6 +228,60 @@ public class DCTests : Framework
                 hasNoneZero = true;
         }
         Assert.That(hasNoneZero, Is.True);
+    }
+
+    [Test]
+    public void When_DCFrequencyBehaviorsComplexState_Expect_Reference()
+    {
+        var ckt = CreateSweepCircuit();
+        var dc = new DC("dc", "V1", 0, 5, 1);
+        dc.DCParameters.FrequencyBehaviors = true;
+
+        for (int run = 0; run < 2; run++)
+        {
+            int count = 0;
+            foreach (int _ in run == 0 ? dc.Run(ckt) : dc.Rerun())
+            {
+                // There is no small-signal solution, so all complex values are 0
+                Assert.That(dc.GetVoltage("out"), Is.EqualTo(count * 2.0 / 3.0).Within(1e-9));
+                Assert.That(dc.GetComplexVoltage("out"), Is.EqualTo(Complex.Zero));
+                Assert.That(dc.GetComplexVoltage("in", "out"), Is.EqualTo(Complex.Zero));
+                Assert.That(dc.TryGetComplexVoltage("nonexistent", out Complex _), Is.False);
+                count++;
+            }
+            Assert.That(count, Is.EqualTo(6));
+        }
+
+        var state = dc.GetState<IComplexSimulationState>();
+        Assert.That(state.Solution[0], Is.EqualTo(Complex.Zero));
+        Assert.That(state.Keys, Is.EquivalentTo(new[] { "0", "in", "out" }));
+        Assert.That(state.Count, Is.EqualTo(3));
+        Assert.That(state["out"].Value, Is.EqualTo(Complex.Zero));
+        Assert.That(state.Comparer, Is.EqualTo(dc.BiasingParameters.NodeComparer));
+        Assert.Throws<KeyNotFoundException>(() => _ = state["nonexistent"]);
+    }
+
+    [Test]
+    public void When_DCFrequencyBehaviorsSubcircuit_Expect_Reference([Values(false, true)] bool localSolver)
+    {
+        var definition = new SubcircuitDefinition(new Circuit(
+            new Resistor("R1", "a", "x", 1e3),
+            new Resistor("R2", "x", "0", 1e3),
+            new Capacitor("C1", "x", "0", 1e-9)), "a");
+        var subckt = new Subcircuit("X1", definition, "in");
+        subckt.SetParameter("localsolver", localSolver);
+        var ckt = new Circuit(new VoltageSource("V1", "in", "0", 0), subckt);
+
+        var dc = new DC("dc", "V1", 0, 5, 1);
+        dc.DCParameters.FrequencyBehaviors = true;
+        int count = 0;
+        foreach (int _ in dc.Run(ckt))
+        {
+            Assert.That(dc.GetVoltage(new[] { "X1", "x" }), Is.EqualTo(count * 0.5).Within(1e-9));
+            Assert.That(dc.GetComplexVoltage(new[] { "X1", "x" }), Is.EqualTo(Complex.Zero));
+            count++;
+        }
+        Assert.That(count, Is.EqualTo(6));
     }
 
     private static Circuit CreateSweepCircuit() => new(
