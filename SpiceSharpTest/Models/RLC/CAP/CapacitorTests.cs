@@ -5,6 +5,7 @@ using SpiceSharp.Simulations;
 using SpiceSharp.Simulations.Biasing;
 using SpiceSharp.Simulations.IntegrationMethods;
 using System;
+using System.Collections.Generic;
 using System.Numerics;
 
 namespace SpiceSharpTest.Models;
@@ -290,5 +291,41 @@ public class CapacitorTests : Framework
 
         AnalyzeTransient(tran, ckt, exports, references);
         DestroyExports(exports);
+    }
+
+    [Test]
+    public void When_CapacitanceExported_Expect_Reference()
+    {
+        // 20 degrees above the nominal temperature
+        var model = new CapacitorModel("M1");
+        model.Parameters.TemperatureCoefficient1 = 0.01;
+        var ckt = new Circuit(
+            new VoltageSource("V1", "in", "0", 1.0),
+            new Capacitor("C1", "in", "0", 1e-6) { Model = "M1" }
+                .SetParameter("m", 3.0)
+                .SetParameter("temp", 47.0),
+            model);
+        double expected = 3.0 * 1.2e-6;
+
+        void Check(ISimulation simulation, IEnumerable<int> run)
+        {
+            var export = new RealPropertyExport(simulation, "C1", "cap");
+            int count = 0;
+            foreach (int _ in run)
+            {
+                Assert.That(export.Value, Is.EqualTo(expected).Within(1e-9).Percent);
+
+                // The full name is the value that was specified
+                Assert.That(simulation.GetProperty("C1", "capacitance"), Is.EqualTo(1e-6));
+                count++;
+            }
+            Assert.That(count, Is.GreaterThan(0));
+        }
+        var op = new OP("op");
+        Check(op, op.Run(ckt));
+        var ac = new AC("ac", new DecadeSweep(1, 100, 1));
+        Check(ac, ac.Run(ckt));
+        var tran = new Transient("tran", 1e-6, 1e-5);
+        Check(tran, tran.Run(ckt));
     }
 }

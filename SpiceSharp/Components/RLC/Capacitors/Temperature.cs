@@ -31,7 +31,7 @@ public partial class Temperature : Behavior,
     /// <value>
     /// The capacitance.
     /// </value>
-    [ParameterName("capacitance"), ParameterInfo("The capacitance of the capacitor.")]
+    [ParameterName("cap"), ParameterInfo("The calculated capacitance", Units = "F")]
     public double Capacitance { get; private set; }
 
     /// <summary>
