@@ -271,7 +271,7 @@ public partial class Biasing : Temperature,
         UpdateContributions?.Invoke(this, _args);
 
         // Check convergence
-        if (!Parameters.Off && _iteration.Mode != IterationModes.Fix)
+        if (!Parameters.Off || _iteration.Mode != IterationModes.Fix)
         {
             if (check)
                 _iteration.IsConvergent = false;
