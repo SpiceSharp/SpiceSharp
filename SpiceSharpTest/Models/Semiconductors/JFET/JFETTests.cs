@@ -802,4 +802,37 @@ public class JFETTests : Framework
             Assert.That(ckt["JX"].GetProperty<double>("tnom"), Is.EqualTo(tnom - Constants.CelsiusKelvin).Within(1e-9));
         }
     }
+
+    [TestCase("njf", 1.0)]
+    [TestCase("pjf", -1.0)]
+    public void When_InitialConditions_Expect_NoGateCurrent(string type, double sign)
+    {
+        // The initial conditions are the actual terminal voltages, so their sign depends on the
+        // type. They match the bias, so the gate capacitances should not need any charge.
+        double vds = sign * 5.0, vgs = sign * -1.0;
+        var model = CreateJFETModel("JX", "CGS=1e-12 CGD=2e-12");
+        model.SetParameter(type, true);
+        var jfet = CreateJFET("J1", "d", "g", "0", "JX");
+        jfet.SetParameter("ic-vds", vds);
+        jfet.SetParameter("ic-vgs", vgs);
+        var ckt = new Circuit(
+            new VoltageSource("Vg", "g", "0", vgs),
+            new VoltageSource("Vd", "d", "0", vds),
+            jfet,
+            model);
+
+        var tran = new Transient("tran", 1e-9, 1e-7);
+        tran.TimeParameters.UseIc = true;
+        var gate = new RealPropertyExport(tran, "Vg", "i");
+        int points = 0;
+        foreach (int _ in tran.Run(ckt, Transient.ExportTransient))
+        {
+            // The solution at t = 0 is not calculated when using initial conditions
+            if (tran.Time <= 0.0)
+                continue;
+            Assert.That(gate.Value, Is.EqualTo(0.0).Within(1e-9));
+            points++;
+        }
+        Assert.That(points, Is.GreaterThan(0));
+    }
 }

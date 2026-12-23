@@ -147,10 +147,10 @@ public partial class Time : Dynamic,
         if (_time.UseIc)
         {
             vbe = Parameters.InitialVoltageBe.Given ?
-                Parameters.InitialVoltageBe.Value :
+                ModelParameters.BipolarType * Parameters.InitialVoltageBe.Value :
                 ModelParameters.BipolarType * (BiasingState.Solution[_basePrimeNode] - BiasingState.Solution[_emitterPrimeNode]);
             double vce = Parameters.InitialVoltageCe.Given ?
-                Parameters.InitialVoltageCe.Value :
+                ModelParameters.BipolarType * Parameters.InitialVoltageCe.Value :
                 ModelParameters.BipolarType * (BiasingState.Solution[_collectorPrimeNode] - BiasingState.Solution[_emitterPrimeNode]);
             vbc = vbe - vce;
             vbx = vbc;

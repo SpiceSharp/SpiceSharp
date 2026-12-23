@@ -100,11 +100,11 @@ public partial class Time : Behavior,
     void ITimeBehavior.InitializeStates()
     {
         double vgs = _time.UseIc && _bp.InitialVgs.Given ?
-            _bp.InitialVgs.Value : _behavior.Vgs;
+            _mp.MosfetType * _bp.InitialVgs.Value : _behavior.Vgs;
         double vds = _time.UseIc && _bp.InitialVds.Given ?
-            _bp.InitialVds.Value : _behavior.Vds;
+            _mp.MosfetType * _bp.InitialVds.Value : _behavior.Vds;
         double vbs = _time.UseIc && _bp.InitialVbs.Given ?
-            _bp.InitialVbs.Value : _behavior.Vbs;
+            _mp.MosfetType * _bp.InitialVbs.Value : _behavior.Vbs;
         double vgd = vgs - vds;
         double vgb = vgs - vbs;
 

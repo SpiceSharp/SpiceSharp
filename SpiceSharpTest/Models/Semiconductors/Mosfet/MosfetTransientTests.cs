@@ -146,4 +146,40 @@ public class MosfetTransientTests : Framework
         }
         Assert.That(points, Is.GreaterThan(1));
     }
+
+    [Test]
+    public void When_InitialConditions_Expect_NoGateCurrent(
+        [Values(1, 2, 3)] int level, [Values] bool nmos)
+    {
+        // The initial conditions are the actual terminal voltages, so they are negative for a PMOS.
+        // They match the bias, so the gate capacitances should not need any charge.
+        double sign = nmos ? 1.0 : -1.0;
+        double vds = sign * 5.0, vgs = sign * 2.0, vbs = sign * -1.0;
+        var ckt = new Circuit(
+            new VoltageSource("Vd", "d", "0", vds),
+            new VoltageSource("Vg", "g", "0", vgs),
+            new VoltageSource("Vb", "b", "0", vbs));
+        foreach (var entity in CreateMosfet(level, nmos))
+            ckt.Add(entity);
+        ckt["M1"].SetParameter("icvds", vds);
+        ckt["M1"].SetParameter("icvgs", vgs);
+        ckt["M1"].SetParameter("icvbs", vbs);
+        ckt["MM"].SetParameter("cgso", 1e-9);
+        ckt["MM"].SetParameter("cgdo", 2e-9);
+        ckt["MM"].SetParameter("cgbo", 3e-9);
+
+        var tran = new Transient("tran", 1e-9, 100e-9);
+        tran.TimeParameters.UseIc = true;
+        var gate = new RealPropertyExport(tran, "Vg", "i");
+        int points = 0;
+        foreach (int _ in tran.Run(ckt, Transient.ExportTransient))
+        {
+            // The solution at t = 0 is not calculated when using initial conditions
+            if (tran.Time <= 0.0)
+                continue;
+            Assert.That(gate.Value, Is.EqualTo(0.0).Within(1e-9));
+            points++;
+        }
+        Assert.That(points, Is.GreaterThan(0));
+    }
 }

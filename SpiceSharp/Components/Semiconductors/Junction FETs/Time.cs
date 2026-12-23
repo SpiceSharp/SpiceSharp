@@ -67,9 +67,9 @@ public class Time : Biasing,
     void ITimeBehavior.InitializeStates()
     {
         double vgs = _time.UseIc && Parameters.InitialVgs.Given ?
-            Parameters.InitialVgs.Value : Vgs;
+            ModelParameters.JFETType * Parameters.InitialVgs.Value : Vgs;
         double vds = _time.UseIc && Parameters.InitialVds.Given ?
-            Parameters.InitialVds.Value : Vgs - Vgd;
+            ModelParameters.JFETType * Parameters.InitialVds.Value : Vgs - Vgd;
         double vgd = vgs - vds;
         CalculateStates(vgs, vgd);
     }

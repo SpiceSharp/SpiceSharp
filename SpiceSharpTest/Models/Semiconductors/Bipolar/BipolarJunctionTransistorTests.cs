@@ -538,4 +538,44 @@ public class BipolarJunctionTransistorTests : Framework
         }
         Assert.That(maxDelayEffect, Is.GreaterThan(5e-3));
     }
+
+    [TestCase("npn", 1.0)]
+    [TestCase("pnp", -1.0)]
+    public void When_DeviceInitialConditions_Expect_ConstantBaseCurrent(string type, double sign)
+    {
+        // The initial conditions are the actual terminal voltages, so they are negative for a PNP.
+        // They match the bias, so the junction capacitances should not need any charge.
+        double vbe = sign * 0.6, vce = sign * 5.0;
+        var model = CreateBJTModel("QM", "IS=1e-15 BF=100 CJE=1e-12 CJC=2e-12 TF=1e-10");
+        model.SetParameter(type, true);
+        var bjt = CreateBJT("Q1", "c", "b", "0", "0", "QM");
+        bjt.SetParameter("icvbe", vbe);
+        bjt.SetParameter("icvce", vce);
+        var ckt = new Circuit(
+            new VoltageSource("VB", "b", "0", vbe),
+            new VoltageSource("VC", "c", "0", vce),
+            bjt,
+            model);
+
+        // The operating point is the reference
+        double expected = double.NaN;
+        var op = new OP("op");
+        var opCurrent = new RealPropertyExport(op, "VB", "i");
+        foreach (int _ in op.Run(ckt, OP.ExportOperatingPoint))
+            expected = opCurrent.Value;
+
+        var tran = new Transient("tran", 1e-9, 1e-7);
+        tran.TimeParameters.UseIc = true;
+        var current = new RealPropertyExport(tran, "VB", "i");
+        int points = 0;
+        foreach (int _ in tran.Run(ckt, Transient.ExportTransient))
+        {
+            // The solution at t = 0 is not calculated when using initial conditions
+            if (tran.Time <= 0.0)
+                continue;
+            Assert.That(current.Value, Is.EqualTo(expected).Within(1e-9));
+            points++;
+        }
+        Assert.That(points, Is.GreaterThan(0));
+    }
 }
