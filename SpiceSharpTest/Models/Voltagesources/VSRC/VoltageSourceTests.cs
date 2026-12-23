@@ -43,6 +43,29 @@ public class VoltageSourceTests : Framework
         AnalyzeAC(ac, ckt, exports, references);
     }
 
+    [Test]
+    public void When_SmallSignalPower_Expect_Reference()
+    {
+        // The DC value differs from the AC magnitude, and should not have an influence
+        double r = 1e3, c = 1e-6;
+        var ckt = new Circuit(
+            new VoltageSource("V1", "in", "0", 2.0)
+                .SetParameter("acmag", 3.0)
+                .SetParameter("acphase", 30.0),
+            new Resistor("R1", "in", "out", r),
+            new Capacitor("C1", "out", "0", c));
+        var ac = new AC("ac", new DecadeSweep(1.0, 1e4, 5));
+        var exports = new IExport<Complex>[] { new ComplexPropertyExport(ac, "V1", "p") };
+
+        // The source supplies V * conj(V / Z) = |V|^2 / conj(Z)
+        var references = new Func<double, Complex>[]
+        {
+            f => 9.0 / new Complex(r, 1.0 / (2.0 * Math.PI * f * c))
+        };
+        AnalyzeAC(ac, ckt, exports, references);
+        DestroyExports(exports);
+    }
+
     /*
     [TestCaseSource(nameof(Biasing))]
     public void When_BiasingBehavior_Expect_Reference(Proxy<IComponentBindingContext> context, double[] expected)
