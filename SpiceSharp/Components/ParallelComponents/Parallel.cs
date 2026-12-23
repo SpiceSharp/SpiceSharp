@@ -89,7 +89,8 @@ public class Parallel : Entity<Parameters>,
                 .AddIfNo<IFrequencyUpdateBehavior>(context => new FrequencyUpdate(context))
                 .AddIfNo<INoiseBehavior>(context => new ParallelComponents.Noise(context))
                 .AddIfNo<ITimeBehavior>(context => new Time(context))
-                .AddIfNo<IAcceptBehavior>(context => new Accept(context));
+                .AddIfNo<IAcceptBehavior>(context => new Accept(context))
+                .AddIfNo<ITruncatingBehavior>(context => new Truncating(context));
 
             // Run the simulation
             foreach (int _ in localSim.Run(Parameters.Entities))
