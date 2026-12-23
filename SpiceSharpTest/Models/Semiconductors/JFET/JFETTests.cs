@@ -755,4 +755,51 @@ public class JFETTests : Framework
         Compare(tran, ckt_ref, ckt_act, exports);
         DestroyExports(exports);
     }
+
+    private double GateCurrent(Circuit ckt, double nominalTemperature)
+    {
+        // The current of the forward-biased gate junctions strongly depends on the nominal temperature
+        var op = new OP("op");
+        op.BiasingParameters.NominalTemperature = nominalTemperature;
+        var export = new RealCurrentExport(op, "V1");
+        double result = double.NaN;
+        foreach (int _ in op.Run(ckt, OP.ExportOperatingPoint))
+            result = -export.Value;
+        return result;
+    }
+
+    private Circuit CreateForwardGateCircuit(string parameters) => new(
+        new VoltageSource("V1", "g", "0", 0.6),
+        new VoltageSource("V2", "d", "0", 0.0),
+        CreateJFET("J1", "d", "g", "0", "JX"),
+        CreateJFETModel("JX", "IS=1e-12 " + parameters));
+
+    [Test]
+    public void When_ExplicitTnom_Expect_NotOverwritten()
+    {
+        // The nominal temperature of the simulation should not matter if tnom is specified
+        var ckt = CreateForwardGateCircuit("TNOM=50");
+        double expected = GateCurrent(CreateForwardGateCircuit(""), 50.0 + Constants.CelsiusKelvin);
+        double actual = GateCurrent(ckt, 300.15);
+        Assert.That(actual, Is.EqualTo(expected).Within(1e-6).Percent);
+        Assert.That(ckt["JX"].GetProperty<double>("tnom"), Is.EqualTo(50.0).Within(1e-9));
+
+        // The saturation current is specified at a higher temperature, so it is smaller at 27 degrees
+        Assert.That(actual, Is.LessThan(0.5 * GateCurrent(CreateForwardGateCircuit("TNOM=27"), 300.15)));
+    }
+
+    [Test]
+    public void When_DefaultTnomRunAgain_Expect_SimulationNominalTemperature()
+    {
+        // The default follows the simulation, and does not stick to the model after the first run
+        var ckt = CreateForwardGateCircuit("");
+        foreach (double tnom in new[] { 300.15, 350.0, 320.0 })
+        {
+            var reference = CreateForwardGateCircuit("");
+            reference["JX"].SetParameter("tnom", tnom - Constants.CelsiusKelvin);
+            double expected = GateCurrent(reference, 300.15);
+            Assert.That(GateCurrent(ckt, tnom), Is.EqualTo(expected).Within(1e-6).Percent);
+            Assert.That(ckt["JX"].GetProperty<double>("tnom"), Is.EqualTo(tnom - Constants.CelsiusKelvin).Within(1e-9));
+        }
+    }
 }

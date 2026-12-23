@@ -96,7 +96,7 @@ public class ModelTemperature : Behavior,
     /// <inheritdoc/>
     void ITemperatureBehavior.Temperature()
     {
-        if (Parameters.NominalTemperature.Given)
+        if (!Parameters.NominalTemperature.Given)
             Parameters.NominalTemperature = new GivenParameter<double>(_temperature.NominalTemperature, false);
 
         double vtnom = Constants.KOverQ * Parameters.NominalTemperature;
