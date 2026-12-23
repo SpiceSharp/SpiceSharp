@@ -252,32 +252,37 @@ public abstract partial class BiasingSimulation : Simulation,
         for (int i = 0; i <= _state.Solution.Length; i++)
             _state.Solution[i] = 0.0;
 
-        // Let's make it a bit easier for our iterations to converge
         double original = Iteration.Gmin;
-        if (Iteration.Gmin <= 0)
-            Iteration.Gmin = 1e-12;
-        for (int i = 0; i < steps; i++)
-            Iteration.Gmin *= 10.0;
-
-        // Start GMIN stepping
-        Iteration.Mode = IterationModes.Junction;
-        for (int i = 0; i <= steps; i++)
+        try
         {
-            Iteration.IsConvergent = false;
-            if (!Iterate(maxIterations))
-            {
-                Iteration.Gmin = original;
-                SpiceSharpWarning.Warning(this, Properties.Resources.Simulation_Biasing_GminSteppingFailed);
-                break;
-            }
+            // Let's make it a bit easier for our iterations to converge
+            if (Iteration.Gmin <= 0)
+                Iteration.Gmin = 1e-12;
+            for (int i = 0; i < steps; i++)
+                Iteration.Gmin *= 10.0;
 
-            // Success! Let's try to get more accurate now
-            Iteration.Gmin /= 10.0;
-            Iteration.Mode = IterationModes.Float;
+            // Start GMIN stepping
+            Iteration.Mode = IterationModes.Junction;
+            for (int i = 0; i <= steps; i++)
+            {
+                Iteration.IsConvergent = false;
+                if (!Iterate(maxIterations))
+                {
+                    SpiceSharpWarning.Warning(this, Properties.Resources.Simulation_Biasing_GminSteppingFailed);
+                    break;
+                }
+
+                // Success! Let's try to get more accurate now
+                Iteration.Gmin /= 10.0;
+                Iteration.Mode = IterationModes.Float;
+            }
+        }
+        finally
+        {
+            Iteration.Gmin = original;
         }
 
         // Try one more time with the original gmin
-        Iteration.Gmin = original;
         return Iterate(maxIterations);
     }
 
@@ -300,32 +305,36 @@ public abstract partial class BiasingSimulation : Simulation,
             => _state.Solver.Precondition((matrix, vector) => ModifiedNodalAnalysisHelper<double>.ApplyDiagonalGmin(matrix, diagonalGmin));
         AfterLoad += ApplyGminStep;
 
-        // We could've ended up with some crazy value, so let's reset it
-        for (int i = 0; i <= _state.Solution.Length; i++)
-            _state.Solution[i] = 0.0;
-
-        // Let's make it a bit easier for our iterations to converge
-        for (int i = 0; i < steps; i++)
-            diagonalGmin *= 10.0;
-
-        // Start GMIN stepping
-        Iteration.Mode = IterationModes.Junction;
-        for (int i = 0; i <= steps; i++)
+        try
         {
-            Iteration.IsConvergent = false;
-            if (!Iterate(maxIterations))
+            // We could've ended up with some crazy value, so let's reset it
+            for (int i = 0; i <= _state.Solution.Length; i++)
+                _state.Solution[i] = 0.0;
+
+            // Let's make it a bit easier for our iterations to converge
+            for (int i = 0; i < steps; i++)
+                diagonalGmin *= 10.0;
+
+            // Start GMIN stepping
+            Iteration.Mode = IterationModes.Junction;
+            for (int i = 0; i <= steps; i++)
             {
-                diagonalGmin = 0.0;
-                SpiceSharpWarning.Warning(this, Properties.Resources.Simulation_Biasing_GminSteppingFailed);
-                break;
+                Iteration.IsConvergent = false;
+                if (!Iterate(maxIterations))
+                {
+                    SpiceSharpWarning.Warning(this, Properties.Resources.Simulation_Biasing_GminSteppingFailed);
+                    break;
+                }
+                diagonalGmin /= 10.0;
+                Iteration.Mode = IterationModes.Float;
             }
-            diagonalGmin /= 10.0;
-            Iteration.Mode = IterationModes.Float;
+        }
+        finally
+        {
+            AfterLoad -= ApplyGminStep;
         }
 
         // Try one more time without the gmin stepping
-        AfterLoad -= ApplyGminStep;
-        diagonalGmin = 0.0;
         return Iterate(maxIterations);
     }
 
@@ -349,16 +358,22 @@ public abstract partial class BiasingSimulation : Simulation,
         // Start SRC stepping
         bool success = true;
         Iteration.Mode = IterationModes.Junction;
-        for (int i = 0; i <= steps; i++)
+        try
         {
-            Iteration.SourceFactor = i / (double)steps;
-            if (!Iterate(maxIterations))
+            for (int i = 0; i <= steps; i++)
             {
-                Iteration.SourceFactor = 1.0;
-                SpiceSharpWarning.Warning(this, Properties.Resources.Simulations_Biasing_SourceSteppingFailed);
-                success = false;
-                break;
+                Iteration.SourceFactor = i / (double)steps;
+                if (!Iterate(maxIterations))
+                {
+                    SpiceSharpWarning.Warning(this, Properties.Resources.Simulations_Biasing_SourceSteppingFailed);
+                    success = false;
+                    break;
+                }
             }
+        }
+        finally
+        {
+            Iteration.SourceFactor = 1.0;
         }
 
         return success;

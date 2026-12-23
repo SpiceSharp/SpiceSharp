@@ -208,8 +208,14 @@ public partial class Transient : BiasingSimulation,
             if (_initialConditions.Count > 0)
             {
                 AfterLoad += LoadInitialConditions;
-                Op(BiasingParameters.DcMaxIterations);
-                AfterLoad -= LoadInitialConditions;
+                try
+                {
+                    Op(BiasingParameters.DcMaxIterations);
+                }
+                finally
+                {
+                    AfterLoad -= LoadInitialConditions;
+                }
             }
             else
                 Op(BiasingParameters.DcMaxIterations);

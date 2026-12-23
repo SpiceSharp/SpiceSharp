@@ -140,96 +140,63 @@ public abstract class Simulation : ParameterSetCollection, ISimulation
         _lastRun++;
         CurrentRun = _lastRun;
 
-        entities.ThrowIfNull(nameof(entities));
-
-        // Yield before setup - this is here for easier migration from Spice# 3.1.x
-        if ((mask & BeforeSetup) != 0)
-            yield return BeforeSetup;
-
-        // Setup the simulation
-        Statistics.SetupTime.Start();
+        // The run also has to end if an exception is thrown, or if the caller stops enumerating
         try
         {
-            Status = SimulationStatus.Setup;
-            Setup(entities);
-        }
-        finally
-        {
-            Statistics.SetupTime.Stop();
-        }
+            entities.ThrowIfNull(nameof(entities));
 
-        // Yield after setup
-        if ((mask & AfterSetup) != 0)
-            yield return AfterSetup;
+            // Yield before setup - this is here for easier migration from Spice# 3.1.x
+            if ((mask & BeforeSetup) != 0)
+                yield return BeforeSetup;
 
-        // Yield before validation - this is here for easier migration from Spice# 3.1.x
-        if ((mask & BeforeValidation) != 0)
-            yield return BeforeValidation;
-
-        // Validate the input
-        Statistics.ValidationTime.Start();
-        try
-        {
-            Status = SimulationStatus.Validation;
-            Validate(entities);
-        }
-        finally
-        {
-            Statistics.ValidationTime.Stop();
-        }
-
-        // Yield after validation
-        if ((mask & AfterValidation) != 0)
-            yield return AfterValidation;
-
-        // Execute the simulation
-        Status = SimulationStatus.Running;
-        do
-        {
-            Repeat = false;
-
-            // Before execution
-            if ((mask & BeforeExecute) != 0)
-                yield return BeforeExecute;
-
-            // Execute simulation
-            Statistics.ExecutionTime.Start();
+            // Setup the simulation
+            Statistics.SetupTime.Start();
             try
             {
-                foreach (int exportType in Execute(mask))
-                    yield return exportType;
+                Status = SimulationStatus.Setup;
+                Setup(entities);
             }
             finally
             {
-                Statistics.ExecutionTime.Stop();
+                Statistics.SetupTime.Stop();
             }
 
-            // Reset                
-            if ((mask & AfterExecute) != 0)
-                yield return AfterExecute;
+            // Yield after setup
+            if ((mask & AfterSetup) != 0)
+                yield return AfterSetup;
 
-            // We're going to repeat the simulation, change the event arguments
-        } while (Repeat);
+            // Yield before validation - this is here for easier migration from Spice# 3.1.x
+            if ((mask & BeforeValidation) != 0)
+                yield return BeforeValidation;
 
-        // Yield before cleanup
-        if ((mask & BeforeUnsetup) != 0)
-            yield return BeforeUnsetup;
+            // Validate the input
+            Statistics.ValidationTime.Start();
+            try
+            {
+                Status = SimulationStatus.Validation;
+                Validate(entities);
+            }
+            finally
+            {
+                Statistics.ValidationTime.Stop();
+            }
 
-        // Clean up the circuit
-        Statistics.FinishTime.Start();
-        try
-        {
-            Status = SimulationStatus.Unsetup;
-            Finish();
+            // Yield after validation
+            if ((mask & AfterValidation) != 0)
+                yield return AfterValidation;
+
+            // Execute the simulation
+            foreach (int exportType in ExecuteAndFinish(mask))
+                yield return exportType;
         }
         finally
         {
             CurrentRun = -1;
-            Statistics.FinishTime.Stop();
+            Status = SimulationStatus.None;
         }
-        Status = SimulationStatus.None;
 
         // Yield after cleanup - this is here for easier migration from Spice# 3.1.x
+        // The run has already ended here, so the simulation can be started again
         if ((mask & AfterUnsetup) != 0)
             yield return AfterUnsetup;
     }
@@ -242,54 +209,77 @@ public abstract class Simulation : ParameterSetCollection, ISimulation
         _lastRun++;
         CurrentRun = _lastRun;
 
-        // Execute the simulation
-        Status = SimulationStatus.Running;
-        do
-        {
-            Repeat = false;
-
-            // Yield before execute
-            if ((mask & BeforeExecute) != 0)
-                yield return BeforeExecute;
-
-            // Execute simulation
-            Statistics.ExecutionTime.Start();
-            try
-            {
-                foreach (int exportType in Execute(mask))
-                    yield return exportType;
-            }
-            finally
-            {
-                Statistics.ExecutionTime.Stop();
-            }
-
-            // Yield after execute
-            if ((mask & AfterExecute) != 0)
-                yield return AfterExecute;
-        } while (Repeat);
-
-        // Yield before cleanup
-        if ((mask & BeforeUnsetup) != 0)
-            yield return BeforeUnsetup;
-
-        // Clean up the circuit
-        Statistics.FinishTime.Start();
+        // The run also has to end if an exception is thrown, or if the caller stops enumerating
         try
         {
-            Status = SimulationStatus.Unsetup;
-            Finish();
+            foreach (int exportType in ExecuteAndFinish(mask))
+                yield return exportType;
         }
         finally
         {
             CurrentRun = -1;
-            Statistics.FinishTime.Stop();
+            Status = SimulationStatus.None;
         }
-        Status = SimulationStatus.None;
 
         // Yield after cleanup - this is here for easier migration from Spice# 3.1.x
+        // The run has already ended here, so the simulation can be started again
         if ((mask & AfterUnsetup) != 0)
             yield return AfterUnsetup;
+    }
+
+    /// <summary>
+    /// Executes the simulation until it should not be repeated anymore, and then finishes it.
+    /// </summary>
+    /// <param name="mask">A bit mask for simulation export identifiers.</param>
+    /// <returns>An enumerable that yields a type identifier every time new simulation data is available.</returns>
+    private IEnumerable<int> ExecuteAndFinish(int mask)
+    {
+        try
+        {
+            Status = SimulationStatus.Running;
+            do
+            {
+                Repeat = false;
+
+                // Yield before execution
+                if ((mask & BeforeExecute) != 0)
+                    yield return BeforeExecute;
+
+                // Execute simulation
+                Statistics.ExecutionTime.Start();
+                try
+                {
+                    foreach (int exportType in Execute(mask))
+                        yield return exportType;
+                }
+                finally
+                {
+                    Statistics.ExecutionTime.Stop();
+                }
+
+                // Yield after execution
+                if ((mask & AfterExecute) != 0)
+                    yield return AfterExecute;
+            } while (Repeat);
+
+            // Yield before cleanup
+            if ((mask & BeforeUnsetup) != 0)
+                yield return BeforeUnsetup;
+        }
+        finally
+        {
+            // Clean up the circuit
+            Statistics.FinishTime.Start();
+            try
+            {
+                Status = SimulationStatus.Unsetup;
+                Finish();
+            }
+            finally
+            {
+                Statistics.FinishTime.Stop();
+            }
+        }
     }
 
     /// <summary>
@@ -406,6 +396,9 @@ public abstract class Simulation : ParameterSetCollection, ISimulation
     /// <summary>
     /// Finish the simulation.
     /// </summary>
+    /// <remarks>
+    /// This method is also called if the execution throws an exception, or if it is stopped early.
+    /// </remarks>
     protected abstract void Finish();
 
     /// <inheritdoc/>
