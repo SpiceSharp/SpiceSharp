@@ -188,13 +188,14 @@ public class Temperature : Behavior,
             }
             else
             {
+                // The breakdown current is evaluated using the emission coefficient, so use it here as well.
                 double tol = BiasingParameters.RelativeTolerance * cbv;
-                xbv = vbv - Vt * Math.Log(1 + cbv / TempSaturationCurrent);
+                xbv = vbv - Vte * Math.Log(1 + cbv / TempSaturationCurrent);
                 int iter;
                 for (iter = 0; iter < 25; iter++)
                 {
-                    xbv = vbv - Vt * Math.Log(cbv / TempSaturationCurrent + 1 - xbv / Vt);
-                    xcbv = TempSaturationCurrent * (Math.Exp((vbv - xbv) / Vt) - 1 + xbv / Vt);
+                    xbv = vbv - Vte * Math.Log(cbv / TempSaturationCurrent + 1 - xbv / Vt);
+                    xcbv = TempSaturationCurrent * (Math.Exp((vbv - xbv) / Vte) - 1 + xbv / Vt);
                     if (Math.Abs(xcbv - cbv) <= tol)
                         break;
                 }

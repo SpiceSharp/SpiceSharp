@@ -417,6 +417,7 @@ public class DiodeTests : Framework
     public void When_Breakdown_Expect_Reference()
     {
         // Source: https://www.el-component.com/diodes/1n4148
+        // The currents in breakdown are from ngspice-45.2
         var model = CreateDiodeModel("1N4148", "IS=4.352E-9 N=1.906 BV=110 IBV=0.0001 RS=0.6458 CJO=7.048E-13 VJ=0.869 M=0.03 FC=0.5 TT=3.48E-9");
         var ckt = new Circuit(
             new VoltageSource("V1", "a", "0", 0.0),
@@ -429,7 +430,7 @@ public class DiodeTests : Framework
         double[][] references =
         [
             [
-                0.522401721734752, 0.0157009009533624, 7.59356510116049E-07, 4.46149783783767E-09, 4.46101466877735E-09, 4.4605030780076E-09,
+                0.8428806563357, 0.1845825573838, 8.149056645834E-05, 4.46149783783767E-09, 4.46101466877735E-09, 4.4605030780076E-09,
                 4.45999148723786E-09, 4.45950831817754E-09, 4.45902514911722E-09, 4.45851355834748E-09, 4.45800196757773E-09, 4.45749037680798E-09,
                 4.45700720774767E-09, 4.45649561697792E-09, 4.4560124479176E-09, 4.45550085714785E-09, 4.45498926637811E-09, 4.45450609731779E-09,
                 4.45399450654804E-09, 4.45351133748773E-09, 4.45299974671798E-09, 4.45248815594823E-09, 4.45200498688791E-09, 4.4515218178276E-09,
@@ -471,5 +472,23 @@ public class DiodeTests : Framework
         ];
         AnalyzeDC(dc, ckt, exports, references);
         DestroyExports(exports);
+    }
+
+    [TestCase(1.0, 1.0)]
+    [TestCase(1.5, 1.0)]
+    [TestCase(2.0, 1.0)]
+    [TestCase(2.0, 3.0)]
+    public void When_BreakdownVoltage_Expect_BreakdownCurrent(double n, double area)
+    {
+        // At the breakdown voltage, the current should be the breakdown current for any emission coefficient
+        var ckt = new Circuit(
+            new VoltageSource("V1", "a", "0", -10.0),
+            new Diode("D1", "a", "0", "DM").SetParameter("area", area),
+            CreateDiodeModel("DM", $"IS=1e-14 N={n.ToString(System.Globalization.CultureInfo.InvariantCulture)} BV=10 IBV=1e-3"));
+
+        var op = new OP("op");
+        var current = new RealCurrentExport(op, "V1");
+        foreach (int _ in op.Run(ckt))
+            Assert.That(current.Value, Is.EqualTo(1e-3 * area).Within(1e-5 * area));
     }
 }
