@@ -1,5 +1,6 @@
 ﻿using SpiceSharp.Attributes;
 using SpiceSharp.Behaviors;
+using SpiceSharp.Simulations;
 
 namespace SpiceSharp.Components.Subcircuits;
 
@@ -12,6 +13,7 @@ namespace SpiceSharp.Components.Subcircuits;
 public class Time : Biasing,
     ITimeBehavior
 {
+    private readonly ITimeSimulationState _time;
     private BehaviorList<ITimeBehavior> _behaviors;
 
     /// <summary>
@@ -21,6 +23,7 @@ public class Time : Biasing,
     public Time(SubcircuitBindingContext context)
         : base(context)
     {
+        _time = context.GetState<ITimeSimulationState>();
     }
 
     /// <inheritdoc />
@@ -33,6 +36,10 @@ public class Time : Biasing,
     /// <inheritdoc/>
     void ITimeBehavior.InitializeStates()
     {
+        // Without an operating point, the local solution is still the one of a previous execution
+        if (_time.UseIc)
+            ResetLocalSolution();
+
         foreach (var behavior in _behaviors)
             behavior.InitializeStates();
     }

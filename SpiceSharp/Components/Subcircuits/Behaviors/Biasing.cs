@@ -56,6 +56,11 @@ public partial class Biasing : SubcircuitBehavior<IBiasingBehavior>,
         _state?.Initialize(context.Bridges);
     }
 
+    /// <summary>
+    /// Clears the solution of the local solver, if there is one.
+    /// </summary>
+    protected void ResetLocalSolution() => _state?.Reset();
+
     /// <inheritdoc/>
     void IBiasingBehavior.Load()
     {

@@ -385,6 +385,16 @@ public partial class Biasing : Temperature,
             );
     }
 
+    /// <summary>
+    /// Resets the bias point, as if nothing has been calculated yet.
+    /// </summary>
+    protected void ResetBias()
+    {
+        Vgs = Vgd = 0;
+        LocalCg = LocalCd = LocalCgd = 0;
+        LocalGm = LocalGds = LocalGgs = LocalGgd = 0;
+    }
+
     /// <inheritdoc/>
     void IBiasingBehavior.Load() => Load();
 

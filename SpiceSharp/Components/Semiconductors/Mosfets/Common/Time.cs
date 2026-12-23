@@ -99,6 +99,10 @@ public partial class Time : Behavior,
     /// <inheritdoc/>
     void ITimeBehavior.InitializeStates()
     {
+        // Without an operating point, the bias point is still the one of a previous execution
+        if (_time.UseIc && _behavior is IResettableBiasingBehavior resettable)
+            resettable.ResetBias();
+
         double vgs = _time.UseIc && _bp.InitialVgs.Given ?
             _mp.MosfetType * _bp.InitialVgs.Value : _behavior.Vgs;
         double vds = _time.UseIc && _bp.InitialVds.Given ?

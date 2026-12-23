@@ -48,6 +48,10 @@ public partial class Time : Dynamic,
     /// <inheritdoc/>
     void ITimeBehavior.InitializeStates()
     {
+        // Without an operating point, the bias point is still the one of a previous execution
+        if (_time.UseIc)
+            ResetBias();
+
         double vd = _time.UseIc && Parameters.InitCond.Given ?
             Parameters.InitCond.Value / Parameters.SeriesMultiplier :
             (Variables.PosPrime.Value - Variables.Negative.Value) / Parameters.SeriesMultiplier;

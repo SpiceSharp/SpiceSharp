@@ -161,6 +161,14 @@ public partial class Biasing : Temperature,
             cdeq, -cdeq);
     }
 
+    /// <summary>
+    /// Resets the bias point, as if nothing has been calculated yet.
+    /// </summary>
+    protected void ResetBias()
+    {
+        LocalVoltage = LocalCurrent = LocalConductance = 0;
+    }
+
     /// <inheritdoc/>
     void IBiasingBehavior.Load() => Load();
 

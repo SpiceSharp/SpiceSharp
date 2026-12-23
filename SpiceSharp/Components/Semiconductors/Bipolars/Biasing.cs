@@ -384,6 +384,18 @@ public partial class Biasing : Temperature,
     void IBiasingBehavior.Load() => Load();
 
     /// <summary>
+    /// Resets the bias point, as if nothing has been calculated yet.
+    /// </summary>
+    protected void ResetBias()
+    {
+        VoltageBe = VoltageBc = 0;
+        LocalCollectorCurrent = LocalBaseCurrent = 0;
+        LocalConductancePi = LocalConductanceMu = 0;
+        LocalTransconductance = LocalOutputConductance = 0;
+        ConductanceX = 0;
+    }
+
+    /// <summary>
     /// Calculates the junction currents, their conductances and the base charge.
     /// </summary>
     /// <param name="vbe">The base-emitter voltage.</param>
@@ -392,7 +404,7 @@ public partial class Biasing : Temperature,
     /// <param name="gben">The base-emitter leakage conductance.</param>
     /// <param name="cbcn">The base-collector leakage current.</param>
     /// <param name="gbcn">The base-collector leakage conductance.</param>
-    private protected void CalculateCurrents(double vbe, double vbc,
+    protected void CalculateCurrents(double vbe, double vbc,
         out double cben, out double gben, out double cbcn, out double gbcn)
     {
         double csat = TempSaturationCurrent * Parameters.Area;

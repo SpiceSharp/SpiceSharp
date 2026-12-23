@@ -173,6 +173,16 @@ public partial class Transient : BiasingSimulation,
     /// <inheritdoc/>
     protected override IEnumerable<int> Execute(int mask = Exports)
     {
+        // Without an operating point, nothing overwrites the solution of a previous execution. This has
+        // to happen first because integration methods copy the solution when they are initialized.
+        if (TimeParameters.UseIc)
+        {
+            var biasing = GetState<IBiasingSimulationState>();
+            biasing.Solution.Reset();
+            biasing.OldSolution.Reset();
+            Iteration.Mode = IterationModes.None;
+        }
+
         // Rewind the integration method to t = 0. This has to happen for every execution and not
         // just when the behaviors are created, or a Rerun() would start out at the stop time and
         // finish immediately.

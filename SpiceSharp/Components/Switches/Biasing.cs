@@ -115,6 +115,16 @@ public partial class Biasing : Behavior, IBiasingBehavior,
         _elements = new ElementSet<double>(state.Solver, _variables.GetMatrixLocations(state.Map));
     }
 
+    /// <summary>
+    /// Resets the state of the switch, as if nothing has been calculated yet.
+    /// </summary>
+    protected void ResetState()
+    {
+        PreviousState = AcceptedState = CurrentState = false;
+        UseOldState = false;
+        Conductance = 0;
+    }
+
     /// <inheritdoc/>
     void IBiasingBehavior.Load()
     {

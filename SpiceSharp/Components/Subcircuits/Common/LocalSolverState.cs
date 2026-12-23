@@ -75,6 +75,15 @@ public abstract partial class LocalSolverState<T, S> : SubcircuitSolverState<T, 
     }
 
     /// <summary>
+    /// Clears the local solution, as if nothing has been solved yet.
+    /// </summary>
+    protected void ResetSolution()
+    {
+        LocalSolution.Reset();
+        Updated = true;
+    }
+
+    /// <summary>
     /// Reorders the local solver.
     /// </summary>
     /// <param name="nodes">The nodes.</param>

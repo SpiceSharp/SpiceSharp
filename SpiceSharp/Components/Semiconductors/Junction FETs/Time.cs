@@ -76,6 +76,10 @@ public class Time : Biasing,
     /// <inheritdoc/>
     void ITimeBehavior.InitializeStates()
     {
+        // Without an operating point, the bias point is still the one of a previous execution
+        if (_time.UseIc)
+            ResetBias();
+
         double vgs = _time.UseIc && Parameters.InitialVgs.Given ?
             ModelParameters.JFETType * Parameters.InitialVgs.Value : Vgs;
         double vds = _time.UseIc && Parameters.InitialVds.Given ?

@@ -146,6 +146,9 @@ public partial class Time : Dynamic,
         double vbe, vbc, vbx, vcs;
         if (_time.UseIc)
         {
+            // Without an operating point, the bias point is still the one of a previous execution
+            ResetBias();
+
             vbe = Parameters.InitialVoltageBe.Given ?
                 ModelParameters.BipolarType * Parameters.InitialVoltageBe.Value :
                 ModelParameters.BipolarType * (BiasingState.Solution[_basePrimeNode] - BiasingState.Solution[_emitterPrimeNode]);
