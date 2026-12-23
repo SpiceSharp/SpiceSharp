@@ -1,7 +1,10 @@
 ﻿using NUnit.Framework;
 using SpiceSharp;
+using SpiceSharp.Behaviors;
 using SpiceSharp.Components;
 using SpiceSharp.Simulations;
+using System;
+using System.Collections.Generic;
 using System.Numerics;
 
 namespace SpiceSharpTest.Models;
@@ -834,5 +837,98 @@ public class JFETTests : Framework
             points++;
         }
         Assert.That(points, Is.GreaterThan(0));
+    }
+
+    [TestCase("njf", 1.0, 1.0)]
+    [TestCase("njf", 1.0, 2.0)]
+    [TestCase("pjf", -1.0, 1.0)]
+    [TestCase("pjf", -1.0, 2.0)]
+    public void When_Currents_Expect_CurrentOfSources(string type, double sign, double multiplier)
+    {
+        // The gate is forward biased, such that there is also a gate current
+        var model = CreateJFETModel("JX", "IS=1e-14 BETA=1e-3 VTO=-2");
+        model.SetParameter(type, true);
+        var ckt = new Circuit(
+            new VoltageSource("Vg", "g", "0", sign * 0.7),
+            new VoltageSource("Vd", "d", "0", sign * 5.0),
+            CreateJFET("J1", "d", "g", "0", "JX").SetParameter("m", multiplier),
+            model);
+
+        var op = new OP("op");
+        var id = new RealPropertyExport(op, "J1", "id");
+        var ig = new RealPropertyExport(op, "J1", "ig");
+        var drain = new RealPropertyExport(op, "Vd", "i");
+        var gate = new RealPropertyExport(op, "Vg", "i");
+        int points = 0;
+        foreach (int _ in op.Run(ckt, OP.ExportOperatingPoint))
+        {
+            // The currents of the JFET are those of an N-channel equivalent
+            Assert.That(id.Value, Is.GreaterThan(1e-4));
+            Assert.That(ig.Value, Is.GreaterThan(1e-6));
+            Assert.That(id.Value, Is.EqualTo(-sign * drain.Value).Within(1e-3).Percent);
+            Assert.That(ig.Value, Is.EqualTo(-sign * gate.Value).Within(1e-1).Percent);
+            points++;
+        }
+        Assert.That(points, Is.GreaterThan(0));
+    }
+
+    [TestCase("njf", 1.0)]
+    [TestCase("pjf", -1.0)]
+    public void When_ParallelMultiplierProperties_Expect_Total(string type, double sign)
+    {
+        Circuit CreateCircuit(double multiplier)
+        {
+            var model = CreateJFETModel("JX", "IS=1e-14 BETA=1e-3 VTO=-2 LAMBDA=0.01 CGS=1e-12 CGD=2e-12");
+            model.SetParameter(type, true);
+            return new Circuit(
+                new VoltageSource("Vg", "g", "0", new Sine(sign * 0.6, 0.1, 1e7)),
+                new VoltageSource("Vd", "d", "0", sign * 5.0),
+                CreateJFET("J1", "d", "g", "0", "JX").SetParameter("m", multiplier),
+                model);
+        }
+
+        string[] names = ["id", "ig", "igd", "gm", "gds", "ggs", "ggd", "capgs", "capgd"];
+        CompareWithSingle(multiplier =>
+        {
+            var tran = new Transient("tran", 1e-9, 2e-7);
+            var exports = Array.ConvertAll(names[..7], name => new RealPropertyExport(tran, "J1", name));
+            var result = new List<double[]>();
+            foreach (int _ in tran.Run(CreateCircuit(multiplier), Transient.ExportTransient))
+            {
+                var behavior = (SpiceSharp.Components.JFETs.Time)tran.EntityBehaviors["J1"].GetValue<ITimeBehavior>();
+                result.Add([.. Array.ConvertAll(exports, export => export.Value), behavior.CapGs, behavior.CapGd]);
+            }
+            return result;
+        }, names);
+
+        CompareWithSingle(multiplier =>
+        {
+            var ac = new AC("ac", new DecadeSweep(1e3, 1e6, 1));
+            var exports = Array.ConvertAll(names, name => new RealPropertyExport(ac, "J1", name));
+            var result = new List<double[]>();
+            foreach (int _ in ac.Run(CreateCircuit(multiplier), AC.ExportSmallSignal))
+                result.Add(Array.ConvertAll(exports, export => export.Value));
+            return result;
+        }, names);
+    }
+
+    /// <summary>
+    /// Checks that the values with a parallel multiplier of 2 are twice those of a single device.
+    /// </summary>
+    private static void CompareWithSingle(Func<double, List<double[]>> simulate, string[] names)
+    {
+        var single = simulate(1.0);
+        var total = simulate(2.0);
+        Assert.That(single, Is.Not.Empty);
+        Assert.That(total, Has.Count.EqualTo(single.Count));
+        for (int i = 0; i < names.Length; i++)
+        {
+            double max = 0.0;
+            foreach (double[] values in single)
+                max = System.Math.Max(max, System.Math.Abs(values[i]));
+            Assert.That(max, Is.GreaterThan(0.0), names[i]);
+            for (int k = 0; k < single.Count; k++)
+                Assert.That(total[k][i], Is.EqualTo(2.0 * single[k][i]).Within(1e-6 * max), names[i]);
+        }
     }
 }

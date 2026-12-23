@@ -4,6 +4,7 @@ using SpiceSharp.Behaviors;
 using SpiceSharp.Components;
 using SpiceSharp.Simulations;
 using SpiceSharp.Simulations.IntegrationMethods;
+using System;
 using System.Collections.Generic;
 using System.Numerics;
 
@@ -539,6 +540,45 @@ public class BipolarJunctionTransistorTests : Framework
         Assert.That(maxDelayEffect, Is.GreaterThan(5e-3));
     }
 
+    [TestCase("npn", 1.0, 1.0)]
+    [TestCase("npn", 1.0, 2.0)]
+    [TestCase("pnp", -1.0, 1.0)]
+    [TestCase("pnp", -1.0, 2.0)]
+    public void When_PowerAndCurrents_Expect_Sources(string type, double sign, double multiplier)
+    {
+        // The dissipated power should be equal to the power that is delivered by the sources
+        double vb = sign * 1.7, vc = sign * 5.0, ve = sign * 1.0;
+        var model = CreateBJTModel("QM", "IS=1e-15 BF=100 RB=100 RC=20 RE=5");
+        model.SetParameter(type, true);
+        var ckt = new Circuit(
+            new VoltageSource("VB", "b", "0", vb),
+            new VoltageSource("VC", "c", "0", vc),
+            new VoltageSource("VE", "e", "0", ve),
+            CreateBJT("Q1", "c", "b", "e", "0", "QM").SetParameter("m", multiplier),
+            model);
+
+        var op = new OP("op");
+        var power = new RealPropertyExport(op, "Q1", "p");
+        var collector = new RealPropertyExport(op, "Q1", "ic");
+        var @base = new RealPropertyExport(op, "Q1", "ib");
+        var ib = new RealPropertyExport(op, "VB", "i");
+        var ic = new RealPropertyExport(op, "VC", "i");
+        var ie = new RealPropertyExport(op, "VE", "i");
+        int points = 0;
+        foreach (int _ in op.Run(ckt, OP.ExportOperatingPoint))
+        {
+            double expected = -(vb * ib.Value + vc * ic.Value + ve * ie.Value);
+            Assert.That(expected, Is.GreaterThan(1e-4));
+            Assert.That(power.Value, Is.EqualTo(expected).Within(1e-6 * expected));
+
+            // The currents of the BJT are those of an NPN equivalent
+            Assert.That(collector.Value, Is.EqualTo(-sign * ic.Value).Within(1e-3).Percent);
+            Assert.That(@base.Value, Is.EqualTo(-sign * ib.Value).Within(1e-3).Percent);
+            points++;
+        }
+        Assert.That(points, Is.GreaterThan(0));
+    }
+
     [TestCase("npn", 1.0)]
     [TestCase("pnp", -1.0)]
     public void When_DeviceInitialConditions_Expect_ConstantBaseCurrent(string type, double sign)
@@ -577,5 +617,66 @@ public class BipolarJunctionTransistorTests : Framework
             points++;
         }
         Assert.That(points, Is.GreaterThan(0));
+    }
+
+    [TestCase("npn", 1.0)]
+    [TestCase("pnp", -1.0)]
+    public void When_ParallelMultiplierProperties_Expect_Total(string type, double sign)
+    {
+        Circuit CreateCircuit(double multiplier)
+        {
+            var model = CreateBJTModel("QM", "IS=1e-15 BF=100 BR=2 VAF=50 RB=100 RC=20 RE=5 CJE=1e-12 CJC=2e-12 XCJC=0.5 CJS=1e-12 TF=1e-10 TR=1e-9 PTF=30");
+            model.SetParameter(type, true);
+            return new Circuit(
+                new VoltageSource("VB", "b", "0", new Sine(sign * 0.7, 0.05, 1e7)),
+                new VoltageSource("VC", "c", "0", new Sine(sign * 3.0, 0.5, 1e7)).SetParameter("dc", sign * 3.0),
+                CreateBJT("Q1", "c", "b", "0", "0", "QM").SetParameter("m", multiplier),
+                model);
+        }
+
+        string[] names = ["ic", "ib", "gpi", "gmu", "gm", "go", "p", "cpi", "cmu", "cbx", "ccs",
+            "qbe", "qbc", "qbx", "qcs", "cqbe", "cqbc", "cqbx", "cqcs", "cexbc"];
+        CompareWithSingle(multiplier =>
+        {
+            var tran = new Transient("tran", 1e-9, 2e-7);
+            var exports = Array.ConvertAll(names, name => new RealPropertyExport(tran, "Q1", name));
+            var result = new List<double[]>();
+            foreach (int _ in tran.Run(CreateCircuit(multiplier), Transient.ExportTransient))
+                result.Add(Array.ConvertAll(exports, export => export.Value));
+            return result;
+        }, names);
+
+        // The small-signal behavior has its own capacitances
+        CompareWithSingle(multiplier =>
+        {
+            var ac = new AC("ac", new DecadeSweep(1e3, 1e6, 1));
+            var result = new List<double[]>();
+            foreach (int _ in ac.Run(CreateCircuit(multiplier), AC.ExportSmallSignal))
+            {
+                var behavior = (SpiceSharp.Components.Bipolars.Frequency)ac.EntityBehaviors["Q1"].GetValue<IFrequencyBehavior>();
+                result.Add([behavior.CapBe, behavior.CapBc, behavior.CapBx, behavior.CapCs]);
+            }
+            return result;
+        }, ["cpi", "cmu", "cbx", "ccs"]);
+    }
+
+    /// <summary>
+    /// Checks that the values with a parallel multiplier of 2 are twice those of a single device.
+    /// </summary>
+    private static void CompareWithSingle(Func<double, List<double[]>> simulate, string[] names)
+    {
+        var single = simulate(1.0);
+        var total = simulate(2.0);
+        Assert.That(single, Is.Not.Empty);
+        Assert.That(total, Has.Count.EqualTo(single.Count));
+        for (int i = 0; i < names.Length; i++)
+        {
+            double max = 0.0;
+            foreach (double[] values in single)
+                max = System.Math.Max(max, System.Math.Abs(values[i]));
+            Assert.That(max, Is.GreaterThan(0.0), names[i]);
+            for (int k = 0; k < single.Count; k++)
+                Assert.That(total[k][i], Is.EqualTo(2.0 * single[k][i]).Within(1e-6 * max), names[i]);
+        }
     }
 }

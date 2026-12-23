@@ -73,7 +73,12 @@ public partial class Biasing : Temperature,
     /// The gate current.
     /// </value>
     [ParameterName("ig"), ParameterName("cg"), ParameterInfo("Current at gate node")]
-    public double Cg { get; private set; }
+    public double Cg => LocalCg * Parameters.ParallelMultiplier;
+
+    /// <summary>
+    /// The gate current of a single transistor (not including the parallel multiplier).
+    /// </summary>
+    protected double LocalCg { get; private set; }
 
     /// <summary>
     /// Gets the drain current.
@@ -82,7 +87,12 @@ public partial class Biasing : Temperature,
     /// The drain current.
     /// </value>
     [ParameterName("id"), ParameterName("cd"), ParameterInfo("Current at drain node")]
-    public double Cd { get; private set; }
+    public double Cd => LocalCd * Parameters.ParallelMultiplier;
+
+    /// <summary>
+    /// The drain current of a single transistor (not including the parallel multiplier).
+    /// </summary>
+    protected double LocalCd { get; private set; }
 
     /// <summary>
     /// Gets the gate-drain current.
@@ -91,7 +101,12 @@ public partial class Biasing : Temperature,
     /// The gate-drain current.
     /// </value>
     [ParameterName("igd"), ParameterInfo("Current G-D")]
-    public double Cgd { get; private set; }
+    public double Cgd => LocalCgd * Parameters.ParallelMultiplier;
+
+    /// <summary>
+    /// The gate-drain current of a single transistor (not including the parallel multiplier).
+    /// </summary>
+    protected double LocalCgd { get; private set; }
 
     /// <summary>
     /// Gets the small-signal transconductance.
@@ -100,7 +115,12 @@ public partial class Biasing : Temperature,
     /// The small-signal transconductance.
     /// </value>
     [ParameterName("gm"), ParameterInfo("Transconductance")]
-    public double Gm { get; private set; }
+    public double Gm => LocalGm * Parameters.ParallelMultiplier;
+
+    /// <summary>
+    /// The small-signal transconductance of a single transistor (not including the parallel multiplier).
+    /// </summary>
+    protected double LocalGm { get; private set; }
 
     /// <summary>
     /// Gets the small-signal drain-source conductance.
@@ -109,7 +129,12 @@ public partial class Biasing : Temperature,
     /// The small-signal drain-source conductance.
     /// </value>
     [ParameterName("gds"), ParameterInfo("Conductance D-S")]
-    public double Gds { get; private set; }
+    public double Gds => LocalGds * Parameters.ParallelMultiplier;
+
+    /// <summary>
+    /// The small-signal drain-source conductance of a single transistor (not including the parallel multiplier).
+    /// </summary>
+    protected double LocalGds { get; private set; }
 
     /// <summary>
     /// Gets the small-signal gate-source conductance.
@@ -118,7 +143,12 @@ public partial class Biasing : Temperature,
     /// The small-signal gate-source conductance.
     /// </value>
     [ParameterName("ggs"), ParameterName("Conductance G-S")]
-    public double Ggs { get; private set; }
+    public double Ggs => LocalGgs * Parameters.ParallelMultiplier;
+
+    /// <summary>
+    /// The small-signal gate-source conductance of a single transistor (not including the parallel multiplier).
+    /// </summary>
+    protected double LocalGgs { get; private set; }
 
     /// <summary>
     /// Gets the small-signal gate-drain conductance.
@@ -127,7 +157,12 @@ public partial class Biasing : Temperature,
     /// The small-signal gate-drain conductance.
     /// </value>
     [ParameterName("ggd"), ParameterInfo("Conductance G-D")]
-    public double Ggd { get; private set; }
+    public double Ggd => LocalGgd * Parameters.ParallelMultiplier;
+
+    /// <summary>
+    /// The small-signal gate-drain conductance of a single transistor (not including the parallel multiplier).
+    /// </summary>
+    protected double LocalGgd { get; private set; }
 
     /// <summary>
     /// Initializes a new instance of the <see cref="Biasing"/> class.
@@ -303,13 +338,13 @@ public partial class Biasing : Temperature,
         double cd = cdrain - cgd;
         Vgs = vgs;
         Vgd = vgd;
-        Cg = cg;
-        Cd = cd;
-        Cgd = cgd;
-        Gm = gm;
-        Gds = gds;
-        Ggs = ggs;
-        Ggd = ggd;
+        LocalCg = cg;
+        LocalCd = cd;
+        LocalCgd = cgd;
+        LocalGm = gm;
+        LocalGds = gds;
+        LocalGgs = ggs;
+        LocalGgd = ggd;
 
         // Check convergence
         if (_iteration.Mode != IterationModes.Fix || (_time != null && !_time.UseIc))

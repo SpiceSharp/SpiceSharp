@@ -132,9 +132,9 @@ public class Noise : Frequency, INoiseBehavior
         _rb.Compute(ConductanceX * m, Parameters.Temperature);
         _re.Compute(ModelTemperature.EmitterConduct * m * Parameters.Area, Parameters.Temperature);
 
-        _ic.Compute(CollectorCurrent * m);
-        _ib.Compute(BaseCurrent * m);
+        _ic.Compute(LocalCollectorCurrent * m);
+        _ib.Compute(LocalBaseCurrent * m);
         _flicker.Compute(ModelParameters.FlickerNoiseCoefficient * m * Math.Exp(ModelParameters.FlickerNoiseExponent
-            * Math.Log(Math.Max(Math.Abs(BaseCurrent), 1e-38))) / _noise.Point.Value.Frequency);
+            * Math.Log(Math.Max(Math.Abs(LocalBaseCurrent), 1e-38))) / _noise.Point.Value.Frequency);
     }
 }

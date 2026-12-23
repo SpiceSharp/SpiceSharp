@@ -16,7 +16,12 @@ public abstract class Dynamic : Biasing
     /// The internal base-emitter capacitance.
     /// </value>
     [ParameterName("cpi"), ParameterInfo("Internal base to emitter capactance")]
-    public double CapBe { get; private set; }
+    public double CapBe => LocalCapBe * Parameters.ParallelMultiplier;
+
+    /// <summary>
+    /// The internal base-emitter capacitance of a single transistor (not including the parallel multiplier).
+    /// </summary>
+    protected double LocalCapBe { get; private set; }
 
     /// <summary>
     /// Gets the internal base-collector capacitance.
@@ -25,7 +30,12 @@ public abstract class Dynamic : Biasing
     /// The internal base-collector capacitance.
     /// </value>
     [ParameterName("cmu"), ParameterInfo("Internal base to collector capactiance")]
-    public double CapBc { get; private set; }
+    public double CapBc => LocalCapBc * Parameters.ParallelMultiplier;
+
+    /// <summary>
+    /// The internal base-collector capacitance of a single transistor (not including the parallel multiplier).
+    /// </summary>
+    protected double LocalCapBc { get; private set; }
 
     /// <summary>
     /// Gets the base-collector capacitance.
@@ -34,7 +44,12 @@ public abstract class Dynamic : Biasing
     /// The base-collector capacitance.
     /// </value>
     [ParameterName("cbx"), ParameterInfo("Base to collector capacitance")]
-    public double CapBx { get; private set; }
+    public double CapBx => LocalCapBx * Parameters.ParallelMultiplier;
+
+    /// <summary>
+    /// The base-collector capacitance of a single transistor (not including the parallel multiplier).
+    /// </summary>
+    protected double LocalCapBx { get; private set; }
 
     /// <summary>
     /// Gets the collector-substrate capacitance.
@@ -43,7 +58,12 @@ public abstract class Dynamic : Biasing
     /// The collector-substrate capacitance.
     /// </value>
     [ParameterName("ccs"), ParameterInfo("Collector to substrate capacitance")]
-    public double CapCs { get; private set; }
+    public double CapCs => LocalCapCs * Parameters.ParallelMultiplier;
+
+    /// <summary>
+    /// The collector-substrate capacitance of a single transistor (not including the parallel multiplier).
+    /// </summary>
+    protected double LocalCapCs { get; private set; }
 
     /// <summary>
     /// Gets or sets the base-emitter charge storage.
@@ -52,7 +72,12 @@ public abstract class Dynamic : Biasing
     /// The base-emitter charge storage.
     /// </value>
     [ParameterName("qbe"), ParameterInfo("Charge storage B-E junction")]
-    public virtual double ChargeBe { get; protected set; }
+    public double ChargeBe => LocalChargeBe * Parameters.ParallelMultiplier;
+
+    /// <summary>
+    /// The base-emitter charge storage of a single transistor (not including the parallel multiplier).
+    /// </summary>
+    protected virtual double LocalChargeBe { get; set; }
 
     /// <summary>
     /// Gets or sets the base-collector charge storage.
@@ -61,7 +86,12 @@ public abstract class Dynamic : Biasing
     /// The base-collector charge storage.
     /// </value>
     [ParameterName("qbc"), ParameterInfo("Charge storage B-C junction")]
-    public virtual double ChargeBc { get; protected set; }
+    public double ChargeBc => LocalChargeBc * Parameters.ParallelMultiplier;
+
+    /// <summary>
+    /// The base-collector charge storage of a single transistor (not including the parallel multiplier).
+    /// </summary>
+    protected virtual double LocalChargeBc { get; set; }
 
     /// <summary>
     /// Gets or sets the base-X charge storage.
@@ -70,7 +100,12 @@ public abstract class Dynamic : Biasing
     /// The base-X charge storage.
     /// </value>
     [ParameterName("qbx"), ParameterInfo("Charge storage B-X junction")]
-    public virtual double ChargeBx { get; protected set; }
+    public double ChargeBx => LocalChargeBx * Parameters.ParallelMultiplier;
+
+    /// <summary>
+    /// The base-X charge storage of a single transistor (not including the parallel multiplier).
+    /// </summary>
+    protected virtual double LocalChargeBx { get; set; }
 
     /// <summary>
     /// Gets or sets the collector-substract charge storage.
@@ -79,7 +114,12 @@ public abstract class Dynamic : Biasing
     /// The collector-substrate charge storage.
     /// </value>
     [ParameterName("qcs"), ParameterInfo("Charge storage C-S junction")]
-    public virtual double ChargeCs { get; protected set; }
+    public double ChargeCs => LocalChargeCs * Parameters.ParallelMultiplier;
+
+    /// <summary>
+    /// The collector-substrate charge storage of a single transistor (not including the parallel multiplier).
+    /// </summary>
+    protected virtual double LocalChargeCs { get; set; }
 
     /// <summary>
     /// Gets the small-signal equivalent collector-bulk conductance.
@@ -163,8 +203,8 @@ public abstract class Dynamic : Biasing
         {
             double arg = 1 - vbe / pe;
             double sarg = Math.Exp(-xme * Math.Log(arg));
-            ChargeBe = tf * cbe + pe * czbe * (1 - arg * sarg) / (1 - xme);
-            CapBe = tf * gbe + czbe * sarg;
+            LocalChargeBe = tf * cbe + pe * czbe * (1 - arg * sarg) / (1 - xme);
+            LocalCapBe = tf * gbe + czbe * sarg;
         }
         else
         {
@@ -172,9 +212,9 @@ public abstract class Dynamic : Biasing
             f2 = ModelTemperature.F2;
             f3 = ModelTemperature.F3;
             double czbef2 = czbe / f2;
-            ChargeBe = tf * cbe + czbe * f1 + czbef2 * (f3 * (vbe - fcpe) + xme / (pe + pe) * (vbe * vbe -
+            LocalChargeBe = tf * cbe + czbe * f1 + czbef2 * (f3 * (vbe - fcpe) + xme / (pe + pe) * (vbe * vbe -
                  fcpe * fcpe));
-            CapBe = tf * gbe + czbef2 * (f3 + xme * vbe / pe);
+            LocalCapBe = tf * gbe + czbef2 * (f3 + xme * vbe / pe);
         }
         double fcpc = TempFactor4;
         f1 = TempFactor5;
@@ -184,40 +224,40 @@ public abstract class Dynamic : Biasing
         {
             double arg = 1 - vbc / pc;
             double sarg = Math.Exp(-xmc * Math.Log(arg));
-            ChargeBc = tr * cbc + pc * czbc * (1 - arg * sarg) / (1 - xmc);
-            CapBc = tr * gbc + czbc * sarg;
+            LocalChargeBc = tr * cbc + pc * czbc * (1 - arg * sarg) / (1 - xmc);
+            LocalCapBc = tr * gbc + czbc * sarg;
         }
         else
         {
             double czbcf2 = czbc / f2;
-            ChargeBc = tr * cbc + czbc * f1 + czbcf2 * (f3 * (vbc - fcpc) + xmc / (pc + pc) * (vbc * vbc -
+            LocalChargeBc = tr * cbc + czbc * f1 + czbcf2 * (f3 * (vbc - fcpc) + xmc / (pc + pc) * (vbc * vbc -
                  fcpc * fcpc));
-            CapBc = tr * gbc + czbcf2 * (f3 + xmc * vbc / pc);
+            LocalCapBc = tr * gbc + czbcf2 * (f3 + xmc * vbc / pc);
         }
         if (vbx < fcpc)
         {
             double arg = 1 - vbx / pc;
             double sarg = Math.Exp(-xmc * Math.Log(arg));
-            ChargeBx = pc * czbx * (1 - arg * sarg) / (1 - xmc);
-            CapBx = czbx * sarg;
+            LocalChargeBx = pc * czbx * (1 - arg * sarg) / (1 - xmc);
+            LocalCapBx = czbx * sarg;
         }
         else
         {
             double czbxf2 = czbx / f2;
-            ChargeBx = czbx * f1 + czbxf2 * (f3 * (vbx - fcpc) + xmc / (pc + pc) * (vbx * vbx - fcpc * fcpc));
-            CapBx = czbxf2 * (f3 + xmc * vbx / pc);
+            LocalChargeBx = czbx * f1 + czbxf2 * (f3 * (vbx - fcpc) + xmc / (pc + pc) * (vbx * vbx - fcpc * fcpc));
+            LocalCapBx = czbxf2 * (f3 + xmc * vbx / pc);
         }
         if (vcs < 0)
         {
             double arg = 1 - vcs / ps;
             double sarg = Math.Exp(-xms * Math.Log(arg));
-            ChargeCs = ps * czcs * (1 - arg * sarg) / (1 - xms);
-            CapCs = czcs * sarg;
+            LocalChargeCs = ps * czcs * (1 - arg * sarg) / (1 - xms);
+            LocalCapCs = czcs * sarg;
         }
         else
         {
-            ChargeCs = vcs * czcs * (1 + xms * vcs / (2 * ps));
-            CapCs = czcs * (1 + xms * vcs / ps);
+            LocalChargeCs = vcs * czcs * (1 + xms * vcs / (2 * ps));
+            LocalCapCs = czcs * (1 + xms * vcs / ps);
         }
     }
 }

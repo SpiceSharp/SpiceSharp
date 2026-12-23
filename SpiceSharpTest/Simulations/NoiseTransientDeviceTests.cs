@@ -311,7 +311,7 @@ public class NoiseTransientDeviceTests
     [Test]
     public void When_BipolarParallelMultiplier_Expect_NoiseDensities()
     {
-        // The currents and conductances of the device are those of a single transistor, so every
+        // The currents and conductances of the device are the total of all transistors, and every
         // density is m times the one of a single transistor. The flicker noise exponent is not 1,
         // because the multiplier has to scale the density and not the current inside the power.
         const double m = 4.0;
@@ -322,7 +322,7 @@ public class NoiseTransientDeviceTests
         ckt["QM"].SetParameter("re", 5.0);
         ckt["QM"].SetParameter("kf", 1e-14);
         ckt["QM"].SetParameter("af", 1.5);
-        double conductance = m * (OperatingPoint(ckt, "Q1", "gpi") + OperatingPoint(ckt, "Q1", "gm"));
+        double conductance = OperatingPoint(ckt, "Q1", "gpi") + OperatingPoint(ckt, "Q1", "gm");
         var tran = CreateSimulation(conductance, 2, timeConstants: 20);
         var behavior = RunAndGetBehavior(tran, ckt, "Q1");
 
@@ -331,7 +331,7 @@ public class NoiseTransientDeviceTests
         double ib = Math.Abs(tran.EntityBehaviors["Q1"].GetProperty<double>("ib"));
         Assert.Multiple(() =>
         {
-            Assert.That(m * (ic + ib), Is.EqualTo(BiasCurrent).Within(1.0).Percent, "bias");
+            Assert.That(ic + ib, Is.EqualTo(BiasCurrent).Within(1.0).Percent, "bias");
             Assert.That(behavior.GetProperty<ITimeNoiseSource>("rc").NoiseDensity,
                 Is.EqualTo(m * 4.0 * kt / 20.0).Within(1e-6).Percent, "rc");
             Assert.That(behavior.GetProperty<ITimeNoiseSource>("rb").NoiseDensity,
@@ -339,11 +339,11 @@ public class NoiseTransientDeviceTests
             Assert.That(behavior.GetProperty<ITimeNoiseSource>("re").NoiseDensity,
                 Is.EqualTo(m * 4.0 * kt / 5.0).Within(1e-6).Percent, "re");
             Assert.That(behavior.GetProperty<ITimeNoiseSource>("ic").NoiseDensity,
-                Is.EqualTo(m * 2.0 * Constants.Charge * ic).Within(0.1).Percent, "ic");
+                Is.EqualTo(2.0 * Constants.Charge * ic).Within(0.1).Percent, "ic");
             Assert.That(behavior.GetProperty<ITimeNoiseSource>("ib").NoiseDensity,
-                Is.EqualTo(m * 2.0 * Constants.Charge * ib).Within(0.1).Percent, "ib");
+                Is.EqualTo(2.0 * Constants.Charge * ib).Within(0.1).Percent, "ib");
             Assert.That(behavior.GetProperty<ITimeNoiseSource>("flicker").NoiseDensity,
-                Is.EqualTo(m * 1e-14 * Math.Pow(ib, 1.5)).Within(0.1).Percent, "flicker");
+                Is.EqualTo(m * 1e-14 * Math.Pow(ib / m, 1.5)).Within(0.1).Percent, "flicker");
         });
     }
 

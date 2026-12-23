@@ -52,7 +52,12 @@ public partial class Biasing : Temperature,
     /// The collector current.
     /// </value>
     [ParameterName("cc"), ParameterName("ic"), ParameterInfo("Current at collector node")]
-    public double CollectorCurrent { get; protected set; }
+    public double CollectorCurrent => LocalCollectorCurrent * Parameters.ParallelMultiplier;
+
+    /// <summary>
+    /// The collector current of a single transistor (not including the parallel multiplier).
+    /// </summary>
+    protected double LocalCollectorCurrent { get; set; }
 
     /// <summary>
     /// Gets the base current.
@@ -61,7 +66,12 @@ public partial class Biasing : Temperature,
     /// The base current.
     /// </value>
     [ParameterName("cb"), ParameterName("ib"), ParameterInfo("Current at base node")]
-    public double BaseCurrent { get; protected set; }
+    public double BaseCurrent => LocalBaseCurrent * Parameters.ParallelMultiplier;
+
+    /// <summary>
+    /// The base current of a single transistor (not including the parallel multiplier).
+    /// </summary>
+    protected double LocalBaseCurrent { get; set; }
 
     /// <summary>
     /// Gets the small signal input conductance - pi.
@@ -70,7 +80,12 @@ public partial class Biasing : Temperature,
     /// The small signal input conductance - pi.
     /// </value>
     [ParameterName("gpi"), ParameterInfo("Small signal input conductance - pi")]
-    public double ConductancePi { get; protected set; }
+    public double ConductancePi => LocalConductancePi * Parameters.ParallelMultiplier;
+
+    /// <summary>
+    /// The small signal input conductance - pi of a single transistor (not including the parallel multiplier).
+    /// </summary>
+    protected double LocalConductancePi { get; set; }
 
     /// <summary>
     /// Gets the small signal conductance mu.
@@ -79,7 +94,12 @@ public partial class Biasing : Temperature,
     /// The small signal conductance mu.
     /// </value>
     [ParameterName("gmu"), ParameterInfo("Small signal conductance - mu")]
-    public double ConductanceMu { get; protected set; }
+    public double ConductanceMu => LocalConductanceMu * Parameters.ParallelMultiplier;
+
+    /// <summary>
+    /// The small signal conductance - mu of a single transistor (not including the parallel multiplier).
+    /// </summary>
+    protected double LocalConductanceMu { get; set; }
 
     /// <summary>
     /// Gets the transconductance.
@@ -88,7 +108,12 @@ public partial class Biasing : Temperature,
     /// The transconductance.
     /// </value>
     [ParameterName("gm"), ParameterInfo("Small signal transconductance")]
-    public double Transconductance { get; protected set; }
+    public double Transconductance => LocalTransconductance * Parameters.ParallelMultiplier;
+
+    /// <summary>
+    /// The transconductance of a single transistor (not including the parallel multiplier).
+    /// </summary>
+    protected double LocalTransconductance { get; set; }
 
     /// <summary>
     /// Gets the output conductance.
@@ -97,7 +122,12 @@ public partial class Biasing : Temperature,
     /// The output conductance.
     /// </value>
     [ParameterName("go"), ParameterInfo("Small signal output conductance")]
-    public double OutputConductance { get; protected set; }
+    public double OutputConductance => LocalOutputConductance * Parameters.ParallelMultiplier;
+
+    /// <summary>
+    /// The output conductance of a single transistor (not including the parallel multiplier).
+    /// </summary>
+    protected double LocalOutputConductance { get; set; }
 
     /// <summary>
     /// Gets the conductance - X.
@@ -105,6 +135,9 @@ public partial class Biasing : Temperature,
     /// <value>
     /// The conductance - X.
     /// </value>
+    /// <remarks>
+    /// This is the value of a single transistor (not including the parallel multiplier).
+    /// </remarks>
     public double ConductanceX { get; protected set; }
 
     /// <summary>
@@ -121,7 +154,9 @@ public partial class Biasing : Temperature,
             double value = CollectorCurrent * BiasingState.Solution[_collectorNode];
             value += BaseCurrent * BiasingState.Solution[_baseNode];
             value -= (CollectorCurrent + BaseCurrent) * BiasingState.Solution[_emitterNode];
-            return value;
+
+            // The currents are those of an NPN-equivalent device, while the node voltages are the actual ones
+            return ModelParameters.BipolarType * value;
         }
     }
 
@@ -155,6 +190,9 @@ public partial class Biasing : Temperature,
     /// <value>
     /// The base-emitter current.
     /// </value>
+    /// <remarks>
+    /// This is the value of a single transistor (not including the parallel multiplier).
+    /// </remarks>
     public virtual double CurrentBe { get; protected set; }
 
     /// <summary>
@@ -163,6 +201,9 @@ public partial class Biasing : Temperature,
     /// <value>
     /// The base-collector current.
     /// </value>
+    /// <remarks>
+    /// This is the value of a single transistor (not including the parallel multiplier).
+    /// </remarks>
     public virtual double CurrentBc { get; protected set; }
 
     /// <summary>
@@ -171,6 +212,9 @@ public partial class Biasing : Temperature,
     /// <value>
     /// The base-emitter conductance.
     /// </value>
+    /// <remarks>
+    /// This is the value of a single transistor (not including the parallel multiplier).
+    /// </remarks>
     public double CondBe { get; protected set; }
 
     /// <summary>
@@ -179,6 +223,9 @@ public partial class Biasing : Temperature,
     /// <value>
     /// The base-collector conductance.
     /// </value>
+    /// <remarks>
+    /// This is the value of a single transistor (not including the parallel multiplier).
+    /// </remarks>
     public double CondBc { get; protected set; }
 
     /// <summary>
@@ -311,12 +358,12 @@ public partial class Biasing : Temperature,
 
         VoltageBe = vbe;
         VoltageBc = vbc;
-        CollectorCurrent = cc;
-        BaseCurrent = cb;
-        ConductancePi = gpi;
-        ConductanceMu = gmu;
-        Transconductance = gm;
-        OutputConductance = go;
+        LocalCollectorCurrent = cc;
+        LocalBaseCurrent = cb;
+        LocalConductancePi = gpi;
+        LocalConductanceMu = gmu;
+        LocalTransconductance = gm;
+        LocalOutputConductance = go;
         ConductanceX = gx;
 
         // Load current excitation vector
@@ -485,10 +532,10 @@ public partial class Biasing : Temperature,
         double vbc = ModelParameters.BipolarType * (state.Solution[_basePrimeNode] - state.Solution[_collectorPrimeNode]);
         double delvbe = vbe - VoltageBe;
         double delvbc = vbc - VoltageBc;
-        double cchat = CollectorCurrent + (Transconductance + OutputConductance) * delvbe - (OutputConductance + ConductanceMu) * delvbc;
-        double cbhat = BaseCurrent + ConductancePi * delvbe + ConductanceMu * delvbc;
-        double cc = CollectorCurrent;
-        double cb = BaseCurrent;
+        double cchat = LocalCollectorCurrent + (LocalTransconductance + LocalOutputConductance) * delvbe - (LocalOutputConductance + LocalConductanceMu) * delvbc;
+        double cbhat = LocalBaseCurrent + LocalConductancePi * delvbe + LocalConductanceMu * delvbc;
+        double cc = LocalCollectorCurrent;
+        double cb = LocalBaseCurrent;
 
         // Check convergence
         double tol = BaseConfiguration.RelativeTolerance * Math.Max(Math.Abs(cchat), Math.Abs(cc)) + BaseConfiguration.AbsoluteTolerance;

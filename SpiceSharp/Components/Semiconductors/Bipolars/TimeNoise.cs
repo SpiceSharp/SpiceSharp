@@ -119,10 +119,10 @@ public partial class TimeNoise : Time,
         _rc.Compute(ModelTemperature.CollectorConduct * m * Parameters.Area, Parameters.Temperature);
         _rb.Compute(ConductanceX * m, Parameters.Temperature);
         _re.Compute(ModelTemperature.EmitterConduct * m * Parameters.Area, Parameters.Temperature);
-        _ic.Compute(CollectorCurrent * m);
-        _ib.Compute(BaseCurrent * m);
+        _ic.Compute(LocalCollectorCurrent * m);
+        _ib.Compute(LocalBaseCurrent * m);
         _flicker.Compute(ModelParameters.FlickerNoiseCoefficient * m,
-            ModelParameters.FlickerNoiseExponent, BaseCurrent);
+            ModelParameters.FlickerNoiseExponent, LocalBaseCurrent);
 
         _rc.ProbeNoise();
         _rb.ProbeNoise();

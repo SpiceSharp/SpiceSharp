@@ -23,13 +23,23 @@ public partial class Frequency : Biasing,
     /// Gets the gate-source capacitance.
     /// </summary>
     [ParameterName("capgs"), ParameterInfo("Capacitance G-S")]
-    public double CapGs { get; private set; }
+    public double CapGs => LocalCapGs * Parameters.ParallelMultiplier;
+
+    /// <summary>
+    /// The gate-source capacitance of a single transistor (not including the parallel multiplier).
+    /// </summary>
+    protected double LocalCapGs { get; private set; }
 
     /// <summary>
     /// Gets the gate-drain capacitance.
     /// </summary>
     [ParameterName("capgd"), ParameterInfo("Capacitance G-D")]
-    public double CapGd { get; private set; }
+    public double CapGd => LocalCapGd * Parameters.ParallelMultiplier;
+
+    /// <summary>
+    /// The gate-drain capacitance of a single transistor (not including the parallel multiplier).
+    /// </summary>
+    protected double LocalCapGd { get; private set; }
 
     /// <summary>
     /// Gets the complex matrix elements.
@@ -120,18 +130,18 @@ public partial class Frequency : Biasing,
         if (vgs < CorDepCap)
         {
             double sarg = Math.Sqrt(1 - vgs / TempGatePotential);
-            CapGs = czgs / sarg;
+            LocalCapGs = czgs / sarg;
         }
         else
-            CapGs = czgsf2 * (ModelTemperature.F3 + vgs / twop);
+            LocalCapGs = czgsf2 * (ModelTemperature.F3 + vgs / twop);
 
         if (vgd < CorDepCap)
         {
             double sarg = Math.Sqrt(1 - vgd / TempGatePotential);
-            CapGd = czgd / sarg;
+            LocalCapGd = czgd / sarg;
         }
         else
-            CapGd = czgdf2 * (ModelTemperature.F3 + vgd / twop);
+            LocalCapGd = czgdf2 * (ModelTemperature.F3 + vgd / twop);
     }
 
     /// <inheritdoc/>
@@ -141,12 +151,12 @@ public partial class Frequency : Biasing,
 
         double gdpr = ModelParameters.DrainConductance * Parameters.Area;
         double gspr = ModelParameters.SourceConductance * Parameters.Area;
-        double gm = Gm;
-        double gds = Gds;
-        double ggs = Ggs;
-        double xgs = CapGs * omega;
-        double ggd = Ggd;
-        double xgd = CapGd * omega;
+        double gm = LocalGm;
+        double gds = LocalGds;
+        double ggs = LocalGgs;
+        double xgs = LocalCapGs * omega;
+        double ggd = LocalGgd;
+        double xgd = LocalCapGd * omega;
 
         double m = Parameters.ParallelMultiplier;
         ComplexElements.Add(

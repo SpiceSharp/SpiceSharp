@@ -31,7 +31,7 @@ public partial class Time : Dynamic,
     /// The base-emitter capacitor current.
     /// </value>
     [ParameterName("cqbe"), ParameterInfo("Capacitance current due to charges in the B-E junction")]
-    public double CapCurrentBe => _biasingStateChargeBe.Derivative;
+    public double CapCurrentBe => _biasingStateChargeBe.Derivative * Parameters.ParallelMultiplier;
 
     /// <summary>
     /// Gets the base-collector capacitor current.
@@ -40,7 +40,7 @@ public partial class Time : Dynamic,
     /// The base-collector capacitor current.
     /// </value>
     [ParameterName("cqbc"), ParameterInfo("Capacitance current due to charges in the B-C junction")]
-    public double CapCurrentBc => _biasingStateChargeBc.Derivative;
+    public double CapCurrentBc => _biasingStateChargeBc.Derivative * Parameters.ParallelMultiplier;
 
     /// <summary>
     /// Gets the collector-substrate capacitor current.
@@ -49,7 +49,7 @@ public partial class Time : Dynamic,
     /// The collector-substrate capacitor current.
     /// </value>
     [ParameterName("cqcs"), ParameterInfo("Capacitance current due to charges in the C-S junction")]
-    public double CapCurrentCs => _biasingStateChargeCs.Derivative;
+    public double CapCurrentCs => _biasingStateChargeCs.Derivative * Parameters.ParallelMultiplier;
 
     /// <summary>
     /// Gets the base-X capacitor current.
@@ -58,7 +58,7 @@ public partial class Time : Dynamic,
     /// The base-X capacitor current.
     /// </value>
     [ParameterName("cqbx"), ParameterInfo("Capacitance current due to charges in the B-X junction")]
-    public double CapCurrentBx => _biasingStateChargeBx.Derivative;
+    public double CapCurrentBx => _biasingStateChargeBx.Derivative * Parameters.ParallelMultiplier;
 
     /// <summary>
     /// Gets the excess phase base-X capacitor current.
@@ -67,34 +67,34 @@ public partial class Time : Dynamic,
     /// The excess phase base-X capacitor current.
     /// </value>
     [ParameterName("cexbc"), ParameterInfo("Total capacitance in B-X junction")]
-    public double CurrentExBc => _biasingStateExcessPhaseCurrentBc.Value;
+    public double CurrentExBc => _biasingStateExcessPhaseCurrentBc.Value * Parameters.ParallelMultiplier;
 
     /// <inheritdoc/>
-    public sealed override double ChargeBe
+    protected sealed override double LocalChargeBe
     {
         get => _biasingStateChargeBe.Value;
-        protected set => _biasingStateChargeBe.Value = value;
+        set => _biasingStateChargeBe.Value = value;
     }
 
     /// <inheritdoc/>
-    public sealed override double ChargeBc
+    protected sealed override double LocalChargeBc
     {
         get => _biasingStateChargeBc.Value;
-        protected set => _biasingStateChargeBc.Value = value;
+        set => _biasingStateChargeBc.Value = value;
     }
 
     /// <inheritdoc/>
-    public sealed override double ChargeCs
+    protected sealed override double LocalChargeCs
     {
         get => _biasingStateChargeCs.Value;
-        protected set => _biasingStateChargeCs.Value = value;
+        set => _biasingStateChargeCs.Value = value;
     }
 
     /// <inheritdoc/>
-    public sealed override double ChargeBx
+    protected sealed override double LocalChargeBx
     {
         get => _biasingStateChargeBx.Value;
-        protected set => _biasingStateChargeBx.Value = value;
+        set => _biasingStateChargeBx.Value = value;
     }
 
     /// <summary>
@@ -191,18 +191,18 @@ public partial class Time : Dynamic,
         _biasingStateChargeBe.Derive();
         var info = _biasingStateChargeBe.GetContributions(Geqcb);
         double geqcb = info.Jacobian; // Multiplies geqcb with method.Slope (ag[0])
-        gpi += _biasingStateChargeBe.GetContributions(CapBe).Jacobian;
+        gpi += _biasingStateChargeBe.GetContributions(LocalCapBe).Jacobian;
         cb += _biasingStateChargeBe.Derivative;
         _biasingStateChargeBc.Derive();
-        gmu += _biasingStateChargeBc.GetContributions(CapBc).Jacobian;
+        gmu += _biasingStateChargeBc.GetContributions(LocalCapBc).Jacobian;
         cb += _biasingStateChargeBc.Derivative;
         cc -= _biasingStateChargeBc.Derivative;
 
         // Charge storage for c-s and b-x junctions
         _biasingStateChargeCs.Derive();
-        double gccs = _biasingStateChargeCs.GetContributions(CapCs).Jacobian;
+        double gccs = _biasingStateChargeCs.GetContributions(LocalCapCs).Jacobian;
         _biasingStateChargeBx.Derive();
-        double geqbx = _biasingStateChargeBx.GetContributions(CapBx).Jacobian;
+        double geqbx = _biasingStateChargeBx.GetContributions(LocalCapBx).Jacobian;
 
         // Load current excitation vector
         double ceqcs = ModelParameters.BipolarType * (_biasingStateChargeCs.Derivative - vcs * gccs);
