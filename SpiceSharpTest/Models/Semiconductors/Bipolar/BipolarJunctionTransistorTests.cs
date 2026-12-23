@@ -414,4 +414,38 @@ public class BipolarJunctionTransistorTests : Framework
             }
         });
     }
+
+    [TestCase("npn", 1.0)]
+    [TestCase("pnp", -1.0)]
+    public void When_NodeInitialConditions_Expect_InitialBaseVoltage(string type, double sign)
+    {
+        // The base is only held by the junction capacitances, so its voltage has to start from the
+        // initial condition. The emitter isn't grounded to make sure that vbe is a difference.
+        double ve = sign * 1.0, vb = sign * 1.6, vc = sign * 5.0;
+        var model = CreateBJTModel("QM", "IS=1e-15 BF=100 CJE=1e-12 CJC=1e-12");
+        model.SetParameter(type, true);
+        var ckt = new Circuit(
+            new VoltageSource("VE", "e", "0", ve),
+            new VoltageSource("VC", "c", "0", vc),
+            new Resistor("RB", "b", "e", 1e6),
+            CreateBJT("Q1", "c", "b", "e", "0", "QM"),
+            model);
+
+        var tran = new Transient("tran", 1e-12, 1e-10);
+        tran.TimeParameters.UseIc = true;
+        tran.TimeParameters.InitialConditions["e"] = ve;
+        tran.TimeParameters.InitialConditions["b"] = vb;
+        tran.TimeParameters.InitialConditions["c"] = vc;
+        var baseVoltage = new RealVoltageExport(tran, "b");
+        int points = 0;
+        foreach (int _ in tran.Run(ckt, Transient.ExportTransient))
+        {
+            // The solution at t = 0 is not calculated when using initial conditions
+            if (tran.Time <= 0.0)
+                continue;
+            Assert.That(baseVoltage.Value, Is.EqualTo(vb).Within(1e-3));
+            points++;
+        }
+        Assert.That(points, Is.GreaterThan(0));
+    }
 }
