@@ -256,7 +256,7 @@ public abstract partial class FrequencySimulation : BiasingSimulation,
         }
         finally
         {
-            Statistics.ComplexLoadTime.Reset();
+            Statistics.ComplexLoadTime.Stop();
         }
 
         OnAfterFrequencyLoad(_loadStateEventArgs);
