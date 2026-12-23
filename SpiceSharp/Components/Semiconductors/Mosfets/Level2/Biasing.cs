@@ -374,7 +374,8 @@ public partial class Biasing : Temperature,
              */
 
             // XXX constant per device
-            factor = 0.125 * ModelParameters.NarrowFactor * 2.0 * Math.PI * EpsilonSilicon / Properties.OxideCap * Properties.EffectiveLength;
+            // The effect is the same for all parallel devices, so it does not depend on the multiplier
+            factor = 0.125 * ModelParameters.NarrowFactor * 2.0 * Math.PI * EpsilonSilicon / (ModelTemperature.Properties.OxideCapFactor * Parameters.Width);
             // XXX constant per device
             eta = 1.0 + factor;
             vbin = Properties.TempVbi * ModelParameters.MosfetType + factor * phiMinVbs;
