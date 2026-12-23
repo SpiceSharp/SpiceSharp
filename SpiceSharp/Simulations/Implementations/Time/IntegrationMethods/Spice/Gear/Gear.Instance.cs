@@ -13,6 +13,7 @@ public partial class Gear
     {
         private const int _gearOrder = 2;
         private int _stateValues = 0;
+        private readonly NodeTruncation _nodeTruncation;
 
         /// <summary>
         /// The integration coefficients.
@@ -37,6 +38,7 @@ public partial class Gear
         public Instance(Gear parameters, IBiasingSimulationState state)
             : base(parameters, state, _gearOrder)
         {
+            _nodeTruncation = new NodeTruncation(this);
         }
 
         /// <inheritdoc/>
@@ -56,9 +58,10 @@ public partial class Gear
 
             base.Initialize();
 
-            // Add our own truncatable states
+            // Add our own truncatable states (only once, as this is also called for every rerun)
+            TruncatableStates.Remove(_nodeTruncation);
             if (Parameters.TruncateNodes)
-                TruncatableStates.Add(new NodeTruncation(this));
+                TruncatableStates.Add(_nodeTruncation);
         }
 
         /// <inheritdoc/>

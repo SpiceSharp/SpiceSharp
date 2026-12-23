@@ -79,6 +79,7 @@ public partial class FixedTrapezoidal
         {
             Time = 0.0;
             BaseTime = 0.0;
+            Order = 1;
 
             // Copy the states
             _states.Set(i => new DenseVector<double>(_stateValues));
