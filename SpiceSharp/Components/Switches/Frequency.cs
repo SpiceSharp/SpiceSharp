@@ -34,7 +34,7 @@ public partial class Frequency : Biasing,
         get
         {
             double gNow = CurrentState ? ModelTemperature.OnConductance : ModelTemperature.OffConductance;
-            return ComplexVoltage * gNow;
+            return ComplexVoltage * gNow * Parameters.ParallelMultiplier;
         }
     }
 

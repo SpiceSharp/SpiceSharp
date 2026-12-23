@@ -388,4 +388,28 @@ public class CurrentSwitchTests : Framework
         Compare(ac, ckt_ref, ckt_act, exports);
         DestroyExports(exports);
     }
+
+    [Test]
+    public void When_ParallelMultiplierProperties_Expect_Total()
+    {
+        // The reported current and power should match what the rest of the circuit receives
+        var ckt = new Circuit(
+            new CurrentSource("I1", "0", "in", 1.0),
+            new VoltageSource("V1", "in", "0", 0.0),
+            new VoltageSource("V2", "out", "0", 5.0)
+                .SetParameter("ac", new[] { 1.0, 90.0 }),
+            CreateCurrentSwitch("S1", "out", "0", "V1", "myswitch")
+                .SetParameter("m", 3.0),
+            CreateCurrentSwitchModel("myswitch", "IT=0.5 RON=1 ROFF=1e3 IH=0.2"));
+
+        var op = new OP("op");
+        var exports = new[] { new RealPropertyExport(op, "S1", "i"), new RealPropertyExport(op, "S1", "p") };
+        AnalyzeOp(op, ckt, exports, [15.0, 75.0]);
+        DestroyExports(exports);
+
+        var ac = new AC("ac", new DecadeSweep(1, 100, 1));
+        var complexExports = new[] { new ComplexPropertyExport(ac, "S1", "i"), new ComplexPropertyExport(ac, "S1", "p") };
+        AnalyzeAC(ac, ckt, complexExports, new Func<double, Complex>[] { _ => new Complex(0.0, 3.0), _ => 3.0 });
+        DestroyExports(complexExports);
+    }
 }

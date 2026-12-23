@@ -2,7 +2,9 @@
 using SpiceSharp;
 using SpiceSharp.Components;
 using SpiceSharp.Simulations;
+using System;
 using System.Collections.Generic;
+using System.Numerics;
 
 namespace SpiceSharpTest.Models;
 
@@ -263,5 +265,26 @@ public class CurrentSourceTests : Framework
         }
         Assert.That(isOperatingPoint, Is.False);
         tran.AfterLoad -= Track;
+    }
+
+    [Test]
+    public void When_ParallelMultiplierProperties_Expect_Total()
+    {
+        // The reported current and power should match what the rest of the circuit receives
+        var ckt = new Circuit(
+            new CurrentSource("I1", "0", "out", 2.0)
+                .SetParameter("ac", new[] { 1.0, 90.0 })
+                .SetParameter("m", 3.0),
+            new Resistor("R1", "out", "0", 2.0));
+
+        var op = new OP("op");
+        var exports = new[] { new RealPropertyExport(op, "I1", "i"), new RealPropertyExport(op, "I1", "p") };
+        AnalyzeOp(op, ckt, exports, [6.0, 72.0]);
+        DestroyExports(exports);
+
+        var ac = new AC("ac", new DecadeSweep(1, 100, 1));
+        var complexExports = new[] { new ComplexPropertyExport(ac, "I1", "i"), new ComplexPropertyExport(ac, "I1", "p") };
+        AnalyzeAC(ac, ckt, complexExports, new Func<double, Complex>[] { _ => new Complex(0.0, 3.0), _ => 18.0 });
+        DestroyExports(complexExports);
     }
 }
