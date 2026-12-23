@@ -82,7 +82,7 @@ public class ComplexVoltageExport : Export<Complex>
         else
         {
             if (Reference.TryGetVariable<Complex, IComplexSimulationState>(simulation, out var negVariable))
-                return () => negVariable.Value;
+                return () => -negVariable.Value;
         }
         return null;
     }

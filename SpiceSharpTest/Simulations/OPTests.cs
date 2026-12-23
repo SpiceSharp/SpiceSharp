@@ -38,4 +38,25 @@ public class OPTests
             BiasingSimulation.AfterTemperature |
             OP.ExportOperatingPoint));
     }
+
+    [Test]
+    public void When_VoltageExportOnlyReference_Expect_NegativeVoltage()
+    {
+        var ckt = new Circuit(
+            new VoltageSource("V1", "a", "0", 3.0),
+            new Resistor("R1", "a", "0", 1e3));
+
+        var op = new OP("op 1");
+        var export = new RealVoltageExport(op, default, "a");
+        var expected = new RealVoltageExport(op, "0", "a");
+
+        int points = 0;
+        foreach (int _ in op.Run(ckt, OP.ExportOperatingPoint))
+        {
+            Assert.That(export.Value, Is.EqualTo(-3.0).Within(1e-9));
+            Assert.That(export.Value, Is.EqualTo(expected.Value).Within(1e-12));
+            points++;
+        }
+        Assert.That(points, Is.EqualTo(1));
+    }
 }
