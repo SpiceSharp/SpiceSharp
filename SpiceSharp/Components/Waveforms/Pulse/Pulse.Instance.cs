@@ -91,57 +91,44 @@ public partial class Pulse
                 Value = _v1;
 
             // Are we at a breakpoint?
-            if (_method is IBreakpointMethod method)
+            if (_method is IBreakpointMethod method && method.Break)
             {
-                var breaks = method.Breakpoints;
-                if (!method.Break)
-                    return;
-
-                // Find the time relative to the first period
-                double time = method.Time - _td;
-                double basetime = 0.0;
-                if (time >= _per)
-                {
-                    basetime = _per * Math.Floor(time / _per);
-                    time -= basetime;
-                }
-
-                double tol = 1e-7 * _pw;
-
-                // Are we at the start of a breakpoint?
-                if (time <= 0 || time >= _tr + _pw + _tf)
-                {
-                    if (Math.Abs(time - 0) <= tol)
-                        breaks.SetBreakpoint(basetime + _tr + _td);
-                    else if (Math.Abs(_tr + _pw + _tf - time) <= tol)
-                        breaks.SetBreakpoint(basetime + _per + _td);
-                    else if (time <= -_td)
-                        breaks.SetBreakpoint(basetime + _td);
-                    else if (Math.Abs(_per - time) <= tol)
-                        breaks.SetBreakpoint(basetime + _td + _tr + _per);
-                }
-                else if (time >= _tr && time <= _tr + _pw)
-                {
-                    if (Math.Abs(time - _tr) <= tol)
-                        breaks.SetBreakpoint(basetime + _td + _tr + _pw);
-                    else if (Math.Abs(_tr + _pw - time) <= tol)
-                        breaks.SetBreakpoint(basetime + _td + _tr + _pw + _tf);
-                }
-                else if (time > 0 && time < _tr)
-                {
-                    if (Math.Abs(time - 0) <= tol)
-                        breaks.SetBreakpoint(basetime + _td + _tr);
-                    else if (Math.Abs(time - _tr) <= tol)
-                        breaks.SetBreakpoint(basetime + _td + _tr + _pw);
-                }
-                else
-                {
-                    if (Math.Abs(_tr + _pw - time) <= tol)
-                        breaks.SetBreakpoint(basetime + _td + _tr + _pw + _tf);
-                    else if (Math.Abs(_tr + _pw + _tf - time) <= tol)
-                        breaks.SetBreakpoint(basetime + _td + _per);
-                }
+                double next = NextEdge(method.Time);
+                if (!double.IsPositiveInfinity(next))
+                    method.Breakpoints.SetBreakpoint(next);
             }
+        }
+
+        /// <summary>
+        /// Finds the first corner of the waveform after the specified time.
+        /// </summary>
+        /// <param name="time">The time value.</param>
+        /// <returns>The time of the next corner, or infinity if there isn't any.</returns>
+        private double NextEdge(double time)
+        {
+            // Corners that are only later due to rounding errors have already been reached. This tolerance
+            // cannot depend on the pulse width or period, as these can be much longer than the delay or infinite.
+            double threshold = time + 1e-12 * (Math.Abs(time) + Math.Abs(_td));
+
+            // Rounding errors can put us right before the next period, so consider that one as well
+            double period = Math.Max(0.0, Math.Floor((time - _td) / _per));
+            for (int i = 0; i < 2; i++, period++)
+            {
+                // Avoid 0 * infinity for a pulse that doesn't repeat
+                double edge = period > 0.0 ? _td + period * _per : _td;
+                if (edge > threshold)
+                    return edge;
+                edge += _tr;
+                if (edge > threshold)
+                    return edge;
+                edge += _pw;
+                if (edge > threshold)
+                    return edge;
+                edge += _tf;
+                if (edge > threshold)
+                    return edge;
+            }
+            return double.PositiveInfinity;
         }
     }
 }

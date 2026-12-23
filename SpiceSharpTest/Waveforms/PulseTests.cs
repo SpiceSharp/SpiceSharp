@@ -3,6 +3,7 @@ using SpiceSharp;
 using SpiceSharp.Components;
 using SpiceSharp.Simulations;
 using System;
+using System.Collections.Generic;
 
 namespace SpiceSharpTest.Waveforms;
 
@@ -69,5 +70,31 @@ public class PulseTests
         Assert.That(risenHit);
         Assert.That(fallHit);
         Assert.That(fallenHit);
+    }
+
+    [Test]
+    [TestCase(double.PositiveInfinity, double.PositiveInfinity)]
+    [TestCase(100.0, double.PositiveInfinity)] // Much longer than the delay
+    [TestCase(1e-6, double.PositiveInfinity)]
+    [TestCase(1e-6, 2e-6)]
+    public void When_PulseDelayed_Expect_BreakpointsAtEdges(double pulseWidth, double period)
+    {
+        const double delay = 1e-6, edge = 1e-9, stop = 10e-6;
+        var ckt = new Circuit(
+            new VoltageSource("V1", "in", "0", new Pulse(0, 1, delay, edge, edge, pulseWidth, period)));
+        var tran = new Transient("tran", 1e-7, stop);
+
+        var times = new List<double>();
+        foreach (int _ in tran.Run(ckt, Transient.ExportTransient))
+            times.Add(tran.Time);
+
+        for (double start = delay; start < stop; start += period)
+        {
+            foreach (double expected in new[] { start, start + edge, start + edge + pulseWidth, start + 2 * edge + pulseWidth })
+            {
+                if (expected < stop)
+                    Assert.That(times, Has.Some.EqualTo(expected).Within(1e-15), $"No timepoint at {expected}");
+            }
+        }
     }
 }
