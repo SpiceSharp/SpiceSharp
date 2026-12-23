@@ -97,4 +97,47 @@ public class MosfetTemperatureTests : Framework
         DrainCurrent(ckt, 300.0, 300.0);
         Assert.That(DrainCurrent(ckt, 400.0, 300.0), Is.EqualTo(expected).Within(1e-9));
     }
+
+    /// <summary>
+    /// Gets the small-signal bulk-drain and bulk-source capacitance of a mosfet that is turned off.
+    /// </summary>
+    private static (double Drain, double Source) BulkCapacitances(Circuit ckt, double temperature)
+    {
+        ((Component)ckt["M1"]).Connect("d", "g", "s", "b");
+        ckt.Add(new VoltageSource("Vs", "s", "0", 5.0));
+        ckt.Add(new VoltageSource("Vb", "b", "0", 0.0).SetParameter("acmag", 1.0));
+
+        const double frequency = 1e6;
+        var ac = new AC("ac", new[] { frequency });
+        ac.BiasingParameters.Temperature = temperature;
+        ac.BiasingParameters.NominalTemperature = 300.0;
+        var drain = new ComplexPropertyExport(ac, "Vd", "i");
+        var source = new ComplexPropertyExport(ac, "Vs", "i");
+        (double, double) result = (double.NaN, double.NaN);
+        foreach (int _ in ac.Run(ckt, AC.ExportSmallSignal))
+        {
+            double omega = 2.0 * System.Math.PI * frequency;
+            result = (drain.Value.Imaginary / omega, source.Value.Imaginary / omega);
+        }
+        return result;
+    }
+
+    [Test]
+    public void When_BulkCapacitance_Expect_SameTemperatureDependenceAsAreaCapacitance([Values(1, 2, 3)] int level, [Values(300.0, 400.0)] double temperature)
+    {
+        // The total capacitances cbd and cbs should scale with temperature like cj does.
+        var reference = CreateCircuit(level);
+        reference["MM"].SetParameter("cj", 1e-3);
+        reference["M1"].SetParameter("ad", 1e-9);
+        reference["M1"].SetParameter("as", 2e-9);
+        var expected = BulkCapacitances(reference, temperature);
+        Assert.That(expected.Drain, Is.GreaterThan(1e-13));
+
+        var ckt = CreateCircuit(level);
+        ckt["MM"].SetParameter("cbd", 1e-12);
+        ckt["MM"].SetParameter("cbs", 2e-12);
+        var actual = BulkCapacitances(ckt, temperature);
+        Assert.That(actual.Drain, Is.EqualTo(expected.Drain).Within(1e-6).Percent);
+        Assert.That(actual.Source, Is.EqualTo(expected.Source).Within(1e-6).Percent);
+    }
 }
