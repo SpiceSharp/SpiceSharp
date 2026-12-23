@@ -408,4 +408,63 @@ public class TransmissionLineTests : Framework
         var exports = new[] { new ComplexVoltageExport(ac, "a"), new ComplexVoltageExport(ac, "b") };
         Compare(ac, ckt_ref, ckt_act, exports);
     }
+
+    [Test]
+    public void When_PowerOp_Expect_Reference()
+    {
+        // At DC, the transmission line just connects both sides
+        double v = 2.0, rs = 100, rl = 25;
+        var ckt = new Circuit(
+            new VoltageSource("V1", "in", "0", v),
+            new Resistor("Rsource", "in", "a", rs),
+            new LosslessTransmissionLine("T1", "a", "0", "b", "0", 50.0, 1e-6),
+            new Resistor("Rload", "b", "0", rl));
+        var op = new OP("op");
+        var exports = new IExport<double>[]
+        {
+            new RealPropertyExport(op, "T1", "p1"),
+            new RealPropertyExport(op, "T1", "p2")
+        };
+
+        // Power enters the line on side 1 and leaves it on side 2
+        double i = v / (rs + rl);
+        AnalyzeOp(op, ckt, exports, [-i * i * rl, i * i * rl]);
+        DestroyExports(exports);
+    }
+
+    [Test]
+    public void When_PowerAC_Expect_Reference()
+    {
+        // The DC value differs from the AC magnitude, and should not have an influence
+        double rs = 100, rl = 25, z0 = 50, td = 1e-6;
+        var ckt = new Circuit(
+            new VoltageSource("V1", "in", "0", 2.0)
+                .SetParameter("acmag", 3.0)
+                .SetParameter("acphase", 30.0),
+            new Resistor("Rsource", "in", "a", rs),
+            new LosslessTransmissionLine("T1", "a", "0", "b", "0", z0, td),
+            new Resistor("Rload", "b", "0", rl));
+        var ac = new AC("ac", new DecadeSweep(1e3, 1e7, 7));
+        var exports = new IExport<Complex>[]
+        {
+            new ComplexPropertyExport(ac, "T1", "p1"),
+            new ComplexPropertyExport(ac, "T1", "p2")
+        };
+
+        // Voltage and current on side 1 for 1 V over the load, using the ABCD matrix of the line
+        Complex V1(double f) => new(Math.Cos(2 * Math.PI * f * td), z0 / rl * Math.Sin(2 * Math.PI * f * td));
+        Complex I1(double f) => new(Math.Cos(2 * Math.PI * f * td) / rl, Math.Sin(2 * Math.PI * f * td) / z0);
+        double LoadSquared(double f)
+        {
+            double magnitude = 3.0 / (V1(f) + rs * I1(f)).Magnitude;
+            return magnitude * magnitude;
+        }
+        var references = new Func<double, Complex>[]
+        {
+            f => -LoadSquared(f) * V1(f) * Complex.Conjugate(I1(f)),
+            f => LoadSquared(f) / rl
+        };
+        AnalyzeAC(ac, ckt, exports, references);
+        DestroyExports(exports);
+    }
 }
