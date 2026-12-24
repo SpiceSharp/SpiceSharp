@@ -111,22 +111,18 @@ public static class Utility
     /// <param name="minimum">The minimum amount of arguments.</param>
     /// <param name="maximum">The maximum amount of arguments.</param>
     /// <returns>
-    /// The array.
+    /// The array, or an empty array if <paramref name="arguments"/> is <c>null</c>.
     /// </returns>
     /// <exception cref="ArgumentException">
     /// Expected between <paramref name="minimum"/> and <paramref name="maximum"/> arguments, but a different amount were given.
     /// </exception>
     public static T[] ThrowIfNotLength<T>(this T[] arguments, string name, int minimum, int maximum)
     {
-        if (arguments == null && minimum > 0)
-        {
-            string allowed = "{0}-{1}".FormatString(minimum, maximum);
-            throw new ArgumentException(Properties.Resources.Parameters_ArgumentCountMismatch.FormatString(name, 0, allowed));
-        }
+        arguments ??= Array.Empty<T>();
         if (arguments.Length < minimum || arguments.Length > maximum)
         {
             string allowed = "{0}-{1}".FormatString(minimum, maximum);
-            throw new ArgumentException(Properties.Resources.Parameters_ArgumentCountMismatch.FormatString(name, allowed));
+            throw new ArgumentException(Properties.Resources.Parameters_ArgumentCountMismatch.FormatString(name, arguments.Length, allowed));
         }
         return arguments;
     }
