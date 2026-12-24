@@ -1,6 +1,7 @@
 ﻿using Microsoft.CodeAnalysis.CSharp.Syntax;
 using System.Linq;
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
 
@@ -191,9 +192,35 @@ public static class Helper
     {
         return constant switch
         {
+            // The string representation of these values is not valid code
+            double.NaN => "double.NaN",
+            double.PositiveInfinity => "double.PositiveInfinity",
+            double.NegativeInfinity => "double.NegativeInfinity",
             double dbl => dbl.ToString(System.Globalization.CultureInfo.InvariantCulture),
             _ => constant?.ToString() ?? "null",
         };
+    }
+
+    /// <summary>
+    /// Formats an attribute that is meant for code.
+    /// </summary>
+    /// <param name="attribute">The attribute.</param>
+    /// <returns>The string representation, without square brackets.</returns>
+    public static string ToCode(this AttributeData attribute)
+    {
+        var arguments = attribute.ConstructorArguments.Select(ToCode)
+            .Concat(attribute.NamedArguments.Select(pair => $"{pair.Key} = {ToCode(pair.Value)}"))
+            .ToArray();
+        string name = attribute.AttributeClass.ToString();
+        return arguments.Length == 0 ? name : $"{name}({string.Join(", ", arguments)})";
+    }
+
+    private static string ToCode(TypedConstant constant)
+    {
+        // ToCSharpString() does not give valid code for NaN and infinity
+        if (constant.Kind == TypedConstantKind.Primitive && constant.Value is double value)
+            return value.Format();
+        return constant.ToCSharpString();
     }
 
     private static readonly Regex _dashes = new(@"[\-\.](?<word>\w+)");

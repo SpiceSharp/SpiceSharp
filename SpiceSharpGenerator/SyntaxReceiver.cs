@@ -90,6 +90,7 @@ public class SyntaxReceiver : ISyntaxReceiver
             "LessThanOrEquals",
             "LowerLimit",
             "UpperLimit",
+            "Finite",
             "ParameterName",
             "ParameterInfo" })
             _categories.Add(name, AddCheckedField);

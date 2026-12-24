@@ -81,31 +81,7 @@ public class ParameterImportExportResolver
                         continue;
                 }
 
-                // Get the parameters and properties for this type
-                foreach (var type in GetMemberTypes(btype))
-                {
-                    if (!_members.TryGetValue(type, out var pp))
-                    {
-                        pp = new TypeParametersAndProperties();
-                        _members.Add(type, pp);
-                    }
-                    pp.HasExport |= getter != null;
-                    pp.HasImport |= setter != null;
-
-                    foreach (string name in names)
-                    {
-                        if (pp.TryGetValue(name, out var gs))
-                        {
-                            pp[name] = (
-                                gs.Setter ?? setter,
-                                gs.Getter ?? getter);
-                        }
-                        else
-                            pp.Add(name, (setter, getter));
-                        if (!_nameMap.TryGetValue(name, out int mapped))
-                            _nameMap.Add(name, _nameMap.Count + 1);
-                    }
-                }
+                AddMember(btype, names, setter, getter);
             }
 
             if (generatedProperties.TryGetValue(parameters, out var generated))
@@ -122,28 +98,40 @@ public class ParameterImportExportResolver
                     if (names.Count == 0)
                         continue;
 
-                    foreach (var type in GetMemberTypes(extra.Field.Type))
-                    {
-                        // Get the parameters and properties for this type
-                        if (!_members.TryGetValue(type, out var pp))
-                        {
-                            pp = new TypeParametersAndProperties
-                            {
-                                HasExport = true,
-                                HasImport = true
-                            };
-                            _members.Add(type, pp);
-                        }
-                        foreach (string name in names)
-                        {
-                            pp.Add(name, ($"{extra.Variable} = value", extra.Variable));
-                            if (!_nameMap.TryGetValue(name, out int mapped))
-                                _nameMap.Add(name, _nameMap.Count + 1);
-                        }
-                    }
+                    AddMember(extra.Field.Type, names, $"{extra.Variable} = value", extra.Variable);
                 }
             }
             parameters = parameters.BaseType;
+        }
+    }
+
+    private void AddMember(ITypeSymbol memberType, List<string> names, string setter, string getter)
+    {
+        // Get the parameters and properties for this type
+        foreach (var type in GetMemberTypes(memberType))
+        {
+            if (!_members.TryGetValue(type, out var pp))
+            {
+                pp = new TypeParametersAndProperties();
+                _members.Add(type, pp);
+            }
+            pp.HasExport |= getter != null;
+            pp.HasImport |= setter != null;
+
+            foreach (string name in names)
+            {
+                // Members that were found first have priority
+                if (pp.TryGetValue(name, out var gs))
+                {
+                    pp[name] = (
+                        gs.Setter ?? setter,
+                        gs.Getter ?? getter);
+                }
+                else
+                    pp.Add(name, (setter, getter));
+                if (!_nameMap.ContainsKey(name))
+                    _nameMap.Add(name, _nameMap.Count + 1);
+            }
         }
     }
 
