@@ -403,4 +403,74 @@ public class SparseSolverTests : SolveFramework
         Assert.That(solution[1], Is.EqualTo(-7.0).Within(1e-12));
         Assert.That(solution[2], Is.EqualTo(-1.0).Within(1e-12));
     }
+
+    [TestCase(false)]
+    [TestCase(true)]
+    public void When_RealDegenerate_Expect_GivenUnknownUsed(bool transposed)
+        => AssertGivenUnknownUsed(new SparseRealSolver(), 1.0, 2.5, transposed);
+
+    [TestCase(false)]
+    [TestCase(true)]
+    public void When_ComplexDegenerate_Expect_GivenUnknownUsed(bool transposed)
+        => AssertGivenUnknownUsed(new SparseComplexSolver(), new Complex(1.0, 0.5), new Complex(2.5, -1.0), transposed);
+
+    private static void AssertGivenUnknownUsed<T>(ISparsePivotingSolver<T> solver, T scale, T given, bool transposed)
+        where T : INumberBase<T>
+    {
+        double[][] matrix =
+        [
+            [0.0, 2.0, 7.0, 1.0],
+            [3.0, 0.0, 1.0, -2.0],
+            [1.0, 9.0, 0.0, 4.0],
+            [-5.0, 1.0, 2.0, 6.0]
+        ];
+        double[] rhs = [1.0, -2.0, 3.0, 5.0];
+        for (int r = 0; r < 4; r++)
+        {
+            for (int c = 0; c < 4; c++)
+            {
+                if (matrix[r][c] != 0.0)
+                    solver.GetElement(new MatrixLocation(r + 1, c + 1)).Value = T.CreateChecked(matrix[r][c]) * scale;
+            }
+            solver.GetElement(r + 1).Value = T.CreateChecked(rhs[r]);
+        }
+
+        // Keep row 1 and column 2 out of the elimination
+        solver.Precondition((m, v) =>
+        {
+            m.SwapRows(1, 4);
+            m.SwapColumns(2, 4);
+        });
+        solver.Degeneracy = 1;
+        solver.PivotSearchReduction = 1;
+        Assert.That(solver.OrderAndFactor(), Is.EqualTo(3));
+
+        // The unknowns are the rows for the transposed matrix
+        int unknown = transposed ? 1 : 2;
+        int unsolved = transposed ? 2 : 1;
+        var solution = new DenseVector<T>(4);
+        if (transposed)
+        {
+            solver.ForwardSubstituteTransposed(solution);
+            solution[unknown] = given;
+            solver.BackwardSubstituteTransposed(solution);
+        }
+        else
+        {
+            solver.ForwardSubstitute(solution);
+            solution[unknown] = given;
+            solver.BackwardSubstitute(solution);
+        }
+        Assert.That(solution[unknown], Is.EqualTo(given));
+
+        for (int i = 1; i <= 4; i++)
+        {
+            if (i == unsolved)
+                continue;
+            T error = -T.CreateChecked(rhs[i - 1]);
+            for (int j = 1; j <= 4; j++)
+                error += T.CreateChecked(transposed ? matrix[j - 1][i - 1] : matrix[i - 1][j - 1]) * scale * solution[j];
+            Assert.That(double.CreateChecked(T.Abs(error)), Is.LessThan(1e-12), $"Equation {i}");
+        }
+    }
 }
