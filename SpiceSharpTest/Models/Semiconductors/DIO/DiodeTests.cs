@@ -288,6 +288,72 @@ public class DiodeTests : Framework
         DestroyExports(exports);
     }
 
+    [TestCase(1.0, 1.0)]
+    [TestCase(3.0, 1.0)]
+    [TestCase(1.0, 2.0)]
+    [TestCase(3.0, 2.0)]
+    public void When_SmallSignalProperties_Expect_SourceReference(double m, double n)
+    {
+        // Without series resistance, the diode properties should match those of the source
+        var ckt = new Circuit(
+            new VoltageSource("V1", "in", "0", 0.6 * n).SetParameter("acmag", 1.0),
+            CreateDiodeModel("DM", "Is=2.52e-9 N=1.752 Cjo=4e-12 M=0.4 tt=20e-9"),
+            new Diode("D1", "in", "0", "DM").SetParameter("m", m).SetParameter("n", n));
+
+        var ac = new AC("ac", new DecadeSweep(1e3, 1e9, 2));
+        var voltage = new ComplexPropertyExport(ac, "D1", "v");
+        var current = new ComplexPropertyExport(ac, "D1", "i");
+        var power = new ComplexPropertyExport(ac, "D1", "p");
+        var sourceCurrent = new ComplexCurrentExport(ac, "V1");
+
+        foreach (int _ in ac.Run(ckt, AC.ExportSmallSignal))
+        {
+            var expectedCurrent = -sourceCurrent.Value;
+            var expectedPower = Complex.Conjugate(expectedCurrent); // The source is 1V
+            double tol = expectedCurrent.Magnitude * 1e-9;
+            Assert.That((voltage.Value - Complex.One).Magnitude, Is.LessThan(1e-9));
+            Assert.That((current.Value - expectedCurrent).Magnitude, Is.LessThan(tol));
+            Assert.That((power.Value - expectedPower).Magnitude, Is.LessThan(tol));
+        }
+    }
+
+    [TestCase(3.0, 1.0)]
+    [TestCase(1.0, 2.0)]
+    [TestCase(3.0, 2.0)]
+    public void When_MultipliersProperties_Expect_CombinedDiodes(double m, double n)
+    {
+        // Each diode in the array sees the same voltage as the single diode
+        // The junction is swept while charging, such that all properties are non-zero
+        var ckt = new Circuit(
+            new VoltageSource("V1", "a", "0", new Pulse(0, 0.6, 0, 1e-6, 1e-6, 1e-6, 4e-6)),
+            new VoltageSource("V2", "b", "0", new Pulse(0, 0.6 * n, 0, 1e-6, 1e-6, 1e-6, 4e-6)),
+            CreateDiodeModel("DM", "Is=2.52e-9 N=1.752 Cjo=4e-12 M=0.4 tt=20e-9"),
+            new Diode("D1", "a", "0", "DM"),
+            new Diode("D2", "b", "0", "DM").SetParameter("m", m).SetParameter("n", n));
+
+        var tran = new Transient("tran", 1e-8, 4e-6);
+        tran.BiasingParameters.Gmin = 0.0; // May interfere with comparison
+        (string Name, double Factor)[] properties =
+        [
+            ("v", n), ("i", m), ("p", m * n), ("gd", m / n), ("cd", m / n), ("charge", m), ("capcur", m)
+        ];
+        var single = Array.ConvertAll(properties, p => new RealPropertyExport(tran, "D1", p.Name));
+        var combined = Array.ConvertAll(properties, p => new RealPropertyExport(tran, "D2", p.Name));
+        var largest = new double[properties.Length];
+
+        foreach (int _ in tran.Run(ckt, Transient.ExportTransient))
+        {
+            for (int i = 0; i < properties.Length; i++)
+            {
+                double expected = single[i].Value * properties[i].Factor;
+                largest[i] = Math.Max(largest[i], Math.Abs(expected));
+                Assert.That(combined[i].Value, Is.EqualTo(expected).Within(Math.Abs(expected) * 1e-6 + 1e-15), properties[i].Name);
+            }
+        }
+        for (int i = 0; i < properties.Length; i++)
+            Assert.That(largest[i], Is.GreaterThan(1e-12), properties[i].Name);
+    }
+
     [Test]
     public void When_MultipliersNoise_Expect_Reference()
     {
@@ -351,6 +417,7 @@ public class DiodeTests : Framework
     public void When_Breakdown_Expect_Reference()
     {
         // Source: https://www.el-component.com/diodes/1n4148
+        // The currents in breakdown are from ngspice-45.2
         var model = CreateDiodeModel("1N4148", "IS=4.352E-9 N=1.906 BV=110 IBV=0.0001 RS=0.6458 CJO=7.048E-13 VJ=0.869 M=0.03 FC=0.5 TT=3.48E-9");
         var ckt = new Circuit(
             new VoltageSource("V1", "a", "0", 0.0),
@@ -363,7 +430,7 @@ public class DiodeTests : Framework
         double[][] references =
         [
             [
-                0.522401721734752, 0.0157009009533624, 7.59356510116049E-07, 4.46149783783767E-09, 4.46101466877735E-09, 4.4605030780076E-09,
+                0.8428806563357, 0.1845825573838, 8.149056645834E-05, 4.46149783783767E-09, 4.46101466877735E-09, 4.4605030780076E-09,
                 4.45999148723786E-09, 4.45950831817754E-09, 4.45902514911722E-09, 4.45851355834748E-09, 4.45800196757773E-09, 4.45749037680798E-09,
                 4.45700720774767E-09, 4.45649561697792E-09, 4.4560124479176E-09, 4.45550085714785E-09, 4.45498926637811E-09, 4.45450609731779E-09,
                 4.45399450654804E-09, 4.45351133748773E-09, 4.45299974671798E-09, 4.45248815594823E-09, 4.45200498688791E-09, 4.4515218178276E-09,
@@ -405,5 +472,56 @@ public class DiodeTests : Framework
         ];
         AnalyzeDC(dc, ckt, exports, references);
         DestroyExports(exports);
+    }
+
+    [TestCase(1.0, 1.0)]
+    [TestCase(1.5, 1.0)]
+    [TestCase(2.0, 1.0)]
+    [TestCase(2.0, 3.0)]
+    public void When_BreakdownVoltage_Expect_BreakdownCurrent(double n, double area)
+    {
+        // At the breakdown voltage, the current should be the breakdown current for any emission coefficient
+        var ckt = new Circuit(
+            new VoltageSource("V1", "a", "0", -10.0),
+            new Diode("D1", "a", "0", "DM").SetParameter("area", area),
+            CreateDiodeModel("DM", $"IS=1e-14 N={n.ToString(System.Globalization.CultureInfo.InvariantCulture)} BV=10 IBV=1e-3"));
+
+        var op = new OP("op");
+        var current = new RealCurrentExport(op, "V1");
+        foreach (int _ in op.Run(ckt))
+            Assert.That(current.Value, Is.EqualTo(1e-3 * area).Within(1e-5 * area));
+    }
+
+    [TestCase(-40.0)]
+    [TestCase(27.0)]
+    [TestCase(125.0)]
+    public void When_JunctionCharge_Expect_IntegratedCapacitance(double temperature)
+    {
+        // The junction charge should be the integral of the capacitance at any temperature. The sweep goes
+        // through the depletion region, and through the linearized region above FC times the junction potential.
+        var ckt = new Circuit(
+            new VoltageSource("V1", "a", "0", new Pulse(-1, 0.8, 0, 1e-6, 1e-6, 1e-6, 4e-6)),
+            CreateDiodeModel("DM", "Is=1e-14 Cjo=4e-12 M=0.4 Vj=0.8 Fc=0.5 tnom=27"),
+            new Diode("D1", "a", "0", "DM").SetParameter("temp", temperature));
+
+        var tran = new Transient("tran", 1e-9, 1e-6, 2e-9);
+        var voltage = new RealPropertyExport(tran, "D1", "v");
+        var capacitance = new RealPropertyExport(tran, "D1", "cd");
+        var charge = new RealPropertyExport(tran, "D1", "charge");
+
+        double lastV = double.NaN, lastC = double.NaN, lastQ = double.NaN;
+        foreach (int _ in tran.Run(ckt, Transient.ExportTransient))
+        {
+            double v = voltage.Value, c = capacitance.Value, q = charge.Value;
+            if (!double.IsNaN(lastV))
+            {
+                double expected = 0.5 * (c + lastC) * (v - lastV);
+                Assert.That(q - lastQ, Is.EqualTo(expected).Within(1e-17), $"Between {lastV} V and {v} V");
+            }
+            lastV = v;
+            lastC = c;
+            lastQ = q;
+        }
+        Assert.That(lastV, Is.EqualTo(0.8).Within(1e-6));
     }
 }

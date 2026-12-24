@@ -1,7 +1,11 @@
 ﻿using NUnit.Framework;
 using SpiceSharp;
+using SpiceSharp.Behaviors;
 using SpiceSharp.Components;
 using SpiceSharp.Simulations;
+using SpiceSharp.Simulations.IntegrationMethods;
+using System;
+using System.Collections.Generic;
 using System.Numerics;
 
 namespace SpiceSharpTest.Models;
@@ -631,6 +635,44 @@ public class JFETTests : Framework
     }
 
     [Test]
+    public void When_ConstantBiasTransient_Expect_ConstantCurrents([Values] bool njf)
+    {
+        // The gate junctions are biased, so they store charge at the operating point. That charge
+        // should already be there at t = 0, instead of being delivered in the first timestep.
+        double sign = njf ? 1.0 : -1.0;
+        var model = CreateJFETModel("JX", "BETA=1e-3 VTO=-2 CGS=1e-12 CGD=1e-12");
+        model.SetParameter(njf ? "njf" : "pjf", true);
+        var ckt = new Circuit(
+            new VoltageSource("Vd", "d", "0", sign * 5.0),
+            new VoltageSource("Vg", "g", "0", sign * -1.0),
+            CreateJFET("J1", "d", "g", "0", "JX"),
+            model);
+
+        var op = new OP("op");
+        var opDrain = new RealPropertyExport(op, "Vd", "i");
+        var opGate = new RealPropertyExport(op, "Vg", "i");
+        double drain = 0, gate = 0;
+        foreach (int _ in op.Run(ckt, OP.ExportOperatingPoint))
+        {
+            drain = opDrain.Value;
+            gate = opGate.Value;
+        }
+        Assert.That(drain, Is.EqualTo(sign * -1e-3).Within(1e-6));
+
+        var tran = new Transient("tran", 1e-9, 100e-9);
+        var tranDrain = new RealPropertyExport(tran, "Vd", "i");
+        var tranGate = new RealPropertyExport(tran, "Vg", "i");
+        int points = 0;
+        foreach (int _ in tran.Run(ckt, Transient.ExportTransient))
+        {
+            Assert.That(tranDrain.Value, Is.EqualTo(drain).Within(1e-9));
+            Assert.That(tranGate.Value, Is.EqualTo(gate).Within(1e-9));
+            points++;
+        }
+        Assert.That(points, Is.GreaterThan(1));
+    }
+
+    [Test]
     public void When_ParallelMultiplier_Expect_Reference()
     {
         // Build the circuit
@@ -685,5 +727,357 @@ public class JFETTests : Framework
         var exports = new[] { new ComplexCurrentExport(ac, "V1"), new ComplexCurrentExport(ac, "V2") };
         Compare(ac, ckt_ref, ckt_act, exports);
         DestroyExports(exports);
+    }
+
+    [Test]
+    public void When_ParallelMultiplierTransient_Expect_Reference([Values] bool njf)
+    {
+        // Ramp the gate and drain, such that both gate capacitances carry current
+        double sign = njf ? 1.0 : -1.0;
+        Circuit Build(params JFET[] fets)
+        {
+            var model = CreateJFETModel("JX", "BETA=1e-3 VTO=-2 CGS=1e-12 CGD=5e-12");
+            model.SetParameter(njf ? "njf" : "pjf", true);
+            var ckt = new Circuit(
+                new VoltageSource("V1", "g", "0", new Pulse(sign * -3.0, sign * -1.0, 10e-9, 10e-9, 10e-9, 20e-9, 100e-9)),
+                new VoltageSource("V2", "d", "0", new Pulse(sign * 5.0, sign * 2.0, 25e-9, 10e-9, 10e-9, 20e-9, 100e-9)),
+                model);
+            foreach (var fet in fets)
+                ckt.Add(fet);
+            return ckt;
+        }
+        var ckt_ref = Build(
+            CreateJFET("J1", "d", "g", "0", "JX"),
+            CreateJFET("J2", "d", "g", "0", "JX"));
+        var multiplied = CreateJFET("J1", "d", "g", "0", "JX");
+        multiplied.SetParameter("m", 2.0);
+        var ckt_act = Build(multiplied);
+
+        var tran = new Transient("tran", 1e-9, 100e-9);
+        tran.BiasingParameters.Gmin = 0.0; // May interfere with comparison
+        var exports = new[] { new RealCurrentExport(tran, "V1"), new RealCurrentExport(tran, "V2") };
+        Compare(tran, ckt_ref, ckt_act, exports);
+        DestroyExports(exports);
+    }
+
+    private double GateCurrent(Circuit ckt, double nominalTemperature)
+    {
+        // The current of the forward-biased gate junctions strongly depends on the nominal temperature
+        var op = new OP("op");
+        op.BiasingParameters.NominalTemperature = nominalTemperature;
+        var export = new RealCurrentExport(op, "V1");
+        double result = double.NaN;
+        foreach (int _ in op.Run(ckt, OP.ExportOperatingPoint))
+            result = -export.Value;
+        return result;
+    }
+
+    private Circuit CreateForwardGateCircuit(string parameters) => new(
+        new VoltageSource("V1", "g", "0", 0.6),
+        new VoltageSource("V2", "d", "0", 0.0),
+        CreateJFET("J1", "d", "g", "0", "JX"),
+        CreateJFETModel("JX", "IS=1e-12 " + parameters));
+
+    [Test]
+    public void When_ExplicitTnom_Expect_NotOverwritten()
+    {
+        // The nominal temperature of the simulation should not matter if tnom is specified
+        var ckt = CreateForwardGateCircuit("TNOM=50");
+        double expected = GateCurrent(CreateForwardGateCircuit(""), 50.0 + Constants.CelsiusKelvin);
+        double actual = GateCurrent(ckt, 300.15);
+        Assert.That(actual, Is.EqualTo(expected).Within(1e-6).Percent);
+        Assert.That(ckt["JX"].GetProperty<double>("tnom"), Is.EqualTo(50.0).Within(1e-9));
+
+        // The saturation current is specified at a higher temperature, so it is smaller at 27 degrees
+        Assert.That(actual, Is.LessThan(0.5 * GateCurrent(CreateForwardGateCircuit("TNOM=27"), 300.15)));
+    }
+
+    [Test]
+    public void When_DefaultTnomRunAgain_Expect_SimulationNominalTemperature()
+    {
+        // The default follows the simulation, and does not stick to the model after the first run
+        var ckt = CreateForwardGateCircuit("");
+        foreach (double tnom in new[] { 300.15, 350.0, 320.0 })
+        {
+            var reference = CreateForwardGateCircuit("");
+            reference["JX"].SetParameter("tnom", tnom - Constants.CelsiusKelvin);
+            double expected = GateCurrent(reference, 300.15);
+            Assert.That(GateCurrent(ckt, tnom), Is.EqualTo(expected).Within(1e-6).Percent);
+            Assert.That(ckt["JX"].GetProperty<double>("tnom"), Is.EqualTo(tnom - Constants.CelsiusKelvin).Within(1e-9));
+        }
+    }
+
+    [TestCase("njf", 1.0)]
+    [TestCase("pjf", -1.0)]
+    public void When_InitialConditions_Expect_NoGateCurrent(string type, double sign)
+    {
+        // The initial conditions are the actual terminal voltages, so their sign depends on the
+        // type. They match the bias, so the gate capacitances should not need any charge.
+        double vds = sign * 5.0, vgs = sign * -1.0;
+        var model = CreateJFETModel("JX", "CGS=1e-12 CGD=2e-12");
+        model.SetParameter(type, true);
+        var jfet = CreateJFET("J1", "d", "g", "0", "JX");
+        jfet.SetParameter("ic-vds", vds);
+        jfet.SetParameter("ic-vgs", vgs);
+        var ckt = new Circuit(
+            new VoltageSource("Vg", "g", "0", vgs),
+            new VoltageSource("Vd", "d", "0", vds),
+            jfet,
+            model);
+
+        var tran = new Transient("tran", 1e-9, 1e-7);
+        tran.TimeParameters.UseIc = true;
+        var gate = new RealPropertyExport(tran, "Vg", "i");
+        int points = 0;
+        foreach (int _ in tran.Run(ckt, Transient.ExportTransient))
+        {
+            // The solution at t = 0 is not calculated when using initial conditions
+            if (tran.Time <= 0.0)
+                continue;
+            Assert.That(gate.Value, Is.EqualTo(0.0).Within(1e-9));
+            points++;
+        }
+        Assert.That(points, Is.GreaterThan(0));
+    }
+
+    [TestCase("njf", 1.0, 1.0)]
+    [TestCase("njf", 1.0, 2.0)]
+    [TestCase("pjf", -1.0, 1.0)]
+    [TestCase("pjf", -1.0, 2.0)]
+    public void When_Currents_Expect_CurrentOfSources(string type, double sign, double multiplier)
+    {
+        // The gate is forward biased, such that there is also a gate current
+        var model = CreateJFETModel("JX", "IS=1e-14 BETA=1e-3 VTO=-2");
+        model.SetParameter(type, true);
+        var ckt = new Circuit(
+            new VoltageSource("Vg", "g", "0", sign * 0.7),
+            new VoltageSource("Vd", "d", "0", sign * 5.0),
+            CreateJFET("J1", "d", "g", "0", "JX").SetParameter("m", multiplier),
+            model);
+
+        var op = new OP("op");
+        var id = new RealPropertyExport(op, "J1", "id");
+        var ig = new RealPropertyExport(op, "J1", "ig");
+        var drain = new RealPropertyExport(op, "Vd", "i");
+        var gate = new RealPropertyExport(op, "Vg", "i");
+        int points = 0;
+        foreach (int _ in op.Run(ckt, OP.ExportOperatingPoint))
+        {
+            // The currents of the JFET are those of an N-channel equivalent
+            Assert.That(id.Value, Is.GreaterThan(1e-4));
+            Assert.That(ig.Value, Is.GreaterThan(1e-6));
+            Assert.That(id.Value, Is.EqualTo(-sign * drain.Value).Within(1e-3).Percent);
+            Assert.That(ig.Value, Is.EqualTo(-sign * gate.Value).Within(1e-1).Percent);
+            points++;
+        }
+        Assert.That(points, Is.GreaterThan(0));
+    }
+
+    [TestCase("njf", 1.0)]
+    [TestCase("pjf", -1.0)]
+    public void When_ParallelMultiplierProperties_Expect_Total(string type, double sign)
+    {
+        Circuit CreateCircuit(double multiplier)
+        {
+            var model = CreateJFETModel("JX", "IS=1e-14 BETA=1e-3 VTO=-2 LAMBDA=0.01 CGS=1e-12 CGD=2e-12");
+            model.SetParameter(type, true);
+            return new Circuit(
+                new VoltageSource("Vg", "g", "0", new Sine(sign * 0.6, 0.1, 1e7)),
+                new VoltageSource("Vd", "d", "0", sign * 5.0),
+                CreateJFET("J1", "d", "g", "0", "JX").SetParameter("m", multiplier),
+                model);
+        }
+
+        string[] names = ["id", "ig", "igd", "gm", "gds", "ggs", "ggd", "capgs", "capgd"];
+        CompareWithSingle(multiplier =>
+        {
+            var tran = new Transient("tran", 1e-9, 2e-7);
+            var exports = Array.ConvertAll(names[..7], name => new RealPropertyExport(tran, "J1", name));
+            var result = new List<double[]>();
+            foreach (int _ in tran.Run(CreateCircuit(multiplier), Transient.ExportTransient))
+            {
+                var behavior = (SpiceSharp.Components.JFETs.Time)tran.EntityBehaviors["J1"].GetValue<ITimeBehavior>();
+                result.Add([.. Array.ConvertAll(exports, export => export.Value), behavior.CapGs, behavior.CapGd]);
+            }
+            return result;
+        }, names);
+
+        CompareWithSingle(multiplier =>
+        {
+            var ac = new AC("ac", new DecadeSweep(1e3, 1e6, 1));
+            var exports = Array.ConvertAll(names, name => new RealPropertyExport(ac, "J1", name));
+            var result = new List<double[]>();
+            foreach (int _ in ac.Run(CreateCircuit(multiplier), AC.ExportSmallSignal))
+                result.Add(Array.ConvertAll(exports, export => export.Value));
+            return result;
+        }, names);
+    }
+
+    /// <summary>
+    /// Creates an amplifier where the series resistances are either part of the JFET or separate resistors.
+    /// </summary>
+    private Circuit CreateSeriesResistanceCircuit(string type, double sign, double rd, double rs, bool external)
+    {
+        // The series resistances scale with the area and the parallel multiplier
+        const double area = 2.0, multiplier = 3.0;
+        var model = CreateJFETModel("JX", "IS=1e-14 BETA=1e-3 VTO=-2 LAMBDA=0.01 CGS=1e-12 CGD=2e-12");
+        model.SetParameter(type, true);
+        var ckt = new Circuit(
+            new VoltageSource("Vg", "g", "0", new Sine(sign * -0.5, 0.2, 1e7)).SetParameter("acmag", 1.0),
+            new VoltageSource("Vd", "d", "0", sign * 5.0),
+            model);
+        bool drain = external && rd > 0.0, source = external && rs > 0.0;
+        if (drain)
+            ckt.Add(new Resistor("Rd", "d", "di", rd / area / multiplier));
+        else
+            model.SetParameter("rd", rd);
+        if (source)
+            ckt.Add(new Resistor("Rs", "0", "si", rs / area / multiplier));
+        else
+            model.SetParameter("rs", rs);
+        ckt.Add(CreateJFET("J1", drain ? "di" : "d", "g", source ? "si" : "0", "JX")
+            .SetParameter("area", area)
+            .SetParameter("m", multiplier));
+        return ckt;
+    }
+
+    [TestCase("njf", 1.0, 100.0, 0.0)]
+    [TestCase("njf", 1.0, 0.0, 100.0)]
+    [TestCase("njf", 1.0, 200.0, 100.0)]
+    [TestCase("pjf", -1.0, 200.0, 100.0)]
+    public void When_SeriesResistances_Expect_ExternalResistors(string type, double sign, double rd, double rs)
+    {
+        double[] Bias(bool external)
+        {
+            var op = new OP("op");
+            var current = new RealPropertyExport(op, "Vd", "i");
+            var result = new List<double>();
+            foreach (int _ in op.Run(CreateSeriesResistanceCircuit(type, sign, rd, rs, external), OP.ExportOperatingPoint))
+                result.Add(current.Value);
+            return [.. result];
+        }
+
+        Complex[] SmallSignal(bool external)
+        {
+            var ac = new AC("ac", new DecadeSweep(1e6, 1e11, 2));
+            var drain = new ComplexPropertyExport(ac, "Vd", "i");
+            var gate = new ComplexPropertyExport(ac, "Vg", "i");
+            var result = new List<Complex>();
+            foreach (int _ in ac.Run(CreateSeriesResistanceCircuit(type, sign, rd, rs, external), AC.ExportSmallSignal))
+            {
+                result.Add(drain.Value);
+                result.Add(gate.Value);
+            }
+            return [.. result];
+        }
+
+        double[] TransientCurrents(bool external)
+        {
+            var tran = new Transient("tran", new FixedEuler { Step = 1e-9, StopTime = 2e-7 });
+            var drain = new RealPropertyExport(tran, "Vd", "i");
+            var gate = new RealPropertyExport(tran, "Vg", "i");
+            var result = new List<double>();
+            foreach (int _ in tran.Run(CreateSeriesResistanceCircuit(type, sign, rd, rs, external), Transient.ExportTransient))
+            {
+                result.Add(drain.Value);
+                result.Add(gate.Value);
+            }
+            return [.. result];
+        }
+
+        double[] bias = Bias(false);
+        Assert.That(bias, Is.Not.Empty);
+        Assert.That(System.Math.Abs(bias[0]), Is.GreaterThan(1e-3));
+        Assert.That(bias, Is.EqualTo(Bias(true)).Within(1e-3).Percent);
+
+        Complex[] actual = SmallSignal(false), expected = SmallSignal(true);
+        Assert.That(actual, Is.Not.Empty);
+        Assert.That(actual, Has.Length.EqualTo(expected.Length));
+        for (int i = 0; i < actual.Length; i++)
+            Assert.That((actual[i] - expected[i]).Magnitude, Is.LessThan(1e-5 * expected[i].Magnitude));
+
+        double[] transient = TransientCurrents(false);
+        Assert.That(transient, Is.Not.Empty);
+        Assert.That(transient, Is.EqualTo(TransientCurrents(true)).Within(1e-6));
+    }
+
+    [Test]
+    public void When_SeriesResistancesRerun_Expect_NewResistances()
+    {
+        static double Last(IEnumerable<int> run, IExport<double> export)
+        {
+            double result = double.NaN;
+            foreach (int _ in run)
+                result = export.Value;
+            return result;
+        }
+
+        var ckt = CreateSeriesResistanceCircuit("njf", 1.0, 100.0, 100.0, false);
+        var op = new OP("op");
+        var current = new RealPropertyExport(op, "Vd", "i");
+        double first = Last(op.Run(ckt, OP.ExportOperatingPoint), current);
+
+        ckt["JX"].SetParameter("rd", 300.0);
+        ckt["JX"].SetParameter("rs", 200.0);
+        double second = Last(op.Rerun(OP.ExportOperatingPoint), current);
+
+        var reference = new OP("reference");
+        double expected = Last(
+            reference.Run(CreateSeriesResistanceCircuit("njf", 1.0, 300.0, 200.0, false), OP.ExportOperatingPoint),
+            new RealPropertyExport(reference, "Vd", "i"));
+        Assert.That(second, Is.EqualTo(expected).Within(1e-3).Percent);
+        Assert.That(System.Math.Abs(second), Is.LessThan(0.95 * System.Math.Abs(first)));
+    }
+
+    /// <summary>
+    /// Checks that the values with a parallel multiplier of 2 are twice those of a single device.
+    /// </summary>
+    private static void CompareWithSingle(Func<double, List<double[]>> simulate, string[] names)
+    {
+        var single = simulate(1.0);
+        var total = simulate(2.0);
+        Assert.That(single, Is.Not.Empty);
+        Assert.That(total, Has.Count.EqualTo(single.Count));
+        for (int i = 0; i < names.Length; i++)
+        {
+            double max = 0.0;
+            foreach (double[] values in single)
+                max = System.Math.Max(max, System.Math.Abs(values[i]));
+            Assert.That(max, Is.GreaterThan(0.0), names[i]);
+            for (int k = 0; k < single.Count; k++)
+                Assert.That(total[k][i], Is.EqualTo(2.0 * single[k][i]).Within(1e-6 * max), names[i]);
+        }
+    }
+
+    [Test]
+    public void When_DeviceConvergence_Expect_CurrentsChecked(
+        [Values("njf", "pjf")] string type, [Values] bool reversed)
+    {
+        // The node voltages are hardly checked with a large voltage tolerance, so the iterations
+        // stop before the currents of the JFET match the solution. The JFET should detect that.
+        double sign = type == "njf" ? 1.0 : -1.0;
+        bool IsConvergent(double voltageTolerance)
+        {
+            var model = CreateJFETModel("JX", "IS=1e-14 BETA=1e-3 VTO=-2 LAMBDA=0.01");
+            model.SetParameter(type, true);
+            var ckt = new Circuit(
+                new VoltageSource("Vg", "g", "0", sign * -0.5),
+                new CurrentSource("Id", "0", "d", sign * 3e-3),
+                new Resistor("Rd", "d", "0", 1.7e3),
+                new Resistor("Rs", "s", "0", 100.0),
+                reversed ? CreateJFET("J1", "s", "g", "d", "JX") : CreateJFET("J1", "d", "g", "s", "JX"),
+                model);
+
+            var op = new OP("op");
+            op.BiasingParameters.VoltageTolerance = voltageTolerance;
+            bool? result = null;
+            foreach (int _ in op.Run(ckt, OP.ExportOperatingPoint))
+                result = op.EntityBehaviors["J1"].GetValue<IConvergenceBehavior>().IsConvergent();
+            Assert.That(result, Is.Not.Null);
+            return result.Value;
+        }
+
+        Assert.That(IsConvergent(1e-9), Is.True);
+        Assert.That(IsConvergent(10.0), Is.False);
     }
 }

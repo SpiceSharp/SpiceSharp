@@ -1,5 +1,6 @@
 ﻿using NUnit.Framework;
 using SpiceSharp;
+using SpiceSharp.Algebra;
 using SpiceSharp.Behaviors;
 using SpiceSharp.Components;
 using SpiceSharp.Entities;
@@ -151,7 +152,12 @@ public class SubcircuitLocalSolverTests : Framework
 
         var op = new OP("op");
         IExport<double>[] exports = [new RealVoltageExport(op, "out")];
-        Assert.Throws<NoEquivalentSubcircuitException>(() => op.RunToEnd(ckt));
+        var ex = Assert.Throws<NoEquivalentSubcircuitException>(() => op.RunToEnd(ckt));
+        Assert.That(ex.Message, Does.Contain("'X1'"));
+
+        // The first equation is the shared node, the second one is the branch of the voltage source
+        Assert.That(ex.InnerException, Is.InstanceOf<SingularException>());
+        Assert.That(((SingularException)ex.InnerException).Index, Is.EqualTo(2));
     }
 
     [Test]
@@ -439,6 +445,255 @@ public class SubcircuitLocalSolverTests : Framework
                 new OutputNoiseDensityExport(simulation)
             ];
         });
+    }
+
+    [Test]
+    public void When_ResistorNoise_Expect_Reference()
+    {
+        // The noise of the output resistance is 4kTR
+        var subckt = new SubcircuitDefinition(new Circuit(
+            new Resistor("R1", "a", "x", 3e3),
+            new Resistor("R2", "x", "b", 1e3)),
+            "a", "b");
+        var ckt = new Circuit(
+            new VoltageSource("V1", "in", "0", 1.0).SetParameter("acmag", 1.0),
+            new Subcircuit("X1", subckt, "in", "out")
+                .SetParameter("localsolver", true));
+
+        var noise = new Noise("noise", "V1", "out", new DecadeSweep(1, 100, 3));
+        var export = new OutputNoiseDensityExport(noise);
+        double expected = 4.0 * Constants.Boltzmann * Constants.ReferenceTemperature * 4e3;
+        int points = 0;
+        foreach (int _ in noise.Run(ckt, Noise.ExportNoise))
+        {
+            Assert.That(export.Value, Is.EqualTo(expected).Within(expected * 1e-6));
+            points++;
+        }
+        Assert.That(points, Is.GreaterThan(0));
+        DestroyExports([export]);
+    }
+
+    [Test]
+    public void When_NonReciprocalNoise_Expect_NonLocal()
+    {
+        // The controlled source makes the matrix asymmetric, which is needed to test the transposed solution
+        CompareNoise(localSolver =>
+        {
+            var def = new SubcircuitDefinition(new Circuit(
+                new Resistor("R1", "a", "x", 1e3),
+                new Capacitor("C1", "x", "0", 1e-9),
+                new Resistor("R2", "x", "0", 10e3),
+                new VoltageControlledCurrentSource("G1", "y", "0", "x", "0", 1e-3),
+                new Resistor("R3", "y", "0", 5e3),
+                new Capacitor("C2", "x", "y", 1e-12),
+                new Resistor("R4", "y", "b", 100)),
+                "a", "b");
+            return new Circuit(
+                new VoltageSource("V1", "in", "0", 0.0).SetParameter("acmag", 1.0),
+                new Resistor("Rs", "in", "a", 50),
+                new Subcircuit("X1", def, "a", "b").SetParameter("localsolver", localSolver),
+                new Subcircuit("X2", def, "b", "out").SetParameter("localsolver", localSolver),
+                new Resistor("Rl", "out", "0", 10e3));
+        }, "V1", "out", simulation =>
+        [
+            new InputNoiseDensityExport(simulation),
+            new OutputNoiseDensityExport(simulation)
+        ], new DecadeSweep(1, 1e9, 5));
+    }
+
+    [Test]
+    public void When_NestedNoise_Expect_NonLocal()
+    {
+        CompareNoise(localSolver =>
+        {
+            var inner = new SubcircuitDefinition(new Circuit(
+                new Resistor("R1", "a", "x", 1e3),
+                new Capacitor("C1", "x", "0", 1e-9),
+                new VoltageControlledCurrentSource("G1", "b", "0", "x", "0", 1e-3),
+                new Resistor("R2", "b", "0", 5e3)),
+                "a", "b");
+            var outer = new SubcircuitDefinition(new Circuit(
+                new Subcircuit("X1", inner, "a", "y").SetParameter("localsolver", localSolver),
+                new Resistor("R1", "y", "z", 2e3),
+                new Resistor("R2", "z", "b", 3e3)),
+                "a", "b");
+            return new Circuit(
+                new VoltageSource("V1", "in", "0", 0.0).SetParameter("acmag", 1.0),
+                new Subcircuit("X1", outer, "in", "out").SetParameter("localsolver", localSolver),
+                new Resistor("Rl", "out", "0", 10e3));
+        }, "V1", "out", simulation =>
+        [
+            new InputNoiseDensityExport(simulation),
+            new OutputNoiseDensityExport(simulation)
+        ], new DecadeSweep(1, 1e9, 5));
+    }
+
+    [Test]
+    public void When_NestedAC_Expect_NonLocal([Values] bool localParent)
+    {
+        CompareAC(localSolver =>
+        {
+            var inner = new SubcircuitDefinition(new Circuit(
+                new Resistor("R1", "a", "x", 1e3),
+                new Capacitor("C1", "x", "0", 1e-9),
+                new Resistor("R2", "x", "b", 2e3)),
+                "a", "b");
+            var outer = new SubcircuitDefinition(new Circuit(
+                new Subcircuit("X1", inner, "a", "y").SetParameter("localsolver", localSolver),
+                new Resistor("R1", "y", "b", 3e3)),
+                "a", "b");
+            return new Circuit(
+                new VoltageSource("V1", "in", "0", 0.0).SetParameter("acmag", 1.0),
+                new Subcircuit("X1", outer, "in", "out").SetParameter("localsolver", localSolver && localParent),
+                new Resistor("Rl", "out", "0", 10e3));
+        }, simulation =>
+        [
+            new ComplexVoltageExport(simulation, "out"),
+            new ComplexVoltageExport(simulation, new[] { "X1", "y" }),
+            new ComplexVoltageExport(simulation, new[] { "X1", "X1", "x" })
+        ], new DecadeSweep(1, 1e9, 5));
+    }
+
+    /// <summary>
+    /// An entity that keeps the voltage of a node when it is updated.
+    /// </summary>
+    private class UpdateTracker(string name, string node) : Entity(name)
+    {
+        private class Tracker(UpdateTracker parent, IVariable<double> variable, IVariable<Complex> complexVariable) : Behavior(parent.Name),
+            IBiasingBehavior, IBiasingUpdateBehavior, IFrequencyBehavior, IFrequencyUpdateBehavior
+        {
+            void IBiasingBehavior.Load() { }
+            void IBiasingUpdateBehavior.Update() => parent.Voltage = variable.Value;
+            void IFrequencyBehavior.InitializeParameters() { }
+            void IFrequencyBehavior.Load() { }
+            void IFrequencyUpdateBehavior.Update() => parent.ComplexVoltage = complexVariable.Value;
+        }
+
+        public double Voltage { get; private set; } = double.NaN;
+        public Complex ComplexVoltage { get; private set; } = double.NaN;
+
+        public override void CreateBehaviors(ISimulation simulation)
+        {
+            var variable = simulation.GetState<IBiasingSimulationState>().GetSharedVariable(node);
+            var complexVariable = simulation.GetState<IComplexSimulationState>().GetSharedVariable(node);
+            simulation.EntityBehaviors.Add(new BehaviorContainer(Name) { new Tracker(this, variable, complexVariable) });
+        }
+
+        public override IEntity Clone() => new UpdateTracker(Name, node);
+    }
+
+    [Test]
+    public void When_NestedUpdateBehaviors_Expect_UpdatedWithSolution([Values] bool localParent, [Values] bool localChild)
+    {
+        var tracker = new UpdateTracker("tracker", "x");
+        var inner = new SubcircuitDefinition(new Circuit(
+            new Resistor("R1", "a", "x", 1e3),
+            new Resistor("R2", "x", "b", 1e3),
+            tracker),
+            "a", "b");
+        var outer = new SubcircuitDefinition(new Circuit(
+            new Subcircuit("X1", inner, "a", "y").SetParameter("localsolver", localChild),
+            new Resistor("R1", "y", "b", 1e3)),
+            "a", "b");
+        var ckt = new Circuit(
+            new VoltageSource("V1", "in", "0", 4.0).SetParameter("acmag", 8.0),
+            new Subcircuit("X1", outer, "in", "out").SetParameter("localsolver", localParent),
+            new Resistor("Rl", "out", "0", 1e3));
+
+        var ac = new AC("ac", new[] { 1.0 });
+        int points = 0;
+        foreach (int _ in ac.Run(ckt, AC.ExportSmallSignal))
+        {
+            Assert.That(tracker.Voltage, Is.EqualTo(3.0).Within(1e-9));
+            Assert.That(tracker.ComplexVoltage.Real, Is.EqualTo(6.0).Within(1e-9));
+            Assert.That(tracker.ComplexVoltage.Imaginary, Is.EqualTo(0.0).Within(1e-9));
+            points++;
+        }
+        Assert.That(points, Is.EqualTo(1));
+    }
+
+    /// <summary>
+    /// An entity that keeps the solvers that it is given.
+    /// </summary>
+    private class SolverTracker(string name) : Entity(name)
+    {
+        public ISparsePivotingSolver<double> Solver { get; private set; }
+        public ISparsePivotingSolver<Complex> ComplexSolver { get; private set; }
+
+        public override void CreateBehaviors(ISimulation simulation)
+        {
+            Solver = simulation.GetState<IBiasingSimulationState>().Solver;
+            ComplexSolver = simulation.GetState<IComplexSimulationState>().Solver;
+            simulation.EntityBehaviors.Add(new BehaviorContainer(Name));
+        }
+
+        public override IEntity Clone() => new SolverTracker(Name);
+    }
+
+    [Test]
+    public void When_PivotThresholds_Expect_UsedByLocalSolver([Values] SolverTypes type)
+    {
+        var tracker = new SolverTracker("tracker");
+        var subckt = new SubcircuitDefinition(new Circuit(
+            new Resistor("R1", "a", "x", 1e3),
+            new Resistor("R2", "x", "b", 1e3),
+            tracker),
+            "a", "b");
+        var ckt = new Circuit(
+            new VoltageSource("V1", "in", "0", 4.0).SetParameter("acmag", 8.0),
+            new Subcircuit("X1", subckt, "in", "out").SetParameter("localsolver", true),
+            new Resistor("Rl", "out", "0", 2e3));
+
+        var ac = new AC("ac", new[] { 1.0 });
+        ac.BiasingParameters.Solver = type;
+        ac.BiasingParameters.RelativePivotThreshold = 0.25;
+        ac.BiasingParameters.AbsolutePivotThreshold = 1e-10;
+        ac.FrequencyParameters.Solver = type;
+        ac.FrequencyParameters.RelativePivotThreshold = 0.5;
+        ac.FrequencyParameters.AbsolutePivotThreshold = 1e-9;
+        var export = new ComplexVoltageExport(ac, "out");
+        int points = 0;
+        foreach (int _ in ac.Run(ckt, AC.ExportSmallSignal))
+        {
+            Assert.That(export.Value.Real, Is.EqualTo(4.0).Within(1e-9));
+            points++;
+        }
+        Assert.That(points, Is.EqualTo(1));
+        DestroyExports([export]);
+
+        // The KLU solver cannot be used as a local solver
+        Assert.That(tracker.Solver, Is.InstanceOf<SparseRealSolver>());
+        var parameters = ((SparseRealSolver)tracker.Solver).Parameters;
+        Assert.That(parameters.RelativePivotThreshold, Is.EqualTo(0.25));
+        Assert.That(parameters.AbsolutePivotThreshold, Is.EqualTo(1e-10));
+
+        Assert.That(tracker.ComplexSolver, Is.InstanceOf<SparseComplexSolver>());
+        var complexParameters = ((SparseComplexSolver)tracker.ComplexSolver).Parameters;
+        Assert.That(complexParameters.RelativePivotThreshold, Is.EqualTo(0.5));
+        Assert.That(complexParameters.AbsolutePivotThreshold, Is.EqualTo(1e-9));
+    }
+
+    [Test]
+    public void When_DCFrequencyBehaviors_Expect_Reference()
+    {
+        // A DC analysis has a complex state, but no frequency parameters
+        var subckt = new SubcircuitDefinition(new Circuit(
+            new Resistor("R1", "a", "x", 1e3),
+            new Resistor("R2", "x", "b", 1e3)),
+            "a", "b");
+        var ckt = new Circuit(
+            new VoltageSource("V1", "in", "0", 0.0),
+            new Subcircuit("X1", subckt, "in", "out").SetParameter("localsolver", true),
+            new Resistor("Rl", "out", "0", 2e3));
+
+        var dc = new DC("dc", "V1", 1.0, 3.0, 1.0);
+        dc.DCParameters.FrequencyBehaviors = true;
+        var export = new RealVoltageExport(dc, "out");
+        var values = new List<double>();
+        foreach (int _ in dc.Run(ckt, DC.ExportSweep))
+            values.Add(export.Value);
+        Assert.That(values, Is.EqualTo(new[] { 0.5, 1.0, 1.5 }).Within(1e-9));
+        DestroyExports([export]);
     }
 
     [Test]

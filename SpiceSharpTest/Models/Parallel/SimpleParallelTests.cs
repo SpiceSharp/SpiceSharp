@@ -1,5 +1,6 @@
 ﻿using NUnit.Framework;
 using SpiceSharp;
+using SpiceSharp.Algebra;
 using SpiceSharp.Behaviors;
 using SpiceSharp.Components;
 using SpiceSharp.Components.ParallelComponents;
@@ -14,6 +15,26 @@ namespace SpiceSharpTest.Models;
 [TestFixture]
 public class SimpleParallelTests : Framework
 {
+    [Test]
+    public void When_ParallelSolverClear_Expect_DirectElements()
+    {
+        var parent = new SparseRealSolver();
+        var location = new MatrixLocation(1, 1);
+        var matrixElement = parent.GetElement(location);
+        var vectorElement = parent.GetElement(1);
+
+        // Only the first one can have direct access to the element
+        ISparsePivotingSolver<double> solver = new ParallelSolver<double>(parent);
+        Assert.That(solver.GetElement(location), Is.SameAs(matrixElement));
+        Assert.That(solver.GetElement(location), Is.Not.SameAs(matrixElement));
+        Assert.That(solver.GetElement(1), Is.SameAs(vectorElement));
+        Assert.That(solver.GetElement(1), Is.Not.SameAs(vectorElement));
+
+        solver.Clear();
+        Assert.That(solver.GetElement(location), Is.SameAs(matrixElement));
+        Assert.That(solver.GetElement(1), Is.SameAs(vectorElement));
+    }
+
     [TestCaseSource(typeof(SimpleParallelTests), nameof(WorkDistributor))]
     public void When_ParallelBiasingLoadOp_Expect_Reference(IWorkDistributor workDistributor)
     {
@@ -100,6 +121,32 @@ public class SimpleParallelTests : Framework
         var references = new Func<double, double>[] { time => 1.0 };
         AnalyzeTransient(tran, ckt, exports, references);
         DestroyExports(exports);
+    }
+
+    [TestCaseSource(typeof(SimpleParallelTests), nameof(WithoutEntities))]
+    public void When_ParallelWithoutEntities_Expect_Reference(Func<Parallel> factory)
+    {
+        // The parallel component should not have any effect, also not on validation
+        var ckt = new Circuit(
+            new VoltageSource("V1", "in", "0", 1.0).SetParameter("acmag", 1.0),
+            new Resistor("R1", "in", "out", 1e3),
+            new Resistor("R2", "out", "0", 1e3),
+            factory());
+
+        var op = new OP("op");
+        var opExports = new IExport<double>[] { new RealVoltageExport(op, "out") };
+        AnalyzeOp(op, ckt, opExports, [0.5]);
+        DestroyExports(opExports);
+
+        var ac = new AC("ac", new DecadeSweep(1, 1e3, 1));
+        var acExports = new IExport<Complex>[] { new ComplexVoltageExport(ac, "out") };
+        AnalyzeAC(ac, ckt, acExports, new Func<double, Complex>[] { f => 0.5 });
+        DestroyExports(acExports);
+
+        var tran = new Transient("tran", 1e-7, 10e-6);
+        var tranExports = new IExport<double>[] { new RealVoltageExport(tran, "out") };
+        AnalyzeTransient(tran, ckt, tranExports, new Func<double, double>[] { time => 0.5 });
+        DestroyExports(tranExports);
     }
 
     [Test]
@@ -202,6 +249,17 @@ public class SimpleParallelTests : Framework
         }
         watch.Stop();
         Assert.That(maxPower, Is.Not.EqualTo(0.0));
+    }
+
+    public static IEnumerable<TestCaseData> WithoutEntities
+    {
+        get
+        {
+            yield return new TestCaseData((Func<Parallel>)(() => new Parallel("PC1"))).SetArgDisplayNames("name only");
+            yield return new TestCaseData((Func<Parallel>)(() => new Parallel("PC1", (IEntity[])null))).SetArgDisplayNames("null array");
+            yield return new TestCaseData((Func<Parallel>)(() => new Parallel("PC1", (IEnumerable<IEntity>)null))).SetArgDisplayNames("null enumerable");
+            yield return new TestCaseData((Func<Parallel>)(() => new Parallel("PC1", new List<IEntity>()))).SetArgDisplayNames("empty");
+        }
     }
 
     public static IEnumerable<TestCaseData> WorkDistributor

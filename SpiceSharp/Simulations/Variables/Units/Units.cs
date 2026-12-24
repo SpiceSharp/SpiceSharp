@@ -25,7 +25,7 @@ public static class Units
     /// <summary>
     /// Ohm.
     /// </summary>
-    public static readonly IUnit Ohm = new SIUnitDefinition("\u03a9", new SIUnits(-3, 2, 1, 0, 0, 0, 0));
+    public static readonly IUnit Ohm = new SIUnitDefinition("\u03a9", new SIUnits(-3, 2, 1, -2, 0, 0, 0));
 
     /// <summary>
     /// Seconds.

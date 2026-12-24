@@ -12,13 +12,15 @@ public partial class DC
     /// A <see cref="IComplexSimulationState"/> that throws away most functionality and
     /// memory allocation to be used for DC simulations.
     /// </summary>
-    protected class ComplexSimulationState : IComplexSimulationState
+    /// <remarks>
+    /// All variables are mapped to ground, so their value is always 0.
+    /// </remarks>
+    protected class ComplexSimulationState : VariableDictionary<IVariable<Complex>>, IComplexSimulationState
     {
         private readonly SparseComplexSolver _solver;
         private readonly DenseVector<Complex> _solution;
         private readonly IVariableMap _map;
         private readonly IVariable<Complex> _gndVariable;
-        private readonly HashSet<string> _variables;
 
         private class DummyVariableMap : IVariableMap
         {
@@ -68,49 +70,26 @@ public partial class DC
         /// <inheritdoc />
         public IVariableMap Map => _map;
 
-        /// <inheritdoc />
-        public IVariable<Complex> this[string key]
-        {
-            get
-            {
-                if (_variables.Contains(key))
-                    return _gndVariable;
-                throw new KeyNotFoundException();
-            }
-        }
-
-        /// <inheritdoc />
-        public IEqualityComparer<string> Comparer => throw new NotImplementedException();
-
-        /// <inheritdoc />
-        public IEnumerable<string> Keys => _variables;
-
-        /// <inheritdoc />
-        public IEnumerable<IVariable<Complex>> Values
-        {
-            get
-            {
-                yield return _gndVariable;
-            }
-        }
-
-        /// <inheritdoc />
-        public int Count => 1;
-
         /// <summary>
         /// Creates a new <see cref="ComplexSimulationState"/>.
         /// </summary>
-        public ComplexSimulationState()
+        /// <param name="comparer">The comparer used for variable names.</param>
+        public ComplexSimulationState(IEqualityComparer<string> comparer)
+            : base(comparer)
         {
             _solver = new SparseComplexSolver();
-            _gndVariable = new SolverVariable<Complex>(this, "gnd", 0, Units.Volt);
+            _solution = new DenseVector<Complex>(0);
+            _gndVariable = new SolverVariable<Complex>(this, Constants.Ground, 0, Units.Volt);
             _map = new DummyVariableMap(this);
+            Add(Constants.Ground, _gndVariable);
         }
 
         /// <inheritdoc />
         public IVariable<Complex> GetSharedVariable(string name)
         {
-            // Just map everything to ground
+            // Just map everything to ground, but keep the name so that it can be found
+            if (!ContainsKey(name))
+                Add(name, _gndVariable);
             return _gndVariable;
         }
 
@@ -120,34 +99,5 @@ public partial class DC
             // Normally this would create a new variable, but we will simply return ground regardless
             return _gndVariable;
         }
-
-        /// <inheritdoc />
-        public void Add(string id, IVariable<Complex> variable)
-            => _variables.Add(id);
-
-        /// <inheritdoc />
-        public bool ContainsKey(string key) => _variables.Contains(key);
-
-        /// <inheritdoc />
-        public bool TryGetValue(string key, out IVariable<Complex> value)
-        {
-            if (_variables.Contains(key))
-            {
-                value = _gndVariable;
-                return true;
-            }
-            value = default;
-            return false;
-        }
-
-        /// <inheritdoc />
-        public IEnumerator<KeyValuePair<string, IVariable<Complex>>> GetEnumerator()
-        {
-            foreach (string name in _variables)
-                yield return new KeyValuePair<string, IVariable<Complex>>(name, _gndVariable);
-        }
-
-        /// <inheritdoc />
-        IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
     }
 }

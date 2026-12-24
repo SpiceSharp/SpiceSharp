@@ -43,9 +43,11 @@ public partial class Gear
 
                 foreach (var v in state.Map)
                 {
-                    var node = v.Key;
+                    // The tolerances only apply to voltages
+                    if (v.Key.Unit != Units.Volt)
+                        continue;
                     int index = v.Value;
-                    double tol = Math.Max(Math.Abs(state.Solution[index]), Math.Abs(prediction[index])) * parameters.RelativeTolerance + parameters.AbsoluteTolerance;
+                    double tol = Math.Max(Math.Abs(state.Solution[index]), Math.Abs(prediction[index])) * parameters.LteRelTol + parameters.LteAbsTol;
                     double diff = state.Solution[index] - prediction[index];
 
                     if (!diff.Equals(0.0))

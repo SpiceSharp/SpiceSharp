@@ -183,8 +183,8 @@ public partial class Pulse : ParameterSet<IWaveformDescription>,
             InitialValue,
             PulsedValue,
             Delay,
-            RiseTime,
-            FallTime,
+            RiseTime.Value,
+            FallTime.Value,
             PulseWidth,
             Period);
     }

@@ -144,6 +144,9 @@
   <data name="Behaviors.NoBehaviorFor" xml:space="preserve">
     <value>Could not find behaviors for '{0}'.</value>
   </data>
+  <data name="Components.NoControllingSource" xml:space="preserve">
+    <value>No controlling source was specified for component '{0}'.</value>
+  </data>
   <data name="Components.NodeMismatch" xml:space="preserve">
     <value>Node mismatch: {0} nodes expected, but {1} were given.</value>
   </data>
@@ -249,6 +252,9 @@
   <data name="Reflection.SameName" xml:space="preserve">
     <value>The parameter or property '{0}' points to both {1} and {2}.</value>
   </data>
+  <data name="Resistors.NoResistance" xml:space="preserve">
+    <value>No resistance or model was specified for resistor '{0}'.</value>
+  </data>
   <data name="Resistors.ZeroResistance" xml:space="preserve">
     <value>{0}: Model describes short-circuit, 1kOhm used.</value>
   </data>
@@ -299,6 +305,15 @@
   </data>
   <data name="Simulations.NoEntities" xml:space="preserve">
     <value>{0}: there are no entities.</value>
+  </data>
+  <data name="Simulations.NoiseTransient.FlickerLadderInvalidRate" xml:space="preserve">
+    <value>A flicker noise ladder can only have positive section rates.</value>
+  </data>
+  <data name="Simulations.NoiseTransient.FlickerLadderTooShort" xml:space="preserve">
+    <value>A flicker noise ladder needs at least two sections.</value>
+  </data>
+  <data name="Simulations.NoiseTransient.NoMaximumFrequency" xml:space="preserve">
+    <value>{0}: a transient noise analysis needs a maximum noise frequency.</value>
   </data>
   <data name="Simulations.PropertyNotfound" xml:space="preserve">
     <value>Could not find a property with name '{1}' on an entity with name '{0}'.</value>
@@ -371,5 +386,8 @@
   </data>
   <data name="Waveforms.Pwl.TimeValueLength" xml:space="preserve">
     <value>The piece-wise linear function requires the same amount of time and value points.</value>
+  </data>
+  <data name="Simulation_Noise_SameNoiseName" xml:space="preserve">
+    <value>The noise source "{0}" appears multiple times.</value>
   </data>
 </root>

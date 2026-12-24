@@ -17,7 +17,7 @@ public partial class Parameters : ParameterSet<Parameters>
     /// The delay.
     /// </value>
     [ParameterName("delay"), ParameterName("td"), ParameterInfo("The delay.", Units = "s")]
-    [GreaterThanOrEquals(0), Finite]
+    [GreaterThan(0), Finite]
     private double _delay;
 
     /// <summary>

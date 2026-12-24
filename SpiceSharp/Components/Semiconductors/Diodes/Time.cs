@@ -25,7 +25,12 @@ public partial class Time : Dynamic,
     /// The diode capacitor current.
     /// </value>
     [ParameterName("capcur"), ParameterInfo("Diode capacitor current")]
-    public double CapCurrent => _capCharge.Derivative;
+    public double CapCurrent => LocalCapCurrent * Parameters.ParallelMultiplier;
+
+    /// <summary>
+    /// The capacitor current of a single diode (not including parallel or series multipliers).
+    /// </summary>
+    protected double LocalCapCurrent => _capCharge.Derivative;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="Time"/> class.
@@ -43,6 +48,10 @@ public partial class Time : Dynamic,
     /// <inheritdoc/>
     void ITimeBehavior.InitializeStates()
     {
+        // Without an operating point, the bias point is still the one of a previous execution
+        if (_time.UseIc)
+            ResetBias();
+
         double vd = _time.UseIc && Parameters.InitCond.Given ?
             Parameters.InitCond.Value / Parameters.SeriesMultiplier :
             (Variables.PosPrime.Value - Variables.Negative.Value) / Parameters.SeriesMultiplier;
@@ -71,7 +80,7 @@ public partial class Time : Dynamic,
         double ceq = info.Rhs * m;
 
         // Store the current
-        LocalCurrent += _capCharge.Derivative;
+        LocalCurrent += LocalCapCurrent;
 
         Elements.Add(
             // Y-matrix

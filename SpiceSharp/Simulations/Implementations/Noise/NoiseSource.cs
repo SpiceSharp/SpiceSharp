@@ -8,7 +8,8 @@ namespace SpiceSharp.Simulations;
 /// <seealso cref="INoiseSource" />
 public abstract class NoiseSource : INoiseSource
 {
-    private double _lnLastOutputNoiseDensity;
+    private double _lastOutputNoiseDensity;
+    private bool _hasLastPoint;
 
     /// <inheritdoc/>
     public string Name { get; }
@@ -33,14 +34,14 @@ public abstract class NoiseSource : INoiseSource
     }
 
     /// <summary>
-    /// Resets all the integrated noise, and uses the 
-    /// output noise density as the initial point.
+    /// Resets all the integrated noise. The next call to <see cref="Integrate"/>
+    /// will be the initial point of the integration.
     /// </summary>
     public virtual void Initialize()
     {
         TotalOutputNoise = 0;
         TotalInputNoise = 0;
-        _lnLastOutputNoiseDensity = Math.Log(Math.Max(OutputNoiseDensity, 1e-38));
+        _hasLastPoint = false;
     }
 
     /// <summary>
@@ -49,43 +50,57 @@ public abstract class NoiseSource : INoiseSource
     /// automatically tracks the noise density from one point to the next.
     /// </summary>
     /// <param name="state">The noise simulation state.</param>
+    /// <remarks>
+    /// This method should be called once for each frequency point, after computing the
+    /// output noise density. The first point after <see cref="Initialize"/> is only stored.
+    /// </remarks>
     /// <exception cref="ArgumentNullException">Thrown if <paramref name="state"/> is <c>null</c>.</exception>
     /// <exception cref="ArgumentException">Thrown if the simulation state does not store enough points in history.</exception>
     public virtual void Integrate(INoiseSimulationState state)
     {
         state.ThrowIfNull(nameof(state));
 
-        double lnOutputNoiseDensity = Math.Log(Math.Max(OutputNoiseDensity, 1e-38));
-        double lnFrequency = state.Point.Value.LogFrequency;
-        double lnLastFrequency = state.Point.GetPreviousValue(1).LogFrequency;
-        double exponent = (lnOutputNoiseDensity - _lnLastOutputNoiseDensity) / (lnFrequency - lnLastFrequency);
-        double delta;
-
-        // Use simple box integration if the noise contribution doesn't change significantly over the frequency
-        if (Math.Abs(exponent) < 1e-10)
+        if (_hasLastPoint)
         {
-            delta = state.Point.Value.Frequency - state.Point.GetPreviousValue(1).Frequency;
-            TotalOutputNoise += OutputNoiseDensity * delta;
-            TotalInputNoise += OutputNoiseDensity * state.Point.Value.InverseGainSquared * delta;
-            return;
+            var current = state.Point.Value;
+            var last = state.Point.GetPreviousValue(1);
+            TotalOutputNoise += IntegrateDensity(
+                last.Frequency, _lastOutputNoiseDensity,
+                current.Frequency, OutputNoiseDensity);
+            TotalInputNoise += IntegrateDensity(
+                last.Frequency, _lastOutputNoiseDensity * last.InverseGainSquared,
+                current.Frequency, OutputNoiseDensity * current.InverseGainSquared);
         }
 
-        exponent += 1.0;
+        _lastOutputNoiseDensity = OutputNoiseDensity;
+        _hasLastPoint = true;
+    }
 
-        // Is the noise ~ 1/f?
-        if (Math.Abs(exponent) < 1e-10)
-            delta = lnFrequency - lnLastFrequency;
-        else
-            delta = (Math.Exp(exponent * lnFrequency) - Math.Exp(exponent * lnLastFrequency)) / exponent;
+    /// <summary>
+    /// Integrates a noise density between two frequency points, assuming that it is
+    /// a * frequency^exponent in between.
+    /// </summary>
+    /// <param name="f1">The first frequency.</param>
+    /// <param name="density1">The noise density at the first frequency.</param>
+    /// <param name="f2">The second frequency.</param>
+    /// <param name="density2">The noise density at the second frequency.</param>
+    /// <returns>The integrated noise, also positive if the frequency decreases.</returns>
+    private static double IntegrateDensity(double f1, double density1, double f2, double density2)
+    {
+        double p1 = density1 * f1;
+        double p2 = density2 * f2;
 
-        // Compute total output noise
-        double a = Math.Exp(lnOutputNoiseDensity - exponent * lnFrequency);
-        TotalOutputNoise += a * delta;
+        // A power law cannot go through 0, so use the trapezoidal rule instead
+        if (!(p1 > 0 && p2 > 0))
+            return 0.5 * (density1 + density2) * Math.Abs(f2 - f1);
 
-        // Compute total input noise
-        a = Math.Exp(lnOutputNoiseDensity + state.Point.Value.LogInverseGainSquared - exponent * lnFrequency);
-        TotalInputNoise += a * (lnFrequency - lnLastFrequency);
+        // The integral of a * f^exponent is (p2 - p1) / (exponent + 1),
+        // where exponent + 1 = ln(p2 / p1) / ln(f2 / f1)
+        double lnFrequencyRatio = Math.Log(f2 / f1);
+        double lnRatio = Math.Log(p2 / p1);
 
-        _lnLastOutputNoiseDensity = lnOutputNoiseDensity;
+        // For noise ~ 1/f, the fraction becomes 0/0 and approaches the average
+        double mean = Math.Abs(lnRatio) < 1e-5 ? 0.5 * (p1 + p2) : (p2 - p1) / lnRatio;
+        return mean * Math.Abs(lnFrequencyRatio);
     }
 }

@@ -32,11 +32,11 @@ public class BehaviorGenerator : ISourceGenerator
             return;
 
         // Get all the binding contexts
-        var bindingContexts = GetBindingContexts(context, receiver.BindingContexts.Keys);
-        var behaviorMap = GetBehaviorMap(context, receiver.Behaviors.Keys);
-        CreateBehaviorFactories(context, bindingContexts, behaviorMap, receiver.Entities.Keys);
-        var generatedProperties = CreatePropertyChecks(context, receiver.CheckedFields.Keys);
-        CreatePropertyParameterMethods(context, receiver.ParameterSets.Keys, generatedProperties);
+        var bindingContexts = GetBindingContexts(context, receiver.BindingContexts);
+        var behaviorMap = GetBehaviorMap(context, receiver.Behaviors);
+        CreateBehaviorFactories(context, bindingContexts, behaviorMap, receiver.Entities);
+        var generatedProperties = CreatePropertyChecks(context, receiver.CheckedFields);
+        CreatePropertyParameterMethods(context, receiver.ParameterSets, generatedProperties);
     }
 
     private BindingContextCollection GetBindingContexts(GeneratorExecutionContext context, IEnumerable<ClassDeclarationSyntax> @classes)

@@ -17,18 +17,23 @@ namespace SpiceSharp.Components.Mosfets.Level2;
 [GeneratedParameters]
 public partial class Biasing : Temperature,
     IMosfetBiasingBehavior,
+    IResettableBiasingBehavior,
     IConvergenceBehavior
 {
     private readonly IIntegrationMethod _method;
     private readonly ITimeSimulationState _time;
     private readonly IIterationSimulationState _iteration;
     private readonly ElementSet<double> _elements;
-    private readonly MosfetVariables<double> _variables;
     private readonly BiasingParameters _config;
     private readonly Contributions<double> _contributions = new();
     private readonly MosfetContributionEventArgs _args;
     private static readonly double[] _sig1 = [1.0, -1.0, 1.0, -1.0];
     private static readonly double[] _sig2 = [1.0, 1.0, -1.0, -1.0];
+
+    /// <summary>
+    /// The variables used by the behavior.
+    /// </summary>
+    protected readonly MosfetVariables<double> Variables;
 
     /// <summary>
     /// The permittivity of silicon.
@@ -122,16 +127,26 @@ public partial class Biasing : Temperature,
         Vdsat = 0;
         Von = 0;
         Mode = 1;
-        _variables = new MosfetVariables<double>(context, state);
+        Variables = new MosfetVariables<double>(context, state);
 
         // Get matrix pointers
         _elements = new ElementSet<double>(state.Solver,
-            _variables.GetMatrixLocations(state.Map),
-            _variables.GetRhsIndices(state.Map));
+            Variables.GetMatrixLocations(state.Map),
+            Variables.GetRhsIndices(state.Map));
     }
 
     /// <inheritdoc/>
-    void IBiasingBehavior.Load()
+    void IResettableBiasingBehavior.ResetBias()
+    {
+        Mode = 1;
+        Von = Vdsat = 0;
+        Vgs = Vds = Vbs = Vbd = 0;
+        Id = Ibs = Ibd = 0;
+        Gm = Gmbs = Gds = Gbs = Gbd = 0;
+    }
+
+    /// <inheritdoc/>
+    public virtual void Load()
     {
         var con = _contributions;
         con.Reset();
@@ -370,7 +385,8 @@ public partial class Biasing : Temperature,
              */
 
             // XXX constant per device
-            factor = 0.125 * ModelParameters.NarrowFactor * 2.0 * Math.PI * EpsilonSilicon / Properties.OxideCap * Properties.EffectiveLength;
+            // The effect is the same for all parallel devices, so it does not depend on the multiplier
+            factor = 0.125 * ModelParameters.NarrowFactor * 2.0 * Math.PI * EpsilonSilicon / (ModelTemperature.Properties.OxideCapFactor * Parameters.Width);
             // XXX constant per device
             eta = 1.0 + factor;
             vbin = Properties.TempVbi * ModelParameters.MosfetType + factor * phiMinVbs;
@@ -483,14 +499,14 @@ public partial class Biasing : Temperature,
             if (udenom <= tmp)
                 goto line410;
             ufact = Math.Exp(ModelParameters.CriticalFieldExp * Math.Log(tmp / udenom));
-            ueff = ModelParameters.SurfaceMobility * 1e-4 /*(m**2/cm**2) */ * ufact;
+            ueff = Properties.TempSurfaceMobility * 1e-4 /*(m**2/cm**2) */ * ufact;
             dudvgs = -ufact * ModelParameters.CriticalFieldExp / udenom;
             dudvds = 0.0;
             dudvbs = ModelParameters.CriticalFieldExp * ufact * dodvbs / vgst;
             goto line500;
         line410:
             ufact = 1.0;
-            ueff = ModelParameters.SurfaceMobility * 1e-4 /*(m**2/cm**2) */ ;
+            ueff = Properties.TempSurfaceMobility * 1e-4 /*(m**2/cm**2) */ ;
             dudvgs = 0.0;
             dudvds = 0.0;
             dudvbs = 0.0;
@@ -835,7 +851,7 @@ public partial class Biasing : Temperature,
         UpdateContributions?.Invoke(this, _args);
 
         // Check convergence
-        if (!Parameters.Off && _iteration.Mode != IterationModes.Fix)
+        if (!Parameters.Off || _iteration.Mode != IterationModes.Fix)
         {
             if (check)
                 _iteration.IsConvergent = false;
@@ -901,14 +917,14 @@ public partial class Biasing : Temperature,
     {
         check = true;
 
-        if (_iteration.Mode == IterationModes.Float || (_method != null && _method.BaseTime.Equals(0.0)) ||
+        if (_iteration.Mode == IterationModes.Float || (_time != null && !_time.UseDc && _method != null && _method.BaseTime.Equals(0.0)) ||
             _iteration.Mode == IterationModes.Fix && !Parameters.Off)
         {
             // General iteration
-            double s = _variables.SourcePrime.Value;
-            vbs = ModelParameters.MosfetType * (_variables.Bulk.Value - s);
-            vgs = ModelParameters.MosfetType * (_variables.Gate.Value - s);
-            vds = ModelParameters.MosfetType * (_variables.DrainPrime.Value - s);
+            double s = Variables.SourcePrime.Value;
+            vbs = ModelParameters.MosfetType * (Variables.Bulk.Value - s);
+            vgs = ModelParameters.MosfetType * (Variables.Gate.Value - s);
+            vds = ModelParameters.MosfetType * (Variables.DrainPrime.Value - s);
 
             // now some common crunching for some more useful quantities
             double vbd = vbs - vds;
@@ -978,10 +994,10 @@ public partial class Biasing : Temperature,
     {
         double cdhat;
 
-        double s = _variables.SourcePrime.Value;
-        double vbs = ModelParameters.MosfetType * (_variables.Bulk.Value - s);
-        double vgs = ModelParameters.MosfetType * (_variables.Gate.Value - s);
-        double vds = ModelParameters.MosfetType * (_variables.DrainPrime.Value - s);
+        double s = Variables.SourcePrime.Value;
+        double vbs = ModelParameters.MosfetType * (Variables.Bulk.Value - s);
+        double vgs = ModelParameters.MosfetType * (Variables.Gate.Value - s);
+        double vds = ModelParameters.MosfetType * (Variables.DrainPrime.Value - s);
         double vbd = vbs - vds;
         double vgd = vgs - vds;
         double vgdo = Vgs - Vds;

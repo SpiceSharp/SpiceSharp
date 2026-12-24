@@ -76,7 +76,7 @@ public class ConcurrentEntityCollection : IEntityCollection
     public ConcurrentEntityCollection()
     {
         _lock = new ReaderWriterLockSlim(LockRecursionPolicy.NoRecursion);
-        _entities = [];
+        _entities = new Dictionary<string, IEntity>(Constants.DefaultComparer);
     }
 
     /// <summary>
@@ -135,18 +135,17 @@ public class ConcurrentEntityCollection : IEntityCollection
     public bool Remove(string name)
     {
         name.ThrowIfNull(nameof(name));
+        IEntity entity;
         _lock.EnterUpgradeableReadLock();
         try
         {
-            if (!_entities.TryGetValue(name, out var entity))
+            if (!_entities.TryGetValue(name, out entity))
                 return false;
 
             _lock.EnterWriteLock();
             try
             {
                 _entities.Remove(name);
-                OnEntityRemoved(new EntityEventArgs(entity));
-                return true;
             }
             finally
             {
@@ -157,6 +156,8 @@ public class ConcurrentEntityCollection : IEntityCollection
         {
             _lock.ExitUpgradeableReadLock();
         }
+        OnEntityRemoved(new EntityEventArgs(entity));
+        return true;
     }
 
     /// <summary>

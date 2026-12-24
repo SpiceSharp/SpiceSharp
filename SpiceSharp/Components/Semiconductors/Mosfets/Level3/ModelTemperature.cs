@@ -53,7 +53,7 @@ public class ModelTemperature : Behavior,
     void ITemperatureBehavior.Temperature()
     {
         if (!Parameters.NominalTemperature.Given)
-            Parameters.NominalTemperature = _temperature.Temperature;
+            Parameters.NominalTemperature = new GivenParameter<double>(_temperature.NominalTemperature, false);
         Properties.Factor1 = Parameters.NominalTemperature / Constants.ReferenceTemperature;
         Properties.Vtnom = Parameters.NominalTemperature * Constants.KOverQ;
         Properties.Kt1 = Constants.Boltzmann * Parameters.NominalTemperature;

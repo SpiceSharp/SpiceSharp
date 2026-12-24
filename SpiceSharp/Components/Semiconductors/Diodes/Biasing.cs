@@ -54,7 +54,7 @@ public partial class Biasing : Temperature,
     /// The small-signal conductance.
     /// </value>
     [ParameterName("gd"), ParameterInfo("Small-signal conductance")]
-    public double Conductance => LocalConductance * Parameters.ParallelMultiplier;
+    public double Conductance => LocalConductance * Parameters.ParallelMultiplier / Parameters.SeriesMultiplier;
 
     /// <include file='./Components/Common/docs.xml' path='docs/members[@name="biasing"]/Power/*'/>
     /// <remarks>
@@ -159,6 +159,14 @@ public partial class Biasing : Temperature,
             gspr, gd, gd + gspr, -gd, -gd, -gspr, -gspr,
             // RHS vector
             cdeq, -cdeq);
+    }
+
+    /// <summary>
+    /// Resets the bias point, as if nothing has been calculated yet.
+    /// </summary>
+    protected void ResetBias()
+    {
+        LocalVoltage = LocalCurrent = LocalConductance = 0;
     }
 
     /// <inheritdoc/>

@@ -111,22 +111,18 @@ public static class Utility
     /// <param name="minimum">The minimum amount of arguments.</param>
     /// <param name="maximum">The maximum amount of arguments.</param>
     /// <returns>
-    /// The array.
+    /// The array, or an empty array if <paramref name="arguments"/> is <c>null</c>.
     /// </returns>
     /// <exception cref="ArgumentException">
     /// Expected between <paramref name="minimum"/> and <paramref name="maximum"/> arguments, but a different amount were given.
     /// </exception>
     public static T[] ThrowIfNotLength<T>(this T[] arguments, string name, int minimum, int maximum)
     {
-        if (arguments == null && minimum > 0)
-        {
-            string allowed = "{0}-{1}".FormatString(minimum, maximum);
-            throw new ArgumentException(Properties.Resources.Parameters_ArgumentCountMismatch.FormatString(name, 0, allowed));
-        }
+        arguments ??= Array.Empty<T>();
         if (arguments.Length < minimum || arguments.Length > maximum)
         {
             string allowed = "{0}-{1}".FormatString(minimum, maximum);
-            throw new ArgumentException(Properties.Resources.Parameters_ArgumentCountMismatch.FormatString(name, allowed));
+            throw new ArgumentException(Properties.Resources.Parameters_ArgumentCountMismatch.FormatString(name, arguments.Length, allowed));
         }
         return arguments;
     }
@@ -141,7 +137,8 @@ public static class Utility
     /// <exception cref="ArgumentOutOfRangeException">Thrown if the value is not greater than <paramref name="limit"/>.</exception>
     public static double GreaterThan(this double value, string name, double limit)
     {
-        if (value <= limit)
+        // Also catches NaN
+        if (!(value > limit))
             throw new ArgumentOutOfRangeException(name, value, Properties.Resources.Parameters_NotGreater.FormatString(limit));
         return value;
     }
@@ -156,7 +153,8 @@ public static class Utility
     /// <exception cref="ArgumentOutOfRangeException">Thrown if the value is not less than <paramref name="limit"/>.</exception>
     public static double LessThan(this double value, string name, double limit)
     {
-        if (value >= limit)
+        // Also catches NaN
+        if (!(value < limit))
             throw new ArgumentOutOfRangeException(name, value, Properties.Resources.Parameters_NotLess.FormatString(limit));
         return value;
     }
@@ -171,7 +169,8 @@ public static class Utility
     /// <exception cref="ArgumentOutOfRangeException">Thrown if the value is not greater than or equal to <paramref name="limit"/>.</exception>
     public static double GreaterThanOrEquals(this double value, string name, double limit)
     {
-        if (value < limit)
+        // Also catches NaN
+        if (!(value >= limit))
             throw new ArgumentOutOfRangeException(name, value, Properties.Resources.Parameters_NotGreaterOrEqual.FormatString(limit));
         return value;
     }
@@ -186,7 +185,8 @@ public static class Utility
     /// <exception cref="ArgumentOutOfRangeException">Thrown if the value is not less than or equal to the specified limit.</exception>
     public static double LessThanOrEquals(this double value, string name, double limit)
     {
-        if (value > limit)
+        // Also catches NaN
+        if (!(value <= limit))
             throw new ArgumentOutOfRangeException(name, value, Properties.Resources.Parameters_NotLessOrEqual.FormatString(limit));
         return value;
     }
@@ -209,6 +209,18 @@ public static class Utility
         }
         return value;
     }
+
+    /// <summary>
+    /// Specifies a lower limit for the value. If it is smaller, it is set to the limit value
+    /// while raising a warning. A value that is not given is not limited.
+    /// </summary>
+    /// <param name="value">The value.</param>
+    /// <param name="source">The source.</param>
+    /// <param name="name">The name.</param>
+    /// <param name="limit">The limit.</param>
+    /// <returns>The limited value.</returns>
+    public static GivenParameter<double> LowerLimit(this GivenParameter<double> value, object source, string name, double limit)
+        => value.Given ? value.Value.LowerLimit(source, name, limit) : value;
 
     /// <summary>
     /// Specifies an upper limit for the value. If it is larger, it is set to the limit value

@@ -347,6 +347,54 @@ public class KluComplexSolverTests : SolveFramework
     }
 
     [Test]
+    public void When_OrderAndFactorFailsHalfway_Expect_FactorRefuses()
+    {
+        Complex[][] matrix =
+        [
+            [new Complex(4.0, 1.0), new Complex(1.0, 0.0), new Complex(1.0, -1.0)],
+            [new Complex(1.0, 0.0), new Complex(4.0, -1.0), new Complex(2.0, 0.0)],
+            [new Complex(2.0, 1.0), new Complex(1.0, 0.0), new Complex(4.0, 0.0)]
+        ];
+        Complex[] rhs = [new Complex(1.0, 0.0), new Complex(2.0, 1.0), new Complex(3.0, -1.0)];
+
+        // The first column gets another pivot than before, and the second column has none.
+        Complex[][] singular =
+        [
+            [Complex.Zero, Complex.Zero, Complex.One],
+            [Complex.Zero, Complex.Zero, Complex.One],
+            [Complex.One, Complex.Zero, Complex.One]
+        ];
+
+        var solver = new KluComplexSolver();
+        solver.Parameters.Ordering = KluOrdering.Natural;
+        Load(solver, matrix, rhs);
+        Assert.That(solver.OrderAndFactor(), Is.EqualTo(3));
+
+        for (int r = 0; r < 3; r++)
+        {
+            for (int c = 0; c < 3; c++)
+                solver.GetElement(new MatrixLocation(r + 1, c + 1)).Value = singular[r][c];
+        }
+        Assert.That(solver.OrderAndFactor(), Is.EqualTo(1));
+
+        // The first factors are partially overwritten, so they can't be reused anymore
+        Load(solver, matrix, rhs);
+        Assert.That(solver.Factor(), Is.False);
+
+        Assert.That(solver.OrderAndFactor(), Is.EqualTo(3));
+        IVector<Complex> solution = new DenseVector<Complex>(3);
+        solver.ForwardSubstitute(solution);
+        solver.BackwardSubstitute(solution);
+        AssertSolves(matrix, rhs, solution, 1e-12);
+
+        // Factoring successfully makes it possible to reuse the factors again
+        Assert.That(solver.Factor(), Is.True);
+        solver.ForwardSubstitute(solution);
+        solver.BackwardSubstitute(solution);
+        AssertSolves(matrix, rhs, solution, 1e-12);
+    }
+
+    [Test]
     public void When_SingularSystem_Expect_FailureAtRow()
     {
         Complex[][] matrix =

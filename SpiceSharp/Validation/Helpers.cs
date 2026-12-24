@@ -24,7 +24,7 @@ public static class Helpers
     ///   <c>true</c> if the specified entities are valid; otherwise, <c>false</c>.
     /// </returns>
     public static bool IsValid(this IEntityCollection entities)
-        => Validate(entities).ViolationCount > 0;
+        => Validate(entities).ViolationCount == 0;
 
     /// <summary>
     /// Validates the collection of entities using the default rules.

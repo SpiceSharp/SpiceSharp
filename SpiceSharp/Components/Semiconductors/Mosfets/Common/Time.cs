@@ -34,7 +34,7 @@ public partial class Time : Behavior,
 
     /// <include file='../common/docs.xml' path='docs/members/GateSourceCapacitance/*'/>
     [ParameterName("cgs"), ParameterInfo("Gate-source capacitance", Units = "F")]
-    public double Cgs => _charges.Cgs;
+    public double Cgs => 2 * _charges.Cgs;
 
     /// <include file='../common/docs.xml' path='docs/members/GateDrainCharges/*'/>
     [ParameterName("qgd"), ParameterInfo("Gate-drain charge storage", Units = "C")]
@@ -42,7 +42,7 @@ public partial class Time : Behavior,
 
     /// <include file='../common/docs.xml' path='docs/members/GateDrainCapacitance/*'/>
     [ParameterName("cgd"), ParameterInfo("Gate-drain capacitance", Units = "F")]
-    public double Cgd => _charges.Cgd;
+    public double Cgd => 2 * _charges.Cgd;
 
     /// <include file='../common/docs.xml' path='docs/members/GateBulkCharge/*'/>
     [ParameterName("qgb"), ParameterInfo("Gate-bulk charge storage", Units = "C")]
@@ -50,7 +50,7 @@ public partial class Time : Behavior,
 
     /// <include file='../common/docs.xml' path='docs/members/GateBulkCapacitance/*'/>
     [ParameterName("cgb"), ParameterInfo("Gate-bulk capacitance", Units = "F")]
-    public double Cgb => _charges.Cgb;
+    public double Cgb => 2 * _charges.Cgb;
 
     /// <include file='../common/docs.xml' path='docs/members/BulkSourceCharge/*'/>
     [ParameterName("qbs"), ParameterInfo("Bulk-source charge storage", Units = "C")]
@@ -99,23 +99,34 @@ public partial class Time : Behavior,
     /// <inheritdoc/>
     void ITimeBehavior.InitializeStates()
     {
+        // Without an operating point, the bias point is still the one of a previous execution
+        if (_time.UseIc && _behavior is IResettableBiasingBehavior resettable)
+            resettable.ResetBias();
+
         double vgs = _time.UseIc && _bp.InitialVgs.Given ?
-            _bp.InitialVgs.Value : _behavior.Vgs;
+            _mp.MosfetType * _bp.InitialVgs.Value : _behavior.Vgs;
         double vds = _time.UseIc && _bp.InitialVds.Given ?
-            _bp.InitialVds.Value : _behavior.Vds;
+            _mp.MosfetType * _bp.InitialVds.Value : _behavior.Vds;
         double vbs = _time.UseIc && _bp.InitialVbs.Given ?
-            _bp.InitialVbs.Value : _behavior.Vbs;
+            _mp.MosfetType * _bp.InitialVbs.Value : _behavior.Vbs;
         double vgd = vgs - vds;
         double vgb = vgs - vbs;
 
         _charges.Calculate(_behavior, _mp);
+        _qbd.Value = _charges.Qbd;
+        _qbs.Value = _charges.Qbs;
 
-        double GateSourceOverlapCap = _mp.GateSourceOverlapCapFactor * _behavior.Parameters.ParallelMultiplier * _behavior.Parameters.Width;
-        double GateDrainOverlapCap = _mp.GateDrainOverlapCapFactor * _behavior.Parameters.ParallelMultiplier * _behavior.Parameters.Width;
+        // The first timestep uses these as the half of the Meyer capacitances at the previous point
+        _cgs.Value = _charges.Cgs;
+        _cgd.Value = _charges.Cgd;
+        _cgb.Value = _charges.Cgb;
+
+        double GateSourceOverlapCap = _mp.GateSourceOverlapCapFactor * _behavior.Parameters.ParallelMultiplier * _behavior.Properties.EffectiveWidth;
+        double GateDrainOverlapCap = _mp.GateDrainOverlapCapFactor * _behavior.Parameters.ParallelMultiplier * _behavior.Properties.EffectiveWidth;
         double GateBulkOverlapCap = _mp.GateBulkOverlapCapFactor * _behavior.Parameters.ParallelMultiplier * _behavior.Properties.EffectiveLength;
 
         double capgs = 2 * _charges.Cgs + GateSourceOverlapCap;
-        double capgd = 2 * _charges.Cgs + GateDrainOverlapCap;
+        double capgd = 2 * _charges.Cgd + GateDrainOverlapCap;
         double capgb = 2 * _charges.Cgb + GateBulkOverlapCap;
 
         _qgs.Value = capgs * vgs;
@@ -146,7 +157,6 @@ public partial class Time : Behavior,
         _qbd.Derive();
         c.Bd.G += _qbd.GetContributions(_charges.Cbd).Jacobian;
         c.Bd.C += _qbd.Derivative;
-        c.Ds.C -= _qbd.Derivative;
 
         _qbs.Value = _charges.Qbs;
         _qbs.Derive();
@@ -154,8 +164,8 @@ public partial class Time : Behavior,
         c.Bs.C += _qbs.Derivative;
 
         // Gate capacitances
-        double GateSourceOverlapCap = _mp.GateSourceOverlapCapFactor * _behavior.Parameters.ParallelMultiplier * _behavior.Parameters.Width;
-        double GateDrainOverlapCap = _mp.GateDrainOverlapCapFactor * _behavior.Parameters.ParallelMultiplier * _behavior.Parameters.Width;
+        double GateSourceOverlapCap = _mp.GateSourceOverlapCapFactor * _behavior.Parameters.ParallelMultiplier * _behavior.Properties.EffectiveWidth;
+        double GateDrainOverlapCap = _mp.GateDrainOverlapCapFactor * _behavior.Parameters.ParallelMultiplier * _behavior.Properties.EffectiveWidth;
         double GateBulkOverlapCap = _mp.GateBulkOverlapCapFactor * _behavior.Parameters.ParallelMultiplier * _behavior.Properties.EffectiveLength;
 
         double vgs1 = _vgs.GetPreviousValue(1);
@@ -172,7 +182,7 @@ public partial class Time : Behavior,
         _vbs.Value = vbs;
         _qgs.Value = (vgs - vgs1) * capgs + _qgs.GetPreviousValue(1);
         _qgd.Value = (vgd - vgd1) * capgd + _qgd.GetPreviousValue(1);
-        _qgb.Value = (vgb1 - vgb1) * capgb + _qgb.GetPreviousValue(1);
+        _qgb.Value = (vgb - vgb1) * capgb + _qgb.GetPreviousValue(1);
 
         _qgs.Derive();
         var info = _qgs.GetContributions(capgs, vgs);

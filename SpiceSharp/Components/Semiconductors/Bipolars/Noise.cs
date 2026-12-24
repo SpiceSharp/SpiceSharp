@@ -10,7 +10,8 @@ namespace SpiceSharp.Components.Bipolars;
 /// Noise behavior for <see cref="BipolarJunctionTransistor"/>
 /// </summary>
 [BehaviorFor(typeof(BipolarJunctionTransistor)), AddBehaviorIfNo(typeof(INoiseBehavior))]
-public class Noise : Frequency, INoiseBehavior
+[GeneratedParameters]
+public partial class Noise : Frequency, INoiseBehavior
 {
     private readonly INoiseSimulationState _noise;
     private readonly NoiseThermal _rc, _rb, _re;
@@ -44,7 +45,7 @@ public class Noise : Frequency, INoiseBehavior
     /// <value>
     /// The thermal noise source.
     /// </value>
-    [ParameterName("rb"), ParameterInfo("Ther thermal noise at the base")]
+    [ParameterName("rb"), ParameterInfo("The thermal noise at the base")]
     public INoiseSource ThermalBaseResistor => _rb;
 
     /// <summary>
@@ -53,6 +54,7 @@ public class Noise : Frequency, INoiseBehavior
     /// <value>
     /// The thermal noise source.
     /// </value>
+    [ParameterName("re"), ParameterInfo("The thermal noise at the emitter")]
     public INoiseSource ThermalEmitterResistor => _re;
 
     /// <summary>
@@ -125,14 +127,24 @@ public class Noise : Frequency, INoiseBehavior
     /// <inheritdoc/>
     void INoiseBehavior.Compute()
     {
-        // Compute thermal noises
-        _rc.Compute(ModelTemperature.CollectorConduct * Parameters.Area, Parameters.Temperature);
-        _rb.Compute(ConductanceX, Parameters.Temperature);
-        _re.Compute(ModelTemperature.EmitterConduct * Parameters.Area, Parameters.Temperature);
+        double m = Parameters.ParallelMultiplier;
 
-        _ic.Compute(CollectorCurrent);
-        _ib.Compute(BaseCurrent);
-        _flicker.Compute(ModelParameters.FlickerNoiseCoefficient * Math.Exp(ModelParameters.FlickerNoiseExponent
-            * Math.Log(Math.Max(Math.Abs(BaseCurrent), 1e-38))) / _noise.Point.Value.Frequency);
+        // Compute thermal noises
+        _rc.Compute(ModelTemperature.CollectorConduct * m * Parameters.Area, Parameters.Temperature);
+        _rb.Compute(ConductanceX * m, Parameters.Temperature);
+        _re.Compute(ModelTemperature.EmitterConduct * m * Parameters.Area, Parameters.Temperature);
+
+        _ic.Compute(LocalCollectorCurrent * m);
+        _ib.Compute(LocalBaseCurrent * m);
+        _flicker.Compute(ModelParameters.FlickerNoiseCoefficient * m * Math.Exp(ModelParameters.FlickerNoiseExponent
+            * Math.Log(Math.Max(Math.Abs(LocalBaseCurrent), 1e-38))) / _noise.Point.Value.Frequency);
+
+        // Update the integrated noise
+        _rc.Integrate(_noise);
+        _rb.Integrate(_noise);
+        _re.Integrate(_noise);
+        _ic.Integrate(_noise);
+        _ib.Integrate(_noise);
+        _flicker.Integrate(_noise);
     }
 }

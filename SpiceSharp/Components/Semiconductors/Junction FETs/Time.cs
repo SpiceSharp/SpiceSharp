@@ -26,7 +26,12 @@ public class Time : Biasing,
     /// <value>
     /// The gate-source capacitance.
     /// </value>
-    public double CapGs { get; private set; }
+    public double CapGs => LocalCapGs * Parameters.ParallelMultiplier;
+
+    /// <summary>
+    /// The gate-source capacitance of a single transistor (not including the parallel multiplier).
+    /// </summary>
+    protected double LocalCapGs { get; private set; }
 
     /// <summary>
     /// Gets the gate-drain capacitance.
@@ -34,7 +39,12 @@ public class Time : Biasing,
     /// <value>
     /// The gate-drain capacitance.
     /// </value>
-    public double CapGd { get; private set; }
+    public double CapGd => LocalCapGd * Parameters.ParallelMultiplier;
+
+    /// <summary>
+    /// The gate-drain capacitance of a single transistor (not including the parallel multiplier).
+    /// </summary>
+    protected double LocalCapGd { get; private set; }
 
     /// <summary>
     /// Initializes a new instance of the <see cref="Time"/> class.
@@ -66,10 +76,14 @@ public class Time : Biasing,
     /// <inheritdoc/>
     void ITimeBehavior.InitializeStates()
     {
+        // Without an operating point, the bias point is still the one of a previous execution
+        if (_time.UseIc)
+            ResetBias();
+
         double vgs = _time.UseIc && Parameters.InitialVgs.Given ?
-            Parameters.InitialVgs.Value : Vgs;
+            ModelParameters.JFETType * Parameters.InitialVgs.Value : Vgs;
         double vds = _time.UseIc && Parameters.InitialVds.Given ?
-            Parameters.InitialVds.Value : -Vgd - Vgs;
+            ModelParameters.JFETType * Parameters.InitialVds.Value : Vgs - Vgd;
         double vgd = vgs - vds;
         CalculateStates(vgs, vgd);
     }
@@ -88,34 +102,32 @@ public class Time : Biasing,
 
         // Integrate and add contributions
         _qgs.Derive();
-        double ggs = _qgs.GetContributions(CapGs).Jacobian;
+        double ggs = _qgs.GetContributions(LocalCapGs).Jacobian;
         double cg = _qgs.Derivative;
         _qgd.Derive();
-        double ggd = _qgd.GetContributions(CapGd).Jacobian;
+        double ggd = _qgd.GetContributions(LocalCapGd).Jacobian;
         cg += _qgd.Derivative;
         double cd = -_qgd.Derivative;
         double cgd = _qgd.Derivative;
 
-        double m = Parameters.ParallelMultiplier;
-        ggd *= m;
-        ggs *= m;
-        double ceqgd = ModelParameters.JFETType * (cgd - ggd * vgd) * m;
-        double ceqgs = ModelParameters.JFETType * (cg - cgd - ggs * vgs) * m;
-        double cdreq = ModelParameters.JFETType * (cd + cgd) * m;
+        double ceqgd = ModelParameters.JFETType * (cgd - ggd * vgd);
+        double ceqgs = ModelParameters.JFETType * (cg - cgd - ggs * vgs);
+        double cdreq = ModelParameters.JFETType * (cd + cgd);
 
+        double m = Parameters.ParallelMultiplier;
         _elements.Add(
             // Y-matrix
-            -ggd,
-            -ggs,
-            -ggd,
-            -ggs,
-            (ggd + ggs),
-            ggd,
-            ggs,
+            -ggd * m,
+            -ggs * m,
+            -ggd * m,
+            -ggs * m,
+            (ggd + ggs) * m,
+            ggd * m,
+            ggs * m,
             // RHS vector
-            -ceqgs - ceqgd,
-            -cdreq + ceqgd,
-            cdreq + ceqgs);
+            (-ceqgs - ceqgd) * m,
+            (-cdreq + ceqgd) * m,
+            (cdreq + ceqgs) * m);
     }
 
     /// <summary>
@@ -136,26 +148,26 @@ public class Time : Biasing,
         {
             double sarg = Math.Sqrt(1 - vgs / TempGatePotential);
             _qgs.Value = twop * czgs * (1 - sarg);
-            CapGs = czgs / sarg;
+            LocalCapGs = czgs / sarg;
         }
         else
         {
             _qgs.Value = czgs * F1 + czgsf2 *
                           (ModelTemperature.F3 * (vgs - CorDepCap) + (vgs * vgs - fcpb2) / (twop + twop));
-            CapGs = czgsf2 * (ModelTemperature.F3 + vgs / twop);
+            LocalCapGs = czgsf2 * (ModelTemperature.F3 + vgs / twop);
         }
 
         if (vgd < CorDepCap)
         {
             double sarg = Math.Sqrt(1 - vgd / TempGatePotential);
             _qgd.Value = twop * czgd * (1 - sarg);
-            CapGd = czgd / sarg;
+            LocalCapGd = czgd / sarg;
         }
         else
         {
             _qgd.Value = czgd * F1 + czgdf2 *
                           (ModelTemperature.F3 * (vgd - CorDepCap) + (vgd * vgd - fcpb2) / (twop + twop));
-            CapGd = czgdf2 * (ModelTemperature.F3 + vgd / twop);
+            LocalCapGd = czgdf2 * (ModelTemperature.F3 + vgd / twop);
         }
     }
 }

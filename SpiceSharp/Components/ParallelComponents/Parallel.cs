@@ -12,17 +12,6 @@ namespace SpiceSharp.Components;
 /// <summary>
 /// A component that can execute multiple behaviors created by <see cref="IEntity"/> instances in parallel.
 /// </summary>
-/// <remarks>
-/// <para>Running entity behaviors in parallel requires shared resources to be locked. Running entities
-/// in parallel are not a good idea if the entities spend a lot of time accessing these
-/// shared resources compared to the time they spend actually computing. Especially since
-/// there is also some overhead in setting up these resources and structures for executing
-/// behaviors in parallel.</para>
-/// <para>It is possible to combine entities into a <see cref="Subcircuit"/> first, and having them use
-/// a local solver. This keeps the shared resources very limited, allowing each subcircuit to do
-/// its work without interference from read-write locking. This option is very advantageous if the
-/// subcircuits are large, but have only a few voltage nodes common with the outside.</para>
-/// </remarks>
 /// <seealso cref="Entity" />
 /// <seealso cref="IComponent" />
 /// <seealso cref="IParameterized{P}"/>
@@ -51,8 +40,11 @@ public class Parallel : Entity<Parameters>,
         : base(name)
     {
         var collection = new EntityCollection();
-        foreach (var entity in entities)
-            collection.Add(entity);
+        if (entities != null)
+        {
+            foreach (var entity in entities)
+                collection.Add(entity);
+        }
         Parameters.Entities = collection;
     }
 
@@ -66,8 +58,11 @@ public class Parallel : Entity<Parameters>,
         : base(name)
     {
         var collection = new EntityCollection();
-        foreach (var entity in entities)
-            collection.Add(entity);
+        if (entities != null)
+        {
+            foreach (var entity in entities)
+                collection.Add(entity);
+        }
         Parameters.Entities = collection;
     }
 
@@ -75,7 +70,7 @@ public class Parallel : Entity<Parameters>,
     public override void CreateBehaviors(ISimulation simulation)
     {
         var behaviors = new BehaviorContainer(Name);
-        if (Parameters.Entities != null || Parameters.Entities.Count > 0)
+        if (Parameters.Entities != null && Parameters.Entities.Count > 0)
         {
             // Create our local simulation and binding context to allow behaviors to do stuff
             var localSim = new ParallelSimulation(simulation, this);
@@ -86,6 +81,7 @@ public class Parallel : Entity<Parameters>,
             behaviors.Add(new EntitiesBehavior(context));
             behaviors.Build(simulation, context)
                 .AddIfNo<ITemperatureBehavior>(context => new Temperature(context))
+                .AddIfNo<ITimeNoiseBehavior>(context => new TimeNoise(context))
                 .AddIfNo<IConvergenceBehavior>(context => new Convergence(context))
                 .AddIfNo<IBiasingBehavior>(context => new Biasing(context))
                 .AddIfNo<IBiasingUpdateBehavior>(context => new BiasingUpdate(context))
@@ -93,10 +89,11 @@ public class Parallel : Entity<Parameters>,
                 .AddIfNo<IFrequencyUpdateBehavior>(context => new FrequencyUpdate(context))
                 .AddIfNo<INoiseBehavior>(context => new ParallelComponents.Noise(context))
                 .AddIfNo<ITimeBehavior>(context => new Time(context))
-                .AddIfNo<IAcceptBehavior>(context => new Accept(context));
+                .AddIfNo<IAcceptBehavior>(context => new Accept(context))
+                .AddIfNo<ITruncatingBehavior>(context => new Truncating(context));
 
             // Run the simulation
-            foreach (var _ in localSim.Run(Parameters.Entities))
+            foreach (int _ in localSim.Run(Parameters.Entities))
             { }
 
             // Allow the behaviors to fetch the behaviors if they want
@@ -112,6 +109,9 @@ public class Parallel : Entity<Parameters>,
     /// <inheritdoc/>
     public void Apply(IRules rules)
     {
+        if (Parameters.Entities == null)
+            return;
+
         foreach (var entity in Parameters.Entities)
         {
             if (entity is IRuleSubject subject)

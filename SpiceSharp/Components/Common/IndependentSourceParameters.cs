@@ -59,7 +59,7 @@ public partial class IndependentSourceParameters : ParameterSet<IndependentSourc
     [ParameterName("ac"), ParameterInfo("A.C. magnitude, phase vector")]
     public void SetAc(double[] ac)
     {
-        ac.ThrowIfNotLength(nameof(ac), 0, 2);
+        ac = ac.ThrowIfNotLength(nameof(ac), 0, 2);
         switch (ac.Length)
         {
             case 2:

@@ -89,7 +89,7 @@ public partial class Pwl
             // Find the line segment
             // The line segment is likely to be very close to the current segment.
             int lastIndex = _index;
-            while (_index > 1 && _points[_index - 1].Time > time)
+            while (_index > 0 && _points[_index - 1].Time > time)
                 _index--;
             while (_index < _points.Length && time >= _points[_index].Time)
                 _index++;

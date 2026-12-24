@@ -78,6 +78,10 @@ public partial class KluComplexSolver : KluSolver<Complex>
     {
         ThrowIfPartial();
         IsFactored = false;
+        SingularRow = 0;
+
+        // The previous factors are overwritten, so they can't be reused if this fails halfway
+        _planValid = false;
 
         int size = Size;
         EnsureValueCapacity();
@@ -308,7 +312,10 @@ public partial class KluComplexSolver : KluSolver<Complex>
         }
 
         if (!found || Magnitude(pivot) <= absolute)
+        {
+            SingularRow = Row.Reverse(_rowPermutation[position] + 1);
             return position;
+        }
         _diagonal[position] = pivot;
         return -1;
     }
@@ -398,6 +405,12 @@ public partial class KluComplexSolver : KluSolver<Complex>
             {
                 for (int c = 0; c < candidateCount; c++)
                     _work[_candidates[c]] = 0.0;
+
+                // The rows are only permuted at the end of the block, so look for one without a pivot
+                int unused = j;
+                if (_pivotColumn[unused] >= 0)
+                    unused = Array.IndexOf(_pivotColumn, -1, 0, size);
+                SingularRow = Row.Reverse(_rowPermutation[from + unused] + 1);
                 return position;
             }
 

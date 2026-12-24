@@ -134,6 +134,7 @@ public partial class SparseMatrix<T> : IMatrix<T>, ISparseMatrix<T>
                 _rows[location.Row].Remove(_diagonal[location.Row]);
                 _columns[location.Column].Remove(_diagonal[location.Column]);
                 _diagonal[location.Row] = null;
+                ElementCount--;
                 return true;
             }
             return false;
@@ -145,6 +146,7 @@ public partial class SparseMatrix<T> : IMatrix<T>, ISparseMatrix<T>
             return false;
         _rows[location.Row].Remove(elt);
         _columns[location.Column].Remove(elt);
+        ElementCount--;
         return true;
     }
 

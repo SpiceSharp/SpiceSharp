@@ -88,7 +88,7 @@ public abstract class Component : Entity,
     public override IEntity Clone()
     {
         var clone = (Component)MemberwiseClone();
-        clone._connections = (string[])_connections.Clone();
+        clone._connections = (string[])_connections?.Clone();
         return clone;
     }
 }

@@ -1,4 +1,5 @@
 ﻿using SpiceSharp.ParameterSets;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 
@@ -9,6 +10,9 @@ namespace SpiceSharp.Simulations.Sweeps;
 /// </summary>
 public abstract class GeometricProgression : ParameterSet, IEnumerable<double>
 {
+    // The fraction of a step that is attributed to rounding errors
+    private const double StepTolerance = 1e-6;
+
     /// <summary>
     /// Gets the Initial factor A.
     /// </summary>
@@ -23,6 +27,20 @@ public abstract class GeometricProgression : ParameterSet, IEnumerable<double>
     /// Gets the number of steps.
     /// </summary>
     protected abstract int N { get; }
+
+    /// <summary>
+    /// Gets the number of whole steps that do not go past the final value.
+    /// </summary>
+    /// <param name="steps">The exact number of steps to the final value. It is negative for decaying progressions.</param>
+    /// <returns>The number of whole steps.</returns>
+    protected static int GetWholeSteps(double steps)
+    {
+        // The final value can be a whole number of steps away, apart from rounding errors
+        double rounded = Math.Round(steps);
+        if (Math.Abs(steps - rounded) < StepTolerance)
+            return (int)rounded;
+        return (int)Math.Truncate(steps);
+    }
 
     /// <summary>
     /// Returns an enumerator that iterates through the collection.

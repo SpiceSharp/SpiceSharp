@@ -4,6 +4,7 @@ using SpiceSharp.Components;
 using SpiceSharp.Simulations;
 using SpiceSharpTest.Models;
 using System;
+using System.Collections.Generic;
 
 namespace SpiceSharpTest.Waveforms;
 
@@ -172,5 +173,51 @@ public class PwlTests : Framework
 
         Assert.That(wasHit1);
         Assert.That(wasHit2);
+    }
+
+    [Test]
+    public void When_PwlRerunBeforeFirstPoint_Expect_Reference()
+    {
+        // The waveform should go back to the constant value before the first point
+        var ckt = new Circuit(
+            new VoltageSource("V1", "in", "0", new Pwl() { Points = [new Point(5e-9, 1.0), new Point(10e-9, 3.0)] }),
+            new Resistor("R1", "in", "0", 10.0)
+        );
+
+        var tran = new Transient("Tran 1", 1e-9, 20e-9);
+        void Check(IEnumerable<int> run)
+        {
+            bool wasHit1 = false, wasHit2 = false;
+            foreach (int _ in run)
+            {
+                double time = tran.Time;
+                wasHit1 |= time == 5e-9;
+                wasHit2 |= time == 10e-9;
+                double expected = time <= 5e-9 ? 1.0 : time >= 10e-9 ? 3.0 : 1.0 + 2.0 * (time - 5e-9) / 5e-9;
+                Assert.That(tran.GetVoltage("in"), Is.EqualTo(expected).Within(1e-9));
+            }
+            Assert.That(wasHit1);
+            Assert.That(wasHit2);
+        }
+        Check(tran.Run(ckt, Transient.ExportTransient));
+        Check(tran.Rerun(Transient.ExportTransient));
+    }
+
+    [Test]
+    public void When_PwlVectorHasOnePoint_Expect_Reference()
+    {
+        var pwl = new Pwl();
+        pwl.SetPoints(1.0, 2.0);
+        Assert.That(pwl.Points, Is.EqualTo(new[] { new Point(1.0, 2.0) }));
+        Assert.That(pwl.Create(null).Value, Is.EqualTo(2.0));
+    }
+
+    [TestCase(new double[] { })]
+    [TestCase(new[] { 1.0 })]
+    [TestCase(new[] { 1.0, 2.0, 3.0 })]
+    [TestCase(new[] { 1.0, 2.0, 3.0, 4.0, 5.0 })]
+    public void When_PwlVectorIsIncomplete_Expect_Exception(double[] vector)
+    {
+        Assert.Throws<ArgumentException>(() => new Pwl().SetPoints(vector));
     }
 }

@@ -22,7 +22,7 @@ public partial class Temperature : Behavior,
     /// <value>
     /// The inductance.
     /// </value>
-    [ParameterName("l"), ParameterName("inductance"), ParameterInfo("The inductance")]
+    [ParameterName("l"), ParameterInfo("The calculated inductance", Units = "H")]
     public double Inductance { get; private set; }
 
     /// <inheritdoc/>

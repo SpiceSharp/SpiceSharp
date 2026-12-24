@@ -177,6 +177,10 @@ public partial class SparseVector<T> : ISparseVector<T>
             (index2, index1) = (index1, index2);
         }
 
+        // Expand the vector if it is necessary
+        if (index2 > Length)
+            Length = index2;
+
         // Get the two elements
         Element first = null, second = null;
 

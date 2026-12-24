@@ -45,7 +45,7 @@ public partial class Gear
                 double g = coefficient / _method.Slope;
                 return new JacobianInfo(
                     g,
-                    Derivative - g * currentValue);
+                    Value - g * currentValue);
             }
 
             /// <inheritdoc/>
@@ -55,7 +55,7 @@ public partial class Gear
                 var s = _states.Value.State;
                 return new JacobianInfo(
                     h * coefficient,
-                    coefficient * (s[_index + 1] - h * s[_index]));
+                    s[_index + 1] - h * s[_index]);
             }
 
             /// <inheritdoc/>

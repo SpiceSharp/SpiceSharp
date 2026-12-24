@@ -62,6 +62,7 @@ public class ArrayHistory<T> : IHistory<T>
     {
         generator.ThrowIfNull(nameof(generator));
         length = Math.Max(length, 1);
+        _history = new T[length];
         for (int i = 0; i < length; i++)
             _history[i] = generator(i);
     }

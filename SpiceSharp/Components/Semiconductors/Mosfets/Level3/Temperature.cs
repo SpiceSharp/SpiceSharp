@@ -83,7 +83,11 @@ public class Temperature : Behavior,
     void ITemperatureBehavior.Temperature()
     {
         if (!Parameters.Temperature.Given)
-            Parameters.Temperature = _temperature.Temperature + Parameters.DeltaTemperature;
+            Parameters.Temperature = new GivenParameter<double>(_temperature.Temperature + Parameters.DeltaTemperature, false);
+        if (!Parameters.Width.Given)
+            Parameters.Width = new GivenParameter<double>(ModelParameters.Width, false);
+        if (!Parameters.Length.Given)
+            Parameters.Length = new GivenParameter<double>(ModelParameters.Length, false);
         Properties.TempVt = Parameters.Temperature * Constants.KOverQ;
         double ratio = Parameters.Temperature / ModelParameters.NominalTemperature;
         double fact2 = Parameters.Temperature / Constants.ReferenceTemperature;

@@ -135,6 +135,8 @@ public abstract partial class SpiceMethod
             // Breakpoints
             Break = true;
             Breakpoints.Clear();
+
+            Breakpoints.MinBreak = Parameters.MinStep;
             Breakpoints.SetBreakpoint(Parameters.StartTime);
             Breakpoints.SetBreakpoint(Parameters.StopTime);
 
@@ -211,14 +213,16 @@ public abstract partial class SpiceMethod
             // Store the accepted solution
             State.Solution.CopyTo(States.Value.Solution);
 
-            // When just starting out, we want to copy all the states to the previous states.
-            if (BaseTime.Equals(0.0))
+            // Assume that all states were constant before t = 0
+            if (Time.Equals(0.0))
             {
                 foreach (var istate in States)
                 {
                     istate.Delta = Parameters.MaxStep;
                     States.Value.State.CopyTo(istate.State);
                 }
+                foreach (var state in RegisteredStates)
+                    state.InitializeHistory();
             }
 
             // Accept all the registered states
@@ -296,7 +300,7 @@ public abstract partial class SpiceMethod
                 }
                 else
                 {
-                    Delta = Math.Min(newDelta, maxTimestep);
+                    Delta = LimitMinimumTimestep(Math.Min(newDelta, maxTimestep));
                     return false;
                 }
             }
@@ -310,20 +314,28 @@ public abstract partial class SpiceMethod
             if (newDelta > maxTimestep)
                 newDelta = maxTimestep;
 
-            // Check for timesteps that became too small
-            if (newDelta <= Parameters.MinStep)
-            {
-                // Was the previously tried timestep already at the minimum?
-                if (States.Value.Delta <= Parameters.MinStep)
-                    throw new TimestepTooSmallException(newDelta, BaseTime);
-
-                // Else let's just try one more time with the minimum timestep
-                newDelta = Parameters.MinStep;
-                Order = 1;
-            }
-
-            Delta = newDelta;
+            Delta = LimitMinimumTimestep(newDelta);
             return true;
+        }
+
+        /// <summary>
+        /// Makes sure that the next timestep does not go below the minimum timestep.
+        /// </summary>
+        /// <param name="newDelta">The proposed timestep.</param>
+        /// <returns>The timestep to be used.</returns>
+        /// <exception cref="TimestepTooSmallException">Thrown when the last tried timestep was already at the minimum.</exception>
+        private double LimitMinimumTimestep(double newDelta)
+        {
+            if (newDelta > Parameters.MinStep)
+                return newDelta;
+
+            // Was the previously tried timestep already at the minimum?
+            if (States.Value.Delta <= Parameters.MinStep)
+                throw new TimestepTooSmallException(newDelta, BaseTime);
+
+            // Else let's just try one more time with the minimum timestep
+            Order = 1;
+            return Parameters.MinStep;
         }
 
         /// <inheritdoc/>

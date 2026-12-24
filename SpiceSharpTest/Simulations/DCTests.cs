@@ -6,6 +6,7 @@ using SpiceSharp.Simulations;
 using SpiceSharpTest.Models;
 using System;
 using System.Collections.Generic;
+using System.Numerics;
 
 namespace SpiceSharpTest.Simulations;
 
@@ -227,5 +228,172 @@ public class DCTests : Framework
                 hasNoneZero = true;
         }
         Assert.That(hasNoneZero, Is.True);
+    }
+
+    [Test]
+    public void When_DCFrequencyBehaviorsComplexState_Expect_Reference()
+    {
+        var ckt = CreateSweepCircuit();
+        var dc = new DC("dc", "V1", 0, 5, 1);
+        dc.DCParameters.FrequencyBehaviors = true;
+
+        for (int run = 0; run < 2; run++)
+        {
+            int count = 0;
+            foreach (int _ in run == 0 ? dc.Run(ckt) : dc.Rerun())
+            {
+                // There is no small-signal solution, so all complex values are 0
+                Assert.That(dc.GetVoltage("out"), Is.EqualTo(count * 2.0 / 3.0).Within(1e-9));
+                Assert.That(dc.GetComplexVoltage("out"), Is.EqualTo(Complex.Zero));
+                Assert.That(dc.GetComplexVoltage("in", "out"), Is.EqualTo(Complex.Zero));
+                Assert.That(dc.TryGetComplexVoltage("nonexistent", out Complex _), Is.False);
+                count++;
+            }
+            Assert.That(count, Is.EqualTo(6));
+        }
+
+        var state = dc.GetState<IComplexSimulationState>();
+        Assert.That(state.Solution[0], Is.EqualTo(Complex.Zero));
+        Assert.That(state.Keys, Is.EquivalentTo(new[] { "0", "in", "out" }));
+        Assert.That(state.Count, Is.EqualTo(3));
+        Assert.That(state["out"].Value, Is.EqualTo(Complex.Zero));
+        Assert.That(state.Comparer, Is.EqualTo(dc.BiasingParameters.NodeComparer));
+        Assert.Throws<KeyNotFoundException>(() => _ = state["nonexistent"]);
+    }
+
+    [Test]
+    public void When_DCFrequencyBehaviorsSubcircuit_Expect_Reference([Values(false, true)] bool localSolver)
+    {
+        var definition = new SubcircuitDefinition(new Circuit(
+            new Resistor("R1", "a", "x", 1e3),
+            new Resistor("R2", "x", "0", 1e3),
+            new Capacitor("C1", "x", "0", 1e-9)), "a");
+        var subckt = new Subcircuit("X1", definition, "in");
+        subckt.SetParameter("localsolver", localSolver);
+        var ckt = new Circuit(new VoltageSource("V1", "in", "0", 0), subckt);
+
+        var dc = new DC("dc", "V1", 0, 5, 1);
+        dc.DCParameters.FrequencyBehaviors = true;
+        int count = 0;
+        foreach (int _ in dc.Run(ckt))
+        {
+            Assert.That(dc.GetVoltage(new[] { "X1", "x" }), Is.EqualTo(count * 0.5).Within(1e-9));
+            Assert.That(dc.GetComplexVoltage(new[] { "X1", "x" }), Is.EqualTo(Complex.Zero));
+            count++;
+        }
+        Assert.That(count, Is.EqualTo(6));
+    }
+
+    [Test]
+    public void When_DCParametersClone_Expect_Reference()
+    {
+        var parameters = new DCParameters { SweepMaxIterations = 5, FrequencyBehaviors = true };
+        parameters.Sweeps.Add(new ParameterSweep("V1", new LinearSweep(0, 5, 1)));
+
+        var clone = parameters.Clone();
+        Assert.That(clone.SweepMaxIterations, Is.EqualTo(5));
+        Assert.That(clone.FrequencyBehaviors, Is.True);
+        Assert.That(clone.Sweeps, Has.Count.EqualTo(1));
+    }
+
+    private static Circuit CreateSweepCircuit() => new(
+        new VoltageSource("V1", "in", "0", 1.0),
+        new Resistor("R1", "in", "out", 1e3),
+        new Resistor("R2", "out", "0", 2e3));
+
+    private static DC CreateNestedSweep() => new("dc", [
+        new ParameterSweep("R2", "resistance", new LinearSweep(1e3, 3e3, 1e3),
+            container => container.GetValue<ITemperatureBehavior>().Temperature()),
+        new ParameterSweep("V1", new LinearSweep(0, 5, 1.0))
+    ]);
+
+    private static void CheckRestored(Circuit ckt)
+    {
+        Assert.That(ckt["V1"].GetProperty<double>("dc"), Is.EqualTo(1.0));
+        Assert.That(ckt["R2"].GetProperty<double>("resistance"), Is.EqualTo(2e3));
+
+        // Other simulations shouldn't be affected by the sweep
+        var op = new OP("op");
+        foreach (int _ in op.Run(ckt))
+            Assert.That(op.GetVoltage("out"), Is.EqualTo(2.0 / 3.0).Within(1e-9));
+    }
+
+    [Test]
+    public void When_SweepEnds_Expect_OriginalValues()
+    {
+        var ckt = CreateSweepCircuit();
+        var dc = CreateNestedSweep();
+
+        // The rerun should give the same points
+        for (int run = 0; run < 2; run++)
+        {
+            int count = 0;
+            foreach (int _ in run == 0 ? dc.Run(ckt) : dc.Rerun())
+            {
+                double[] sweep = dc.GetCurrentSweepValue();
+                Assert.That(sweep, Is.EqualTo(new double[] { (count / 6 + 1) * 1e3, count % 6 }).Within(1e-9));
+                Assert.That(dc.GetVoltage("out"), Is.EqualTo(sweep[1] * sweep[0] / (sweep[0] + 1e3)).Within(1e-9));
+                count++;
+            }
+            Assert.That(count, Is.EqualTo(18));
+            CheckRestored(ckt);
+        }
+    }
+
+    [Test]
+    public void When_SweepStoppedEarly_Expect_OriginalValues()
+    {
+        var ckt = CreateSweepCircuit();
+        int count = 0;
+        foreach (int _ in CreateNestedSweep().Run(ckt))
+        {
+            if (++count == 9)
+                break;
+        }
+        CheckRestored(ckt);
+    }
+
+    [Test]
+    public void When_SweepFails_Expect_OriginalValues()
+    {
+        // A negative resistance is not allowed, so the second point throws an exception
+        var ckt = CreateSweepCircuit();
+        var dc = new DC("dc", [
+            new ParameterSweep("V1", new double[] { 3.0 }),
+            new ParameterSweep("R2", "resistance", new double[] { 1e3, -1.0 })
+        ]);
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+        {
+            foreach (int _ in dc.Run(ckt)) { }
+        });
+        CheckRestored(ckt);
+    }
+
+    [Test]
+    public void When_SweepParameterNotGiven_Expect_StillNotGiven()
+    {
+        // The resistance is calculated by the model, and the source uses its waveform if there is no DC value
+        var model = new ResistorModel("RM");
+        model.Parameters.SheetResistance = 50.0;
+        var r1 = new Resistor("R1", "in", "0", "RM");
+        r1.Parameters.Length = 10e-6;
+        r1.Parameters.Width = 1e-6;
+        var v1 = new VoltageSource("V1", "in", "0", new Pulse(2.0, 5.0, 1e-3, 1e-6, 1e-6, 1e-3, 2e-3));
+        var ckt = new Circuit(v1, r1, model);
+
+        var dc = new DC("dc", [
+            new ParameterSweep("R1", "resistance", new LinearSweep(1e3, 3e3, 1e3),
+                container => container.GetValue<ITemperatureBehavior>().Temperature()),
+            new ParameterSweep("V1", new LinearSweep(0, 5, 1.0))
+        ]);
+        foreach (int _ in dc.Run(ckt)) { }
+
+        Assert.That(r1.Parameters.Resistance.Given, Is.False);
+        Assert.That(v1.Parameters.DcValue.Given, Is.False);
+
+        var op = new OP("op");
+        var current = new RealPropertyExport(op, "V1", "i");
+        foreach (int _ in op.Run(ckt))
+            Assert.That(current.Value, Is.EqualTo(-2.0 / 500.0).Within(1e-9));
     }
 }

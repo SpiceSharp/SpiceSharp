@@ -79,7 +79,7 @@ public partial class SparseComplexSolver : SparseLUSolver<Complex>
 
         // Copy the degenerate solution to the intermediate vector
         for (int i = order + 1; i <= Size; i++)
-            _intermediate[i] = solution[Row.Reverse(i)];
+            _intermediate[i] = solution[Column.Reverse(i)];
 
         // Backward substitution
         for (int i = order; i > 0; i--)
@@ -128,13 +128,13 @@ public partial class SparseComplexSolver : SparseLUSolver<Complex>
         // Scramble
         for (int i = 0; i <= order; i++)
             _intermediate[i] = 0.0;
-        for (int i = order + 1; i <= Size; i++)
-            _intermediate[i] = solution[Column.Reverse(i)];
         var rhsElement = Vector.GetFirstInVector();
-        while (rhsElement != null && rhsElement.Index <= order)
+        while (rhsElement != null)
         {
+            // The right-hand side is ordered by row, but the equations are now the columns
             int newIndex = Column[Row.Reverse(rhsElement.Index)];
-            _intermediate[newIndex] = rhsElement.Value;
+            if (newIndex <= order)
+                _intermediate[newIndex] = rhsElement.Value;
             rhsElement = rhsElement.Below;
         }
 

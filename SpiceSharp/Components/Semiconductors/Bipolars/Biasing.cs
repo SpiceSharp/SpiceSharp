@@ -52,7 +52,12 @@ public partial class Biasing : Temperature,
     /// The collector current.
     /// </value>
     [ParameterName("cc"), ParameterName("ic"), ParameterInfo("Current at collector node")]
-    public double CollectorCurrent { get; protected set; }
+    public double CollectorCurrent => LocalCollectorCurrent * Parameters.ParallelMultiplier;
+
+    /// <summary>
+    /// The collector current of a single transistor (not including the parallel multiplier).
+    /// </summary>
+    protected double LocalCollectorCurrent { get; set; }
 
     /// <summary>
     /// Gets the base current.
@@ -61,7 +66,12 @@ public partial class Biasing : Temperature,
     /// The base current.
     /// </value>
     [ParameterName("cb"), ParameterName("ib"), ParameterInfo("Current at base node")]
-    public double BaseCurrent { get; protected set; }
+    public double BaseCurrent => LocalBaseCurrent * Parameters.ParallelMultiplier;
+
+    /// <summary>
+    /// The base current of a single transistor (not including the parallel multiplier).
+    /// </summary>
+    protected double LocalBaseCurrent { get; set; }
 
     /// <summary>
     /// Gets the small signal input conductance - pi.
@@ -70,7 +80,12 @@ public partial class Biasing : Temperature,
     /// The small signal input conductance - pi.
     /// </value>
     [ParameterName("gpi"), ParameterInfo("Small signal input conductance - pi")]
-    public double ConductancePi { get; protected set; }
+    public double ConductancePi => LocalConductancePi * Parameters.ParallelMultiplier;
+
+    /// <summary>
+    /// The small signal input conductance - pi of a single transistor (not including the parallel multiplier).
+    /// </summary>
+    protected double LocalConductancePi { get; set; }
 
     /// <summary>
     /// Gets the small signal conductance mu.
@@ -79,7 +94,12 @@ public partial class Biasing : Temperature,
     /// The small signal conductance mu.
     /// </value>
     [ParameterName("gmu"), ParameterInfo("Small signal conductance - mu")]
-    public double ConductanceMu { get; protected set; }
+    public double ConductanceMu => LocalConductanceMu * Parameters.ParallelMultiplier;
+
+    /// <summary>
+    /// The small signal conductance - mu of a single transistor (not including the parallel multiplier).
+    /// </summary>
+    protected double LocalConductanceMu { get; set; }
 
     /// <summary>
     /// Gets the transconductance.
@@ -88,7 +108,12 @@ public partial class Biasing : Temperature,
     /// The transconductance.
     /// </value>
     [ParameterName("gm"), ParameterInfo("Small signal transconductance")]
-    public double Transconductance { get; protected set; }
+    public double Transconductance => LocalTransconductance * Parameters.ParallelMultiplier;
+
+    /// <summary>
+    /// The transconductance of a single transistor (not including the parallel multiplier).
+    /// </summary>
+    protected double LocalTransconductance { get; set; }
 
     /// <summary>
     /// Gets the output conductance.
@@ -97,7 +122,12 @@ public partial class Biasing : Temperature,
     /// The output conductance.
     /// </value>
     [ParameterName("go"), ParameterInfo("Small signal output conductance")]
-    public double OutputConductance { get; protected set; }
+    public double OutputConductance => LocalOutputConductance * Parameters.ParallelMultiplier;
+
+    /// <summary>
+    /// The output conductance of a single transistor (not including the parallel multiplier).
+    /// </summary>
+    protected double LocalOutputConductance { get; set; }
 
     /// <summary>
     /// Gets the conductance - X.
@@ -105,6 +135,9 @@ public partial class Biasing : Temperature,
     /// <value>
     /// The conductance - X.
     /// </value>
+    /// <remarks>
+    /// This is the value of a single transistor (not including the parallel multiplier).
+    /// </remarks>
     public double ConductanceX { get; protected set; }
 
     /// <summary>
@@ -121,7 +154,9 @@ public partial class Biasing : Temperature,
             double value = CollectorCurrent * BiasingState.Solution[_collectorNode];
             value += BaseCurrent * BiasingState.Solution[_baseNode];
             value -= (CollectorCurrent + BaseCurrent) * BiasingState.Solution[_emitterNode];
-            return value;
+
+            // The currents are those of an NPN-equivalent device, while the node voltages are the actual ones
+            return ModelParameters.BipolarType * value;
         }
     }
 
@@ -155,6 +190,9 @@ public partial class Biasing : Temperature,
     /// <value>
     /// The base-emitter current.
     /// </value>
+    /// <remarks>
+    /// This is the value of a single transistor (not including the parallel multiplier).
+    /// </remarks>
     public virtual double CurrentBe { get; protected set; }
 
     /// <summary>
@@ -163,6 +201,9 @@ public partial class Biasing : Temperature,
     /// <value>
     /// The base-collector current.
     /// </value>
+    /// <remarks>
+    /// This is the value of a single transistor (not including the parallel multiplier).
+    /// </remarks>
     public virtual double CurrentBc { get; protected set; }
 
     /// <summary>
@@ -171,6 +212,9 @@ public partial class Biasing : Temperature,
     /// <value>
     /// The base-emitter conductance.
     /// </value>
+    /// <remarks>
+    /// This is the value of a single transistor (not including the parallel multiplier).
+    /// </remarks>
     public double CondBe { get; protected set; }
 
     /// <summary>
@@ -179,6 +223,9 @@ public partial class Biasing : Temperature,
     /// <value>
     /// The base-collector conductance.
     /// </value>
+    /// <remarks>
+    /// This is the value of a single transistor (not including the parallel multiplier).
+    /// </remarks>
     public double CondBc { get; protected set; }
 
     /// <summary>
@@ -272,27 +319,101 @@ public partial class Biasing : Temperature,
     /// <inheritdoc/>
     protected virtual void Load()
     {
-        double gben;
-        double cben;
-        double gbcn;
-        double cbcn;
-
         // DC model parameters
-        double csat = TempSaturationCurrent * Parameters.Area;
         double rbpr = ModelParameters.MinimumBaseResistance / Parameters.Area;
         double rbpi = ModelParameters.BaseResist / Parameters.Area - rbpr;
         double gcpr = ModelTemperature.CollectorConduct * Parameters.Area;
         double gepr = ModelTemperature.EmitterConduct * Parameters.Area;
+        double xjrb = ModelParameters.BaseCurrentHalfResist * Parameters.Area;
+
+        // Get the current voltages
+        Initialize(out double vbe, out double vbc);
+
+        // Determine dc current and derivitives
+        CalculateCurrents(vbe, vbc, out double cben, out double gben, out double cbcn, out double gbcn);
+
+        // Excess phase calculation
+        double cc = 0.0;
+        double cex = CurrentBe;
+        double gex = CondBe;
+        ExcessPhaseCalculation(ref cc, ref cex, ref gex);
+
+        // Determine dc incremental conductances
+        cc = cc + (cex - CurrentBc) / BaseCharge - CurrentBc / TempBetaReverse - cbcn;
+        double cb = CurrentBe / TempBetaForward + cben + CurrentBc / TempBetaReverse + cbcn;
+        double gx = rbpr + rbpi / BaseCharge;
+        if (!xjrb.Equals(0)) // Avoid calculations
+        {
+            double arg1 = Math.Max(cb / xjrb, 1e-9);
+            double arg2 = (-1 + Math.Sqrt(1 + 14.59025 * arg1)) / 2.4317 / Math.Sqrt(arg1);
+            arg1 = Math.Tan(arg2);
+            gx = rbpr + 3 * rbpi * (arg1 - arg2) / arg2 / arg1 / arg1;
+        }
+        if (!gx.Equals(0)) // Do not divide by 0
+            gx = 1 / gx;
+        double gpi = CondBe / TempBetaForward + gben;
+        double gmu = CondBc / TempBetaReverse + gbcn;
+        double go = (CondBc + (cex - CurrentBc) * Dqbdvc / BaseCharge) / BaseCharge;
+        double gm = (gex - (cex - CurrentBc) * Dqbdve / BaseCharge) / BaseCharge - go;
+
+        VoltageBe = vbe;
+        VoltageBc = vbc;
+        LocalCollectorCurrent = cc;
+        LocalBaseCurrent = cb;
+        LocalConductancePi = gpi;
+        LocalConductanceMu = gmu;
+        LocalTransconductance = gm;
+        LocalOutputConductance = go;
+        ConductanceX = gx;
+
+        // Load current excitation vector
+        double ceqbe = ModelParameters.BipolarType * (cc + cb - vbe * (gm + go + gpi) + vbc * go);
+        double ceqbc = ModelParameters.BipolarType * (-cc + vbe * (gm + go) - vbc * (gmu + go));
+
+        double m = Parameters.ParallelMultiplier;
+        _elements.Add(
+            // Y-matrix
+            gcpr * m, gx * m, gepr * m, (gmu + go + gcpr) * m, (gx + gpi + gmu) * m, (gpi + gepr + gm + go) * m,
+            -gcpr * m, -gx * m, -gepr * m, -gcpr * m, (-gmu + gm) * m, (-gm - go) * m, -gx * m, -gmu * m, -gpi * m,
+            -gepr * m, -go * m, (-gpi - gm) * m,
+            // RHS vector
+            ceqbc * m, (-ceqbe - ceqbc) * m, ceqbe * m);
+    }
+
+    /// <inheritdoc/>
+    void IBiasingBehavior.Load() => Load();
+
+    /// <summary>
+    /// Resets the bias point, as if nothing has been calculated yet.
+    /// </summary>
+    protected void ResetBias()
+    {
+        VoltageBe = VoltageBc = 0;
+        LocalCollectorCurrent = LocalBaseCurrent = 0;
+        LocalConductancePi = LocalConductanceMu = 0;
+        LocalTransconductance = LocalOutputConductance = 0;
+        ConductanceX = 0;
+    }
+
+    /// <summary>
+    /// Calculates the junction currents, their conductances and the base charge.
+    /// </summary>
+    /// <param name="vbe">The base-emitter voltage.</param>
+    /// <param name="vbc">The base-collector voltage.</param>
+    /// <param name="cben">The base-emitter leakage current.</param>
+    /// <param name="gben">The base-emitter leakage conductance.</param>
+    /// <param name="cbcn">The base-collector leakage current.</param>
+    /// <param name="gbcn">The base-collector leakage conductance.</param>
+    protected void CalculateCurrents(double vbe, double vbc,
+        out double cben, out double gben, out double cbcn, out double gbcn)
+    {
+        double csat = TempSaturationCurrent * Parameters.Area;
         double oik = ModelTemperature.InverseRollOffForward / Parameters.Area;
         double c2 = TempBeLeakageCurrent * Parameters.Area;
         double vte = ModelParameters.LeakBeEmissionCoefficient * Vt;
         double oikr = ModelTemperature.InverseRollOffReverse / Parameters.Area;
         double c4 = TempBcLeakageCurrent * Parameters.Area;
         double vtc = ModelParameters.LeakBcEmissionCoefficient * Vt;
-        double xjrb = ModelParameters.BaseCurrentHalfResist * Parameters.Area;
-
-        // Get the current voltages
-        Initialize(out double vbe, out double vbc);
 
         // Determine dc current and derivitives
         double vtn = Vt * ModelParameters.EmissionCoefficientForward;
@@ -366,57 +487,7 @@ public partial class Biasing : Temperature,
             Dqbdve = q1 * (BaseCharge * ModelTemperature.InverseEarlyVoltReverse + oik * CondBe / sqarg);
             Dqbdvc = q1 * (BaseCharge * ModelTemperature.InverseEarlyVoltForward + oikr * CondBc / sqarg);
         }
-
-        // Excess phase calculation
-        double cc = 0.0;
-        double cex = CurrentBe;
-        double gex = CondBe;
-        ExcessPhaseCalculation(ref cc, ref cex, ref gex);
-
-        // Determine dc incremental conductances
-        cc = cc + (cex - CurrentBc) / BaseCharge - CurrentBc / TempBetaReverse - cbcn;
-        double cb = CurrentBe / TempBetaForward + cben + CurrentBc / TempBetaReverse + cbcn;
-        double gx = rbpr + rbpi / BaseCharge;
-        if (!xjrb.Equals(0)) // Avoid calculations
-        {
-            double arg1 = Math.Max(cb / xjrb, 1e-9);
-            double arg2 = (-1 + Math.Sqrt(1 + 14.59025 * arg1)) / 2.4317 / Math.Sqrt(arg1);
-            arg1 = Math.Tan(arg2);
-            gx = rbpr + 3 * rbpi * (arg1 - arg2) / arg2 / arg1 / arg1;
-        }
-        if (!gx.Equals(0)) // Do not divide by 0
-            gx = 1 / gx;
-        double gpi = CondBe / TempBetaForward + gben;
-        double gmu = CondBc / TempBetaReverse + gbcn;
-        double go = (CondBc + (cex - CurrentBc) * Dqbdvc / BaseCharge) / BaseCharge;
-        double gm = (gex - (cex - CurrentBc) * Dqbdve / BaseCharge) / BaseCharge - go;
-
-        VoltageBe = vbe;
-        VoltageBc = vbc;
-        CollectorCurrent = cc;
-        BaseCurrent = cb;
-        ConductancePi = gpi;
-        ConductanceMu = gmu;
-        Transconductance = gm;
-        OutputConductance = go;
-        ConductanceX = gx;
-
-        // Load current excitation vector
-        double ceqbe = ModelParameters.BipolarType * (cc + cb - vbe * (gm + go + gpi) + vbc * go);
-        double ceqbc = ModelParameters.BipolarType * (-cc + vbe * (gm + go) - vbc * (gmu + go));
-
-        double m = Parameters.ParallelMultiplier;
-        _elements.Add(
-            // Y-matrix
-            gcpr * m, gx * m, gepr * m, (gmu + go + gcpr) * m, (gx + gpi + gmu) * m, (gpi + gepr + gm + go) * m,
-            -gcpr * m, -gx * m, -gepr * m, -gcpr * m, (-gmu + gm) * m, (-gm - go) * m, -gx * m, -gmu * m, -gpi * m,
-            -gepr * m, -go * m, (-gpi - gm) * m,
-            // RHS vector
-            ceqbc * m, (-ceqbe - ceqbc) * m, ceqbe * m);
     }
-
-    /// <inheritdoc/>
-    void IBiasingBehavior.Load() => Load();
 
     /// <summary>
     /// Excess phase calculation.
@@ -473,10 +544,10 @@ public partial class Biasing : Temperature,
         double vbc = ModelParameters.BipolarType * (state.Solution[_basePrimeNode] - state.Solution[_collectorPrimeNode]);
         double delvbe = vbe - VoltageBe;
         double delvbc = vbc - VoltageBc;
-        double cchat = CollectorCurrent + (Transconductance + OutputConductance) * delvbe - (OutputConductance + ConductanceMu) * delvbc;
-        double cbhat = BaseCurrent + ConductancePi * delvbe + ConductanceMu * delvbc;
-        double cc = CollectorCurrent;
-        double cb = BaseCurrent;
+        double cchat = LocalCollectorCurrent + (LocalTransconductance + LocalOutputConductance) * delvbe - (LocalOutputConductance + LocalConductanceMu) * delvbc;
+        double cbhat = LocalBaseCurrent + LocalConductancePi * delvbe + LocalConductanceMu * delvbc;
+        double cc = LocalCollectorCurrent;
+        double cb = LocalBaseCurrent;
 
         // Check convergence
         double tol = BaseConfiguration.RelativeTolerance * Math.Max(Math.Abs(cchat), Math.Abs(cc)) + BaseConfiguration.AbsoluteTolerance;

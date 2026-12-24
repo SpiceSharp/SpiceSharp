@@ -52,10 +52,6 @@ public partial class DenseRealSolver : DenseLUSolver<double>
         size = Math.Min(size, Size);
         int order = Math.Min(size, Size - Degeneracy);
 
-        // Fill in the values from the solution for degenerate cases
-        for (int i = order + 1; i <= Size; i++)
-            _intermediate[i] = solution[Column.Reverse(i)];
-
         // Forward substitution
         for (int i = 1; i <= order; i++)
         {
@@ -80,6 +76,10 @@ public partial class DenseRealSolver : DenseLUSolver<double>
         size = Math.Min(size, Size);
         int order = Math.Min(size, Size - Degeneracy);
 
+        // Copy the values that are not solved for to the intermediate vector
+        for (int i = order + 1; i <= Size; i++)
+            _intermediate[i] = solution[Column.Reverse(i)];
+
         // Backward substitution
         for (int i = order; i >= 1; i--)
         {
@@ -95,8 +95,10 @@ public partial class DenseRealSolver : DenseLUSolver<double>
     public override double ComputeDegenerateContribution(int index)
     {
         double result = 0.0;
-        for (int i = 1; i <= Degeneracy; i++)
-            result += Matrix[index, i] * _intermediate[i];
+        int row = Row[index];
+        int order = Size - Degeneracy;
+        for (int i = 1; i <= order; i++)
+            result += Matrix[row, i] * _intermediate[i];
         return result;
     }
 
@@ -122,20 +124,17 @@ public partial class DenseRealSolver : DenseLUSolver<double>
 
         if (_intermediate == null || _intermediate.Length != Size + 1)
             _intermediate = new double[Size + 1];
-        steps = Math.Max(steps, Size);
+        steps = Math.Min(steps, Size);
+        int order = Math.Min(steps, Size - Degeneracy);
 
-        // Scramble
-        for (int i = 1; i <= steps; i++)
+        // Forward substitution using the transposed upper triangular matrix
+        for (int i = 1; i <= order; i++)
         {
-            int newIndex = Column[Row.Reverse(i)];
-            _intermediate[newIndex] = Vector[i];
-        }
-
-        // Forward substitution
-        for (int i = 1; i <= steps; i++)
-        {
+            // The right-hand side is ordered by row, but the equations are now the columns
+            _intermediate[i] = Vector[Row[Column.Reverse(i)]];
             for (int j = 1; j < i; j++)
-                _intermediate[i] -= Matrix[i, j] * Vector[j];
+                _intermediate[i] -= Matrix[j, i] * _intermediate[j];
+            _intermediate[i] *= Matrix[i, i];
         }
     }
 
@@ -150,13 +149,19 @@ public partial class DenseRealSolver : DenseLUSolver<double>
     /// <param name="steps">The steps to substitute.</param>
     public void BackwardSubstituteTransposed(IVector<double> solution, int steps)
     {
-        // Backward substitution
-        _intermediate[steps] *= Matrix[steps, steps];
-        for (int i = steps - 1; i >= 1; i--)
+        solution.ThrowIfNull(nameof(solution));
+        steps = Math.Min(steps, Size);
+        int order = Math.Min(steps, Size - Degeneracy);
+
+        // Copy the values that are not solved for to the intermediate vector
+        for (int i = order + 1; i <= Size; i++)
+            _intermediate[i] = solution[Row.Reverse(i)];
+
+        // Backward substitution using the transposed lower triangular matrix, which has a unit diagonal
+        for (int i = order; i >= 1; i--)
         {
             for (int j = i + 1; j <= steps; j++)
-                _intermediate[i] -= Matrix[i, j] * _intermediate[j];
-            _intermediate[i] *= Matrix[i, i];
+                _intermediate[i] -= Matrix[j, i] * _intermediate[j];
         }
 
         Row.Unscramble(_intermediate, solution);
@@ -166,8 +171,10 @@ public partial class DenseRealSolver : DenseLUSolver<double>
     public override double ComputeDegenerateContributionTransposed(int index)
     {
         double result = 0.0;
-        for (int i = 1; i <= Degeneracy; i++)
-            result += Matrix[i, index] * _intermediate[i];
+        int column = Column[index];
+        int order = Size - Degeneracy;
+        for (int i = 1; i <= order; i++)
+            result += Matrix[i, column] * _intermediate[i];
         return result;
     }
 

@@ -49,8 +49,7 @@ public partial class DecadeSweep : GeometricProgression
                 throw new ArgumentException(Properties.Resources.Sweeps_ZeroTarget);
             if (Final > 0 && Initial < 0 || Final < 0 && Initial > 0)
                 throw new ArgumentException(Properties.Resources.Sweeps_Unreachable.FormatString(Final));
-            double n = Math.Log(Final / Initial) / Math.Log(_r);
-            return (int)Math.Round(n);
+            return GetWholeSteps(Math.Log(Final / Initial) / LogDecade * PointsPerDecade);
         }
     }
 

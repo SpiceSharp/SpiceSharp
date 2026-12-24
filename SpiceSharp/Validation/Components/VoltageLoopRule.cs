@@ -78,6 +78,11 @@ public class VoltageLoopRule : IAppliedVoltageRule
             _groups.Add(a, groupB);
             groupB.Add(a);
         }
+        else if (a.Equals(b))
+        {
+            // Fixing the voltage between a variable and itself is also a loop
+            _violations.Add(new VoltageLoopRuleViolation(this, subject, a, b));
+        }
         else
         {
             var group = new Group(a, b);

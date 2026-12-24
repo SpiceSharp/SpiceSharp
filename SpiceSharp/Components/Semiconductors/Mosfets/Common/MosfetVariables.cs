@@ -54,16 +54,29 @@ public readonly struct MosfetVariables<T>
         var bp = context.GetParameterSet<Parameters>();
         var mbp = context.ModelBehaviors.GetParameterSet<ModelParameters>();
         
-        if (!mbp.DrainResistance.Equals(0.0) || !mbp.SheetResistance.Equals(0.0) && bp.DrainSquares > 0)
+        if (HasSeriesResistance(mbp.DrainResistance, mbp.SheetResistance, bp.DrainSquares))
             DrainPrime = factory.CreatePrivateVariable(context.Behaviors.Name.Combine("drain"), Units.Volt);
         else
             DrainPrime = Drain;
 
-        if (!mbp.SourceResistance.Equals(0.0) || !mbp.SheetResistance.Equals(0.0) && bp.SourceSquares > 0)
+        if (HasSeriesResistance(mbp.SourceResistance, mbp.SheetResistance, bp.SourceSquares))
             SourcePrime = factory.CreatePrivateVariable(context.Behaviors.Name.Combine("source"), Units.Volt);
         else
             SourcePrime = Source;
     }
+
+    /// <summary>
+    /// Helper method o check whether the combination of parameters requires a
+    /// series resistance.
+    /// </summary>
+    /// <param name="resistance">The ohmic resistance.</param>
+    /// <param name="sheetResistance">The sheet resistance.</param>
+    /// <param name="squares">The number of squares.</param>
+    /// <returns>
+    ///     <c>true</c> if there is a series resistance; otherwise, <c>false</c>.
+    /// </returns>
+    private static bool HasSeriesResistance(GivenParameter<double> resistance, GivenParameter<double> sheetResistance, double squares)
+        => resistance.Given ? resistance.Value != 0.0 : sheetResistance.Value != 0.0 && squares > 0;
 
     /// <summary>
     /// Gets the matrix locations.
@@ -151,8 +164,9 @@ public readonly struct MosfetVariables<T>
                 return false;
             if (!Bulk.Equals(mv.Bulk))
                 return false;
+            return true;
         }
-        return true;
+        return false;
     }
 
     /// <summary>

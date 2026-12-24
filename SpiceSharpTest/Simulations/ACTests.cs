@@ -69,4 +69,49 @@ public class ACTests
             AC.ExportOperatingPoint |
             AC.ExportSmallSignal));
     }
+
+    [Test]
+    public void When_VoltageExportOnlyReference_Expect_NegativeVoltage()
+    {
+        // Use an RC filter to have both a real and imaginary part
+        var ckt = new Circuit(
+            new VoltageSource("V1", "in", "0", 0.0).SetParameter("acmag", 1.0),
+            new Resistor("R1", "in", "out", 1e3),
+            new Capacitor("C1", "out", "0", 1e-6));
+
+        var ac = new AC("ac 1", new DecadeSweep(1, 1e4, 5));
+        var export = new ComplexVoltageExport(ac, default, "out");
+        var positive = new ComplexVoltageExport(ac, "out");
+
+        int points = 0;
+        foreach (int _ in ac.Run(ckt, AC.ExportSmallSignal))
+        {
+            Assert.That(positive.Value.Magnitude, Is.GreaterThan(0.0));
+            Assert.That(export.Value.Real, Is.EqualTo(-positive.Value.Real).Within(1e-12));
+            Assert.That(export.Value.Imaginary, Is.EqualTo(-positive.Value.Imaginary).Within(1e-12));
+            points++;
+        }
+        Assert.That(points, Is.GreaterThan(0));
+    }
+
+    [Test]
+    public void When_ACRun_Expect_ComplexLoadTime()
+    {
+        var ckt = new Circuit(
+            new VoltageSource("V1", "in", "0", 0.0).SetParameter("acmag", 1.0),
+            new Resistor("R1", "in", "out", 1e3),
+            new Capacitor("C1", "out", "0", 1e-6));
+
+        // The load time should keep accumulating over the frequency points
+        var ac = new AC("ac 1", new DecadeSweep(1, 1e4, 5));
+        var loadTime = ac.Statistics.ComplexLoadTime;
+        long last = 0;
+        foreach (int _ in ac.Run(ckt, AC.ExportSmallSignal))
+        {
+            Assert.That(loadTime.IsRunning, Is.False);
+            Assert.That(loadTime.ElapsedTicks, Is.GreaterThan(last));
+            last = loadTime.ElapsedTicks;
+        }
+        Assert.That(last, Is.GreaterThan(0));
+    }
 }

@@ -15,6 +15,7 @@ namespace SpiceSharp.Components.Resistors;
 [GeneratedParameters]
 public partial class Noise : Frequency, INoiseBehavior
 {
+    private readonly INoiseSimulationState _noise;
     private readonly NoiseThermal _thermal;
 
     /// <inheritdoc/>
@@ -43,6 +44,7 @@ public partial class Noise : Frequency, INoiseBehavior
     public Noise(IComponentBindingContext context) : base(context)
     {
         var state = context.GetState<IComplexSimulationState>();
+        _noise = context.GetState<INoiseSimulationState>();
         _thermal = new NoiseThermal("r",
             state.GetSharedVariable(context.Nodes[0]),
             state.GetSharedVariable(context.Nodes[1]));
@@ -62,5 +64,8 @@ public partial class Noise : Frequency, INoiseBehavior
     void INoiseBehavior.Compute()
     {
         _thermal.Compute(Conductance, Parameters.Temperature);
+
+        // Update the integrated noise
+        _thermal.Integrate(_noise);
     }
 }

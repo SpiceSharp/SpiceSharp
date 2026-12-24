@@ -75,6 +75,15 @@ public abstract partial class LocalSolverState<T, S> : SubcircuitSolverState<T, 
     }
 
     /// <summary>
+    /// Clears the local solution, as if nothing has been solved yet.
+    /// </summary>
+    protected void ResetSolution()
+    {
+        LocalSolution.Reset();
+        Updated = true;
+    }
+
+    /// <summary>
     /// Reorders the local solver.
     /// </summary>
     /// <param name="nodes">The nodes.</param>
@@ -199,7 +208,11 @@ public abstract partial class LocalSolverState<T, S> : SubcircuitSolverState<T, 
         if (_shouldReorder)
         {
             if (Solver.OrderAndFactor() < Solver.Size - Solver.Degeneracy)
-                throw new NoEquivalentSubcircuitException();
+            {
+                throw new NoEquivalentSubcircuitException(
+                    Properties.Resources.Subcircuits_NoEquivalent.FormatString(Name),
+                    new SingularException(Solver.SingularRow));
+            }
             _shouldReorder = false;
         }
         else
@@ -233,7 +246,7 @@ public abstract partial class LocalSolverState<T, S> : SubcircuitSolverState<T, 
     public virtual void ApplyTransposed()
     {
         // Apply contributions
-        Solver.ForwardSubstitute(Solution);
+        Solver.ForwardSubstituteTransposed(Solution);
         foreach (var pair in _rhsElements)
         {
             // Add the RHS element directly
@@ -269,9 +282,9 @@ public abstract partial class LocalSolverState<T, S> : SubcircuitSolverState<T, 
         if (Updated)
             return;
 
-        // Fill in the sahred variables
+        // Fill in the shared variables
         foreach (var pair in _nodeIndices)
-            Solution[pair.Local] = Parent.Solver[pair.Global];
+            Solution[pair.Local] = Parent.Solution[pair.Global];
         Solver.BackwardSubstituteTransposed(Solution);
         Solution[0] = default;
         Updated = true;

@@ -31,6 +31,9 @@ public abstract partial class PivotingSolver<M, V, T> : ParameterSetCollection,
     public bool NeedsReordering { get; set; }
 
     /// <inheritdoc/>
+    public int SingularRow { get; protected set; }
+
+    /// <inheritdoc/>
     public int Size => Math.Max(Matrix.Size, Vector.Length);
 
     /// <inheritdoc/>
@@ -155,6 +158,7 @@ public abstract partial class PivotingSolver<M, V, T> : ParameterSetCollection,
         Column.Clear();
         IsFactored = false;
         NeedsReordering = true;
+        SingularRow = 0;
         Degeneracy = 0;
     }
 
