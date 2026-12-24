@@ -108,10 +108,9 @@ public class MemberDocumentation
         switch (member)
         {
             case PropertyInfo propertyInfo:
-                if (propertyInfo.GetMethod.IsPublic)
-                    IsProperty = true;
-                if (propertyInfo.SetMethod.IsPublic)
-                    IsParameter = true;
+                // The accessors are null for get-only or set-only properties
+                IsProperty = propertyInfo.GetMethod?.IsPublic ?? false;
+                IsParameter = propertyInfo.SetMethod?.IsPublic ?? false;
                 MemberType = propertyInfo.PropertyType;
                 BaseType = GetBaseType(propertyInfo.PropertyType);
                 break;
@@ -165,11 +164,8 @@ public class MemberDocumentation
 
     private Type GetBaseType(Type type)
     {
-        if (type.IsGenericType)
-        {
-            if (type.BaseType == typeof(GivenParameter<>))
-                return type.GenericTypeArguments[0];
-        }
+        if (type.IsGenericType && type.GetGenericTypeDefinition() == typeof(GivenParameter<>))
+            return type.GenericTypeArguments[0];
         return type;
     }
 }
