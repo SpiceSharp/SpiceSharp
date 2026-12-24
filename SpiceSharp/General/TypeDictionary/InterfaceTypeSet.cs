@@ -75,24 +75,17 @@ public class InterfaceTypeSet<V> : ITypeSet<V>
     /// <inheritdoc/>
     public TResult GetValue<TResult>() where TResult : V
     {
-        try
-        {
-            if (!_dictionary.TryGetValue(typeof(TResult), out V result))
-            {
-                var args = new TypeNotFoundEventArgs<V>(typeof(TResult));
-                TypeNotFound?.Invoke(this, args);
-                if (args.Value is TResult newResult)
-                {
-                    Add(newResult);
-                    return newResult;
-                }
-            }
+        if (_dictionary.TryGetValue(typeof(TResult), out V result))
             return (TResult)result;
-        }
-        catch (KeyNotFoundException ex)
+
+        var args = new TypeNotFoundEventArgs<V>(typeof(TResult));
+        TypeNotFound?.Invoke(this, args);
+        if (args.Value is TResult newResult)
         {
-            throw new TypeNotFoundException(Properties.Resources.TypeDictionary_TypeNotFound.FormatString(typeof(TResult).FullName), ex);
+            Add(newResult);
+            return newResult;
         }
+        throw new TypeNotFoundException(typeof(TResult), Properties.Resources.TypeDictionary_TypeNotFound.FormatString(typeof(TResult).FullName));
     }
 
     /// <summary>

@@ -30,6 +30,7 @@ public interface ITypeSet<V> : ICollection<V>
     /// </summary>
     /// <typeparam name="TResult">The result type.</typeparam>
     /// <returns>The value.</returns>
+    /// <exception cref="TypeNotFoundException">Thrown if a value of the type could not be found.</exception>
     /// <exception cref="AmbiguousTypeException">Thrown if the type could not be resolved to a single instance.</exception>
     TResult GetValue<TResult>() where TResult : V;
 
