@@ -88,6 +88,22 @@ public class CircuitTests
     }
 
     [Test]
+    public void When_ValidateShortedVoltageSource_Expect_Violation([Values] bool shortedFirst)
+    {
+        // The result shouldn't depend on whether the node is already known
+        var shorted = new VoltageSource("V1", "in", "in", 1.0);
+        var other = new VoltageSource("V2", "in", "0", 1.0);
+        var ckt = shortedFirst ? new Circuit(shorted, other) : new Circuit(other, shorted);
+
+        var rules = ckt.Validate();
+        Assert.That(rules.ViolationCount, Is.EqualTo(1));
+        var violations = rules.Violations.ToArray();
+        Assert.That(violations.Length, Is.EqualTo(1));
+        Assert.That(violations[0], Is.InstanceOf<VoltageLoopRuleViolation>());
+        Assert.That(violations[0].Subject, Is.EqualTo(shorted));
+    }
+
+    [Test]
     public void When_ValidateFloatingNodeWithJoinedGroups_Expect_Violation()
     {
         var ckt = new Circuit(
