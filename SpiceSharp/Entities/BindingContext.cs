@@ -110,15 +110,12 @@ public class BindingContext : IBindingContext
                     _cloned.Add(value, result);
                 }
                 value = (P)result;
-                return true;
             }
 
-            // Return the original
-            value = (P)value.Clone();
+            // Otherwise, we are linking parameters by reference
             return true;
         }
 
-        // Linking parameters by reference
         value = default;
         return false;
     }
