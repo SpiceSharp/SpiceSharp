@@ -66,4 +66,87 @@ public class DenseSolverTests
             Assert.That(sol[i + 1], Is.EqualTo(reference[i]).Within(tol));
         }
     }
+
+    // The zeros on the diagonal force both rows and columns to be swapped
+    private static readonly double[][] _pivotingMatrix =
+    [
+        [0.0, 2.0, 7.0, 1.0],
+        [3.0, 0.0, 1.0, -2.0],
+        [1.0, 9.0, 0.0, 4.0],
+        [-5.0, 1.0, 2.0, 6.0]
+    ];
+    private static readonly double[] _pivotingRhs = [1.0, -2.0, 3.0, 5.0];
+
+    private static DenseRealSolver CreatePivotingSolver()
+    {
+        var solver = new DenseRealSolver(4);
+        for (int r = 0; r < 4; r++)
+        {
+            for (int c = 0; c < 4; c++)
+                solver[r + 1, c + 1] = _pivotingMatrix[r][c];
+            solver[r + 1] = _pivotingRhs[r];
+        }
+        return solver;
+    }
+
+    private static void AssertTransposedSolution(IVector<double> solution, int equations, int size)
+    {
+        for (int c = 0; c < equations; c++)
+        {
+            double sum = 0.0;
+            for (int r = 0; r < size; r++)
+                sum += _pivotingMatrix[r][c] * solution[r + 1];
+            Assert.That(sum, Is.EqualTo(_pivotingRhs[c]).Within(1e-12), $"Equation {c + 1}");
+        }
+    }
+
+    [Test]
+    public void When_TransposedWithPivoting_Expect_TransposedSolution()
+    {
+        var solver = CreatePivotingSolver();
+        Assert.That(solver.OrderAndFactor(), Is.EqualTo(4));
+
+        var solution = new DenseVector<double>(4);
+        solver.ForwardSubstituteTransposed(solution);
+        solver.BackwardSubstituteTransposed(solution);
+        AssertTransposedSolution(solution, 4, 4);
+    }
+
+    [Test]
+    public void When_TransposedDegenerate_Expect_GivenUnknownUsed()
+    {
+        var solver = CreatePivotingSolver();
+        solver.Degeneracy = 1;
+        solver.PivotSearchReduction = 1;
+        Assert.That(solver.OrderAndFactor(), Is.EqualTo(3));
+
+        // The last unknown is given between the forward and backward substitution
+        var solution = new DenseVector<double>(4);
+        solver.ForwardSubstituteTransposed(solution);
+        solution[4] = 2.5;
+        solver.BackwardSubstituteTransposed(solution);
+        Assert.That(solution[4], Is.EqualTo(2.5));
+        AssertTransposedSolution(solution, 3, 4);
+    }
+
+    [Test]
+    public void When_TransposedLimitedSize_Expect_LeadingSolution()
+    {
+        // Only solve the leading 2x2 matrix
+        var solver = CreatePivotingSolver();
+        solver[1, 1] = 4.0;
+        Assert.That(solver.Factor(2), Is.True);
+
+        var solution = new DenseVector<double>(4);
+        solution[3] = 10.0;
+        solution[4] = 20.0;
+        solver.ForwardSubstituteTransposed(solution, 2);
+        solver.BackwardSubstituteTransposed(solution, 2);
+
+        // 4 * x1 + 3 * x2 = 1 and 2 * x1 = -2
+        Assert.That(solution[1], Is.EqualTo(-1.0).Within(1e-12));
+        Assert.That(solution[2], Is.EqualTo(5.0 / 3.0).Within(1e-12));
+        Assert.That(solution[3], Is.EqualTo(10.0));
+        Assert.That(solution[4], Is.EqualTo(20.0));
+    }
 }
