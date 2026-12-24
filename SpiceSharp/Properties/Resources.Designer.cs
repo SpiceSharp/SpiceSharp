@@ -142,6 +142,15 @@ namespace SpiceSharp.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to No controlling source was specified for component &apos;{0}&apos;..
+        /// </summary>
+        public static string Components_NoControllingSource {
+            get {
+                return ResourceManager.GetString("Components.NoControllingSource", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Node mismatch: {0} nodes expected, but {1} were given..
         /// </summary>
         public static string Components_NodeMismatch {
@@ -453,6 +462,15 @@ namespace SpiceSharp.Properties {
         public static string Reflection_SameName {
             get {
                 return ResourceManager.GetString("Reflection.SameName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No resistance or model was specified for resistor &apos;{0}&apos;..
+        /// </summary>
+        public static string Resistors_NoResistance {
+            get {
+                return ResourceManager.GetString("Resistors.NoResistance", resourceCulture);
             }
         }
         

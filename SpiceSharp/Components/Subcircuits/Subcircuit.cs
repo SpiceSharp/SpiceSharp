@@ -90,6 +90,7 @@ public partial class Subcircuit : Entity, IParameterized<Parameters>,
             behaviors.Build(simulation, context)
                 .AddIfNo<ITemperatureBehavior>(context => new Temperature(context))
                 .AddIfNo<IAcceptBehavior>(context => new Accept(context))
+                .AddIfNo<ITruncatingBehavior>(context => new Truncating(context))
                 .AddIfNo<ITimeNoiseBehavior>(context => new TimeNoise(context))
                 .AddIfNo<ITimeBehavior>(context => new Time(context))
                 .AddIfNo<IBiasingBehavior>(context => new Biasing(context))
@@ -116,7 +117,7 @@ public partial class Subcircuit : Entity, IParameterized<Parameters>,
         nodes.ThrowIfNull(nameof(nodes));
         _connections = new string[nodes.Length];
         for (int i = 0; i < nodes.Length; i++)
-            _connections[i] = nodes[i].ThrowIfNull($"node {0}".FormatString(i + 1));
+            _connections[i] = nodes[i].ThrowIfNull("node {0}".FormatString(i + 1));
         return this;
     }
 

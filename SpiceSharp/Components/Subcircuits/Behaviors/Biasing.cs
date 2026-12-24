@@ -36,25 +36,34 @@ public partial class Biasing : SubcircuitBehavior<IBiasingBehavior>,
         : base(context)
     {
         var parameters = context.GetParameterSet<Parameters>();
-        UpdateBehaviors = context.GetBehaviors<IBiasingUpdateBehavior>();
         var parent = context.GetState<IBiasingSimulationState>();
+        _biasingParameters = context.GetSimulationParameterSet<BiasingParameters>();
         if (parameters.LocalSolver)
         {
-            _state = new LocalSimulationState(Name, parent, new SparseRealSolver());
+            // A local solver only factors a part of its matrix, which the KLU solver does not support
+            var solver = new SparseRealSolver();
+            solver.Parameters.AbsolutePivotThreshold = _biasingParameters.AbsolutePivotThreshold;
+            solver.Parameters.RelativePivotThreshold = _biasingParameters.RelativePivotThreshold;
+            _state = new LocalSimulationState(Name, parent, solver);
             context.AddLocalState<IBiasingSimulationState>(_state);
         }
         else
             context.AddLocalState<IBiasingSimulationState>(new FlatSimulationState(Name, parent, context.Bridges));
-        _biasingParameters = context.GetSimulationParameterSet<BiasingParameters>();
     }
 
     /// <inheritdoc/>
     public override void FetchBehaviors(SubcircuitBindingContext context)
     {
         base.FetchBehaviors(context);
+        UpdateBehaviors = context.GetBehaviors<IBiasingUpdateBehavior>();
         _convergenceBehaviors = context.GetBehaviors<IConvergenceBehavior>();
         _state?.Initialize(context.Bridges);
     }
+
+    /// <summary>
+    /// Clears the solution of the local solver, if there is one.
+    /// </summary>
+    protected void ResetLocalSolution() => _state?.Reset();
 
     /// <inheritdoc/>
     void IBiasingBehavior.Load()
@@ -97,7 +106,7 @@ public partial class Biasing : SubcircuitBehavior<IBiasingBehavior>,
                 double o = _state.OldSolution[v.Value];
 
                 if (double.IsNaN(n))
-                    throw new SpiceSharpException(Properties.Resources.Simulation_VariableNotANumber.FormatString(v));
+                    throw new SolutionNotANumberException(node);
 
                 if (node.Unit == Units.Volt)
                 {

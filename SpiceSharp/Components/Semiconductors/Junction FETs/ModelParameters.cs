@@ -226,7 +226,9 @@ public partial class ModelParameters : ParameterSet<ModelParameters>
     [Finite]
     private double _fnExponent = 1;
 
-    /// <inheritdoc/>
+    /// <summary>
+    /// Calculates the conductances of the drain and source resistances.
+    /// </summary>
     public void CalculateDefaults()
     {
         DrainConductance = DrainResistance > 0 ? 1 / DrainResistance : 0;

@@ -57,9 +57,10 @@ public partial class DenseVector<T> : IVector<T>
     /// Initializes a new instance of the <see cref="DenseVector{T}"/> class.
     /// </summary>
     /// <param name="length">The length of the vector.</param>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown if <paramref name="length"/> is negative or too large.</exception>
     public DenseVector(int length)
     {
-        if (length < 0 && length > int.MaxValue - 1)
+        if (length < 0 || length > int.MaxValue - 1)
             throw new ArgumentOutOfRangeException(nameof(length));
         Length = length;
         _values = new T[length + 1];

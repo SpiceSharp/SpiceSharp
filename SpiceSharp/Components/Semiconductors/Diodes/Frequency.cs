@@ -27,7 +27,7 @@ public partial class Frequency : Dynamic,
 
     /// <include file='./Components/Common/docs.xml' path='docs/members[@name="frequency"]/Voltage/*'/>
     [ParameterName("v"), ParameterName("vd"), ParameterInfo("The complex voltage across the internal diode")]
-    public Complex ComplexVoltage => (ComplexVariables.PosPrime.Value - ComplexVariables.Negative.Value) / Parameters.SeriesMultiplier;
+    public Complex ComplexVoltage => ComplexVariables.PosPrime.Value - ComplexVariables.Negative.Value;
 
     /// <include file='./Components/Common/docs.xml' path='docs/members[@name="frequency"]/Current/*'/>
     [ParameterName("i"), ParameterName("id"), ParameterName("c"), ParameterName("cd"), ParameterInfo("The complex current through the diode")]
@@ -36,7 +36,7 @@ public partial class Frequency : Dynamic,
         get
         {
             var geq = LocalCapacitance * _complex.Laplace + LocalConductance;
-            return ComplexVoltage * geq * Parameters.ParallelMultiplier;
+            return ComplexVoltage * geq * Parameters.ParallelMultiplier / Parameters.SeriesMultiplier;
         }
     }
 

@@ -1,5 +1,6 @@
 ﻿using NUnit.Framework;
 using SpiceSharp.Algebra;
+using System;
 
 namespace SpiceSharpTest.Algebra;
 
@@ -17,5 +18,13 @@ public class DenseVectorTests
 
         for (int k = 1; k <= 5; k++)
             Assert.That(vector[k], Is.EqualTo(k == 2 ? 4 : k == 4 ? 2 : k).Within(1e-12));
+    }
+
+    [TestCase(-1)]
+    [TestCase(int.MinValue)]
+    [TestCase(int.MaxValue)]
+    public void When_InvalidLength_Expect_Exception(int length)
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => new DenseVector<double>(length));
     }
 }

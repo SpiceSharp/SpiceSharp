@@ -92,17 +92,9 @@ public abstract partial class SparsePivotingSolver<T> : PivotingSolver<ISparseMa
     public Element<T> GetElement(MatrixLocation location)
     {
         location = ExternalToInternal(location);
+        int size = Size;
         var elt = GetInternalElement(location);
-
-        // If we created a new row or column, let's move to the front
-        // to keep the same equations that are linearly dependent
-        if (Degeneracy > 0 && Size - Degeneracy > 0)
-        {
-            if (location.Row == Size)
-                SwapRows(Size, Size - Degeneracy);
-            if (location.Column == Size)
-                SwapColumns(Size, Size - Degeneracy);
-        }
+        KeepDegenerate(size);
         return elt;
     }
 
@@ -119,15 +111,29 @@ public abstract partial class SparsePivotingSolver<T> : PivotingSolver<ISparseMa
         if (row < 0)
             throw new ArgumentOutOfRangeException(nameof(row));
         row = Row[row];
+        int size = Size;
         var elt = GetInternalElement(row);
-
-        // If we created a new row, let's move it back to still have the same equations that are considered linearly dependent
-        if (Degeneracy > 0)
-        {
-            if (row == Size)
-                SwapRows(Size, Size - Degeneracy);
-        }
+        KeepDegenerate(size);
         return elt;
+    }
+
+    /// <summary>
+    /// Moves the rows and columns that were added to the system in front of the degenerate
+    /// ones, such that the same rows and columns are kept out of the elimination.
+    /// </summary>
+    /// <param name="oldSize">The size of the system before it was expanded.</param>
+    private void KeepDegenerate(int oldSize)
+    {
+        if (Degeneracy == 0)
+            return;
+
+        // The system is always square, so a new row also means a new column
+        int newSize = Size;
+        for (int i = Math.Max(oldSize, Degeneracy) + 1; i <= newSize; i++)
+        {
+            SwapRows(i, i - Degeneracy);
+            SwapColumns(i, i - Degeneracy);
+        }
     }
 
     /// <inheritdoc/>

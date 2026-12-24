@@ -230,6 +230,36 @@ public class DelayTests : Framework
         Assert.That(index, Is.EqualTo(r.Count));
     }
 
+    [TestCase(0.3e-9)]
+    [TestCase(0.7e-9)]
+    [TestCase(1.5e-9)]
+    public void When_DelayCloseToTimestep_Expect_Reference(double delay)
+    {
+        // If the delay is shorter than the timestep, then the output depends on the input at the
+        // timepoint that is being solved
+        double frequency = 20e6;
+        var ckt = new Circuit(
+            new VoltageSource("V1", "in", "0", new Sine(0, 1, frequency)),
+            new VoltageDelay("Delay1", "out", "0", "in", "0", delay));
+        var tran = new Transient("tran", 1e-9, 200e-9, 1e-9);
+        var export = new RealVoltageExport(tran, "out");
+
+        // Also check a rerun, the operating point should not depend on the previous run
+        void Check(IEnumerable<int> run)
+        {
+            int count = 0;
+            foreach (int _ in run)
+            {
+                double t = Math.Max(tran.Time - delay, 0.0);
+                Assert.That(export.Value, Is.EqualTo(Math.Sin(2 * Math.PI * frequency * t)).Within(5e-3), $"t = {tran.Time}");
+                count++;
+            }
+            Assert.That(count, Is.GreaterThan(200));
+        }
+        Check(tran.Run(ckt, Transient.ExportTransient));
+        Check(tran.Rerun(Transient.ExportTransient));
+    }
+
     [Test]
     public void When_SimpleSmallSignal_Expect_Reference()
     {
@@ -255,5 +285,13 @@ public class DelayTests : Framework
         // Analyze the AC behavior
         AnalyzeAC(ac, ckt, exports, references);
         DestroyExports(exports);
+    }
+
+    [TestCase(0.0)]
+    [TestCase(-1e-6)]
+    public void When_DelayNotPositive_Expect_Exception(double delay)
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => new VoltageDelay("Delay1", "out", "0", "in", "0", delay));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new VoltageDelay("Delay1").SetParameter("td", delay));
     }
 }

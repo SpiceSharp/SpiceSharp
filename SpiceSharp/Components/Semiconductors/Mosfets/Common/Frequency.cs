@@ -42,15 +42,15 @@ public partial class Frequency : Behavior,
 
     /// <include file='../common/docs.xml' path='docs/members/GateSourceCapacitance/*'/>
     [ParameterName("cgs"), ParameterInfo("Gate-source capacitance", Units = "F")]
-    public double Cgs => _charges.Cgs;
+    public double Cgs => 2 * _charges.Cgs;
 
     /// <include file='../common/docs.xml' path='docs/members/GateDrainCapacitance/*'/>
     [ParameterName("cgd"), ParameterInfo("Gate-drain capacitance", Units = "F")]
-    public double Cgd => _charges.Cgd;
+    public double Cgd => 2 * _charges.Cgd;
 
     /// <include file='../common/docs.xml' path='docs/members/GateBulkCapacitance/*'/>
     [ParameterName("cgb"), ParameterInfo("Gate-bulk capacitance", Units = "F")]
-    public double Cgb => _charges.Cgb;
+    public double Cgb => 2 * _charges.Cgb;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="Frequency"/> class.
@@ -91,8 +91,8 @@ public partial class Frequency : Behavior,
         }
 
         // Charge oriented model parameters
-        double gateSourceOverlapCap = ModelParameters.GateSourceOverlapCapFactor * Behavior.Parameters.ParallelMultiplier * Behavior.Parameters.Width;
-        double gateDrainOverlapCap = ModelParameters.GateDrainOverlapCapFactor  * Behavior.Parameters.ParallelMultiplier * Behavior.Parameters.Width;
+        double gateSourceOverlapCap = ModelParameters.GateSourceOverlapCapFactor * Behavior.Parameters.ParallelMultiplier * Behavior.Properties.EffectiveWidth;
+        double gateDrainOverlapCap = ModelParameters.GateDrainOverlapCapFactor  * Behavior.Parameters.ParallelMultiplier * Behavior.Properties.EffectiveWidth;
         double gateBulkOverlapCap = ModelParameters.GateBulkOverlapCapFactor * Behavior.Parameters.ParallelMultiplier * Behavior.Properties.EffectiveLength;
 
         // Meyer"s model parameters

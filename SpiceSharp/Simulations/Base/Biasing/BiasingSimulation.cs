@@ -5,6 +5,7 @@ using SpiceSharp.ParameterSets;
 using SpiceSharp.Simulations.Biasing;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace SpiceSharp.Simulations;
 
@@ -34,6 +35,7 @@ public abstract partial class BiasingSimulation : Simulation,
     private bool _isPreordered, _shouldReorder;
     private SimulationState _state;
     private TemperatureSimulationState _temperature;
+    private double _lastTemperature, _lastNominalTemperature;
 
     /// <summary>
     /// Represents the action before doing temperature-dependent calculations.
@@ -132,7 +134,9 @@ public abstract partial class BiasingSimulation : Simulation,
     protected override void CreateStates()
     {
         // Create simulation states
-        _temperature = new TemperatureSimulationState(BiasingParameters.Temperature, BiasingParameters.NominalTemperature);
+        _lastTemperature = BiasingParameters.Temperature;
+        _lastNominalTemperature = BiasingParameters.NominalTemperature;
+        _temperature = new TemperatureSimulationState(_lastTemperature, _lastNominalTemperature);
         _state = new SimulationState(BiasingParameters.CreateSolver(), BiasingParameters.NodeComparer);
         Iteration.Gmin = BiasingParameters.Gmin;
         _isPreordered = false;
@@ -173,6 +177,8 @@ public abstract partial class BiasingSimulation : Simulation,
     /// <inheritdoc/>
     protected override IEnumerable<int> Execute(int mask)
     {
+        UpdateTemperatureState();
+
         if ((mask & BeforeTemperature) != 0)
             yield return BeforeTemperature;
 
@@ -186,6 +192,24 @@ public abstract partial class BiasingSimulation : Simulation,
         // Apply nodesets if they are specified
         if (_nodesets.Count > 0)
             AfterLoad += LoadNodeSets;
+    }
+
+    /// <summary>
+    /// Copies the temperatures to the temperature state if the parameters have changed. If they haven't, then
+    /// the state is left alone because it can also be changed directly.
+    /// </summary>
+    private void UpdateTemperatureState()
+    {
+        if (!BiasingParameters.Temperature.Equals(_lastTemperature))
+        {
+            _lastTemperature = BiasingParameters.Temperature;
+            _temperature.Temperature = _lastTemperature;
+        }
+        if (!BiasingParameters.NominalTemperature.Equals(_lastNominalTemperature))
+        {
+            _lastNominalTemperature = BiasingParameters.NominalTemperature;
+            _temperature.NominalTemperature = _lastNominalTemperature;
+        }
     }
 
     /// <inheritdoc/>
@@ -252,32 +276,37 @@ public abstract partial class BiasingSimulation : Simulation,
         for (int i = 0; i <= _state.Solution.Length; i++)
             _state.Solution[i] = 0.0;
 
-        // Let's make it a bit easier for our iterations to converge
         double original = Iteration.Gmin;
-        if (Iteration.Gmin <= 0)
-            Iteration.Gmin = 1e-12;
-        for (int i = 0; i < steps; i++)
-            Iteration.Gmin *= 10.0;
-
-        // Start GMIN stepping
-        Iteration.Mode = IterationModes.Junction;
-        for (int i = 0; i <= steps; i++)
+        try
         {
-            Iteration.IsConvergent = false;
-            if (!Iterate(maxIterations))
-            {
-                Iteration.Gmin = original;
-                SpiceSharpWarning.Warning(this, Properties.Resources.Simulation_Biasing_GminSteppingFailed);
-                break;
-            }
+            // Let's make it a bit easier for our iterations to converge
+            if (Iteration.Gmin <= 0)
+                Iteration.Gmin = 1e-12;
+            for (int i = 0; i < steps; i++)
+                Iteration.Gmin *= 10.0;
 
-            // Success! Let's try to get more accurate now
-            Iteration.Gmin /= 10.0;
-            Iteration.Mode = IterationModes.Float;
+            // Start GMIN stepping
+            Iteration.Mode = IterationModes.Junction;
+            for (int i = 0; i <= steps; i++)
+            {
+                Iteration.IsConvergent = false;
+                if (!Iterate(maxIterations))
+                {
+                    SpiceSharpWarning.Warning(this, Properties.Resources.Simulation_Biasing_GminSteppingFailed);
+                    break;
+                }
+
+                // Success! Let's try to get more accurate now
+                Iteration.Gmin /= 10.0;
+                Iteration.Mode = IterationModes.Float;
+            }
+        }
+        finally
+        {
+            Iteration.Gmin = original;
         }
 
         // Try one more time with the original gmin
-        Iteration.Gmin = original;
         return Iterate(maxIterations);
     }
 
@@ -295,37 +324,41 @@ public abstract partial class BiasingSimulation : Simulation,
         SpiceSharpWarning.Warning(this, Properties.Resources.Simulations_Biasing_StartDiagonalGminStepping);
 
         // We'll hack into the loading algorithm to apply our diagonal contributions
-        double diagonalGmin = Math.Min(Iteration.Gmin, 1e-12);
+        double diagonalGmin = Math.Max(Iteration.Gmin, 1e-12);
         void ApplyGminStep(object sender, LoadStateEventArgs args)
             => _state.Solver.Precondition((matrix, vector) => ModifiedNodalAnalysisHelper<double>.ApplyDiagonalGmin(matrix, diagonalGmin));
         AfterLoad += ApplyGminStep;
 
-        // We could've ended up with some crazy value, so let's reset it
-        for (int i = 0; i <= _state.Solution.Length; i++)
-            _state.Solution[i] = 0.0;
-
-        // Let's make it a bit easier for our iterations to converge
-        for (int i = 0; i < steps; i++)
-            diagonalGmin *= 10.0;
-
-        // Start GMIN stepping
-        Iteration.Mode = IterationModes.Junction;
-        for (int i = 0; i <= steps; i++)
+        try
         {
-            Iteration.IsConvergent = false;
-            if (!Iterate(maxIterations))
+            // We could've ended up with some crazy value, so let's reset it
+            for (int i = 0; i <= _state.Solution.Length; i++)
+                _state.Solution[i] = 0.0;
+
+            // Let's make it a bit easier for our iterations to converge
+            for (int i = 0; i < steps; i++)
+                diagonalGmin *= 10.0;
+
+            // Start GMIN stepping
+            Iteration.Mode = IterationModes.Junction;
+            for (int i = 0; i <= steps; i++)
             {
-                diagonalGmin = 0.0;
-                SpiceSharpWarning.Warning(this, Properties.Resources.Simulation_Biasing_GminSteppingFailed);
-                break;
+                Iteration.IsConvergent = false;
+                if (!Iterate(maxIterations))
+                {
+                    SpiceSharpWarning.Warning(this, Properties.Resources.Simulation_Biasing_GminSteppingFailed);
+                    break;
+                }
+                diagonalGmin /= 10.0;
+                Iteration.Mode = IterationModes.Float;
             }
-            diagonalGmin /= 10.0;
-            Iteration.Mode = IterationModes.Float;
+        }
+        finally
+        {
+            AfterLoad -= ApplyGminStep;
         }
 
         // Try one more time without the gmin stepping
-        AfterLoad -= ApplyGminStep;
-        diagonalGmin = 0.0;
         return Iterate(maxIterations);
     }
 
@@ -349,16 +382,22 @@ public abstract partial class BiasingSimulation : Simulation,
         // Start SRC stepping
         bool success = true;
         Iteration.Mode = IterationModes.Junction;
-        for (int i = 0; i <= steps; i++)
+        try
         {
-            Iteration.SourceFactor = i / (double)steps;
-            if (!Iterate(maxIterations))
+            for (int i = 0; i <= steps; i++)
             {
-                Iteration.SourceFactor = 1.0;
-                SpiceSharpWarning.Warning(this, Properties.Resources.Simulations_Biasing_SourceSteppingFailed);
-                success = false;
-                break;
+                Iteration.SourceFactor = i / (double)steps;
+                if (!Iterate(maxIterations))
+                {
+                    SpiceSharpWarning.Warning(this, Properties.Resources.Simulations_Biasing_SourceSteppingFailed);
+                    success = false;
+                    break;
+                }
             }
+        }
+        finally
+        {
+            Iteration.SourceFactor = 1.0;
         }
 
         return success;
@@ -371,8 +410,10 @@ public abstract partial class BiasingSimulation : Simulation,
     /// <returns>
     ///   <c>true</c> if the iterations converged to a solution; otherwise, <c>false</c>.
     /// </returns>
-    /// <exception cref="SpiceSharpException">Thrown if any behavior cannot load the matrix and/or right hand side vector, or if the solution
-    /// is not a number (NaN).</exception>
+    /// <remarks>
+    /// A solution that is not a number (NaN) is treated as a failure to converge, such that other methods can still be tried.
+    /// </remarks>
+    /// <exception cref="SpiceSharpException">Thrown if any behavior cannot load the matrix and/or right hand side vector.</exception>
     /// <exception cref="SingularException">Thrown if the equation matrix is singular.</exception>
     protected virtual bool Iterate(int maxIterations)
     {
@@ -410,7 +451,7 @@ public abstract partial class BiasingSimulation : Simulation,
                         {
                             // We should avoid throwing an exception here, because this may just be a starting
                             // error...
-                            SpiceSharpWarning.Warning(this, Properties.Resources.Algebra_SingularMatrixIndexed.FormatString(eliminated + 1));
+                            SpiceSharpWarning.Warning(this, Properties.Resources.Algebra_SingularMatrixIndexed.FormatString(solver.SingularRow));
                             return false;
                         }
                         _shouldReorder = false;
@@ -458,16 +499,27 @@ public abstract partial class BiasingSimulation : Simulation,
                 _state.Solution[0] = 0.0;
                 _state.OldSolution[0] = 0.0;
 
-                // Update 
-                foreach (var behavior in _updateBehaviors)
-                    behavior.Update();
+                // Allow behaviors to update with the new solution
+                UpdateBehaviors();
 
                 // Exceeded maximum number of iterations
                 if (iterno > maxIterations)
                     return false;
 
                 if (Iteration.IsConvergent && iterno != 1)
-                    Iteration.IsConvergent = IsConvergent();
+                {
+                    try
+                    {
+                        Iteration.IsConvergent = IsConvergent();
+                    }
+                    catch (Exception ex) when (IsNotANumber(ex))
+                    {
+                        // More iterations won't help, but another method (e.g. source stepping) might
+                        Iteration.IsConvergent = false;
+                        SpiceSharpWarning.Warning(this, ex.GetBaseException().Message);
+                        return false;
+                    }
+                }
                 else
                     Iteration.IsConvergent = false;
 
@@ -511,9 +563,33 @@ public abstract partial class BiasingSimulation : Simulation,
     }
 
     /// <summary>
+    /// Determines whether an exception was only caused by solutions that are not a number.
+    /// </summary>
+    /// <param name="exception">The exception.</param>
+    /// <returns>
+    ///   <c>true</c> if the exception was caused by a solution that is not a number; otherwise, <c>false</c>.
+    /// </returns>
+    private static bool IsNotANumber(Exception exception)
+    {
+        // Convergence tests that run in parallel have their exceptions wrapped
+        if (exception is AggregateException aggregate)
+            return aggregate.Flatten().InnerExceptions.All(ex => ex is SolutionNotANumberException);
+        return exception is SolutionNotANumberException;
+    }
+
+    /// <summary>
     /// Stores the solution.
     /// </summary>
     protected void StoreSolution() => _state.StoreSolution();
+
+    /// <summary>
+    /// Updates all behaviors that need the new solution after solving an iteration.
+    /// </summary>
+    protected void UpdateBehaviors()
+    {
+        foreach (var behavior in _updateBehaviors)
+            behavior.Update();
+    }
 
     /// <summary>
     /// Load the current simulation state solver.
@@ -561,7 +637,7 @@ public abstract partial class BiasingSimulation : Simulation,
     /// <returns>
     ///   <c>true</c> if the solution converges; otherwise, <c>false</c>.
     /// </returns>
-    /// <exception cref="SpiceSharpException">Thrown if a solution is not a number (NaN).</exception>
+    /// <exception cref="SolutionNotANumberException">Thrown if a solution is not a number (NaN).</exception>
     protected bool IsConvergent()
     {
         // Check convergence for each node
@@ -572,7 +648,10 @@ public abstract partial class BiasingSimulation : Simulation,
             double o = _state.OldSolution[v.Value];
 
             if (double.IsNaN(n))
-                throw new SpiceSharpException(Properties.Resources.Simulation_VariableNotANumber.FormatString(v));
+            {
+                ProblemVariable = node;
+                throw new SolutionNotANumberException(node);
+            }
 
             if (node.Unit == Units.Volt)
             {

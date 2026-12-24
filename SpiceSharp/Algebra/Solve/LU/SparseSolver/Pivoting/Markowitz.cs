@@ -183,8 +183,8 @@ public partial class Markowitz<T> : ParameterSet, ICloneable<Markowitz<T>>
     {
         ISparseMatrixElement<T> element;
 
-        // Get the first element in the vector
-        var rhsElement = rhs.GetFirstInVector();
+        // Get the last element in the vector, because the rows are visited from last to first
+        var rhsElement = rhs.GetLastInVector();
 
         // Generate Markowitz row count
         for (int i = max; i >= step; i--)
@@ -201,8 +201,8 @@ public partial class Markowitz<T> : ParameterSet, ICloneable<Markowitz<T>>
             }
 
             // Include elements on the Rhs vector
-            while (rhsElement != null && rhsElement.Index < step)
-                rhsElement = rhsElement.Below;
+            while (rhsElement != null && rhsElement.Index > i)
+                rhsElement = rhsElement.Above;
             if (rhsElement != null && rhsElement.Index == i)
                 count++;
 
@@ -482,9 +482,9 @@ public partial class Markowitz<T> : ParameterSet, ICloneable<Markowitz<T>>
             _absolutePivotThreshold = _absolutePivotThreshold,
             _relativePivotThreshold = _relativePivotThreshold,
             Singletons = Singletons,
-            _markowitzRow = (int[])_markowitzRow.Clone(),
-            _markowitzColumn = (int[])_markowitzColumn.Clone(),
-            _markowitzProduct = (int[])_markowitzProduct.Clone()
+            _markowitzRow = (int[])_markowitzRow?.Clone(),
+            _markowitzColumn = (int[])_markowitzColumn?.Clone(),
+            _markowitzProduct = (int[])_markowitzProduct?.Clone()
         };
         foreach (var strategy in Strategies)
             clone.Strategies.Add(strategy);

@@ -57,9 +57,9 @@ public abstract class Dynamic : Biasing
         double czero = TempJunctionCap * Parameters.Area;
         if (vd < TempDepletionCap)
         {
-            double arg = 1 - vd / ModelParameters.JunctionPotential;
+            double arg = 1 - vd / TempJunctionPot;
             double sarg = Math.Exp(-ModelParameters.GradingCoefficient * Math.Log(arg));
-            LocalCapCharge = ModelParameters.TransitTime * LocalCurrent + ModelParameters.JunctionPotential * czero *
+            LocalCapCharge = ModelParameters.TransitTime * LocalCurrent + TempJunctionPot * czero *
                         (1 - arg * sarg) / (1 - ModelParameters.GradingCoefficient);
             LocalCapacitance = ModelParameters.TransitTime * LocalConductance + czero * sarg;
         }
@@ -68,11 +68,11 @@ public abstract class Dynamic : Biasing
             double czof2 = czero / ModelTemperature.F2;
             LocalCapCharge = ModelParameters.TransitTime * LocalCurrent + czero * TempFactor1 + czof2 *
                         (ModelTemperature.F3 * (vd - TempDepletionCap) + ModelParameters.GradingCoefficient /
-                         (ModelParameters.JunctionPotential + ModelParameters.JunctionPotential) *
+                         (TempJunctionPot + TempJunctionPot) *
                          (vd * vd - TempDepletionCap * TempDepletionCap));
             LocalCapacitance = ModelParameters.TransitTime * LocalConductance + czof2 *
                           (ModelTemperature.F3 + ModelParameters.GradingCoefficient * vd /
-                           ModelParameters.JunctionPotential);
+                           TempJunctionPot);
         }
     }
 }

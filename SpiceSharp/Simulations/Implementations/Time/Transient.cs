@@ -173,6 +173,16 @@ public partial class Transient : BiasingSimulation,
     /// <inheritdoc/>
     protected override IEnumerable<int> Execute(int mask = Exports)
     {
+        // Without an operating point, nothing overwrites the solution of a previous execution. This has
+        // to happen first because integration methods copy the solution when they are initialized.
+        if (TimeParameters.UseIc)
+        {
+            var biasing = GetState<IBiasingSimulationState>();
+            biasing.Solution.Reset();
+            biasing.OldSolution.Reset();
+            Iteration.Mode = IterationModes.None;
+        }
+
         // Rewind the integration method to t = 0. This has to happen for every execution and not
         // just when the behaviors are created, or a Rerun() would start out at the stop time and
         // finish immediately.
@@ -208,8 +218,14 @@ public partial class Transient : BiasingSimulation,
             if (_initialConditions.Count > 0)
             {
                 AfterLoad += LoadInitialConditions;
-                Op(BiasingParameters.DcMaxIterations);
-                AfterLoad -= LoadInitialConditions;
+                try
+                {
+                    Op(BiasingParameters.DcMaxIterations);
+                }
+                finally
+                {
+                    AfterLoad -= LoadInitialConditions;
+                }
             }
             else
                 Op(BiasingParameters.DcMaxIterations);
@@ -244,15 +260,7 @@ public partial class Transient : BiasingSimulation,
 
                 // Detect the end of the simulation
                 if (_method.Time >= TimeParameters.StopTime)
-                {
-                    // Keep our statistics
-                    Statistics.TransientTime.Stop();
-                    Statistics.TransientIterations += stats.Iterations - startIters;
-                    Statistics.TransientSolveTime += stats.SolveTime.Elapsed - startselapsed;
-
-                    // Finished!
                     yield break;
-                }
 
                 // Continue integration
                 foreach (var behavior in _truncatingBehaviors)
@@ -290,6 +298,7 @@ public partial class Transient : BiasingSimulation,
         }
         finally
         {
+            // Keep our statistics, also if the simulation did not finish
             Statistics.TransientTime.Stop();
             Statistics.TransientIterations += stats.Iterations - startIters;
             Statistics.TransientSolveTime += stats.SolveTime.Elapsed - startselapsed;
@@ -345,7 +354,7 @@ public partial class Transient : BiasingSimulation,
                     {
                         int eliminated = solver.OrderAndFactor();
                         if (eliminated < solver.Size)
-                            throw new SingularException(eliminated + 1);
+                            throw new SingularException(solver.SingularRow);
                         _shouldReorder = false;
                     }
                     finally
@@ -389,6 +398,9 @@ public partial class Transient : BiasingSimulation,
                 // Reset ground nodes
                 state.Solution[0] = 0.0;
                 state.OldSolution[0] = 0.0;
+
+                // Allow behaviors to update with the new solution
+                UpdateBehaviors();
 
                 // Exceeded maximum number of iterations
                 if (iterno > maxIterations)

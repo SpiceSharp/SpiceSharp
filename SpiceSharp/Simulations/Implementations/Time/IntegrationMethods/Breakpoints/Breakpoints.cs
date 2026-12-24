@@ -9,7 +9,7 @@ namespace SpiceSharp.Simulations.IntegrationMethods;
 public class Breakpoints
 {
     /// <summary>
-    /// Gets the minimum space between two breakpoints.
+    /// Gets or sets the minimum space between two breakpoints.
     /// </summary>
     public double MinBreak { get; set; } = 0.0;
 
@@ -45,13 +45,6 @@ public class Breakpoints
             if (timePoint < _bps[i])
             {
                 _bps.Insert(i, timePoint);
-                if (i == 0)
-                {
-                    First = timePoint;
-                    Delta = First - timePoint;
-                    return;
-                }
-
                 First = _bps[0];
                 Delta = _bps[1] - First;
                 return;

@@ -45,10 +45,10 @@ public partial class OctaveSweep : GeometricProgression
     {
         get
         {
-            double n = Math.Log(Final / Initial) / Math.Log(_r);
+            double n = Math.Log(Final / Initial) / LogOctave * PointsPerOctave;
             if (double.IsNaN(n) || double.IsInfinity(n))
                 throw new ArgumentException(Properties.Resources.Sweeps_Unreachable.FormatString(Final));
-            return (int)Math.Round(n);
+            return GetWholeSteps(n);
         }
     }
 
@@ -71,7 +71,7 @@ public partial class OctaveSweep : GeometricProgression
     /// </summary>
     /// <param name="initial">The initial value.</param>
     /// <param name="final">The final value.</param>
-    /// <param name="pointsPerOctave">The number of points per decade.</param>
+    /// <param name="pointsPerOctave">The number of points per octave.</param>
     public OctaveSweep(double initial, double final, int pointsPerOctave)
     {
         Initial = initial;

@@ -11,6 +11,9 @@ namespace SpiceSharp.Simulations;
 /// <seealso cref="IEnumerable{T}" />
 public class LinearSweep : IEnumerable<double>
 {
+    // The fraction of a step that is attributed to rounding errors
+    private const double StepTolerance = 1e-6;
+
     /// <summary>
     /// Gets or sets the initial.
     /// </summary>
@@ -66,14 +69,29 @@ public class LinearSweep : IEnumerable<double>
     /// <param name="initial">The initial value.</param>
     /// <param name="final">The final value.</param>
     /// <param name="delta">The step size.</param>
+    /// <remarks>
+    /// If the final value is not a whole number of steps away from the initial value,
+    /// the sweep stops at the last step before the final value.
+    /// </remarks>
     public LinearSweep(double initial, double final, double delta)
     {
         Initial = initial;
 
-        // Calculate the number of points to be used
-        int pts = (int)Math.Floor((final - Initial) / delta);
-        Final = Initial + pts * delta;
-        Points = pts + 1;
+        // Calculate the number of steps to be used
+        double steps = (final - initial) / delta;
+        double rounded = Math.Round(steps);
+        if (Math.Abs(steps - rounded) < StepTolerance)
+        {
+            // The final value is a whole number of steps away, apart from rounding errors
+            Final = final;
+            Points = (int)rounded + 1;
+        }
+        else
+        {
+            int pts = (int)Math.Floor(steps);
+            Final = initial + pts * delta;
+            Points = pts + 1;
+        }
     }
 
     /// <summary>

@@ -38,21 +38,20 @@ public partial class Sine
             _phase = phase * Math.PI / 180;
 
             // Initialize the value
-            Value = _vo;
+            At(0.0);
         }
 
-        /// <inheritdoc/>
-        public void Probe()
+        /// <summary>
+        /// Calculates the sine wave value at the designated timepoint.
+        /// </summary>
+        /// <param name="time">The time value.</param>
+        private void At(double time)
         {
-            double time = _method?.Time ?? 0.0;
-            time -= _td;
+            // The starting value is held until the delay has passed
+            time = Math.Max(time - _td, 0.0);
 
             // Calculate sine wave result (no offset)
-            double result;
-            if (time <= 0.0)
-                result = 0.0;
-            else
-                result = _va * Math.Sin(_freq * time + _phase);
+            double result = _va * Math.Sin(_freq * time + _phase);
 
             // Modify with theta
             if (!_theta.Equals(0.0))
@@ -60,6 +59,13 @@ public partial class Sine
 
             // Return result (with offset)
             Value = _vo + result;
+        }
+
+        /// <inheritdoc/>
+        public void Probe()
+        {
+            double time = _method?.Time ?? 0.0;
+            At(time);
         }
 
         /// <inheritdoc/>

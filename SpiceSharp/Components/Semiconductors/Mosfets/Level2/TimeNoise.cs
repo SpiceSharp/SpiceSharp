@@ -88,12 +88,12 @@ public partial class TimeNoise : Biasing,
 
         // The flicker noise of a mosfet is referred to the gate oxide, so the coefficient carries
         // the channel area and the oxide capacitance.
+        double m = Parameters.ParallelMultiplier;
         _flicker.Compute(
-            ModelParameters.FlickerNoiseCoefficient /
-            (Parameters.Width * Parameters.ParallelMultiplier *
-            (Parameters.Length - (2 * ModelParameters.LateralDiffusion)) *
+            m * ModelParameters.FlickerNoiseCoefficient /
+            (Parameters.Width * (Parameters.Length - (2 * ModelParameters.LateralDiffusion)) *
             _properties.OxideCapFactor * _properties.OxideCapFactor),
-            ModelParameters.FlickerNoiseExponent, Id);
+            ModelParameters.FlickerNoiseExponent, Id / m);
 
         _rd.ProbeNoise();
         _rs.ProbeNoise();

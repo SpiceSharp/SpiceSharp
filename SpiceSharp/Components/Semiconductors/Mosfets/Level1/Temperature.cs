@@ -83,6 +83,10 @@ public partial class Temperature : Behavior,
         // perform the parameter defaulting
         if (!Parameters.Temperature.Given)
             Parameters.Temperature = new GivenParameter<double>(_temperature.Temperature + Parameters.DeltaTemperature, false);
+        if (!Parameters.Width.Given)
+            Parameters.Width = new GivenParameter<double>(ModelParameters.Width, false);
+        if (!Parameters.Length.Given)
+            Parameters.Length = new GivenParameter<double>(ModelParameters.Length, false);
         Properties.TempVt = Parameters.Temperature * Constants.KOverQ;
         double ratio = Parameters.Temperature / ModelParameters.NominalTemperature;
         double fact2 = Parameters.Temperature / Constants.ReferenceTemperature;
@@ -224,7 +228,7 @@ public partial class Temperature : Behavior,
         }
         else if (ModelParameters.SheetResistance.Given)
         {
-            if (ModelParameters.SheetResistance != 0)
+            if (ModelParameters.SheetResistance != 0 && Parameters.DrainSquares != 0)
                 Properties.DrainConductance = Parameters.ParallelMultiplier / (ModelParameters.SheetResistance * Parameters.DrainSquares);
             else
                 Properties.DrainConductance = 0;
@@ -249,6 +253,7 @@ public partial class Temperature : Behavior,
             Properties.SourceConductance = 0;
 
         Properties.EffectiveLength = Parameters.Length - 2 * ModelParameters.LateralDiffusion;
+        Properties.EffectiveWidth = Parameters.Width;
         Properties.OxideCap = ModelTemperature.Properties.OxideCapFactor * Properties.EffectiveLength * Parameters.ParallelMultiplier * Parameters.Width;
     }
 }

@@ -309,6 +309,45 @@ public class NoiseTransientDeviceTests
     }
 
     [Test]
+    public void When_BipolarParallelMultiplier_Expect_NoiseDensities()
+    {
+        // The currents and conductances of the device are the total of all transistors, and every
+        // density is m times the one of a single transistor. The flicker noise exponent is not 1,
+        // because the multiplier has to scale the density and not the current inside the power.
+        const double m = 4.0;
+        var ckt = CreateDiodeConnectedBipolarCircuit();
+        ckt["Q1"].SetParameter("m", m);
+        ckt["QM"].SetParameter("rb", 10.0);
+        ckt["QM"].SetParameter("rc", 20.0);
+        ckt["QM"].SetParameter("re", 5.0);
+        ckt["QM"].SetParameter("kf", 1e-14);
+        ckt["QM"].SetParameter("af", 1.5);
+        double conductance = OperatingPoint(ckt, "Q1", "gpi") + OperatingPoint(ckt, "Q1", "gm");
+        var tran = CreateSimulation(conductance, 2, timeConstants: 20);
+        var behavior = RunAndGetBehavior(tran, ckt, "Q1");
+
+        double kt = Constants.Boltzmann * Constants.ReferenceTemperature;
+        double ic = Math.Abs(tran.EntityBehaviors["Q1"].GetProperty<double>("ic"));
+        double ib = Math.Abs(tran.EntityBehaviors["Q1"].GetProperty<double>("ib"));
+        Assert.Multiple(() =>
+        {
+            Assert.That(ic + ib, Is.EqualTo(BiasCurrent).Within(1.0).Percent, "bias");
+            Assert.That(behavior.GetProperty<ITimeNoiseSource>("rc").NoiseDensity,
+                Is.EqualTo(m * 4.0 * kt / 20.0).Within(1e-6).Percent, "rc");
+            Assert.That(behavior.GetProperty<ITimeNoiseSource>("rb").NoiseDensity,
+                Is.EqualTo(m * 4.0 * kt / 10.0).Within(1e-6).Percent, "rb");
+            Assert.That(behavior.GetProperty<ITimeNoiseSource>("re").NoiseDensity,
+                Is.EqualTo(m * 4.0 * kt / 5.0).Within(1e-6).Percent, "re");
+            Assert.That(behavior.GetProperty<ITimeNoiseSource>("ic").NoiseDensity,
+                Is.EqualTo(2.0 * Constants.Charge * ic).Within(0.1).Percent, "ic");
+            Assert.That(behavior.GetProperty<ITimeNoiseSource>("ib").NoiseDensity,
+                Is.EqualTo(2.0 * Constants.Charge * ib).Within(0.1).Percent, "ib");
+            Assert.That(behavior.GetProperty<ITimeNoiseSource>("flicker").NoiseDensity,
+                Is.EqualTo(m * 1e-14 * Math.Pow(ib / m, 1.5)).Within(0.1).Percent, "flicker");
+        });
+    }
+
+    [Test]
     [TestCase(1)]
     [TestCase(2)]
     [TestCase(3)]
@@ -333,6 +372,30 @@ public class NoiseTransientDeviceTests
             Assert.That(behavior.GetProperty<ITimeNoiseSource>("id").NoiseDensity,
                 Is.EqualTo(expectedChannel).Within(0.5).Percent, "id");
         });
+    }
+
+    [Test]
+    public void When_MosfetParallelMultiplier_Expect_FlickerNoiseDensity(
+        [Values(1, 2, 3)] int level, [Values(1.0, 1.5)] double af)
+    {
+        // The drain current is that of all parallel transistors, while the flicker noise density is
+        // m times the one of a single transistor.
+        const double m = 4.0, width = 10e-6, length = 2e-6, tox = 20e-9, kf = 1e-25;
+        var ckt = CreateDiodeConnectedMosfetCircuit(level);
+        ckt["M1"].SetParameter("m", m);
+        ckt["M1"].SetParameter("w", width);
+        ckt["M1"].SetParameter("l", length);
+        ckt["MM"].SetParameter("tox", tox);
+        ckt["MM"].SetParameter("kf", kf);
+        ckt["MM"].SetParameter("af", af);
+        double conductance = OperatingPoint(ckt, "M1", "gm") + OperatingPoint(ckt, "M1", "gds");
+        var tran = CreateSimulation(conductance, 2, timeConstants: 20);
+        var behavior = RunAndGetBehavior(tran, ckt, "M1");
+
+        double cox = 3.9 * 8.854214871e-12 / tox;
+        double expected = m * kf * Math.Pow(BiasCurrent / m, af) / (width * length * cox * cox);
+        Assert.That(behavior.GetProperty<ITimeNoiseSource>("flicker").NoiseDensity,
+            Is.EqualTo(expected).Within(1.0).Percent);
     }
 
     [Test]

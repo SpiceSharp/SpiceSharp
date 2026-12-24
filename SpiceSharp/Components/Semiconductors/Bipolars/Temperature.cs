@@ -192,6 +192,12 @@ public class Temperature : Behavior,
                                                                                                             Constants.ReferenceTemperature));
         double pbfact = -2 * Vt * (1.5 * Math.Log(fact2) + Constants.Charge * arg);
 
+        // The same factor at the nominal temperature, where the junction potentials are specified
+        double tnom = ModelParameters.NominalTemperature;
+        double egfet1 = 1.16 - 7.02e-4 * tnom * tnom / (tnom + 1108);
+        double arg1 = -egfet1 / (2 * Constants.Boltzmann * tnom) + 1.1150877 / (2 * Constants.Boltzmann * Constants.ReferenceTemperature);
+        double pbfact1 = -2 * tnom * Constants.KOverQ * (1.5 * Math.Log(ModelTemperature.Factor1) + Constants.Charge * arg1);
+
         double ratlog = Math.Log(Parameters.Temperature / ModelParameters.NominalTemperature);
         double ratio1 = Parameters.Temperature / ModelParameters.NominalTemperature - 1;
         double factlog = ratio1 * ModelParameters.EnergyGap / Vt + ModelParameters.TempExpIs * ratlog;
@@ -203,14 +209,14 @@ public class Temperature : Behavior,
         TempBeLeakageCurrent = ModelParameters.LeakBeCurrent * Math.Exp(factlog / ModelParameters.LeakBeEmissionCoefficient) / bfactor;
         TempBcLeakageCurrent = ModelParameters.LeakBcCurrent * Math.Exp(factlog / ModelParameters.LeakBcEmissionCoefficient) / bfactor;
 
-        double pbo = (ModelParameters.PotentialBe - pbfact) / ModelTemperature.Factor1;
+        double pbo = (ModelParameters.PotentialBe - pbfact1) / ModelTemperature.Factor1;
         double gmaold = (ModelParameters.PotentialBe - pbo) / pbo;
         TempBeCap = ModelParameters.DepletionCapBe / (1 + ModelParameters.JunctionExpBe * (4e-4 * (ModelParameters.NominalTemperature - Constants.ReferenceTemperature) - gmaold));
         TempBePotential = fact2 * pbo + pbfact;
         double gmanew = (TempBePotential - pbo) / pbo;
         TempBeCap *= 1 + ModelParameters.JunctionExpBe * (4e-4 * (Parameters.Temperature - Constants.ReferenceTemperature) - gmanew);
 
-        pbo = (ModelParameters.PotentialBc - pbfact) / ModelTemperature.Factor1;
+        pbo = (ModelParameters.PotentialBc - pbfact1) / ModelTemperature.Factor1;
         gmaold = (ModelParameters.PotentialBc - pbo) / pbo;
         TempBcCap = ModelParameters.DepletionCapBc / (1 + ModelParameters.JunctionExpBc * (4e-4 * (ModelParameters.NominalTemperature - Constants.ReferenceTemperature) - gmaold));
         TempBcPotential = fact2 * pbo + pbfact;
@@ -221,6 +227,6 @@ public class Temperature : Behavior,
         TempFactor1 = TempBePotential * (1 - Math.Exp((1 - ModelParameters.JunctionExpBe) * ModelTemperature.Xfc)) / (1 - ModelParameters.JunctionExpBe);
         TempFactor4 = ModelParameters.DepletionCapCoefficient * TempBcPotential;
         TempFactor5 = TempBcPotential * (1 - Math.Exp((1 - ModelParameters.JunctionExpBc) * ModelTemperature.Xfc)) / (1 - ModelParameters.JunctionExpBc);
-        TempVCritical = Vt * Math.Log(Vt / (Constants.Root2 * ModelParameters.SatCur));
+        TempVCritical = Vt * Math.Log(Vt / (Constants.Root2 * TempSaturationCurrent));
     }
 }

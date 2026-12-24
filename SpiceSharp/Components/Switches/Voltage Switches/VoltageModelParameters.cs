@@ -12,9 +12,9 @@ public partial class VoltageModelParameters : ModelParameters, ICloneable<Voltag
     private double _threshold, _hysteresis;
 
     /// <summary>
-    /// Gets the threshold current.
+    /// Gets the threshold voltage.
     /// </summary>
-    [ParameterName("vt"), ParameterInfo("Threshold current")]
+    [ParameterName("vt"), ParameterInfo("Threshold voltage")]
     [Finite]
     public override double Threshold
     {
@@ -27,9 +27,9 @@ public partial class VoltageModelParameters : ModelParameters, ICloneable<Voltag
     }
 
     /// <summary>
-    /// Gets the hysteresis current.
+    /// Gets the hysteresis voltage.
     /// </summary>
-    [ParameterName("vh"), ParameterInfo("Hysteresis current")]
+    [ParameterName("vh"), ParameterInfo("Hysteresis voltage")]
     [Finite]
     public override double Hysteresis
     {

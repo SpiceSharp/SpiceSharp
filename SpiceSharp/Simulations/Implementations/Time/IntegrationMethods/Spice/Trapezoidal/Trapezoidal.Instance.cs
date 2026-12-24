@@ -12,6 +12,7 @@ public partial class Trapezoidal
     {
         private const int _trapezoidalOrder = 2;
         private int _stateValues = 0;
+        private readonly NodeTruncation _nodeTruncation;
         private readonly double _xmu;
 
         /// <summary>
@@ -27,6 +28,7 @@ public partial class Trapezoidal
         public Instance(Trapezoidal parameters, IBiasingSimulationState state)
             : base(parameters, state, _trapezoidalOrder)
         {
+            _nodeTruncation = new NodeTruncation(this);
             _xmu = parameters.Xmu;
         }
 
@@ -44,9 +46,10 @@ public partial class Trapezoidal
 
             base.Initialize();
 
-            // Add our own truncatable states
+            // Add our own truncatable states (only once, as this is also called for every rerun)
+            TruncatableStates.Remove(_nodeTruncation);
             if (Parameters.TruncateNodes)
-                TruncatableStates.Add(new NodeTruncation(this));
+                TruncatableStates.Add(_nodeTruncation);
         }
 
         /// <inheritdoc/>

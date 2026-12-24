@@ -30,7 +30,7 @@ public partial class Time : Temperature,
 
     /// <include file='./Components/Common/docs.xml' path='docs/members[@name="biasing"]/Power/*'/>
     [ParameterName("p"), ParameterInfo("The instantaneous dissipated power")]
-    public double Power => -Current * Voltage;
+    public double Power => Current * Voltage;
 
     /// <include file='./Components/Common/docs.xml' path='docs/members[@name="biasing"]/Voltage/*'/>
     [ParameterName("v"), ParameterInfo("The instantaneous voltage")]

@@ -74,11 +74,18 @@ public partial class Biasing : Behavior,
         // Give some warnings if no value is given
         if (!Parameters.DcValue.Given)
         {
-            // no DC value - either have a transient value or none
-            SpiceSharpWarning.Warning(this,
-                Waveform != null
-                    ? Properties.Resources.IndependentSources_NoDcUseWaveform.FormatString(Name)
-                    : Properties.Resources.IndependentSources_NoDc.FormatString(Name));
+            // No DC value: either have a transient value or none
+            if (Waveform != null)
+            {
+                SpiceSharpWarning.Warning(this,
+                    Properties.Resources.IndependentSources_NoDcUseWaveform.FormatString(Name));
+                Parameters.DcValue = new GivenParameter<double>(Waveform.Value, false);
+            }
+            else
+            {
+                SpiceSharpWarning.Warning(this,
+                    Properties.Resources.IndependentSources_NoDc.FormatString(Name));
+            }
         }
 
         _elements = new ElementSet<double>(_biasing.Solver, null, _variables.GetRhsIndices(_biasing.Map));
@@ -87,23 +94,11 @@ public partial class Biasing : Behavior,
     /// <inheritdoc/>
     void IBiasingBehavior.Load()
     {
-        double value;
+        // Time domain analysis uses the waveform if possible, AC and DC analysis use the DC value
+        double value = _method != null && Waveform != null ? Waveform.Value : Parameters.DcValue;
 
-        // Time domain analysis
-        if (_method != null)
-        {
-            // Use the waveform if possible
-            if (Waveform != null)
-                value = Waveform.Value;
-            else
-                value = Parameters.DcValue * _iteration.SourceFactor;
-        }
-        else
-        {
-            // AC or DC analysis use the DC value
-            value = Parameters.DcValue * _iteration.SourceFactor;
-        }
-        value *= Parameters.ParallelMultiplier;
+        // The source factor is only different from 1 while source stepping to an operating point
+        value *= _iteration.SourceFactor * Parameters.ParallelMultiplier;
 
         // NOTE: Spice 3f5's documentation is IXXXX POS NEG VALUE but in the code it is IXXXX NEG POS VALUE
         // I solved it by inverting the current when loading the rhs vector

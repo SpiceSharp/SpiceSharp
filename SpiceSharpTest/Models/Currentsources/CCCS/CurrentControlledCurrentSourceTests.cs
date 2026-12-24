@@ -121,4 +121,39 @@ public class CurrentControlledCurrentSourceTests : Framework
         Compare(ac, ckt_ref, ckt_act, exports);
         DestroyExports(exports);
     }
+
+    [Test]
+    public void When_ParallelMultiplierProperties_Expect_Total()
+    {
+        // The reported current and power should match what the rest of the circuit receives
+        var ckt = new Circuit(
+            new CurrentSource("I1", "0", "in", 2.0)
+                .SetParameter("ac", new[] { 1.0, 90.0 }),
+            new VoltageSource("V1", "in", "0", 0.0),
+            new CurrentControlledCurrentSource("F1", "0", "out", "V1", 1.0)
+                .SetParameter("m", 3.0),
+            new Resistor("R1", "out", "0", 2.0));
+
+        var op = new OP("op");
+        var exports = new[] { new RealPropertyExport(op, "F1", "i"), new RealPropertyExport(op, "F1", "p") };
+        AnalyzeOp(op, ckt, exports, [6.0, 72.0]);
+        DestroyExports(exports);
+
+        var ac = new AC("ac", new DecadeSweep(1, 100, 1));
+        var complexExports = new[] { new ComplexPropertyExport(ac, "F1", "i"), new ComplexPropertyExport(ac, "F1", "p") };
+        AnalyzeAC(ac, ckt, complexExports, new Func<double, Complex>[] { _ => new Complex(0.0, 3.0), _ => 18.0 });
+        DestroyExports(complexExports);
+    }
+
+    [Test]
+    public void When_NoControllingSource_Expect_Exception()
+    {
+        var ckt = new Circuit(
+            new CurrentControlledCurrentSource("F1", "out", "0", null, 1.0),
+            new Resistor("R1", "out", "0", 1.0));
+
+        var op = new OP("op");
+        var ex = Assert.Throws<SpiceSharpException>(() => op.RunToEnd(ckt));
+        Assert.That(ex.Message, Does.Contain("controlling source").And.Contain("F1"));
+    }
 }

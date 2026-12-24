@@ -137,10 +137,10 @@ public class Frequency : Dynamic,
         var cstate = _complex;
         double gcpr = ModelTemperature.CollectorConduct * Parameters.Area;
         double gepr = ModelTemperature.EmitterConduct * Parameters.Area;
-        double gpi = ConductancePi;
-        double gmu = ConductanceMu;
-        Complex gm = Transconductance;
-        double go = OutputConductance;
+        double gpi = LocalConductancePi;
+        double gmu = LocalConductanceMu;
+        Complex gm = LocalTransconductance;
+        double go = LocalOutputConductance;
         double td = ModelTemperature.ExcessPhaseFactor;
         if (!td.Equals(0)) // Avoid computations
         {
@@ -151,10 +151,10 @@ public class Frequency : Dynamic,
             gm -= go;
         }
         double gx = ConductanceX;
-        var xcpi = CapBe * cstate.Laplace;
-        var xcmu = CapBc * cstate.Laplace;
-        var xcbx = CapBx * cstate.Laplace;
-        var xccs = CapCs * cstate.Laplace;
+        var xcpi = LocalCapBe * cstate.Laplace;
+        var xcmu = LocalCapBc * cstate.Laplace;
+        var xcbx = LocalCapBx * cstate.Laplace;
+        var xccs = LocalCapCs * cstate.Laplace;
         var xcmcb = Geqcb * cstate.Laplace;
 
         double m = Parameters.ParallelMultiplier;

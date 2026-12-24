@@ -1,7 +1,12 @@
 ﻿using NUnit.Framework;
 using SpiceSharp;
+using SpiceSharp.Behaviors;
 using SpiceSharp.Components;
+using SpiceSharp.Entities;
 using SpiceSharp.Simulations;
+using SpiceSharp.Simulations.IntegrationMethods;
+using System;
+using System.Collections.Generic;
 using System.Numerics;
 
 namespace SpiceSharpTest.Models;
@@ -350,5 +355,434 @@ public class BipolarJunctionTransistorTests : Framework
         var exports = new[] { new ComplexVoltageExport(ac, "out") };
         Compare(ac, ckt_ref, ckt_act, exports);
         DestroyExports(exports);
+    }
+
+    [Test]
+    public void When_ParallelMultiplierNoise_Expect_Reference()
+    {
+        // A transistor with a parallel multiplier has the same noise as that many transistors in
+        // parallel. The sources are compared one by one, because the small ones would otherwise
+        // disappear in the total.
+        const int m = 4;
+        Circuit Build(int count, double multiplier)
+        {
+            var ckt = new Circuit(
+                new VoltageSource("Vsupply", "vdd", "0", 5.0),
+                new VoltageSource("V1", "in", "0", 0.7)
+                    .SetParameter("acmag", 1.0),
+                new Resistor("R1", "vdd", "out", 1.0e3),
+                new Resistor("R2", "in", "b", 1.0e3),
+                CreateBJTModel("QM", "IS=1e-15 BF=100 RB=100 RC=20 RE=5 CJE=1e-12 CJC=1e-12 KF=1e-12 AF=1.5"));
+            for (int i = 1; i <= count; i++)
+                ckt.Add(CreateBJT("Q" + i, "out", "b", "0", "0", "QM").SetParameter("m", multiplier));
+            return ckt;
+        }
+
+        List<double[]> Run(Circuit ckt, int count)
+        {
+            var noise = new Noise("noise", "V1", "out", new DecadeSweep(10, 1e9, 2));
+            noise.BiasingParameters.Gmin = 0.0; // May interfere with comparison
+            var results = new List<double[]>();
+            foreach (int _ in noise.Run(ckt, Noise.ExportNoise))
+            {
+                var sums = new double[6];
+                for (int i = 1; i <= count; i++)
+                {
+                    var behavior = (SpiceSharp.Components.Bipolars.Noise)noise.EntityBehaviors["Q" + i].GetValue<INoiseBehavior>();
+                    sums[0] += behavior.ThermalCollectorResistor.OutputNoiseDensity;
+                    sums[1] += behavior.ThermalBaseResistor.OutputNoiseDensity;
+                    sums[2] += behavior.ThermalEmitterResistor.OutputNoiseDensity;
+                    sums[3] += behavior.ShotCollectorCurrent.OutputNoiseDensity;
+                    sums[4] += behavior.ShotBaseCurrent.OutputNoiseDensity;
+                    sums[5] += behavior.Flicker.OutputNoiseDensity;
+                }
+                results.Add(sums);
+            }
+            return results;
+        }
+
+        var expected = Run(Build(m, 1.0), m);
+        var actual = Run(Build(1, m), 1);
+        string[] names = ["rc", "rb", "re", "ic", "ib", "flicker"];
+        Assert.That(actual, Has.Count.EqualTo(expected.Count));
+        Assert.Multiple(() =>
+        {
+            for (int i = 0; i < expected.Count; i++)
+            {
+                for (int k = 0; k < names.Length; k++)
+                {
+                    Assert.That(expected[i][k], Is.GreaterThan(0.0), names[k]);
+                    Assert.That(actual[i][k], Is.EqualTo(expected[i][k]).Within(0.1).Percent, names[k]);
+                }
+            }
+        });
+    }
+
+    [TestCase("npn", 1.0)]
+    [TestCase("pnp", -1.0)]
+    public void When_NodeInitialConditions_Expect_InitialBaseVoltage(string type, double sign)
+    {
+        // The base is only held by the junction capacitances, so its voltage has to start from the
+        // initial condition. The emitter isn't grounded to make sure that vbe is a difference.
+        double ve = sign * 1.0, vb = sign * 1.6, vc = sign * 5.0;
+        var model = CreateBJTModel("QM", "IS=1e-15 BF=100 CJE=1e-12 CJC=1e-12");
+        model.SetParameter(type, true);
+        var ckt = new Circuit(
+            new VoltageSource("VE", "e", "0", ve),
+            new VoltageSource("VC", "c", "0", vc),
+            new Resistor("RB", "b", "e", 1e6),
+            CreateBJT("Q1", "c", "b", "e", "0", "QM"),
+            model);
+
+        var tran = new Transient("tran", 1e-12, 1e-10);
+        tran.TimeParameters.UseIc = true;
+        tran.TimeParameters.InitialConditions["e"] = ve;
+        tran.TimeParameters.InitialConditions["b"] = vb;
+        tran.TimeParameters.InitialConditions["c"] = vc;
+        var baseVoltage = new RealVoltageExport(tran, "b");
+        int points = 0;
+        foreach (int _ in tran.Run(ckt, Transient.ExportTransient))
+        {
+            // The solution at t = 0 is not calculated when using initial conditions
+            if (tran.Time <= 0.0)
+                continue;
+            Assert.That(baseVoltage.Value, Is.EqualTo(vb).Within(1e-3));
+            points++;
+        }
+        Assert.That(points, Is.GreaterThan(0));
+    }
+
+    static IEnumerable<TimeParameters> ExcessPhaseMethods()
+    {
+        yield return new Trapezoidal { InitialStep = 1e-11, StopTime = 1e-8 };
+        yield return new Gear { InitialStep = 1e-11, StopTime = 1e-8 };
+        yield return new FixedEuler { Step = 1e-11, StopTime = 1e-8 };
+        yield return new FixedTrapezoidal { Step = 1e-11, StopTime = 1e-8 };
+    }
+
+    [Test]
+    public void When_ExcessPhaseConstantBias_Expect_ConstantCurrent(
+        [ValueSource(nameof(ExcessPhaseMethods))] TimeParameters method,
+        [Values("npn", "pnp")] string type,
+        [Values] bool useIc)
+    {
+        double sign = type == "npn" ? 1.0 : -1.0;
+        var model = CreateBJTModel("QM", "IS=1e-15 BF=100 VAF=50 IKF=1e-3 CJE=1e-12 CJC=1e-12 TF=1e-10 PTF=30");
+        model.SetParameter(type, true);
+        var ckt = new Circuit(
+            new VoltageSource("VB", "b", "0", sign * 0.7),
+            new VoltageSource("VC", "c", "0", sign * 5.0),
+            CreateBJT("Q1", "c", "b", "0", "0", "QM"),
+            model);
+
+        // The operating point is the reference
+        double expected = 0.0;
+        var op = new OP("op");
+        var opCurrent = new RealPropertyExport(op, "Q1", "ic");
+        foreach (int _ in op.Run(ckt))
+            expected = opCurrent.Value;
+
+        var tran = new Transient("tran", method);
+        method.UseIc = useIc;
+        if (useIc)
+        {
+            method.InitialConditions["b"] = sign * 0.7;
+            method.InitialConditions["c"] = sign * 5.0;
+        }
+        var current = new RealPropertyExport(tran, "Q1", "ic");
+
+        int points = 0;
+        void Check()
+        {
+            // The solution at t = 0 is not calculated when using initial conditions
+            if (useIc && tran.Time <= 0.0)
+                return;
+            Assert.That(current.Value, Is.EqualTo(expected).Within(1e-6 * expected));
+            points++;
+        }
+        foreach (int _ in tran.Run(ckt, Transient.ExportTransient))
+            Check();
+        foreach (int _ in tran.Rerun(Transient.ExportTransient))
+            Check();
+        Assert.That(points, Is.GreaterThan(0));
+    }
+
+    [Test]
+    public void When_ExcessPhaseTransient_Expect_DelayedCurrent()
+    {
+        // For signals that are slow compared to the excess phase delay, the collector current
+        // is the static collector current delayed by td = PTF * pi / 180 * TF.
+        double tf = 1e-9, ptf = 60.0, td = ptf * System.Math.PI / 180.0 * tf;
+        double offset = 0.65, amplitude = 5e-3, frequency = 5e6;
+        double saturation = 1e-15;
+        var ckt = new Circuit(
+            new VoltageSource("VB", "b", "0", new Sine(offset, amplitude, frequency)),
+            new VoltageSource("VC", "c", "0", 5.0),
+            CreateBJT("Q1", "c", "b", "0", "0", "QM"),
+            CreateBJTModel("QM", "IS=1e-15 BF=100 TF=1e-9 PTF=60"));
+
+        var tran = new Transient("tran", 1e-10, 4e-7, 1e-10);
+        var current = new RealPropertyExport(tran, "Q1", "ic");
+        double vt = Constants.KOverQ * Constants.ReferenceTemperature;
+        double Static(double t) => saturation * System.Math.Exp(
+            (offset + amplitude * System.Math.Sin(2.0 * System.Math.PI * frequency * t)) / vt);
+
+        // The delay changes the current by up to 0.6%, so the tolerance has to be well below that
+        double maxDelayEffect = 0.0;
+        foreach (int _ in tran.Run(ckt, Transient.ExportTransient))
+        {
+            // Skip the start-up
+            if (tran.Time < 2e-8)
+                continue;
+            double expected = Static(tran.Time - td);
+            Assert.That(current.Value, Is.EqualTo(expected).Within(1e-3 * expected));
+            maxDelayEffect = System.Math.Max(maxDelayEffect, System.Math.Abs(Static(tran.Time) / expected - 1.0));
+        }
+        Assert.That(maxDelayEffect, Is.GreaterThan(5e-3));
+    }
+
+    [TestCase("npn", 1.0, 1.0)]
+    [TestCase("npn", 1.0, 2.0)]
+    [TestCase("pnp", -1.0, 1.0)]
+    [TestCase("pnp", -1.0, 2.0)]
+    public void When_PowerAndCurrents_Expect_Sources(string type, double sign, double multiplier)
+    {
+        // The dissipated power should be equal to the power that is delivered by the sources
+        double vb = sign * 1.7, vc = sign * 5.0, ve = sign * 1.0;
+        var model = CreateBJTModel("QM", "IS=1e-15 BF=100 RB=100 RC=20 RE=5");
+        model.SetParameter(type, true);
+        var ckt = new Circuit(
+            new VoltageSource("VB", "b", "0", vb),
+            new VoltageSource("VC", "c", "0", vc),
+            new VoltageSource("VE", "e", "0", ve),
+            CreateBJT("Q1", "c", "b", "e", "0", "QM").SetParameter("m", multiplier),
+            model);
+
+        var op = new OP("op");
+        var power = new RealPropertyExport(op, "Q1", "p");
+        var collector = new RealPropertyExport(op, "Q1", "ic");
+        var @base = new RealPropertyExport(op, "Q1", "ib");
+        var ib = new RealPropertyExport(op, "VB", "i");
+        var ic = new RealPropertyExport(op, "VC", "i");
+        var ie = new RealPropertyExport(op, "VE", "i");
+        int points = 0;
+        foreach (int _ in op.Run(ckt, OP.ExportOperatingPoint))
+        {
+            double expected = -(vb * ib.Value + vc * ic.Value + ve * ie.Value);
+            Assert.That(expected, Is.GreaterThan(1e-4));
+            Assert.That(power.Value, Is.EqualTo(expected).Within(1e-6 * expected));
+
+            // The currents of the BJT are those of an NPN equivalent
+            Assert.That(collector.Value, Is.EqualTo(-sign * ic.Value).Within(1e-3).Percent);
+            Assert.That(@base.Value, Is.EqualTo(-sign * ib.Value).Within(1e-3).Percent);
+            points++;
+        }
+        Assert.That(points, Is.GreaterThan(0));
+    }
+
+    [TestCase("npn", 1.0)]
+    [TestCase("pnp", -1.0)]
+    public void When_DeviceInitialConditions_Expect_ConstantBaseCurrent(string type, double sign)
+    {
+        // The initial conditions are the actual terminal voltages, so they are negative for a PNP.
+        // They match the bias, so the junction capacitances should not need any charge.
+        double vbe = sign * 0.6, vce = sign * 5.0;
+        var model = CreateBJTModel("QM", "IS=1e-15 BF=100 CJE=1e-12 CJC=2e-12 TF=1e-10");
+        model.SetParameter(type, true);
+        var bjt = CreateBJT("Q1", "c", "b", "0", "0", "QM");
+        bjt.SetParameter("icvbe", vbe);
+        bjt.SetParameter("icvce", vce);
+        var ckt = new Circuit(
+            new VoltageSource("VB", "b", "0", vbe),
+            new VoltageSource("VC", "c", "0", vce),
+            bjt,
+            model);
+
+        // The operating point is the reference
+        double expected = double.NaN;
+        var op = new OP("op");
+        var opCurrent = new RealPropertyExport(op, "VB", "i");
+        foreach (int _ in op.Run(ckt, OP.ExportOperatingPoint))
+            expected = opCurrent.Value;
+
+        var tran = new Transient("tran", 1e-9, 1e-7);
+        tran.TimeParameters.UseIc = true;
+        var current = new RealPropertyExport(tran, "VB", "i");
+        int points = 0;
+        foreach (int _ in tran.Run(ckt, Transient.ExportTransient))
+        {
+            // The solution at t = 0 is not calculated when using initial conditions
+            if (tran.Time <= 0.0)
+                continue;
+            Assert.That(current.Value, Is.EqualTo(expected).Within(1e-9));
+            points++;
+        }
+        Assert.That(points, Is.GreaterThan(0));
+    }
+
+    [TestCase("npn", 1.0)]
+    [TestCase("pnp", -1.0)]
+    public void When_ParallelMultiplierProperties_Expect_Total(string type, double sign)
+    {
+        Circuit CreateCircuit(double multiplier)
+        {
+            var model = CreateBJTModel("QM", "IS=1e-15 BF=100 BR=2 VAF=50 RB=100 RC=20 RE=5 CJE=1e-12 CJC=2e-12 XCJC=0.5 CJS=1e-12 TF=1e-10 TR=1e-9 PTF=30");
+            model.SetParameter(type, true);
+            return new Circuit(
+                new VoltageSource("VB", "b", "0", new Sine(sign * 0.7, 0.05, 1e7)),
+                new VoltageSource("VC", "c", "0", new Sine(sign * 3.0, 0.5, 1e7)).SetParameter("dc", sign * 3.0),
+                CreateBJT("Q1", "c", "b", "0", "0", "QM").SetParameter("m", multiplier),
+                model);
+        }
+
+        string[] names = ["ic", "ib", "gpi", "gmu", "gm", "go", "p", "cpi", "cmu", "cbx", "ccs",
+            "qbe", "qbc", "qbx", "qcs", "cqbe", "cqbc", "cqbx", "cqcs", "cexbc"];
+        CompareWithSingle(multiplier =>
+        {
+            var tran = new Transient("tran", 1e-9, 2e-7);
+            var exports = Array.ConvertAll(names, name => new RealPropertyExport(tran, "Q1", name));
+            var result = new List<double[]>();
+            foreach (int _ in tran.Run(CreateCircuit(multiplier), Transient.ExportTransient))
+                result.Add(Array.ConvertAll(exports, export => export.Value));
+            return result;
+        }, names);
+
+        // The small-signal behavior has its own capacitances
+        CompareWithSingle(multiplier =>
+        {
+            var ac = new AC("ac", new DecadeSweep(1e3, 1e6, 1));
+            var result = new List<double[]>();
+            foreach (int _ in ac.Run(CreateCircuit(multiplier), AC.ExportSmallSignal))
+            {
+                var behavior = (SpiceSharp.Components.Bipolars.Frequency)ac.EntityBehaviors["Q1"].GetValue<IFrequencyBehavior>();
+                result.Add([behavior.CapBe, behavior.CapBc, behavior.CapBx, behavior.CapCs]);
+            }
+            return result;
+        }, ["cpi", "cmu", "cbx", "ccs"]);
+    }
+
+    [TestCase(-1.0, 1e-10)]
+    [TestCase(0.0, 1e-10)]
+    [TestCase(0.7, 0.0)]
+    public void When_RerunWithoutForwardTransitCharge_Expect_SameAsNewSimulation(double vbe, double tf)
+    {
+        // The first run has a forward transit charge that depends on the base-collector voltage.
+        // It disappears for the second run, which should not remember anything of the first one.
+        Circuit CreateCircuit(double vbe, double tf)
+        {
+            var model = CreateBJTModel("QM", "IS=1e-15 BF=100 VAF=50");
+            model.SetParameter("tf", tf);
+            return new Circuit(
+                new VoltageSource("VB", "b", "0", vbe).SetParameter("acmag", 1.0),
+                new VoltageSource("VC", "c", "0", 3.0),
+                CreateBJT("Q1", "c", "b", "0", "0", "QM"),
+                model);
+        }
+
+        var reference = new AC("ac", new DecadeSweep(1e3, 1e9, 1));
+        var referenceCurrent = new ComplexPropertyExport(reference, "VB", "i");
+        var expected = new List<Complex>();
+        foreach (int _ in reference.Run(CreateCircuit(vbe, tf), AC.ExportSmallSignal))
+            expected.Add(referenceCurrent.Value);
+
+        var ac = new AC("ac", new DecadeSweep(1e3, 1e9, 1));
+        var current = new ComplexPropertyExport(ac, "VB", "i");
+        var ckt = CreateCircuit(0.7, 1e-10);
+        foreach (int _ in ac.Run(ckt, AC.ExportSmallSignal)) { }
+
+        ckt["VB"].SetParameter("dc", vbe);
+        ckt["QM"].SetParameter("tf", tf);
+        var actual = new List<Complex>();
+        foreach (int _ in ac.Rerun(AC.ExportSmallSignal))
+            actual.Add(current.Value);
+
+        Assert.That(expected, Is.Not.Empty);
+        Assert.That(actual, Has.Count.EqualTo(expected.Count));
+        for (int i = 0; i < expected.Count; i++)
+            Assert.That((actual[i] - expected[i]).Magnitude, Is.LessThanOrEqualTo(1e-6 * expected[i].Magnitude));
+    }
+
+    /// <summary>
+    /// Checks that the values with a parallel multiplier of 2 are twice those of a single device.
+    /// </summary>
+    private static void CompareWithSingle(Func<double, List<double[]>> simulate, string[] names)
+    {
+        var single = simulate(1.0);
+        var total = simulate(2.0);
+        Assert.That(single, Is.Not.Empty);
+        Assert.That(total, Has.Count.EqualTo(single.Count));
+        for (int i = 0; i < names.Length; i++)
+        {
+            double max = 0.0;
+            foreach (double[] values in single)
+                max = System.Math.Max(max, System.Math.Abs(values[i]));
+            Assert.That(max, Is.GreaterThan(0.0), names[i]);
+            for (int k = 0; k < single.Count; k++)
+                Assert.That(total[k][i], Is.EqualTo(2.0 * single[k][i]).Within(1e-6 * max), names[i]);
+        }
+    }
+
+    [Test]
+    public void When_JunctionCapacitance_Expect_SameTemperatureDependenceAsDiode(
+        [Values(-40.0, 27.0, 125.0)] double temperature, [Values(27.0, 80.0)] double tnom)
+    {
+        // Both junctions are reverse biased, so the base current only charges the junctions
+        const double frequency = 1e6;
+        double Capacitance(params IEntity[] entities)
+        {
+            var ckt = new Circuit(
+                new VoltageSource("VB", "b", "0", 0.0).SetParameter("acmag", 1.0),
+                new VoltageSource("VE", "e", "0", 1.0),
+                new VoltageSource("VC", "c", "0", 3.0));
+            foreach (var entity in entities)
+                ckt.Add(entity);
+            var ac = new AC("ac", new[] { frequency });
+            ac.BiasingParameters.Temperature = temperature + Constants.CelsiusKelvin;
+            var current = new ComplexPropertyExport(ac, "VB", "i");
+            double result = double.NaN;
+            foreach (int _ in ac.Run(ckt, AC.ExportSmallSignal))
+                result = -current.Value.Imaginary / (2.0 * System.Math.PI * frequency);
+            return result;
+        }
+
+        var emitterModel = new DiodeModel("DE");
+        ApplyParameters(emitterModel, "CJO=2e-12 VJ=0.8 M=0.4");
+        emitterModel.SetParameter("tnom", tnom);
+        var collectorModel = new DiodeModel("DC");
+        ApplyParameters(collectorModel, "CJO=1e-12 VJ=0.6 M=0.3");
+        collectorModel.SetParameter("tnom", tnom);
+        double expected = Capacitance(
+            new Diode("D1", "b", "e", "DE"), new Diode("D2", "b", "c", "DC"), emitterModel, collectorModel);
+
+        var model = CreateBJTModel("QM", "CJE=2e-12 VJE=0.8 MJE=0.4 CJC=1e-12 VJC=0.6 MJC=0.3");
+        model.SetParameter("tnom", tnom);
+        double actual = Capacitance(CreateBJT("Q1", "c", "b", "e", "0", "QM"), model);
+
+        Assert.That(expected, Is.GreaterThan(1e-12));
+        Assert.That(actual, Is.EqualTo(expected).Within(1e-3).Percent);
+    }
+
+    [Test]
+    public void When_NoiseSourceNames_Expect_NoiseSources()
+    {
+        var ckt = new Circuit(
+            new VoltageSource("VB", "b", "0", 0.7).SetParameter("acmag", 1.0),
+            new VoltageSource("VC", "vcc", "0", 5.0),
+            new Resistor("RC", "vcc", "c", 1e3),
+            CreateBJT("Q1", "c", "b", "0", "0", "QM"),
+            CreateBJTModel("QM", "IS=1e-15 BF=100 RB=100 RC=10 RE=10 KF=1e-15"));
+
+        var noise = new Noise("noise", "VB", "c", new[] { 1e3 });
+        int points = 0;
+        foreach (int _ in noise.Run(ckt, Noise.ExportNoise))
+        {
+            foreach (string name in new[] { "rc", "rb", "re", "ic", "ib", "flicker" })
+            {
+                var source = noise.EntityBehaviors["Q1"].GetProperty<INoiseSource>(name);
+                Assert.That(source.OutputNoiseDensity, Is.GreaterThan(0.0), name);
+            }
+            points++;
+        }
+        Assert.That(points, Is.EqualTo(1));
     }
 }

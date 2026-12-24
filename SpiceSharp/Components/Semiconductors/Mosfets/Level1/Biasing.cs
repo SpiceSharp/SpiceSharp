@@ -17,6 +17,7 @@ namespace SpiceSharp.Components.Mosfets.Level1;
 [GeneratedParameters]
 public partial class Biasing : Temperature,
     IMosfetBiasingBehavior,
+    IResettableBiasingBehavior,
     IConvergenceBehavior
 {
     private readonly ITimeSimulationState _time;
@@ -125,6 +126,16 @@ public partial class Biasing : Temperature,
         _elements = new ElementSet<double>(state.Solver,
             Variables.GetMatrixLocations(state.Map),
             Variables.GetRhsIndices(state.Map));
+    }
+
+    /// <inheritdoc/>
+    void IResettableBiasingBehavior.ResetBias()
+    {
+        Mode = 1;
+        Von = Vdsat = 0;
+        Vgs = Vds = Vbs = Vbd = 0;
+        Id = Ibs = Ibd = 0;
+        Gm = Gmbs = Gds = Gbs = Gbd = 0;
     }
 
     /// <inheritdoc/>
@@ -271,7 +282,7 @@ public partial class Biasing : Temperature,
         UpdateContributions?.Invoke(this, _args);
 
         // Check convergence
-        if (!Parameters.Off && _iteration.Mode != IterationModes.Fix)
+        if (!Parameters.Off || _iteration.Mode != IterationModes.Fix)
         {
             if (check)
                 _iteration.IsConvergent = false;

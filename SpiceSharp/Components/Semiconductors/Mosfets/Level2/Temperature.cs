@@ -85,6 +85,10 @@ public class Temperature : Behavior,
     {
         if (!Parameters.Temperature.Given)
             Parameters.Temperature = new GivenParameter<double>(_temperature.Temperature + Parameters.DeltaTemperature, false);
+        if (!Parameters.Width.Given)
+            Parameters.Width = new GivenParameter<double>(ModelParameters.Width, false);
+        if (!Parameters.Length.Given)
+            Parameters.Length = new GivenParameter<double>(ModelParameters.Length, false);
         // Parameters.ParallelMultiplierode = 1;
         // here->MOS2von = 0;
 
@@ -163,8 +167,8 @@ public class Temperature : Behavior,
         double gmanew = (Properties.TempBulkPotential - pbo) / pbo;
         capfact = (1 + ModelParameters.BulkJunctionBotGradingCoefficient *
                 (4e-4 * (Parameters.Temperature - Constants.ReferenceTemperature) - gmanew));
-        Properties.Cbd *= capfact;
-        Properties.Cbs *= capfact;
+        Properties.TempCbd *= capfact;
+        Properties.TempCbs *= capfact;
         Properties.TempCj *= capfact;
         capfact = (1 + ModelParameters.BulkJunctionSideGradingCoefficient *
                 (4e-4 * (Parameters.Temperature - Constants.ReferenceTemperature) - gmanew));
@@ -255,6 +259,7 @@ public class Temperature : Behavior,
                 - Properties.TempDepCap * Properties.F2s;
 
         Properties.EffectiveLength = Parameters.Length - 2 * ModelParameters.LateralDiffusion;
+        Properties.EffectiveWidth = Parameters.Width;
         Properties.OxideCap = ModelTemperature.Properties.OxideCapFactor * Properties.EffectiveLength * Parameters.ParallelMultiplier * Parameters.Width;
     }
 }

@@ -66,6 +66,9 @@ public partial class ParallelSolver<T> : ISparsePivotingSolver<T>
     /// <inheritdoc/>
     public int Size => _parent.Size;
 
+    /// <inheritdoc/>
+    int IPivotingSolver<ISparseMatrix<T>, ISparseVector<T>, T>.SingularRow => _parent.SingularRow;
+
     /// <summary>
     /// Initializes a new instance of the <see cref="ParallelSolver{T}"/> class.
     /// </summary>
@@ -83,6 +86,7 @@ public partial class ParallelSolver<T> : ISparsePivotingSolver<T>
     void ISolver<T>.Clear()
     {
         _sharedMatrixElements.Clear();
+        _sharedVectorElements.Clear();
         _bridgeElements.Clear();
     }
 

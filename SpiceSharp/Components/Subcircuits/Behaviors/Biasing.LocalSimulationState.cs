@@ -37,6 +37,15 @@ public partial class Biasing
             OldSolution = new DenseVector<double>(Solver.Size);
         }
 
+        /// <summary>
+        /// Clears the solutions, as if nothing has been solved yet.
+        /// </summary>
+        public void Reset()
+        {
+            ResetSolution();
+            OldSolution.Reset();
+        }
+
         /// <inheritdoc/>
         public override void Update()
         {

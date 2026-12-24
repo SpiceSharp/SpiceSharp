@@ -144,6 +144,9 @@
   <data name="Behaviors.NoBehaviorFor" xml:space="preserve">
     <value>Could not find behaviors for '{0}'.</value>
   </data>
+  <data name="Components.NoControllingSource" xml:space="preserve">
+    <value>No controlling source was specified for component '{0}'.</value>
+  </data>
   <data name="Components.NodeMismatch" xml:space="preserve">
     <value>Node mismatch: {0} nodes expected, but {1} were given.</value>
   </data>
@@ -248,6 +251,9 @@
   </data>
   <data name="Reflection.SameName" xml:space="preserve">
     <value>The parameter or property '{0}' points to both {1} and {2}.</value>
+  </data>
+  <data name="Resistors.NoResistance" xml:space="preserve">
+    <value>No resistance or model was specified for resistor '{0}'.</value>
   </data>
   <data name="Resistors.ZeroResistance" xml:space="preserve">
     <value>{0}: Model describes short-circuit, 1kOhm used.</value>

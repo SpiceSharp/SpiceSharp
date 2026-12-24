@@ -70,7 +70,7 @@ public class PropertyResolver
                     isFirst = false;
                 else
                     sb.Append(", ");
-                sb.Append(attribute.ToString());
+                sb.Append(attribute.ToCode());
             }
             sb.Append("]");
             yield return sb.ToString();

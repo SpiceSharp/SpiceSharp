@@ -26,7 +26,7 @@ public partial class Parameters : ParameterSet<Parameters>
     /// <value>
     /// The initial current.
     /// </value>
-    [ParameterName("ic"), ParameterInfo("Initial current through the inductor", Units = "V", Interesting = false)]
+    [ParameterName("ic"), ParameterInfo("Initial current through the inductor", Units = "A", Interesting = false)]
     [Finite]
     private GivenParameter<double> _initialCondition;
 

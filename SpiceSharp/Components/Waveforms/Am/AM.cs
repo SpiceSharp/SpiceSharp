@@ -48,7 +48,7 @@ public partial class AM : ParameterSet<IWaveformDescription>,
     /// <summary>
     /// Gets or sets the carrier phase.
     /// </summary>
-    [ParameterName("phasec"), ParameterInfo("Carrier phsae", Units = "\u00b0")]
+    [ParameterName("phasec"), ParameterInfo("Carrier phase", Units = "\u00b0")]
     public double CarrierPhase { get; set; }
 
     /// <summary>
@@ -58,36 +58,36 @@ public partial class AM : ParameterSet<IWaveformDescription>,
     public double SignalPhase { get; set; }
 
     /// <summary>
-    /// Sets all SFFM parameters.
+    /// Sets all AM parameters.
     /// </summary>
-    /// <param name="sffm">The SFFM parameters.</param>
-    /// <exception cref="ArgumentException">Thrown if <paramref name="sffm"/> does not have 1 - 5 parameters.</exception>
-    [ParameterName("sffm"), ParameterInfo("Specify the waveform as a vector")]
-    public void SetSffm(double[] sffm)
+    /// <param name="am">The AM parameters.</param>
+    /// <exception cref="ArgumentException">Thrown if <paramref name="am"/> does not have 1 - 7 parameters.</exception>
+    [ParameterName("am"), ParameterInfo("Specify the waveform as a vector")]
+    public void SetAm(double[] am)
     {
-        sffm.ThrowIfNotLength(nameof(sffm), 1, 6);
-        switch (sffm.Length)
+        am.ThrowIfNotLength(nameof(am), 1, 7);
+        switch (am.Length)
         {
             case 7:
-                SignalPhase = sffm[6];
+                SignalPhase = am[6];
                 goto case 6;
             case 6:
-                CarrierPhase = sffm[5];
+                CarrierPhase = am[5];
                 goto case 5;
             case 5:
-                SignalDelay = sffm[4];
+                SignalDelay = am[4];
                 goto case 4;
             case 4:
-                CarrierFrequency = sffm[3];
+                CarrierFrequency = am[3];
                 goto case 3;
             case 3:
-                ModulationFrequency = sffm[2];
+                ModulationFrequency = am[2];
                 goto case 2;
             case 2:
-                Offset = sffm[1];
+                Offset = am[1];
                 goto case 1;
             case 1:
-                Amplitude = sffm[0];
+                Amplitude = am[0];
                 break;
         }
     }

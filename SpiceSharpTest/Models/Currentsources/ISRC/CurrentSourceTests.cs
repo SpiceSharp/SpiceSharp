@@ -2,7 +2,9 @@
 using SpiceSharp;
 using SpiceSharp.Components;
 using SpiceSharp.Simulations;
+using System;
 using System.Collections.Generic;
+using System.Numerics;
 
 namespace SpiceSharpTest.Models;
 
@@ -180,5 +182,109 @@ public class CurrentSourceTests : Framework
         var exports = new[] { new RealVoltageExport(op, "ref") };
         Compare(op, ckt_ref, ckt_act, exports);
         DestroyExports(exports);
+    }
+
+    [Test]
+    public void When_WaveformWithoutDcValue_Expect_WaveformValue()
+    {
+        // Without a DC value, the starting value of the waveform is used, just like for voltage sources
+        var ckt = new Circuit(
+            new CurrentSource("I1", "0", "i", new Sine(2.0, 1.0, 1e3)),
+            new Resistor("R1", "i", "0", 1.0),
+            new VoltageSource("V1", "v", "0", new Sine(2.0, 1.0, 1e3)));
+
+        var op = new OP("op");
+        var exports = new IExport<double>[]
+        {
+            new RealPropertyExport(op, "I1", "i"),
+            new RealVoltageExport(op, "i"),
+            new RealVoltageExport(op, "v")
+        };
+        AnalyzeOp(op, ckt, exports, [2.0, 2.0, 2.0]);
+        DestroyExports(exports);
+    }
+
+    [Test]
+    public void When_WaveformWithDcValue_Expect_DcValue()
+    {
+        // An explicit DC value has priority over the waveform, even if it is 0
+        var ckt = new Circuit(
+            new CurrentSource("I1", "0", "a", new Sine(2.0, 1.0, 1e3))
+                .SetParameter("dc", 0.0),
+            new CurrentSource("I2", "0", "b", new Sine(2.0, 1.0, 1e3))
+                .SetParameter("dc", 3.0),
+            new Resistor("R1", "a", "0", 1.0),
+            new Resistor("R2", "b", "0", 1.0));
+
+        var op = new OP("op");
+        var exports = new IExport<double>[]
+        {
+            new RealVoltageExport(op, "a"),
+            new RealVoltageExport(op, "b")
+        };
+        AnalyzeOp(op, ckt, exports, [0.0, 3.0]);
+        DestroyExports(exports);
+    }
+
+    [Test]
+    public void When_WaveformSourceStepping_Expect_ScaledWaveform()
+    {
+        // Source stepping should also ramp up waveforms for the operating point of a transient analysis
+        var ckt = new Circuit(
+            new CurrentSource("I1", "0", "a", new Sine(2.0, 0.0, 1e3)),
+            new Resistor("R1", "a", "0", 1.0));
+
+        // Skip everything but source stepping
+        var tran = new Transient("tran", 1e-6, 1e-5);
+        tran.BiasingParameters.NoOperatingPointIterate = true;
+        tran.BiasingParameters.GminSteps = 0;
+        tran.BiasingParameters.SourceSteps = 4;
+
+        // Track the different values that are loaded for the operating point
+        var source = new RealPropertyExport(tran, "I1", "i");
+        var output = new RealVoltageExport(tran, "a");
+        var loaded = new List<double>();
+        void Track(object sender, LoadStateEventArgs args)
+        {
+            if (loaded.Count == 0 || loaded[^1] != source.Value)
+                loaded.Add(source.Value);
+        }
+        tran.AfterLoad += Track;
+
+        bool isOperatingPoint = true;
+        foreach (int _ in tran.Run(ckt, Transient.ExportOperatingPoint | Transient.ExportTransient))
+        {
+            if (isOperatingPoint)
+            {
+                Assert.That(loaded, Is.EqualTo(new[] { 0.0, 0.5, 1.0, 1.5, 2.0 }).Within(1e-12));
+                isOperatingPoint = false;
+            }
+
+            // The waveform should not be scaled anymore after source stepping
+            Assert.That(output.Value, Is.EqualTo(2.0).Within(1e-9));
+        }
+        Assert.That(isOperatingPoint, Is.False);
+        tran.AfterLoad -= Track;
+    }
+
+    [Test]
+    public void When_ParallelMultiplierProperties_Expect_Total()
+    {
+        // The reported current and power should match what the rest of the circuit receives
+        var ckt = new Circuit(
+            new CurrentSource("I1", "0", "out", 2.0)
+                .SetParameter("ac", new[] { 1.0, 90.0 })
+                .SetParameter("m", 3.0),
+            new Resistor("R1", "out", "0", 2.0));
+
+        var op = new OP("op");
+        var exports = new[] { new RealPropertyExport(op, "I1", "i"), new RealPropertyExport(op, "I1", "p") };
+        AnalyzeOp(op, ckt, exports, [6.0, 72.0]);
+        DestroyExports(exports);
+
+        var ac = new AC("ac", new DecadeSweep(1, 100, 1));
+        var complexExports = new[] { new ComplexPropertyExport(ac, "I1", "i"), new ComplexPropertyExport(ac, "I1", "p") };
+        AnalyzeAC(ac, ckt, complexExports, new Func<double, Complex>[] { _ => new Complex(0.0, 3.0), _ => 18.0 });
+        DestroyExports(complexExports);
     }
 }

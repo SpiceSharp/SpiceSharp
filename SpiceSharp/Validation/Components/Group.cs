@@ -65,6 +65,7 @@ public class Group : IEnumerable<IVariable>
     {
         // Don't need to join elements if the group is a representative
         _last.Next = group._first;
+        _last = group._last;
         Count += group.Count;
     }
 

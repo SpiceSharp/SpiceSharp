@@ -17,6 +17,7 @@ namespace SpiceSharp.Components.Mosfets.Level3;
 [GeneratedParameters]
 public partial class Biasing : Temperature,
     IMosfetBiasingBehavior,
+    IResettableBiasingBehavior,
     IConvergenceBehavior
 {
     private readonly IIntegrationMethod _method;
@@ -127,6 +128,16 @@ public partial class Biasing : Temperature,
         _elements = new ElementSet<double>(state.Solver,
             Variables.GetMatrixLocations(state.Map),
             Variables.GetRhsIndices(state.Map));
+    }
+
+    /// <inheritdoc/>
+    void IResettableBiasingBehavior.ResetBias()
+    {
+        Mode = 1;
+        Von = Vdsat = 0;
+        Vgs = Vds = Vbs = Vbd = 0;
+        Id = Ibs = Ibd = 0;
+        Gm = Gmbs = Gds = Gbs = Gbd = 0;
     }
 
     /// <inheritdoc/>
@@ -718,8 +729,10 @@ public partial class Biasing : Temperature,
 
         // Right hand side contributions
         double xnrm, xrev;
-        con.Bs.C = ModelParameters.MosfetType * (con.Bs.C - (con.Bs.G - _config.Gmin) * vbs);
-        con.Bd.C = ModelParameters.MosfetType * (con.Bd.C - (con.Bd.G - _config.Gmin) * vbd);
+        // The junction currents only include the current through Gmin for the ngSpice version
+        double gmin = ModelParameters.Version == ModelParameters.Versions.NgSpice ? 0.0 : _config.Gmin;
+        con.Bs.C = ModelParameters.MosfetType * (con.Bs.C - (con.Bs.G - gmin) * vbs);
+        con.Bd.C = ModelParameters.MosfetType * (con.Bd.C - (con.Bd.G - gmin) * vbd);
         if (Mode >= 0)
         {
             xnrm = 1;
@@ -771,7 +784,7 @@ public partial class Biasing : Temperature,
     {
         check = true;
 
-        if (_iteration.Mode == IterationModes.Float || (_method != null && _method.BaseTime.Equals(0.0)) ||
+        if (_iteration.Mode == IterationModes.Float || (_time != null && !_time.UseDc && _method != null && _method.BaseTime.Equals(0.0)) ||
             _iteration.Mode == IterationModes.Fix && !Parameters.Off)
         {
             // General iteration

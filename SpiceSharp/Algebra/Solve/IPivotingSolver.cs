@@ -38,6 +38,16 @@ public interface IPivotingSolver<M, V, T> : ISolver<T>
     bool NeedsReordering { get; set; }
 
     /// <summary>
+    /// Gets the external row index of the equation for which the last call to <see cref="OrderAndFactor"/>
+    /// could not find a pivot, or 0 if it succeeded. If multiple equations are left without a pivot, then
+    /// this is one of them.
+    /// </summary>
+    /// <value>
+    /// The external row index.
+    /// </value>
+    int SingularRow { get; }
+
+    /// <summary>
     /// Preconditions the solver matrix and right hand side vector.
     /// </summary>
     /// <param name="method">The method.</param>
@@ -50,6 +60,10 @@ public interface IPivotingSolver<M, V, T> : ISolver<T>
     /// <returns>
     /// The number of rows that were successfully eliminated.
     /// </returns>
+    /// <remarks>
+    /// The rows are not necessarily eliminated in their original order. Use <see cref="SingularRow"/> to
+    /// find the original equation if not all rows could be eliminated.
+    /// </remarks>
     int OrderAndFactor();
 
     /// <summary>

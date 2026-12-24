@@ -116,4 +116,15 @@ public class OctaveSweepTests
         // Zero end
         Assert.Throws<ArgumentException>(() => new OctaveSweep(1, 0, 2).ToArray());
     }
+
+    [TestCase(1, 1000, 1, 10)]
+    [TestCase(1, 1024, 1, 11)]
+    [TestCase(1000, 1, 1, 10)]
+    [TestCase(1, 7, 4, 12)]
+    public void When_OctaveSweep_Expect_NotPastFinal(double initial, double final, int pointsPerOctave, int count)
+    {
+        double[] points = new OctaveSweep(initial, final, pointsPerOctave).ToArray();
+        Assert.That(points.Length, Is.EqualTo(count));
+        Assert.That(points[^1], Is.InRange(Math.Min(initial, final) * (1 - 1e-9), Math.Max(initial, final) * (1 + 1e-9)));
+    }
 }

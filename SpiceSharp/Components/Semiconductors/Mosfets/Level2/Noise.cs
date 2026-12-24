@@ -88,12 +88,19 @@ public partial class Noise : Frequency,
         _rd.Compute(Behavior.Properties.DrainConductance, Behavior.Parameters.Temperature);
         _rs.Compute(Behavior.Properties.SourceConductance, Behavior.Parameters.Temperature);
         _id.Compute(2.0 / 3.0 * Math.Abs(Behavior.Gm), Behavior.Parameters.Temperature);
-        _flicker.Compute(ModelParameters.FlickerNoiseCoefficient *
+
+        double m = Behavior.Parameters.ParallelMultiplier;
+        _flicker.Compute(m * ModelParameters.FlickerNoiseCoefficient *
              Math.Exp(ModelParameters.FlickerNoiseExponent *
-             Math.Log(Math.Max(Math.Abs(Behavior.Id), 1e-38))) /
+             Math.Log(Math.Max(Math.Abs(Behavior.Id / m), 1e-38))) /
              (_state.Point.Value.Frequency * Behavior.Parameters.Width *
-             Behavior.Parameters.ParallelMultiplier *
              (Behavior.Parameters.Length - 2 * ModelParameters.LateralDiffusion) *
              _properties.OxideCapFactor * _properties.OxideCapFactor));
+
+        // Update the integrated noise
+        _rd.Integrate(_state);
+        _rs.Integrate(_state);
+        _id.Integrate(_state);
+        _flicker.Integrate(_state);
     }
 }

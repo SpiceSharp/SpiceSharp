@@ -114,13 +114,15 @@ public partial class TimeNoise : Time,
     {
         // The base resistance is modulated by the operating point, and both shot noise densities
         // are, so all six densities are refreshed at every probed timepoint.
-        _rc.Compute(ModelTemperature.CollectorConduct * Parameters.Area, Parameters.Temperature);
-        _rb.Compute(ConductanceX, Parameters.Temperature);
-        _re.Compute(ModelTemperature.EmitterConduct * Parameters.Area, Parameters.Temperature);
-        _ic.Compute(CollectorCurrent);
-        _ib.Compute(BaseCurrent);
-        _flicker.Compute(ModelParameters.FlickerNoiseCoefficient,
-            ModelParameters.FlickerNoiseExponent, BaseCurrent);
+        // The currents and conductances are those of a single device.
+        double m = Parameters.ParallelMultiplier;
+        _rc.Compute(ModelTemperature.CollectorConduct * m * Parameters.Area, Parameters.Temperature);
+        _rb.Compute(ConductanceX * m, Parameters.Temperature);
+        _re.Compute(ModelTemperature.EmitterConduct * m * Parameters.Area, Parameters.Temperature);
+        _ic.Compute(LocalCollectorCurrent * m);
+        _ib.Compute(LocalBaseCurrent * m);
+        _flicker.Compute(ModelParameters.FlickerNoiseCoefficient * m,
+            ModelParameters.FlickerNoiseExponent, LocalBaseCurrent);
 
         _rc.ProbeNoise();
         _rb.ProbeNoise();

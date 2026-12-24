@@ -35,7 +35,7 @@ public partial class Biasing : Temperature,
 
     /// <include file='./Components/Common/docs.xml' path='docs/members[@name="biasing"]/Power/*'/>
     [ParameterName("p"), ParameterInfo("Power")]
-    public double Power => -Voltage * Current;
+    public double Power => Voltage * Current;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="Biasing"/> class.

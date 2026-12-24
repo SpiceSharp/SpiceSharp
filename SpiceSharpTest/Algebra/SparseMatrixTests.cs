@@ -226,4 +226,27 @@ public class SparseMatrixTests
             }
         }
     }
+
+    [Test]
+    public void When_RemovingElements_Expect_ElementCount()
+    {
+        var matrix = new SparseMatrix<double>();
+        int empty = matrix.ElementCount;
+        matrix.GetElement(new MatrixLocation(1, 1)).Value = 1.0;
+        matrix.GetElement(new MatrixLocation(1, 2)).Value = 2.0;
+        Assert.That(matrix.ElementCount, Is.EqualTo(empty + 2));
+
+        // Diagonal element
+        Assert.That(matrix.RemoveElement(new MatrixLocation(1, 1)), Is.True);
+        Assert.That(matrix.ElementCount, Is.EqualTo(empty + 1));
+
+        // Off-diagonal element
+        Assert.That(matrix.RemoveElement(new MatrixLocation(1, 2)), Is.True);
+        Assert.That(matrix.ElementCount, Is.EqualTo(empty));
+
+        // Elements that don't exist
+        Assert.That(matrix.RemoveElement(new MatrixLocation(1, 1)), Is.False);
+        Assert.That(matrix.RemoveElement(new MatrixLocation(1, 2)), Is.False);
+        Assert.That(matrix.ElementCount, Is.EqualTo(empty));
+    }
 }

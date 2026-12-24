@@ -133,4 +133,26 @@ public class VoltageControlledCurrentSourceTests : Framework
         Compare(ac, ckt_ref, ckt_act, exports);
         DestroyExports(exports);
     }
+
+    [Test]
+    public void When_ParallelMultiplierProperties_Expect_Total()
+    {
+        // The reported current and power should match what the rest of the circuit receives
+        var ckt = new Circuit(
+            new VoltageSource("V1", "in", "0", 2.0)
+                .SetParameter("ac", new[] { 1.0, 90.0 }),
+            new VoltageControlledCurrentSource("G1", "0", "out", "in", "0", 1.0)
+                .SetParameter("m", 3.0),
+            new Resistor("R1", "out", "0", 2.0));
+
+        var op = new OP("op");
+        var exports = new[] { new RealPropertyExport(op, "G1", "i"), new RealPropertyExport(op, "G1", "p") };
+        AnalyzeOp(op, ckt, exports, [6.0, 72.0]);
+        DestroyExports(exports);
+
+        var ac = new AC("ac", new DecadeSweep(1, 100, 1));
+        var complexExports = new[] { new ComplexPropertyExport(ac, "G1", "i"), new ComplexPropertyExport(ac, "G1", "p") };
+        AnalyzeAC(ac, ckt, complexExports, new Func<double, Complex>[] { _ => new Complex(0.0, 3.0), _ => 18.0 });
+        DestroyExports(complexExports);
+    }
 }

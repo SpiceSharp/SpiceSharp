@@ -5,6 +5,7 @@ using SpiceSharp.Simulations;
 using SpiceSharp.Simulations.IntegrationMethods;
 using SpiceSharp.Validation;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 
@@ -146,5 +147,38 @@ public class InductorTests : Framework
 
         AnalyzeTransient(tran, ckt, exports, references);
         DestroyExports(exports);
+    }
+
+    [Test]
+    public void When_InductanceExported_Expect_Reference()
+    {
+        var ckt = new Circuit(
+            new CurrentSource("I1", "0", "a", 1.0),
+            new Inductor("L1", "a", "0", 1e-6)
+                .SetParameter("m", 2.0)
+                .SetParameter("n", 3.0),
+            new Resistor("R1", "a", "0", 1.0));
+        double expected = 1.5e-6;
+
+        void Check(ISimulation simulation, IEnumerable<int> run)
+        {
+            var export = new RealPropertyExport(simulation, "L1", "l");
+            int count = 0;
+            foreach (int _ in run)
+            {
+                Assert.That(export.Value, Is.EqualTo(expected).Within(1e-9).Percent);
+
+                // The full name is the value that was specified
+                Assert.That(simulation.GetProperty("L1", "inductance"), Is.EqualTo(1e-6));
+                count++;
+            }
+            Assert.That(count, Is.GreaterThan(0));
+        }
+        var op = new OP("op");
+        Check(op, op.Run(ckt));
+        var ac = new AC("ac", new DecadeSweep(1, 100, 1));
+        Check(ac, ac.Run(ckt));
+        var tran = new Transient("tran", 1e-6, 1e-5);
+        Check(tran, tran.Run(ckt));
     }
 }

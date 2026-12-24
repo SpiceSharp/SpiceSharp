@@ -49,6 +49,7 @@ public partial class Temperature : Behavior,
     }
 
     /// <inheritdoc/>
+    /// <exception cref="SpiceSharpException">Thrown if neither a resistance nor a model was specified.</exception>
     void ITemperatureBehavior.Temperature()
     {
         double factor;
@@ -74,7 +75,11 @@ public partial class Temperature : Behavior,
                 }
             }
 
-            double difference = Parameters.Temperature - _mbp.NominalTemperature;
+            // Without a nominal temperature on the model, use the one of the simulation
+            double nominalTemperature = _mbp.NominalTemperature.Given
+                ? _mbp.NominalTemperature.Value
+                : _temperature.NominalTemperature;
+            double difference = Parameters.Temperature - nominalTemperature;
 
             if (_mbp.ExponentialCoefficient.Given)
                 factor = Math.Pow(1.01, _mbp.ExponentialCoefficient * difference);
@@ -83,6 +88,8 @@ public partial class Temperature : Behavior,
         }
         else
         {
+            if (!Parameters.Resistance.Given)
+                throw new SpiceSharpException(Properties.Resources.Resistors_NoResistance.FormatString(Name));
             factor = 1.0;
         }
 

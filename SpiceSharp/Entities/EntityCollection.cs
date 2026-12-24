@@ -198,7 +198,7 @@ public class EntityCollection : IEntityCollection
     {
         var clone = new EntityCollection(_entities.Comparer);
         foreach (var entity in _entities.Values)
-            clone.Add(entity);
+            clone.Add(entity.Clone());
         return clone;
     }
 }

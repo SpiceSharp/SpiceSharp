@@ -64,4 +64,15 @@ public class SparseVectorTests
                 Assert.That(vector.FindElement(i).Value, Is.EqualTo(i));
         }
     }
+
+    [Test]
+    public void When_SwappingOutsideVector_Expect_Expanded()
+    {
+        var vector = new SparseVector<double>();
+        vector.GetElement(2).Value = 3.0;
+        vector.SwapElements(5, 2);
+        Assert.That(vector.Length, Is.EqualTo(5));
+        Assert.That(vector[2], Is.EqualTo(0.0));
+        Assert.That(vector[5], Is.EqualTo(3.0));
+    }
 }

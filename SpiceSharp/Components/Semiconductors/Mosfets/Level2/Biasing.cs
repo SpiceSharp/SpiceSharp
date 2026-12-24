@@ -17,6 +17,7 @@ namespace SpiceSharp.Components.Mosfets.Level2;
 [GeneratedParameters]
 public partial class Biasing : Temperature,
     IMosfetBiasingBehavior,
+    IResettableBiasingBehavior,
     IConvergenceBehavior
 {
     private readonly IIntegrationMethod _method;
@@ -132,6 +133,16 @@ public partial class Biasing : Temperature,
         _elements = new ElementSet<double>(state.Solver,
             Variables.GetMatrixLocations(state.Map),
             Variables.GetRhsIndices(state.Map));
+    }
+
+    /// <inheritdoc/>
+    void IResettableBiasingBehavior.ResetBias()
+    {
+        Mode = 1;
+        Von = Vdsat = 0;
+        Vgs = Vds = Vbs = Vbd = 0;
+        Id = Ibs = Ibd = 0;
+        Gm = Gmbs = Gds = Gbs = Gbd = 0;
     }
 
     /// <inheritdoc/>
@@ -374,7 +385,8 @@ public partial class Biasing : Temperature,
              */
 
             // XXX constant per device
-            factor = 0.125 * ModelParameters.NarrowFactor * 2.0 * Math.PI * EpsilonSilicon / Properties.OxideCap * Properties.EffectiveLength;
+            // The effect is the same for all parallel devices, so it does not depend on the multiplier
+            factor = 0.125 * ModelParameters.NarrowFactor * 2.0 * Math.PI * EpsilonSilicon / (ModelTemperature.Properties.OxideCapFactor * Parameters.Width);
             // XXX constant per device
             eta = 1.0 + factor;
             vbin = Properties.TempVbi * ModelParameters.MosfetType + factor * phiMinVbs;
@@ -487,14 +499,14 @@ public partial class Biasing : Temperature,
             if (udenom <= tmp)
                 goto line410;
             ufact = Math.Exp(ModelParameters.CriticalFieldExp * Math.Log(tmp / udenom));
-            ueff = ModelParameters.SurfaceMobility * 1e-4 /*(m**2/cm**2) */ * ufact;
+            ueff = Properties.TempSurfaceMobility * 1e-4 /*(m**2/cm**2) */ * ufact;
             dudvgs = -ufact * ModelParameters.CriticalFieldExp / udenom;
             dudvds = 0.0;
             dudvbs = ModelParameters.CriticalFieldExp * ufact * dodvbs / vgst;
             goto line500;
         line410:
             ufact = 1.0;
-            ueff = ModelParameters.SurfaceMobility * 1e-4 /*(m**2/cm**2) */ ;
+            ueff = Properties.TempSurfaceMobility * 1e-4 /*(m**2/cm**2) */ ;
             dudvgs = 0.0;
             dudvds = 0.0;
             dudvbs = 0.0;
@@ -839,7 +851,7 @@ public partial class Biasing : Temperature,
         UpdateContributions?.Invoke(this, _args);
 
         // Check convergence
-        if (!Parameters.Off && _iteration.Mode != IterationModes.Fix)
+        if (!Parameters.Off || _iteration.Mode != IterationModes.Fix)
         {
             if (check)
                 _iteration.IsConvergent = false;
@@ -905,7 +917,7 @@ public partial class Biasing : Temperature,
     {
         check = true;
 
-        if (_iteration.Mode == IterationModes.Float || (_method != null && _method.BaseTime.Equals(0.0)) ||
+        if (_iteration.Mode == IterationModes.Float || (_time != null && !_time.UseDc && _method != null && _method.BaseTime.Equals(0.0)) ||
             _iteration.Mode == IterationModes.Fix && !Parameters.Off)
         {
             // General iteration
