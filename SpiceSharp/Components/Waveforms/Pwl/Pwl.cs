@@ -69,7 +69,7 @@ public partial class Pwl : ParameterSet,
     {
         return new Pwl()
         {
-            Points = (Point[])Points.ToArray().Clone()
+            Points = Points?.ToArray()
         };
     }
 }

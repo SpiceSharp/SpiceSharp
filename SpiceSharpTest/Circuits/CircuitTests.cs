@@ -1,6 +1,7 @@
 ﻿using NUnit.Framework;
 using SpiceSharp;
 using SpiceSharp.Components;
+using SpiceSharp.Simulations;
 using SpiceSharp.Validation;
 using System.Linq;
 
@@ -27,6 +28,74 @@ public class CircuitTests
         // Test
         Assert.That(subckt["Ra"], Is.EqualTo(ckt["Ra"]));
         Assert.That(subckt["Rb"], Is.EqualTo(ckt["Rb"]));
+    }
+
+    [Test]
+    public void When_CloneCircuit_Expect_IndependentEntities()
+    {
+        var ckt = new Circuit(
+            new VoltageSource("V1", "in", "0", 1.0),
+            new Resistor("R1", "in", "out", 100));
+        var clone = (Circuit)ckt.Clone();
+        Assert.That(clone.Count, Is.EqualTo(2));
+        Assert.That(clone["V1"], Is.Not.SameAs(ckt["V1"]));
+
+        // Changing the clone should not affect the original
+        var original = (Resistor)ckt["R1"];
+        var resistor = (Resistor)clone["R1"];
+        resistor.SetParameter("resistance", 200.0);
+        resistor.Connect("a", "b");
+        Assert.That(original.GetProperty<double>("resistance"), Is.EqualTo(100.0));
+        Assert.That(original.Nodes, Is.EqualTo(new[] { "in", "out" }));
+        Assert.That(resistor.GetProperty<double>("resistance"), Is.EqualTo(200.0));
+        Assert.That(resistor.Nodes, Is.EqualTo(new[] { "a", "b" }));
+    }
+
+    [Test]
+    public void When_CloneNestedEntities_Expect_IndependentEntities()
+    {
+        var definition = new SubcircuitDefinition(new Circuit(
+            new Resistor("R1", "a", "b", 100)), "a", "b");
+        var ckt = new Circuit(
+            new Subcircuit("X1", definition, "in", "out"),
+            new Parallel("P1", new Resistor("R1", "out", "0", 100)));
+        var clone = (Circuit)ckt.Clone();
+
+        // Changing the entities inside the clone should not affect the original
+        ((Subcircuit)clone["X1"]).Parameters.Definition.Entities["R1"].SetParameter("resistance", 200.0);
+        ((Parallel)clone["P1"]).Parameters.Entities["R1"].SetParameter("resistance", 200.0);
+        Assert.That(definition.Entities["R1"].GetProperty<double>("resistance"), Is.EqualTo(100.0));
+        Assert.That(((Parallel)ckt["P1"]).Parameters.Entities["R1"].GetProperty<double>("resistance"), Is.EqualTo(100.0));
+    }
+
+    [Test]
+    public void When_CloneComponentWithoutPins_Expect_NoException()
+    {
+        var ckt = new Circuit(new NoPins("A1"));
+        var clone = (Circuit)ckt.Clone();
+        Assert.That(clone["A1"], Is.InstanceOf<NoPins>());
+        Assert.That(clone["A1"], Is.Not.SameAs(ckt["A1"]));
+    }
+
+    [Test]
+    public void When_ClonePwlWithoutPoints_Expect_NoException()
+    {
+        var source = new VoltageSource("V1", "in", "0", 0.0);
+        source.Parameters.Waveform = new Pwl();
+        var clone = (Circuit)new Circuit(source).Clone();
+        var waveform = ((VoltageSource)clone["V1"]).Parameters.Waveform;
+        Assert.That(waveform, Is.Not.SameAs(source.Parameters.Waveform));
+        Assert.That(((Pwl)waveform).Points, Is.Null);
+    }
+
+    /// <summary>
+    /// A component without any pins.
+    /// </summary>
+    private class NoPins(string name) : Component(name, 0)
+    {
+        public override void CreateBehaviors(ISimulation simulation)
+        {
+        }
     }
 
     [Test]
