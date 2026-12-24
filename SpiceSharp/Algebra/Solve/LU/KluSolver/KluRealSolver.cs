@@ -79,6 +79,9 @@ public partial class KluRealSolver : KluSolver<double>
         IsFactored = false;
         SingularRow = 0;
 
+        // The previous factors are overwritten, so they can't be reused if this fails halfway
+        _planValid = false;
+
         int size = Size;
         EnsureValueCapacity();
         if (NeedsReordering || Symbolic == null || !TryGather(_values))
