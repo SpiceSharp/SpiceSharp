@@ -473,4 +473,115 @@ public class SparseSolverTests : SolveFramework
             Assert.That(double.CreateChecked(T.Abs(error)), Is.LessThan(1e-12), $"Equation {i}");
         }
     }
+
+    [Test]
+    public void When_MarkowitzSetup_Expect_RightHandSideCounted()
+    {
+        var matrix = new SparseMatrix<double>();
+        var rhs = new SparseVector<double>();
+        for (int i = 1; i <= 5; i++)
+            matrix.GetElement(new MatrixLocation(i, i)).Value = 1.0;
+        foreach (int i in new[] { 1, 2, 4, 5 })
+            rhs.GetElement(i).Value = 1.0;
+
+        // Only the rows that can still be used as a pivot are counted
+        var markowitz = new Markowitz<double>(Math.Abs);
+        markowitz.Setup(matrix, rhs, 2, 4);
+        Assert.That(markowitz.RowCount(2), Is.EqualTo(1));
+        Assert.That(markowitz.RowCount(3), Is.EqualTo(0));
+        Assert.That(markowitz.RowCount(4), Is.EqualTo(1));
+    }
+
+    [Test]
+    public void When_MarkowitzClone_Expect_Reference()
+    {
+        var markowitz = new Markowitz<double>(Math.Abs) { RelativePivotThreshold = 0.5, AbsolutePivotThreshold = 1e-6 };
+
+        // Before setup
+        var clone = markowitz.Clone();
+        Assert.That(clone.RelativePivotThreshold, Is.EqualTo(0.5));
+        Assert.That(clone.AbsolutePivotThreshold, Is.EqualTo(1e-6));
+        Assert.That(clone.Strategies.Count, Is.EqualTo(markowitz.Strategies.Count));
+
+        // After setup
+        var matrix = new SparseMatrix<double>();
+        matrix.GetElement(new MatrixLocation(1, 1)).Value = 1.0;
+        matrix.GetElement(new MatrixLocation(1, 2)).Value = 1.0;
+        markowitz.Setup(matrix, new SparseVector<double>(2), 1, 2);
+        clone = markowitz.Clone();
+        Assert.That(clone.RowCount(1), Is.EqualTo(1));
+    }
+
+    [Test]
+    public void When_DegenerateGetExistingElement_Expect_SameOrder()
+    {
+        var solver = new SparseRealSolver();
+        for (int i = 1; i <= 4; i++)
+        {
+            solver.GetElement(new MatrixLocation(i, i)).Value = i;
+            solver.GetElement(i).Value = i;
+        }
+        solver.Degeneracy = 1;
+
+        // None of these add a row or column
+        solver.GetElement(new MatrixLocation(4, 4));
+        solver.GetElement(new MatrixLocation(4, 1));
+        solver.GetElement(new MatrixLocation(1, 4));
+        solver.GetElement(4);
+        for (int i = 1; i <= 4; i++)
+            Assert.That(solver.ExternalToInternal(new MatrixLocation(i, i)), Is.EqualTo(new MatrixLocation(i, i)));
+    }
+
+    [TestCase(1, 5, false)]
+    [TestCase(2, 5, false)]
+    [TestCase(1, 7, false)]
+    [TestCase(2, 7, false)]
+    [TestCase(1, 5, true)]
+    [TestCase(2, 7, true)]
+    public void When_DegenerateAddElement_Expect_SameDegenerate(int degeneracy, int size, bool vector)
+    {
+        var solver = new SparseRealSolver();
+        for (int i = 1; i <= 4; i++)
+        {
+            solver.GetElement(new MatrixLocation(i, i)).Value = i;
+            solver.GetElement(i).Value = 10 * i;
+        }
+        solver.Degeneracy = degeneracy;
+        if (vector)
+            solver.GetElement(size).Value = 1.0;
+        else
+            solver.GetElement(new MatrixLocation(size, 1)).Value = 1.0;
+        Assert.That(solver.Size, Is.EqualTo(size));
+
+        // The last of the original rows and columns should still be left out
+        for (int i = 1; i <= size; i++)
+        {
+            var location = solver.ExternalToInternal(new MatrixLocation(i, i));
+            bool isDegenerate = i <= 4 && i > 4 - degeneracy;
+            Assert.That(location.Row > size - degeneracy, Is.EqualTo(isDegenerate), $"Row {i}");
+            Assert.That(location.Column > size - degeneracy, Is.EqualTo(isDegenerate), $"Column {i}");
+        }
+
+        // The equations should still be the same
+        for (int i = 1; i <= 4; i++)
+        {
+            Assert.That(solver[i, i], Is.EqualTo(i));
+            Assert.That(solver[i], Is.EqualTo(10 * i));
+        }
+        Assert.That(vector ? solver[size] : solver[size, 1], Is.EqualTo(1.0));
+    }
+
+    [Test]
+    public void When_ClearAndSwap_Expect_Reference()
+    {
+        var solver = new SparseRealSolver();
+        solver.GetElement(new MatrixLocation(20, 20)).Value = 1.0;
+        solver.Precondition((m, v) => m.SwapRows(19, 20));
+        solver.Clear();
+
+        // This should work the same as for a new solver
+        solver.Precondition((m, v) => m.SwapRows(9, 10));
+        Assert.That(solver.ExternalToInternal(new MatrixLocation(9, 9)), Is.EqualTo(new MatrixLocation(10, 9)));
+        Assert.That(solver.ExternalToInternal(new MatrixLocation(10, 10)), Is.EqualTo(new MatrixLocation(9, 10)));
+    }
 }

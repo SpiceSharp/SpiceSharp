@@ -178,6 +178,7 @@ public class Translation
             _intToExt[i] = i;
         }
         _allocated = size;
+        Length = 0;
     }
 
     private void ExpandTranslation(int newLength)
