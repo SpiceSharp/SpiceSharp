@@ -138,8 +138,13 @@ public class DenseMatrix<T> : IMatrix<T>
             _trashCan = value;
         else
         {
-            if (!EqualityComparer<T>.Default.Equals(value, default) && (location.Row > Size || location.Column > Size))
+            if (location.Row > Size || location.Column > Size)
+            {
+                // Elements outside the matrix are already 0, so there is no need to expand for them
+                if (EqualityComparer<T>.Default.Equals(value, default))
+                    return;
                 Expand(Math.Max(location.Row, location.Column));
+            }
             _array[(location.Row - 1) * _allocatedSize + location.Column - 1] = value;
         }
     }
