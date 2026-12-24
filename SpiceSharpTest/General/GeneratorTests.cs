@@ -3,6 +3,8 @@ using NUnit.Framework.Legacy;
 using SpiceSharp.Attributes;
 using SpiceSharp.ParameterSets;
 using System;
+using System.Linq;
+using System.Reflection;
 
 namespace SpiceSharpTest.General;
 
@@ -169,5 +171,21 @@ public class GeneratorTests
         var p = new SharedNameTestParameters();
         p.SetParameter("shared", 1.5);
         Assert.That(p.GetProperty<double>("shared"), Is.EqualTo(3.0));
+    }
+
+    [Test]
+    public void When_GeneratedProperties_Expect_FieldOrder()
+    {
+        // The metadata tokens follow the order of the source code. The generated
+        // code should not have a different order for every build.
+        var fields = typeof(TestParameters)
+            .GetFields(BindingFlags.Instance | BindingFlags.NonPublic)
+            .OrderBy(field => field.MetadataToken)
+            .Select(field => char.ToUpper(field.Name[1]) + field.Name.Substring(2));
+        var properties = typeof(TestParameters)
+            .GetProperties()
+            .OrderBy(property => property.MetadataToken)
+            .Select(property => property.Name);
+        Assert.That(properties, Is.EqualTo(fields));
     }
 }

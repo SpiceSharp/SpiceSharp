@@ -126,15 +126,14 @@ public class DependencyGraph<T> where T : IEquatable<T>
     public IEnumerable<T> OrderByIndependentFirst()
     {
         // Set of all items that do not depend on anything else
-        var s = new HashSet<T>(_nodes.Where(n => _edges.All(e => !e.Item2.Equals(n))));
+        var s = new Queue<T>(_nodes.Where(n => _edges.All(e => !e.Item2.Equals(n))));
         var edges = new HashSet<Tuple<T, T>>(_edges);
 
         // while S is non-empty do
-        while (s.Any())
+        while (s.Count > 0)
         {
             // Remove a node n from S
-            var n = s.First();
-            s.Remove(n);
+            var n = s.Dequeue();
 
             // We found another element!
             yield return n;
@@ -151,7 +150,7 @@ public class DependencyGraph<T> where T : IEquatable<T>
                 if (edges.All(me => !me.Item2.Equals(m)))
                 {
                     // Insert m into S
-                    s.Add(m);
+                    s.Enqueue(m);
                 }
             }
         }
