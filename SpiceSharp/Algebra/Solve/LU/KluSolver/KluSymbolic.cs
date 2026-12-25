@@ -16,7 +16,14 @@ public sealed class KluSymbolic
     public int Size { get; }
 
     /// <summary>
-    /// Gets the number of diagonal blocks.
+    /// Gets the number of rows and columns that are eliminated. The remaining ones stay at the
+    /// end of the matrix.
+    /// </summary>
+    public int Eliminated { get; }
+
+    /// <summary>
+    /// Gets the number of diagonal blocks that can be factored independently. There is at most
+    /// one if some rows and columns are not eliminated.
     /// </summary>
     public int Blocks { get; }
 
@@ -32,7 +39,8 @@ public sealed class KluSymbolic
     public int[] ColumnPermutation { get; }
 
     /// <summary>
-    /// Gets the diagonal position at which each block starts, terminated by <see cref="Size"/>.
+    /// Gets the diagonal position at which each block starts, terminated by
+    /// <see cref="Eliminated"/>.
     /// </summary>
     public int[] BlockStarts { get; }
 
@@ -44,20 +52,84 @@ public sealed class KluSymbolic
 
     /// <summary>
     /// Gets a value indicating whether no nonzero diagonal could be found, which means the
-    /// matrix is singular no matter what values it holds.
+    /// matrix is singular no matter what values it holds. This only considers the rows and
+    /// columns that are eliminated.
     /// </summary>
     public bool StructurallySingular { get; }
 
-    private KluSymbolic(int size, int blocks, int[] rowPermutation, int[] columnPermutation,
+    private KluSymbolic(int size, int eliminated, int blocks, int[] rowPermutation, int[] columnPermutation,
         int[] blockStarts, int largestBlock, bool structurallySingular)
     {
         Size = size;
+        Eliminated = eliminated;
         Blocks = blocks;
         RowPermutation = rowPermutation;
         ColumnPermutation = columnPermutation;
         BlockStarts = blockStarts;
         LargestBlock = largestBlock;
         StructurallySingular = structurallySingular;
+    }
+
+    /// <summary>
+    /// Analyses a sparsity pattern of which only the first rows and columns are eliminated.
+    /// The remaining ones stay in place at the end.
+    /// </summary>
+    /// <remarks>
+    /// Use <see cref="KluOrdering.ApproximateMinimumDegree"/> if some rows and columns are not
+    /// eliminated. The other orderings don't take fill in these into account.
+    /// </remarks>
+    /// <param name="size">The number of rows and columns.</param>
+    /// <param name="eliminated">The number of rows and columns to eliminate.</param>
+    /// <param name="columns">The column pointers, with <paramref name="size"/> + 1 elements.</param>
+    /// <param name="rows">The row indices, ascending within each column.</param>
+    /// <param name="parameters">The parameters deciding which ordering to use.</param>
+    /// <returns>The analysis result.</returns>
+    /// <exception cref="ArgumentNullException">Thrown if any argument is <c>null</c>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// Thrown if <paramref name="eliminated"/> is negative or larger than <paramref name="size"/>.
+    /// </exception>
+    public static KluSymbolic Analyze(int size, int eliminated, int[] columns, int[] rows, KluParameters parameters)
+    {
+        columns.ThrowIfNull(nameof(columns));
+        rows.ThrowIfNull(nameof(rows));
+        parameters.ThrowIfNull(nameof(parameters));
+        if (eliminated < 0 || eliminated > size)
+            throw new ArgumentOutOfRangeException(nameof(eliminated));
+        if (eliminated == size)
+            return Analyze(size, columns, rows, parameters);
+
+        // Cut out the part that is eliminated
+        int[] innerColumns = new int[eliminated + 1];
+        int[] innerRows = new int[columns[eliminated]];
+        int written = 0;
+        for (int j = 0; j < eliminated; j++)
+        {
+            innerColumns[j] = written;
+            for (int p = columns[j]; p < columns[j + 1]; p++)
+            {
+                if (rows[p] < eliminated)
+                    innerRows[written++] = rows[p];
+            }
+        }
+        innerColumns[eliminated] = written;
+        var inner = AnalyzeEliminated(size, eliminated, columns, rows, innerColumns, innerRows, parameters);
+
+        int[] rowPermutation = new int[size];
+        int[] columnPermutation = new int[size];
+        Array.Copy(inner.RowPermutation, rowPermutation, eliminated);
+        Array.Copy(inner.ColumnPermutation, columnPermutation, eliminated);
+        for (int k = eliminated; k < size; k++)
+        {
+            rowPermutation[k] = k;
+            columnPermutation[k] = k;
+        }
+
+        // The rows that are not eliminated couple the blocks, so only their ordering is kept
+        int blocks = eliminated > 0 ? 1 : 0;
+        int[] blockStarts = new int[blocks + 1];
+        blockStarts[blocks] = eliminated;
+        return new KluSymbolic(size, eliminated, blocks, rowPermutation, columnPermutation,
+            blockStarts, eliminated, inner.StructurallySingular);
     }
 
     /// <summary>
@@ -74,7 +146,23 @@ public sealed class KluSymbolic
         columns.ThrowIfNull(nameof(columns));
         rows.ThrowIfNull(nameof(rows));
         parameters.ThrowIfNull(nameof(parameters));
+        return AnalyzeEliminated(size, size, columns, rows, columns, rows, parameters);
+    }
 
+    /// <summary>
+    /// Analyses the part of a sparsity pattern that is eliminated.
+    /// </summary>
+    /// <param name="fullSize">The number of rows and columns of the complete pattern.</param>
+    /// <param name="size">The number of rows and columns to eliminate.</param>
+    /// <param name="fullColumns">The column pointers of the complete pattern.</param>
+    /// <param name="fullRows">The row indices of the complete pattern.</param>
+    /// <param name="columns">The column pointers of the part that is eliminated.</param>
+    /// <param name="rows">The row indices of the part that is eliminated.</param>
+    /// <param name="parameters">The parameters deciding which ordering to use.</param>
+    /// <returns>The analysis result for only the part that is eliminated.</returns>
+    private static KluSymbolic AnalyzeEliminated(int fullSize, int size, int[] fullColumns, int[] fullRows,
+        int[] columns, int[] rows, KluParameters parameters)
+    {
         int[] rowPermutation = new int[Math.Max(size, 1)];
         int[] columnPermutation = new int[Math.Max(size, 1)];
         int[] blockStarts = new int[size + 1];
@@ -84,7 +172,7 @@ public sealed class KluSymbolic
         if (size == 0)
         {
             blockStarts[0] = 0;
-            return new KluSymbolic(0, 0, rowPermutation, columnPermutation, blockStarts, 0, false);
+            return new KluSymbolic(0, 0, 0, rowPermutation, columnPermutation, blockStarts, 0, false);
         }
 
         if (parameters.UseBlockTriangularForm)
@@ -129,6 +217,13 @@ public sealed class KluSymbolic
             for (int k = 0; k < size; k++)
                 rowPosition[rowPermutation[k]] = k;
 
+            // The other orderings can't deal with rows and columns that are not eliminated
+            int pins = parameters.Ordering == KluOrdering.ApproximateMinimumDegree ? fullSize - size : 0;
+            int[] pinPointers = null;
+            int[] pinIndices = null;
+            if (pins > 0)
+                GroupPinsByRow(fullSize, size, fullColumns, fullRows, out pinPointers, out pinIndices);
+
             int[] blockColumns = null;
             int[] blockRows = null;
             int[] localPermutation = null;
@@ -144,10 +239,11 @@ public sealed class KluSymbolic
                 if (count <= 2)
                     continue;
 
-                if (blockColumns == null || blockColumns.Length < count + 1)
+                blockRows ??= new int[fullColumns[fullSize]];
+                if (blockColumns == null || blockColumns.Length < count + pins + 1)
                 {
-                    blockColumns = new int[count + 1];
-                    localPermutation = new int[count];
+                    blockColumns = new int[count + pins + 1];
+                    localPermutation = new int[count + pins];
                     scratchRows = new int[count];
                     scratchColumns = new int[count];
                 }
@@ -162,28 +258,28 @@ public sealed class KluSymbolic
                     {
                         int position = rowPosition[rows[p]] - start;
                         if (position >= 0 && position < count)
-                            written++;
-                    }
-                }
-                blockColumns[count] = written;
-                if (blockRows == null || blockRows.Length < written)
-                    blockRows = new int[written];
-                written = 0;
-                for (int j = 0; j < count; j++)
-                {
-                    int column = columnPermutation[start + j];
-                    for (int p = columns[column]; p < columns[column + 1]; p++)
-                    {
-                        int position = rowPosition[rows[p]] - start;
-                        if (position >= 0 && position < count)
                             blockRows[written++] = position;
                     }
+                    if (pins == 0)
+                        continue;
+
+                    // Add the pins after the block. The direction of a connection doesn't matter.
+                    for (int p = fullColumns[column]; p < fullColumns[column + 1]; p++)
+                    {
+                        if (fullRows[p] >= size)
+                            blockRows[written++] = count + fullRows[p] - size;
+                    }
+                    int row = rowPermutation[start + j];
+                    for (int p = pinPointers[row]; p < pinPointers[row + 1]; p++)
+                        blockRows[written++] = count + pinIndices[p];
                 }
+                for (int j = count; j <= count + pins; j++)
+                    blockColumns[j] = written;
 
                 if (parameters.Ordering == KluOrdering.ColumnApproximateMinimumDegree)
                     ColumnApproximateMinimumDegree.Order(count, blockColumns, blockRows, localPermutation);
                 else
-                    ApproximateMinimumDegree.Order(count, blockColumns, blockRows, localPermutation);
+                    ApproximateMinimumDegree.Order(count + pins, pins, blockColumns, blockRows, localPermutation);
 
                 for (int j = 0; j < count; j++)
                 {
@@ -208,6 +304,39 @@ public sealed class KluSymbolic
             }
         }
 
-        return new KluSymbolic(size, blocks, rowPermutation, columnPermutation, blockStarts, largest, singular);
+        return new KluSymbolic(size, size, blocks, rowPermutation, columnPermutation, blockStarts, largest, singular);
+    }
+
+    /// <summary>
+    /// Groups the entries in the columns that are not eliminated by row.
+    /// </summary>
+    /// <param name="size">The number of rows and columns.</param>
+    /// <param name="eliminated">The number of rows and columns to eliminate.</param>
+    /// <param name="columns">The column pointers.</param>
+    /// <param name="rows">The row indices, ascending within each column.</param>
+    /// <param name="pointers">Receives the index at which each row starts in <paramref name="indices"/>.</param>
+    /// <param name="indices">
+    /// Receives the columns for every row, counted from the first one that is not eliminated.
+    /// </param>
+    private static void GroupPinsByRow(int size, int eliminated, int[] columns, int[] rows,
+        out int[] pointers, out int[] indices)
+    {
+        pointers = new int[eliminated + 1];
+        for (int p = columns[eliminated]; p < columns[size]; p++)
+        {
+            if (rows[p] < eliminated)
+                pointers[rows[p] + 1]++;
+        }
+        for (int i = 0; i < eliminated; i++)
+            pointers[i + 1] += pointers[i];
+
+        indices = new int[pointers[eliminated]];
+        int[] next = new int[eliminated];
+        Array.Copy(pointers, next, eliminated);
+        for (int j = eliminated; j < size; j++)
+        {
+            for (int p = columns[j]; p < columns[j + 1] && rows[p] < eliminated; p++)
+                indices[next[rows[p]]++] = j - eliminated;
+        }
     }
 }

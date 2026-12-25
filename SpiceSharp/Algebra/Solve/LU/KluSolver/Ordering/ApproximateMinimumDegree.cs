@@ -32,6 +32,10 @@ namespace SpiceSharp.Algebra.Solve;
 /// rearranged into a postorder of the assembly tree before being returned. That produces
 /// the same fill while factoring over the values far more locally.
 /// </para>
+/// <para>
+/// The last nodes can be pins, which stay at the end and are never eliminated. Nodes that
+/// are connected to a large part of the graph, like supplies, are placed just before them.
+/// </para>
 /// </remarks>
 public static class ApproximateMinimumDegree
 {
@@ -50,11 +54,32 @@ public static class ApproximateMinimumDegree
     /// </param>
     /// <exception cref="ArgumentNullException">Thrown if any argument is <c>null</c>.</exception>
     public static void Order(int size, int[] columns, int[] rows, int[] permutation)
+        => Order(size, 0, columns, rows, permutation);
+
+    /// <summary>
+    /// Computes a fill-reducing ordering for the given sparsity pattern, of which the last
+    /// nodes are pins that are not eliminated. The pattern does not have to be symmetric.
+    /// </summary>
+    /// <param name="size">The number of rows and columns, including the pins.</param>
+    /// <param name="pins">The number of pins.</param>
+    /// <param name="columns">The column pointers, with <paramref name="size"/> + 1 elements.</param>
+    /// <param name="rows">The row indices.</param>
+    /// <param name="permutation">
+    /// Receives the node that ends up at each position. The pins keep their place at the
+    /// end. Needs at least <paramref name="size"/> elements.
+    /// </param>
+    /// <exception cref="ArgumentNullException">Thrown if any argument is <c>null</c>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// Thrown if <paramref name="pins"/> is negative or larger than <paramref name="size"/>.
+    /// </exception>
+    public static void Order(int size, int pins, int[] columns, int[] rows, int[] permutation)
     {
         permutation.ThrowIfNull(nameof(permutation));
+        if (pins < 0 || pins > Math.Max(size, 0))
+            throw new ArgumentOutOfRangeException(nameof(pins));
         if (size <= 0)
             return;
-        Order(SymmetricPattern.Create(size, columns, rows), permutation);
+        Order(SymmetricPattern.Create(size, columns, rows), pins, permutation);
     }
 
     /// <summary>
@@ -67,12 +92,31 @@ public static class ApproximateMinimumDegree
     /// </param>
     /// <exception cref="ArgumentNullException">Thrown if any argument is <c>null</c>.</exception>
     public static void Order(SymmetricPattern pattern, int[] permutation)
+        => Order(pattern, 0, permutation);
+
+    /// <summary>
+    /// Computes a fill-reducing ordering for an already symmetrized pattern, of which the
+    /// last nodes are pins that are not eliminated.
+    /// </summary>
+    /// <param name="pattern">The symmetrized pattern, including the pins.</param>
+    /// <param name="pins">The number of pins.</param>
+    /// <param name="permutation">
+    /// Receives the node that ends up at each position. The pins keep their place at the
+    /// end. Needs at least <see cref="SymmetricPattern.Size"/> elements.
+    /// </param>
+    /// <exception cref="ArgumentNullException">Thrown if any argument is <c>null</c>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// Thrown if <paramref name="pins"/> is negative or larger than the size of the pattern.
+    /// </exception>
+    public static void Order(SymmetricPattern pattern, int pins, int[] permutation)
     {
         pattern.ThrowIfNull(nameof(pattern));
         permutation.ThrowIfNull(nameof(permutation));
+        if (pins < 0 || pins > pattern.Size)
+            throw new ArgumentOutOfRangeException(nameof(pins));
         if (pattern.Size <= 0)
             return;
-        new Worker(pattern).Order(permutation);
+        new Worker(pattern, pins).Order(permutation);
     }
 
     /// <summary>
@@ -86,6 +130,12 @@ public static class ApproximateMinimumDegree
 
         private readonly int _size;
 
+        /// <summary>The number of nodes that are eliminated. All nodes after these are pins.</summary>
+        private readonly int _internal;
+
+        /// <summary>The number of nodes, not counting pins, that are left out for being nearly dense.</summary>
+        private readonly int _dense;
+
         /// <summary>Start of each node's list in <see cref="_list"/>, or -1 if it has none.</summary>
         private readonly int[] _start;
 
@@ -98,7 +148,7 @@ public static class ApproximateMinimumDegree
         /// <summary>How many original nodes a live node stands for; 0 for anything else.</summary>
         private readonly int[] _count;
 
-        /// <summary>Approximate external degree of a node, or the size of an element.</summary>
+        /// <summary>Approximate external degree of a node, or the size of an element. Not kept up to date for pins.</summary>
         private readonly int[] _degree;
 
         /// <summary><see cref="Variable"/>, <see cref="Element"/> or <see cref="Dead"/>.</summary>
@@ -139,9 +189,10 @@ public static class ApproximateMinimumDegree
         /// <summary>Scratch used to remember a list head while compacting.</summary>
         private readonly int[] _saved;
 
-        public Worker(SymmetricPattern pattern)
+        public Worker(SymmetricPattern pattern, int pins)
         {
             int n = _size = pattern.Size;
+            _internal = n - pins;
             _start = new int[n];
             _length = new int[n];
             _elements = new int[n];
@@ -181,10 +232,32 @@ public static class ApproximateMinimumDegree
                 _step[i] = -1;
                 _hashHead[i] = -1;
             }
+
+            // Leave out nearly dense nodes, using the limit of Amestoy, Davis and Duff
+            double limit = Math.Max(16.0, 10.0 * Math.Sqrt(_internal));
+            for (int i = 0; i < n; i++)
+            {
+                if (_length[i] <= limit)
+                    continue;
+                if (i < _internal)
+                    _dense++;
+                for (int p = pattern.Pointers[i]; p < pattern.Pointers[i + 1]; p++)
+                    _degree[pattern.Indices[p]]--;
+                _state[i] = Dead;
+                _count[i] = 0;
+                _start[i] = -1;
+                _length[i] = 0;
+            }
+
             for (int d = 0; d <= n; d++)
                 _degreeHead[d] = -1;
-            for (int i = n - 1; i >= 0; i--)
-                AddToDegreeList(i, _degree[i]);
+
+            // Pins never enter the degree lists, which is what keeps them from being picked.
+            for (int i = _internal - 1; i >= 0; i--)
+            {
+                if (_state[i] == Variable)
+                    AddToDegreeList(i, _degree[i]);
+            }
         }
 
         public void Order(int[] permutation)
@@ -194,16 +267,17 @@ public static class ApproximateMinimumDegree
         }
 
         /// <summary>
-        /// Repeatedly eliminates the node of smallest approximate degree until nothing is left.
+        /// Repeatedly eliminates the node of smallest approximate degree until only the pins
+        /// and the nodes that were left out remain.
         /// </summary>
         private void Eliminate()
         {
             int n = _size;
-            int eliminated = 0;
+            int eliminated = _dense;
             int minimum = 0;
             int step = 0;
 
-            while (eliminated < n)
+            while (eliminated < _internal)
             {
                 // ----- pick the pivot -----
                 int pivot = -1;
@@ -263,7 +337,8 @@ public static class ApproximateMinimumDegree
                             if (_count[member] <= 0 || _mark[member] == _markFlag)
                                 continue;
                             _mark[member] = _markFlag;
-                            RemoveFromDegreeList(member, _degree[member]);
+                            if (member < _internal)
+                                RemoveFromDegreeList(member, _degree[member]);
                             _list[_free++] = member;
                             cliqueSize += _count[member];
                         }
@@ -275,7 +350,8 @@ public static class ApproximateMinimumDegree
                         if (_count[member] <= 0 || _mark[member] == _markFlag)
                             continue;
                         _mark[member] = _markFlag;
-                        RemoveFromDegreeList(member, _degree[member]);
+                        if (member < _internal)
+                            RemoveFromDegreeList(member, _degree[member]);
                         _list[_free++] = member;
                         cliqueSize += _count[member];
                     }
@@ -360,10 +436,9 @@ public static class ApproximateMinimumDegree
                         hash += other;
                     }
 
-                    if (keptElements == 0 && variableStart == write)
+                    if (keptElements == 0 && variableStart == write && member < _internal)
                     {
-                        // Nothing outside the clique is left, so this node has no external
-                        // degree and comes out together with the pivot.
+                        // Nothing outside the clique is left, so this node comes out with the pivot
                         _state[member] = Dead;
                         _parent[member] = pivot;
                         _count[member] = 0;
@@ -402,6 +477,11 @@ public static class ApproximateMinimumDegree
                     int members = _count[member];
                     if (members <= 0)
                         continue;
+                    if (member >= _internal)
+                    {
+                        _list[kept++] = member;
+                        continue;
+                    }
 
                     int degree = _degree[member] + cliqueSize - members;
                     int cap = remaining - members;
@@ -429,9 +509,8 @@ public static class ApproximateMinimumDegree
                 _workFlag = highest + 1;
             }
 
-            // Every node should be accounted for by now, either as a pivot or through
-            // whatever absorbed it. Anything left over still needs a position so that
-            // building the permutation always terminates on a valid one.
+            // The nodes that were left out and the pins still need a position. They stay at the end
+            // in the same order, which puts the pins last.
             for (int i = 0; i < n; i++)
             {
                 if (_step[i] < 0 && _parent[i] < 0)
@@ -441,9 +520,8 @@ public static class ApproximateMinimumDegree
         }
 
         /// <summary>
-        /// Folds together the clique members whose remaining neighbourhoods have become
-        /// identical. Such nodes are interchangeable from here on, so treating them as a
-        /// single node of larger weight costs nothing and shrinks the graph.
+        /// Merges the clique members that have become interchangeable into a single node. Pins are
+        /// left out.
         /// </summary>
         private void MergeIndistinguishable(int cliqueStart, int cliqueEnd)
         {
@@ -452,7 +530,7 @@ public static class ApproximateMinimumDegree
             for (int p = cliqueStart; p < cliqueEnd; p++)
             {
                 int member = _list[p];
-                if (_count[member] <= 0)
+                if (_count[member] <= 0 || member >= _internal)
                     continue;
                 int bucket = _hash[member];
                 _hashNext[member] = _hashHead[bucket];
@@ -462,7 +540,7 @@ public static class ApproximateMinimumDegree
             for (int p = cliqueStart; p < cliqueEnd; p++)
             {
                 int member = _list[p];
-                if (_count[member] <= 0)
+                if (_count[member] <= 0 || member >= _internal)
                     continue;
                 int bucket = _hash[member];
                 if (_hashHead[bucket] < 0)

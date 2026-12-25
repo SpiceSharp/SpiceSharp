@@ -385,6 +385,199 @@ public class KluOrderingTests
     }
 
     [Test]
+    public void When_AmdWithPinsOnRandomPatterns_Expect_PinsLast([Values(0, 1, 2, 5, 20)] int pins)
+    {
+        for (int seed = 0; seed < 60; seed++)
+        {
+            // The connections of the pins are random, nonexistent or complete
+            int nodes = 1 + seed;
+            int size = nodes + pins;
+            var random = new Random(seed);
+            var entries = new List<(int, int)>();
+            double density = (seed % 2 == 0 ? 2.0 : 6.0) / nodes;
+            for (int j = 0; j < nodes; j++)
+            {
+                entries.Add((j, j));
+                for (int i = 0; i < nodes; i++)
+                {
+                    if (random.NextDouble() < density)
+                        entries.Add((i, j));
+                }
+                for (int pin = 0; pin < pins; pin++)
+                {
+                    int kind = (pin + seed) % 4;
+                    if (kind == 0 || (kind == 1 && random.NextDouble() < 0.2))
+                        entries.Add((nodes + pin, j));
+                    if (kind == 0 || (kind == 2 && random.NextDouble() < 0.2))
+                        entries.Add((j, nodes + pin));
+                }
+            }
+            var (columns, rows) = Pattern(size, entries);
+
+            int[] permutation = new int[size];
+            ApproximateMinimumDegree.Order(size, pins, columns, rows, permutation);
+            AssertIsPermutation(permutation, size);
+            Assert.That(permutation.Skip(nodes), Is.EqualTo(Enumerable.Range(nodes, pins)), $"seed {seed}");
+        }
+    }
+
+    [Test]
+    public void When_AmdWithOnlyPins_Expect_NaturalOrder([Values] bool connected)
+    {
+        const int size = 6;
+        var (columns, rows) = RandomPattern(size, connected ? 1.0 : 0.0, 1, true);
+        int[] permutation = new int[size];
+        ApproximateMinimumDegree.Order(size, size, columns, rows, permutation);
+        Assert.That(permutation, Is.EqualTo(Enumerable.Range(0, size)));
+    }
+
+    [Test]
+    public void When_AmdWithoutPins_Expect_SameAsOverload()
+    {
+        for (int seed = 0; seed < 40; seed++)
+        {
+            int size = 1 + seed;
+            var (columns, rows) = RandomPattern(size, 3.0 / size, seed, true);
+            int[] expected = new int[size];
+            ApproximateMinimumDegree.Order(size, columns, rows, expected);
+            int[] actual = new int[size];
+            ApproximateMinimumDegree.Order(size, 0, columns, rows, actual);
+            Assert.That(actual, Is.EqualTo(expected), $"seed {seed}");
+        }
+    }
+
+    [Test]
+    [TestCase(-1)]
+    [TestCase(3)]
+    public void When_AmdPinsOutOfRange_Expect_Exception(int pins)
+    {
+        var (columns, rows) = Pattern(2, [(0, 0), (1, 1)]);
+        Assert.Multiple(() =>
+        {
+            Assert.Throws<ArgumentOutOfRangeException>(() => ApproximateMinimumDegree.Order(2, pins, columns, rows, new int[2]));
+            Assert.Throws<ArgumentOutOfRangeException>(
+                () => ApproximateMinimumDegree.Order(SymmetricPattern.Create(2, columns, rows), pins, new int[2]));
+        });
+    }
+
+    [Test]
+    public void When_AmdWithDenseNodes_Expect_DenseNodesBeforePins([Values(0, 1, 3)] int pins)
+    {
+        // The first node, the middle node and the last pin are connected to all others, like supplies
+        const int nodes = 500;
+        int size = nodes + pins;
+        int[] dense = [0, nodes / 2];
+        var entries = new List<(int, int)>();
+        for (int i = 0; i < nodes; i++)
+        {
+            entries.Add((i, i));
+            if (i > 0)
+            {
+                entries.Add((i, i - 1));
+                entries.Add((i - 1, i));
+            }
+            foreach (int supply in dense)
+            {
+                entries.Add((i, supply));
+                entries.Add((supply, i));
+            }
+            if (pins > 0)
+                entries.Add((size - 1, i));
+        }
+        var (columns, rows) = Pattern(size, entries);
+
+        int[] permutation = new int[size];
+        ApproximateMinimumDegree.Order(size, pins, columns, rows, permutation);
+        AssertIsPermutation(permutation, size);
+        Assert.That(permutation.Skip(nodes - 2), Is.EqualTo(dense.Concat(Enumerable.Range(nodes, pins))));
+
+        // The chain itself doesn't need any fill
+        if (pins < 2)
+            Assert.That(CountFill(size, columns, rows, permutation, pins), Is.EqualTo(0));
+    }
+
+    [Test]
+    public void When_AmdOnFullPattern_Expect_NaturalOrder([Values(0, 3)] int pins)
+    {
+        // Every node is dense here, so none of them are left to order
+        const int size = 200;
+        int[] columns = [.. Enumerable.Range(0, size + 1).Select(j => j * size)];
+        int[] rows = [.. Enumerable.Range(0, size * size).Select(p => p % size)];
+        int[] permutation = new int[size];
+        ApproximateMinimumDegree.Order(size, pins, columns, rows, permutation);
+        Assert.That(permutation, Is.EqualTo(Enumerable.Range(0, size)));
+    }
+
+    [Test]
+    public void When_AmdWithDensePin_Expect_SameAsWithoutPin()
+    {
+        // A pin that is connected to every node says nothing about which node is better
+        const int nodes = 1000;
+        const int size = nodes + 1;
+        var (innerColumns, innerRows) = RandomPattern(nodes, 2.0 / nodes, 1, true);
+        var entries = new List<(int, int)>();
+        for (int j = 0; j < nodes; j++)
+        {
+            for (int p = innerColumns[j]; p < innerColumns[j + 1]; p++)
+                entries.Add((innerRows[p], j));
+            entries.Add((nodes, j));
+            entries.Add((j, nodes));
+        }
+        var (columns, rows) = Pattern(size, entries);
+
+        int[] expected = new int[nodes];
+        ApproximateMinimumDegree.Order(nodes, innerColumns, innerRows, expected);
+        int[] actual = new int[size];
+        ApproximateMinimumDegree.Order(size, 1, columns, rows, actual);
+        AssertIsPermutation(actual, size);
+        Assert.That(actual[nodes], Is.EqualTo(nodes));
+        Assert.That(CountFill(size, columns, rows, actual, 1),
+            Is.EqualTo(CountFill(size, columns, rows, [.. expected, nodes], 1)).Within(5).Percent);
+    }
+
+    [Test]
+    public void When_AmdOnMeshWithPinsAlongEdge_Expect_LessFillThanIgnoringPins()
+    {
+        const int side = 20;
+        const int nodes = side * side;
+        const int size = nodes + side;
+        var entries = new List<(int, int)>();
+        for (int y = 0; y < side; y++)
+        {
+            for (int x = 0; x < side; x++)
+            {
+                int node = (y * side) + x;
+                entries.Add((node, node));
+                if (x > 0)
+                {
+                    entries.Add((node, node - 1));
+                    entries.Add((node - 1, node));
+                }
+                if (y > 0)
+                {
+                    entries.Add((node, node - side));
+                    entries.Add((node - side, node));
+                }
+            }
+        }
+        var (innerColumns, innerRows) = Pattern(nodes, entries);
+        for (int x = 0; x < side; x++)
+        {
+            entries.Add((nodes + x, x));
+            entries.Add((x, nodes + x));
+        }
+        var (columns, rows) = Pattern(size, entries);
+
+        int[] ignored = [.. Enumerable.Range(0, size)];
+        ApproximateMinimumDegree.Order(nodes, innerColumns, innerRows, ignored);
+        int[] permutation = new int[size];
+        ApproximateMinimumDegree.Order(size, side, columns, rows, permutation);
+
+        Assert.That(CountFill(size, columns, rows, permutation, side),
+            Is.LessThan(CountFill(size, columns, rows, ignored, side)));
+    }
+
+    [Test]
     public void When_ColamdOnRandomPatterns_Expect_ValidPermutation()
     {
         for (int seed = 0; seed < 40; seed++)
@@ -478,11 +671,10 @@ public class KluOrderingTests
     }
 
     /// <summary>
-    /// Counts the fill-ins that symmetric elimination in the given order produces on the
-    /// symmetrized pattern. Straightforward elimination-graph bookkeeping, meant for
-    /// checking the ordering rather than for speed.
+    /// Counts the fill-ins that elimination in the given order produces on the symmetrized
+    /// pattern. The last nodes can be pins, which are not eliminated.
     /// </summary>
-    private static int CountFill(int size, int[] columns, int[] rows, int[] permutation)
+    private static int CountFill(int size, int[] columns, int[] rows, int[] permutation, int pins = 0)
     {
         var pattern = SymmetricPattern.Create(size, columns, rows);
         int[] position = new int[size];
@@ -499,7 +691,7 @@ public class KluOrderingTests
         }
 
         int original = neighbours.Sum(n => n.Count);
-        for (int k = 0; k < size; k++)
+        for (int k = 0; k < size - pins; k++)
         {
             var later = neighbours[k].Where(v => v > k).ToArray();
             foreach (int a in later)
@@ -512,5 +704,158 @@ public class KluOrderingTests
             }
         }
         return (neighbours.Sum(n => n.Count) - original) / 2;
+    }
+
+    [Test]
+    public void When_AnalyzePartialOnRandomPatterns_Expect_OrderedInsideAndRestInPlace(
+        [Values] KluOrdering ordering, [Values] bool blockTriangular)
+    {
+        var parameters = new KluParameters { Ordering = ordering, UseBlockTriangularForm = blockTriangular };
+        for (int seed = 0; seed < 40; seed++)
+        {
+            int size = 5 + seed;
+            int eliminated = size - 1 - (seed % 5);
+            if (eliminated == 0)
+                continue;
+            var (columns, rows) = RandomPattern(size, 2.5 / size, seed, seed % 2 == 0);
+            var symbolic = KluSymbolic.Analyze(size, eliminated, columns, rows, parameters);
+
+            // The part that is eliminated should have the same blocks as if the rest didn't exist.
+            // Only minimum degree looks at the rest for the order inside each block.
+            var entries = new List<(int, int)>();
+            for (int j = 0; j < eliminated; j++)
+            {
+                for (int p = columns[j]; p < columns[j + 1]; p++)
+                {
+                    if (rows[p] < eliminated)
+                        entries.Add((rows[p], j));
+                }
+            }
+            var (innerColumns, innerRows) = Pattern(eliminated, entries);
+            var inner = KluSymbolic.Analyze(eliminated, innerColumns, innerRows, parameters);
+            var rest = Enumerable.Range(eliminated, size - eliminated);
+            int[][] Pivots(KluSymbolic result, int block) => [.. Enumerable
+                .Range(inner.BlockStarts[block], inner.BlockStarts[block + 1] - inner.BlockStarts[block])
+                .Select(k => new[] { result.RowPermutation[k], result.ColumnPermutation[k] })];
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(symbolic.Size, Is.EqualTo(size));
+                Assert.That(symbolic.Eliminated, Is.EqualTo(eliminated));
+                Assert.That(symbolic.RowPermutation.Skip(eliminated), Is.EqualTo(rest), $"seed {seed}");
+                Assert.That(symbolic.ColumnPermutation.Skip(eliminated), Is.EqualTo(rest), $"seed {seed}");
+                for (int block = 0; block < inner.Blocks; block++)
+                {
+                    if (ordering == KluOrdering.ApproximateMinimumDegree)
+                        Assert.That(Pivots(symbolic, block), Is.EquivalentTo(Pivots(inner, block)), $"seed {seed}");
+                    else
+                        Assert.That(Pivots(symbolic, block), Is.EqualTo(Pivots(inner, block)), $"seed {seed}");
+                }
+                Assert.That(symbolic.StructurallySingular, Is.EqualTo(inner.StructurallySingular));
+                Assert.That(symbolic.Blocks, Is.EqualTo(1));
+                Assert.That(symbolic.BlockStarts, Is.EqualTo(new[] { 0, eliminated }));
+                Assert.That(symbolic.LargestBlock, Is.EqualTo(eliminated));
+            });
+            AssertIsPermutation(symbolic.RowPermutation, size);
+            AssertIsPermutation(symbolic.ColumnPermutation, size);
+        }
+    }
+
+    [Test]
+    public void When_AnalyzePartialOnLadderWithPins_Expect_LittleFill([Values] bool inRows, [Values] bool inColumns)
+    {
+        // Ignoring the pins causes a lot of fill here, whatever the direction of their connections
+        if (!inRows && !inColumns)
+            return;
+        const int nodes = 1000;
+        const int pins = 50;
+        const int size = nodes + pins;
+        var entries = new List<(int, int)>();
+        for (int i = 0; i < nodes; i++)
+        {
+            entries.Add((i, i));
+            if (i > 0)
+            {
+                entries.Add((i, i - 1));
+                entries.Add((i - 1, i));
+            }
+        }
+        for (int pin = 0; pin < pins; pin++)
+        {
+            int node = pin * (nodes - 1) / (pins - 1);
+            if (inRows)
+                entries.Add((nodes + pin, node));
+            if (inColumns)
+                entries.Add((node, nodes + pin));
+
+            // Any order connects all pins to each other, so this doesn't count as fill
+            for (int other = 0; other < pins; other++)
+                entries.Add((nodes + pin, nodes + other));
+        }
+        var (columns, rows) = Pattern(size, entries);
+        var symbolic = KluSymbolic.Analyze(size, nodes, columns, rows, new KluParameters());
+
+        // Every node only has to connect to about 2 neighbors or pins when it is eliminated
+        Assert.That(CountFill(size, columns, rows, symbolic.ColumnPermutation, pins), Is.LessThan(2 * nodes));
+    }
+
+    [Test]
+    public void When_AnalyzePartialEliminatesEverything_Expect_SameAsFull()
+    {
+        var parameters = new KluParameters();
+        for (int seed = 0; seed < 20; seed++)
+        {
+            int size = 5 + seed;
+            var (columns, rows) = RandomPattern(size, 1.5 / size, seed, true);
+            var expected = KluSymbolic.Analyze(size, columns, rows, parameters);
+            var actual = KluSymbolic.Analyze(size, size, columns, rows, parameters);
+            Assert.Multiple(() =>
+            {
+                Assert.That(expected.Eliminated, Is.EqualTo(size));
+                Assert.That(actual.Eliminated, Is.EqualTo(size));
+                Assert.That(actual.Blocks, Is.EqualTo(expected.Blocks));
+                Assert.That(actual.BlockStarts, Is.EqualTo(expected.BlockStarts));
+                Assert.That(actual.RowPermutation, Is.EqualTo(expected.RowPermutation));
+                Assert.That(actual.ColumnPermutation, Is.EqualTo(expected.ColumnPermutation));
+            });
+        }
+    }
+
+    [Test]
+    public void When_AnalyzePartialEliminatesNothing_Expect_NoBlocks()
+    {
+        var (columns, rows) = Pattern(2, [(0, 0), (1, 0), (1, 1)]);
+        var symbolic = KluSymbolic.Analyze(2, 0, columns, rows, new KluParameters());
+        Assert.Multiple(() =>
+        {
+            Assert.That(symbolic.Size, Is.EqualTo(2));
+            Assert.That(symbolic.Eliminated, Is.EqualTo(0));
+            Assert.That(symbolic.Blocks, Is.EqualTo(0));
+            Assert.That(symbolic.BlockStarts, Is.EqualTo(new[] { 0 }));
+            Assert.That(symbolic.RowPermutation, Is.EqualTo(new[] { 0, 1 }));
+            Assert.That(symbolic.ColumnPermutation, Is.EqualTo(new[] { 0, 1 }));
+            Assert.That(symbolic.StructurallySingular, Is.False);
+        });
+    }
+
+    [Test]
+    public void When_AnalyzePartialNeedsRemainingRowAsPivot_Expect_StructurallySingular()
+    {
+        // The full matrix is fine, but the first column only has an entry in the last row
+        var (columns, rows) = Pattern(2, [(1, 0), (0, 1)]);
+        Assert.Multiple(() =>
+        {
+            Assert.That(KluSymbolic.Analyze(2, columns, rows, new KluParameters()).StructurallySingular, Is.False);
+            Assert.That(KluSymbolic.Analyze(2, 1, columns, rows, new KluParameters()).StructurallySingular, Is.True);
+        });
+    }
+
+    [Test]
+    [TestCase(-1)]
+    [TestCase(3)]
+    public void When_AnalyzePartialOutOfRange_Expect_Exception(int eliminated)
+    {
+        var (columns, rows) = Pattern(2, [(0, 0), (1, 1)]);
+        Assert.Throws<ArgumentOutOfRangeException>(() => KluSymbolic.Analyze(2, eliminated, columns, rows, new KluParameters()));
     }
 }

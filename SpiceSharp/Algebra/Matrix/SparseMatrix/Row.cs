@@ -9,6 +9,9 @@ public partial class SparseMatrix<T>
     /// </summary>
     protected class Row
     {
+        private ElementIndex _index;
+        private int _count;
+
         /// <summary>
         /// Gets the first element in the row.
         /// </summary>
@@ -33,20 +36,30 @@ public partial class SparseMatrix<T>
         /// <returns><c>true</c> if the element was found, <c>false</c> if it was created.</returns>
         public bool CreateOrGetElement(MatrixLocation location, out Element result)
         {
-            Element element = FirstInRow, lastElement = null;
-            while (element != null)
+            // Find the first element that does not come before the column
+            Element element, lastElement;
+            int position = 0;
+            if (_index != null)
             {
-                if (element.Column > location.Column)
-                    break;
-                if (element.Column == location.Column)
+                position = _index.Search(location.Column);
+                element = _index[position];
+                lastElement = element == null ? LastInRow : element.Left;
+            }
+            else
+            {
+                element = FirstInRow;
+                lastElement = null;
+                while (element != null && element.Column < location.Column)
                 {
-                    // Found the element
-                    result = element;
-                    return true;
+                    lastElement = element;
+                    element = element.Right;
                 }
-
-                lastElement = element;
-                element = element.Right;
+            }
+            if (element != null && element.Column == location.Column)
+            {
+                // Found the element
+                result = element;
+                return true;
             }
 
             // Create a new element
@@ -65,6 +78,7 @@ public partial class SparseMatrix<T>
             else
                 element.Left = result;
             result.Right = element;
+            UpdateIndex(position, result);
 
             // Could not find existing element
             return false;
@@ -77,6 +91,12 @@ public partial class SparseMatrix<T>
         /// <returns>The element at the specified column, or <c>null</c> if the element doesn't exist.</returns>
         public Element Find(int column)
         {
+            if (_index != null)
+            {
+                var found = _index[_index.Search(column)];
+                return found != null && found.Column == column ? found : null;
+            }
+
             var element = FirstInRow;
             while (element != null)
             {
@@ -104,6 +124,8 @@ public partial class SparseMatrix<T>
                 LastInRow = element.Left;
             else
                 element.Right.Left = element.Left;
+            _index?.RemoveAt(_index.Search(element.Column));
+            _count--;
         }
 
         /// <summary>
@@ -113,6 +135,8 @@ public partial class SparseMatrix<T>
         {
             FirstInRow = null;
             LastInRow = null;
+            _index = null;
+            _count = 0;
         }
 
         /// <summary>
@@ -141,8 +165,17 @@ public partial class SparseMatrix<T>
                 // Move the element back
                 var element = second.Left;
                 Remove(second);
-                while (element.Left != null && element.Left.Column > columnFirst)
-                    element = element.Left;
+                int position = 0;
+                if (_index != null)
+                {
+                    position = _index.Search(columnFirst);
+                    element = _index[position];
+                }
+                else
+                {
+                    while (element.Left != null && element.Left.Column > columnFirst)
+                        element = element.Left;
+                }
 
                 // We now have the first element below the insertion point
                 if (element.Left == null)
@@ -153,6 +186,7 @@ public partial class SparseMatrix<T>
                 element.Left = second;
                 second.Right = element;
                 second.Column = columnFirst;
+                UpdateIndex(position, second);
             }
             else if (second == null)
             {
@@ -166,8 +200,17 @@ public partial class SparseMatrix<T>
                 // Move the element forward
                 var element = first.Right;
                 Remove(first);
-                while (element.Right != null && element.Right.Column < columnSecond)
-                    element = element.Right;
+                int position = 0;
+                if (_index != null)
+                {
+                    position = _index.Search(columnSecond);
+                    element = _index[position - 1];
+                }
+                else
+                {
+                    while (element.Right != null && element.Right.Column < columnSecond)
+                        element = element.Right;
+                }
 
                 // We now have the first element above the insertion point
                 if (element.Right == null)
@@ -178,9 +221,12 @@ public partial class SparseMatrix<T>
                 element.Right = first;
                 first.Left = element;
                 first.Column = columnSecond;
+                UpdateIndex(position, first);
             }
             else
             {
+                _index?.Swap(_index.Search(columnFirst), _index.Search(columnSecond));
+
                 // Are they adjacent or not?
                 if (first.Right == second)
                 {
@@ -223,6 +269,15 @@ public partial class SparseMatrix<T>
                     second.Column = columnFirst;
                 }
             }
+        }
+
+        private void UpdateIndex(int position, Element element)
+        {
+            _count++;
+            if (_index != null)
+                _index.Insert(position, element);
+            else if (_count > ElementIndex.Threshold)
+                _index = new ElementIndex(FirstInRow, true);
         }
     }
 }

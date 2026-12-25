@@ -49,12 +49,9 @@ public abstract partial class KluSolver<T> : SparsePivotingSolver<T>,
     public KluSymbolic Symbolic { get; private set; }
 
     /// <summary>
-    /// Gets the number of nonzero entries in the factors that the last factorization
-    /// produced. This counts everything the substitution has to walk over: the diagonal, the
-    /// two triangles, and the entries above the diagonal blocks that block triangular form
-    /// leaves outside them. Comparing this against <see cref="MatrixNonZeroCount"/> says how
-    /// much fill the ordering ended up causing, and cannot come out negative because every
-    /// entry of the matrix lands in exactly one of those places.
+    /// Gets the number of nonzero entries in the factors that the last factorization produced,
+    /// including what remains in rows and columns that are not eliminated. Compare this to
+    /// <see cref="MatrixNonZeroCount"/> to find out how much fill the ordering caused.
     /// </summary>
     /// <value>
     /// The number of nonzero entries in the factors.
@@ -112,6 +109,14 @@ public abstract partial class KluSolver<T> : SparsePivotingSolver<T>,
     /// </value>
     protected int[] PatternRows => _patternRows;
 
+    /// <summary>
+    /// Gets the matrix element that every entry of the snapshot refers to.
+    /// </summary>
+    /// <value>
+    /// The matrix elements.
+    /// </value>
+    protected ISparseMatrixElement<T>[] PatternElements => _patternElements;
+
     /// <inheritdoc/>
     protected override Element<T> GetInternalElement(MatrixLocation location)
     {
@@ -133,12 +138,40 @@ public abstract partial class KluSolver<T> : SparsePivotingSolver<T>,
 
     /// <summary>
     /// Takes a fresh snapshot of the sparsity pattern and analyses it. Any factors from
-    /// before are thrown away, because they describe a pattern that no longer applies.
+    /// before are thrown away.
     /// </summary>
+    /// <remarks>
+    /// This can create new elements in the last <see cref="ISolver{T}.Degeneracy"/> rows and
+    /// columns, which are not eliminated.
+    /// </remarks>
     protected void Analyze()
     {
+        int eliminated = Size - Degeneracy;
+        CreateDegenerateElements(eliminated);
         CapturePattern();
-        Symbolic = KluSymbolic.Analyze(_patternSize, _patternColumns, _patternRows, Parameters);
+        Symbolic = KluSymbolic.Analyze(_patternSize, eliminated, _patternColumns, _patternRows, Parameters);
+    }
+
+    /// <summary>
+    /// Creates the elements that can be filled in the rows and columns that are not eliminated.
+    /// This has to be done before taking the snapshot.
+    /// </summary>
+    /// <param name="eliminated">The number of rows and columns that are eliminated.</param>
+    private void CreateDegenerateElements(int eliminated)
+    {
+        int size = Size;
+        for (int row = eliminated + 1; row <= size; row++)
+        {
+            var left = Matrix.GetFirstInRow(row);
+            if (left == null || left.Column > eliminated)
+                continue;
+            for (int column = eliminated + 1; column <= size; column++)
+            {
+                var top = Matrix.GetFirstInColumn(column);
+                if (top != null && top.Row <= eliminated)
+                    GetInternalElement(new MatrixLocation(row, column));
+            }
+        }
     }
 
     /// <summary>
@@ -150,13 +183,13 @@ public abstract partial class KluSolver<T> : SparsePivotingSolver<T>,
     /// </param>
     /// <returns>
     /// <c>true</c> if the snapshot is still valid and the values were copied; <c>false</c> if
-    /// the pattern has changed and the matrix needs to be analysed again.
+    /// the pattern or the degeneracy has changed and the matrix needs to be analysed again.
     /// </returns>
     protected bool TryGather(T[] values)
     {
         if (!_patternValid || Symbolic == null || _patternSize != Size)
             return false;
-        if (Matrix.ElementCount != _patternElementCount)
+        if (Matrix.ElementCount != _patternElementCount || Symbolic.Eliminated != Size - Degeneracy)
             return false;
 
         // Reading the value and checking the position in one pass keeps this to a single
@@ -224,16 +257,15 @@ public abstract partial class KluSolver<T> : SparsePivotingSolver<T>,
     }
 
     /// <summary>
-    /// Throws if the solver has been asked to leave part of the system out of the
-    /// factorization, which this solver does not support.
+    /// Throws if some of the rows and columns that are eliminated can't be used as a pivot.
     /// </summary>
     /// <exception cref="AlgebraException">
-    /// Thrown if <see cref="ISolver{T}.Degeneracy"/> or
-    /// <see cref="IPivotingSolver{M, V, T}.PivotSearchReduction"/> is not zero.
+    /// Thrown if <see cref="IPivotingSolver{M, V, T}.PivotSearchReduction"/> is larger than
+    /// <see cref="ISolver{T}.Degeneracy"/>.
     /// </exception>
     protected void ThrowIfPartial()
     {
-        if (Degeneracy != 0 || PivotSearchReduction != 0)
+        if (PivotSearchReduction > Degeneracy)
             throw new AlgebraException(Properties.Resources.Algebra_KluPartialNotSupported);
     }
 
@@ -253,6 +285,7 @@ public abstract partial class KluSolver<T> : SparsePivotingSolver<T>,
     public override void Clear()
     {
         base.Clear();
+        PivotSearchReduction = 0;
         Symbolic = null;
         _patternColumns = null;
         _patternRows = null;

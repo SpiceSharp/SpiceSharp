@@ -340,14 +340,13 @@ public class SparseSolverTests : SolveFramework
         }
     }
 
-    [Test]
-    public void When_PartialDecomposition_Expect_Reference()
+    [TestCase(typeof(SparseRealSolver))]
+    [TestCase(typeof(KluRealSolver))]
+    public void When_PartialDecomposition_Expect_Reference(Type type)
     {
-        var solver = new SparseRealSolver
-        {
-            PivotSearchReduction = 2, // Limit to only the 2 first elements
-            Degeneracy = 2 // Only perform elimination on the first two rows
-        };
+        var solver = (ISparsePivotingSolver<double>)Activator.CreateInstance(type);
+        solver.PivotSearchReduction = 2; // Limit to only the 2 first elements
+        solver.Degeneracy = 2; // Only perform elimination on the first two rows
 
         solver[1, 2] = 2;
         solver[2, 1] = 1;
@@ -369,14 +368,13 @@ public class SparseSolverTests : SolveFramework
         Assert.That(solver[4, 4], Is.EqualTo(1.0).Within(1e-12));
     }
 
-    [Test]
-    public void When_PartialSolve_Expect_Reference()
+    [TestCase(typeof(SparseRealSolver))]
+    [TestCase(typeof(KluRealSolver))]
+    public void When_PartialSolve_Expect_Reference(Type type)
     {
-        var solver = new SparseRealSolver
-        {
-            PivotSearchReduction = 2, // Limit to only the 2 first elements
-            Degeneracy = 2 // Only perform elimination on the first two rows
-        };
+        var solver = (ISparsePivotingSolver<double>)Activator.CreateInstance(type);
+        solver.PivotSearchReduction = 2; // Limit to only the 2 first elements
+        solver.Degeneracy = 2; // Only perform elimination on the first two rows
 
         solver[1, 1] = 1;
         solver[1, 3] = 2;
@@ -385,7 +383,10 @@ public class SparseSolverTests : SolveFramework
         solver[2, 2] = 2;
         solver[2, 3] = 4;
         solver[2] = 2;
-        solver.Factor();
+
+        // The KLU solver needs to choose its pivots first
+        if (!solver.Factor())
+            Assert.That(solver.OrderAndFactor(), Is.EqualTo(2));
 
         // We should now be able to solve for multiple solutions, where the last two elements
         // will determine the result.
@@ -404,15 +405,15 @@ public class SparseSolverTests : SolveFramework
         Assert.That(solution[2], Is.EqualTo(-1.0).Within(1e-12));
     }
 
-    [TestCase(false)]
-    [TestCase(true)]
-    public void When_RealDegenerate_Expect_GivenUnknownUsed(bool transposed)
-        => AssertGivenUnknownUsed(new SparseRealSolver(), 1.0, 2.5, transposed);
+    [Test]
+    public void When_RealDegenerate_Expect_GivenUnknownUsed(
+        [Values(typeof(SparseRealSolver), typeof(KluRealSolver))] Type type, [Values] bool transposed)
+        => AssertGivenUnknownUsed((ISparsePivotingSolver<double>)Activator.CreateInstance(type), 1.0, 2.5, transposed);
 
-    [TestCase(false)]
-    [TestCase(true)]
-    public void When_ComplexDegenerate_Expect_GivenUnknownUsed(bool transposed)
-        => AssertGivenUnknownUsed(new SparseComplexSolver(), new Complex(1.0, 0.5), new Complex(2.5, -1.0), transposed);
+    [Test]
+    public void When_ComplexDegenerate_Expect_GivenUnknownUsed(
+        [Values(typeof(SparseComplexSolver), typeof(KluComplexSolver))] Type type, [Values] bool transposed)
+        => AssertGivenUnknownUsed((ISparsePivotingSolver<Complex>)Activator.CreateInstance(type), new Complex(1.0, 0.5), new Complex(2.5, -1.0), transposed);
 
     private static void AssertGivenUnknownUsed<T>(ISparsePivotingSolver<T> solver, T scale, T given, bool transposed)
         where T : INumberBase<T>
