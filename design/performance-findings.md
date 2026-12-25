@@ -1,6 +1,6 @@
 # Performance findings in the SpiceSharp library
 
-This is a list of places in the `SpiceSharp` project that do avoidable work, ordered so that we can go through them one by one. Findings 1 to 8 are done, the others have not been started.
+This is a list of places in the `SpiceSharp` project that do avoidable work, ordered so that we can go through them one by one. Findings 1 to 9 are done, the others have not been started.
 
 ## Summary
 
@@ -14,7 +14,7 @@ This is a list of places in the `SpiceSharp` project that do avoidable work, ord
 | 6 | [A prediction is computed that nobody uses](#6-a-prediction-is-computed-that-nobody-uses) | Every time point | From the code; gain within noise | Tiny | Low |
 | 7 | [Looping over behaviors allocates and uses interface calls](#7-looping-over-behaviors-allocates-and-uses-interface-calls) | Every iteration | From the code; gain within noise | Small | Low |
 | 8 | [The convergence check walks a dictionary](#8-the-convergence-check-walks-a-dictionary) | Every iteration | From the code; gain within noise | Small | Low |
-| 9 | [Adding to a matrix element goes through a delegate](#9-adding-to-a-matrix-element-goes-through-a-delegate) | Every stamp | From the code; gain within noise | Small | Low |
+| 9 | [Adding to a matrix element goes through a delegate](#9-adding-to-a-matrix-element-goes-through-a-delegate) | Every stamp | Load time −55% (AC, .NET 8 and 10), −22% (RC, .NET Framework) | Small | Low |
 | 10 | [The level 2 mosfet allocates four arrays per load](#10-the-level-2-mosfet-allocates-four-arrays-per-load) | Every iteration, per device | From the code | Tiny | Low |
 | 11 | [Linear circuits are solved twice per point](#11-linear-circuits-are-solved-twice-per-point) | Every time point | 2016 iterations for 1009 points | Large | High |
 | 12 | [The sparse solver walks linked lists through interfaces](#12-the-sparse-solver-walks-linked-lists-through-interfaces) | Every iteration | See 3 | Large | Medium |
@@ -193,9 +193,27 @@ The difference in time was within noise, on RC ladders with 5 and 1000 sections,
 
 ### 9. Adding to a matrix element goes through a delegate
 
-[Element.cs:40](../SpiceSharp/Algebra/Element.cs#L40) checks a static delegate and then calls it, just to add two numbers. `Subtract` does the same.
+[Element.cs:40](../SpiceSharp/Algebra/Element.cs#L40) checked a static delegate and then called it, just to add two numbers. `Subtract` did the same.
 
 **Fix:** handle `double` and `Complex` directly with a `typeof(T)` check, which the JIT resolves at compile time, and keep the delegate for other types. A custom `Addition` delegate for `double` or `Complex` would then be ignored. On .NET 10 the gain was within noise, but older runtimes are less good at optimizing delegates, so it is worth measuring there before deciding.
+
+**Done:** `Add` and `Subtract` now handle `double` and `Complex` directly, but only if no custom delegate is set. Custom delegates therefore still work for all types, and checking for them costs almost nothing. The one difference is that `Addition` and `Subtraction` now stay `null` for `double` and `Complex`, while they used to contain the default after the first use.
+
+These are the best times of three runs, for a transient simulation of an RC ladder with 1000 sections and of 50 chains of 4 inverters, and for an AC analysis of the same ladder:
+
+| Circuit | Runtime | Load, before | Load, after | Total, before | Total, after |
+|---|---|---|---|---|---|
+| RC ladder, AC | .NET Framework 4.8 | 8.9 ms | 6.9 ms | 32.1 ms | 31.5 ms |
+| RC ladder, AC | .NET 8 | 9.1 ms | 4.1 ms | 23.8 ms | 18.3 ms |
+| RC ladder, AC | .NET 10 | 8.8 ms | 3.9 ms | 23.6 ms | 16.6 ms |
+| RC ladder | .NET Framework 4.8 | 15.8 ms | 12.2 ms | 41.6 ms | 38.6 ms |
+| RC ladder | .NET 8 | 7.1 ms | 7.4 ms | 22.2 ms | 22.7 ms |
+| RC ladder | .NET 10 | 6.5 ms | 6.4 ms | 21.4 ms | 20.9 ms |
+| Inverters | .NET Framework 4.8 | 60.0 ms | 55.7 ms | 88.8 ms | 86.6 ms |
+| Inverters | .NET 8 | 30.7 ms | 29.7 ms | 48.6 ms | 47.5 ms |
+| Inverters | .NET 10 | 27.5 ms | 26.9 ms | 45.4 ms | 44.9 ms |
+
+Complex numbers gain the most. For transient simulations on .NET 8 and 10, the difference is within noise. The time points, voltages and AC results that were compared stayed exactly the same.
 
 ### 10. The level 2 mosfet allocates four arrays per load
 
