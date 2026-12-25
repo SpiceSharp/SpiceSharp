@@ -17,6 +17,13 @@ namespace SpiceSharp.Algebra;
 /// the simulations in this library already do.
 /// </para>
 /// <para>
+/// If <see cref="ISolver{T}.Degeneracy"/> is not zero, then the last rows and columns are not
+/// eliminated. What remains of them is written back to the matrix once every pivot has been
+/// accepted, so the matrix has to be loaded again before it can be factored again. If a pivot
+/// is rejected, the matrix is still intact, and <see cref="Factor"/> then calls
+/// <see cref="OrderAndFactor"/> by itself.
+/// </para>
+/// <para>
 /// Note that <see cref="ForwardSubstitute"/> performs the whole solve and
 /// <see cref="BackwardSubstitute"/> only writes the answer out. The two halves cannot be
 /// separated here, because block triangular form interleaves them: each diagonal block has
@@ -47,6 +54,9 @@ public partial class KluRealSolver : KluSolver<double>
     private double[] _offValues;
     private int _offCount;
 
+    // The number of entries in both the rows and the columns that are not eliminated.
+    private int _remainderCount;
+
     private int[] _rowPermutation;
     private int[] _rowPosition;
     private int[] _columnPosition;
@@ -76,10 +86,6 @@ public partial class KluRealSolver : KluSolver<double>
     public override int OrderAndFactor()
     {
         ThrowIfPartial();
-
-        // The analysis can deal with partial systems, but the factorization can't yet
-        if (Degeneracy != 0)
-            throw new AlgebraException("The KLU solver can't factor partial systems yet.");
         IsFactored = false;
         SingularRow = 0;
 
@@ -97,8 +103,9 @@ public partial class KluRealSolver : KluSolver<double>
         }
 
         Allocate(size);
+        int order = Symbolic.Eliminated;
         int eliminated = FactorFromScratch();
-        if (eliminated < size)
+        if (eliminated < order)
             return eliminated;
 
         BuildRefactorPlan();
@@ -107,11 +114,12 @@ public partial class KluRealSolver : KluSolver<double>
         // are part of what the substitution walks over, and every entry of the matrix ends up
         // in exactly one of L, U, the diagonal or there. Leaving them out made the count come
         // out below the number of entries in the matrix for anything that block triangular
-        // form actually managed to split up.
-        FactorNonZeroCount = _lowerCount + _upperCount + size + _offCount;
+        // form actually managed to split up. The same goes for the entries that are left in the
+        // rows and columns that are not eliminated.
+        FactorNonZeroCount = _lowerCount + _upperCount + order + _offCount + _remainderCount;
         IsFactored = true;
         NeedsReordering = false;
-        return size;
+        return order;
     }
 
     /// <inheritdoc/>
@@ -126,7 +134,11 @@ public partial class KluRealSolver : KluSolver<double>
             return false;
 
         if (!Refactor())
-            return false;
+        {
+            // The matrix is still intact, so a partial system can choose new pivots right away.
+            // This avoids that a subcircuit has to load all of its devices again.
+            return Degeneracy > 0 && OrderAndFactor() == Symbolic.Eliminated;
+        }
         IsFactored = true;
         return true;
     }
@@ -183,6 +195,7 @@ public partial class KluRealSolver : KluSolver<double>
         _lowerCount = 0;
         _upperCount = 0;
         _offCount = 0;
+        _remainderCount = 0;
     }
 
     /// <summary>
@@ -191,6 +204,11 @@ public partial class KluRealSolver : KluSolver<double>
     /// reciprocals are kept, because the right hand side has to be scaled the same way and
     /// multiplying is cheaper than dividing.
     /// </summary>
+    /// <remarks>
+    /// Rows that are not eliminated are not scaled, because what remains of them is written
+    /// back to the matrix. Columns that are not eliminated don't count towards the size of a
+    /// row, because they never contain a pivot.
+    /// </remarks>
     private void ApplyScaling(int size)
     {
         int[] rows = PatternRows;
@@ -204,16 +222,19 @@ public partial class KluRealSolver : KluSolver<double>
             return;
         }
 
+        // The columns that are not eliminated are the last ones
+        int eliminated = Symbolic.Eliminated;
+        int measured = PatternColumns[eliminated];
         for (int i = 0; i < size; i++)
             _rowScaleReciprocal[i] = 0.0;
         if (scaling == KluScaling.Sum)
         {
-            for (int p = 0; p < count; p++)
+            for (int p = 0; p < measured; p++)
                 _rowScaleReciprocal[rows[p]] += Math.Abs(_values[p]);
         }
         else
         {
-            for (int p = 0; p < count; p++)
+            for (int p = 0; p < measured; p++)
             {
                 double magnitude = Math.Abs(_values[p]);
                 if (magnitude > _rowScaleReciprocal[rows[p]])
@@ -221,12 +242,14 @@ public partial class KluRealSolver : KluSolver<double>
             }
         }
 
-        for (int i = 0; i < size; i++)
+        for (int i = 0; i < eliminated; i++)
         {
             // An empty row, or one that has gone non-finite, is left alone. Also catches NaN.
             double scale = _rowScaleReciprocal[i];
             _rowScaleReciprocal[i] = scale > 0.0 && !double.IsPositiveInfinity(scale) ? 1.0 / scale : 1.0;
         }
+        for (int i = eliminated; i < size; i++)
+            _rowScaleReciprocal[i] = 1.0;
         for (int p = 0; p < count; p++)
             _values[p] *= _rowScaleReciprocal[rows[p]];
     }
@@ -235,13 +258,14 @@ public partial class KluRealSolver : KluSolver<double>
     /// Factors the matrix from scratch, choosing pivots as it goes.
     /// </summary>
     /// <returns>
-    /// The number of positions that were successfully eliminated, which is the size of the
-    /// matrix if the factorization succeeded.
+    /// The number of positions that were successfully eliminated, which is
+    /// <see cref="KluSymbolic.Eliminated"/> if the factorization succeeded.
     /// </returns>
     private int FactorFromScratch()
     {
         var symbolic = Symbolic;
         int size = symbolic.Size;
+        int eliminated = symbolic.Eliminated;
         int[] columnPermutation = symbolic.ColumnPermutation;
         int[] blockStarts = symbolic.BlockStarts;
 
@@ -267,21 +291,26 @@ public partial class KluRealSolver : KluSolver<double>
         double relative = Parameters.RelativePivotThreshold;
         double absolute = Parameters.AbsolutePivotThreshold;
 
+        // The rows that are not eliminated never get a pivot
+        for (int i = eliminated; i < size; i++)
+            _pivotColumn[i] = -1;
+
         for (int block = 0; block < symbolic.Blocks; block++)
         {
             int from = blockStarts[block];
             int to = blockStarts[block + 1];
-            int failed = to - from == 1
+            int failed = to - from == 1 && eliminated == size
                 ? FactorSingleton(from, absolute)
                 : FactorBlock(from, to, relative, absolute);
             if (failed >= 0)
                 return failed;
         }
 
-        _lowerStart[size] = _lowerCount;
-        _upperStart[size] = _upperCount;
-        _offStart[size] = _offCount;
-        return size;
+        _lowerStart[eliminated] = _lowerCount;
+        _upperStart[eliminated] = _upperCount;
+        _offStart[eliminated] = _offCount;
+        FactorRemainingColumns();
+        return eliminated;
     }
 
     /// <summary>
@@ -330,6 +359,11 @@ public partial class KluRealSolver : KluSolver<double>
     /// new column reaches through the factor, the work stays proportional to the number of
     /// nonzero entries rather than to the size of the block.
     /// </summary>
+    /// <remarks>
+    /// In a partial system there is only one block, and the rows that are not eliminated are
+    /// below it. They end up in the columns of L like any other row, but they can't be picked
+    /// as a pivot. They don't count for the pivot threshold either.
+    /// </remarks>
     /// <returns>The position that failed, or -1 on success.</returns>
     private int FactorBlock(int from, int to, double relative, double absolute)
     {
@@ -392,6 +426,8 @@ public partial class KluRealSolver : KluSolver<double>
             for (int c = 0; c < candidateCount; c++)
             {
                 int row = _candidates[c];
+                if (row >= size)
+                    continue;
                 double magnitude = Math.Abs(_work[row]);
                 if (magnitude > largest)
                 {
@@ -445,10 +481,15 @@ public partial class KluRealSolver : KluSolver<double>
         _offStart[to] = _offCount;
 
         // The columns of L were built while the rows were still numbered the way the analysis
-        // left them. Now that every row has a pivot, they can be renumbered by position.
+        // left them. Now that every row has a pivot, they can be renumbered by position. The
+        // rows that are not eliminated don't have a pivot, and keep their place.
         int lowerEndOfBlock = _lowerStart[to];
         for (int p = _lowerStart[from]; p < lowerEndOfBlock; p++)
-            _lowerRows[p] = from + _pivotColumn[_lowerRows[p]];
+        {
+            int row = _lowerRows[p];
+            if (row < size)
+                _lowerRows[p] = from + _pivotColumn[row];
+        }
 
         // And the block's share of the row permutation follows the pivots.
         for (int r = 0; r < size; r++)
@@ -460,6 +501,83 @@ public partial class KluRealSolver : KluSolver<double>
             _rowPosition[row] = from + j;
         }
         return -1;
+    }
+
+    /// <summary>
+    /// Solves the columns that are not eliminated against the factors, and writes what remains
+    /// in the rows that are not eliminated to the matrix. This can only be done after every
+    /// pivot has been accepted, because it overwrites the matrix.
+    /// </summary>
+    private void FactorRemainingColumns()
+    {
+        int size = Symbolic.Size;
+        int eliminated = Symbolic.Eliminated;
+        int[] patternColumns = PatternColumns;
+        int[] patternRows = PatternRows;
+        _remainderCount = 0;
+        if (eliminated == size)
+            return;
+
+        // The factors are numbered by position now, so every row has its pivot on the diagonal
+        for (int k = 0; k < eliminated; k++)
+            _pivotColumn[k] = k;
+
+        for (int position = eliminated; position < size; position++)
+        {
+            _visitFlag++;
+            int top = eliminated;
+            int candidateCount = 0;
+            int end = patternColumns[position + 1];
+            for (int p = patternColumns[position]; p < end; p++)
+            {
+                int row = _rowPosition[patternRows[p]];
+                _work[row] = _values[p];
+                if (_visited[row] != _visitFlag)
+                    top = Reach(row, top, 0, ref candidateCount);
+            }
+
+            for (int s = top; s < eliminated; s++)
+            {
+                int earlier = _pattern[s];
+                double value = _work[earlier];
+                _work[earlier] = 0.0;
+                AddUpper(earlier, value);
+
+                int lowerEnd = _lowerStart[earlier + 1];
+                for (int p = _lowerStart[earlier]; p < lowerEnd; p++)
+                    _work[_lowerRows[p]] -= _lowerValues[p] * value;
+            }
+
+            _lowerStart[position + 1] = _lowerCount;
+            _upperStart[position + 1] = _upperCount;
+            _offStart[position + 1] = _offCount;
+            _remainderCount += StoreRemainder(position);
+        }
+    }
+
+    /// <summary>
+    /// Moves what remains of a column that is not eliminated from the workspace to the matrix.
+    /// The analysis made sure that there is a matrix element for every row that can be filled.
+    /// </summary>
+    /// <param name="position">The position of the column.</param>
+    /// <returns>The number of entries that were written.</returns>
+    private int StoreRemainder(int position)
+    {
+        int eliminated = Symbolic.Eliminated;
+        int[] patternRows = PatternRows;
+        var elements = PatternElements;
+
+        // The rows are ascending, and the ones that are not eliminated are the last ones
+        int start = PatternColumns[position];
+        int end = PatternColumns[position + 1];
+        int p = end - 1;
+        for (; p >= start && patternRows[p] >= eliminated; p--)
+        {
+            int row = patternRows[p];
+            elements[p].Value = _work[row];
+            _work[row] = 0.0;
+        }
+        return end - 1 - p;
     }
 
     /// <summary>
@@ -513,7 +631,8 @@ public partial class KluRealSolver : KluSolver<double>
 
     /// <summary>
     /// Records where every matrix entry has to go once the pivots are settled, so that a
-    /// refactorization is a straight pass over the values.
+    /// refactorization is a straight pass over the values. The columns that are not eliminated
+    /// don't need this, because they are never moved.
     /// </summary>
     private void BuildRefactorPlan()
     {
@@ -553,7 +672,7 @@ public partial class KluRealSolver : KluSolver<double>
                 }
             }
         }
-        _entryColumnStart[size] = entry;
+        _entryColumnStart[symbolic.Eliminated] = entry;
         _planValid = true;
     }
 
@@ -576,6 +695,7 @@ public partial class KluRealSolver : KluSolver<double>
     {
         var symbolic = Symbolic;
         int size = symbolic.Size;
+        int eliminated = symbolic.Eliminated;
         int[] blockStarts = symbolic.BlockStarts;
         double absolute = Parameters.AbsolutePivotThreshold;
         double relative = Parameters.RelativePivotThreshold;
@@ -628,7 +748,7 @@ public partial class KluRealSolver : KluSolver<double>
                     _work[row] = 0.0;
                     _lowerValues[p] = value;
                     double candidate = Math.Abs(value);
-                    if (candidate > largest)
+                    if (candidate > largest && row < eliminated)
                         largest = candidate;
                 }
 
@@ -641,7 +761,38 @@ public partial class KluRealSolver : KluSolver<double>
                     _lowerValues[p] *= reciprocal;
             }
         }
+
+        // Every pivot is accepted, so the matrix can be overwritten from here on
+        for (int position = eliminated; position < size; position++)
+            RefactorRemainingColumn(position);
         return true;
+    }
+
+    /// <summary>
+    /// Recomputes a column that is not eliminated along the route the previous factorization
+    /// laid out, and writes what remains of it to the matrix.
+    /// </summary>
+    /// <param name="position">The position of the column.</param>
+    private void RefactorRemainingColumn(int position)
+    {
+        int[] patternRows = PatternRows;
+        int end = PatternColumns[position + 1];
+        for (int p = PatternColumns[position]; p < end; p++)
+            _work[_rowPosition[patternRows[p]]] = _values[p];
+
+        int upperEnd = _upperStart[position + 1];
+        for (int p = _upperStart[position]; p < upperEnd; p++)
+        {
+            int earlier = _upperRows[p];
+            double value = _work[earlier];
+            _work[earlier] = 0.0;
+            _upperValues[p] = value;
+
+            int lowerEnd = _lowerStart[earlier + 1];
+            for (int q = _lowerStart[earlier]; q < lowerEnd; q++)
+                _work[_lowerRows[q]] -= _lowerValues[q] * value;
+        }
+        StoreRemainder(position);
     }
 
     private void AddLower(int row, double value)
@@ -809,15 +960,25 @@ public partial class KluRealSolver : KluSolver<double>
     /// <inheritdoc/>
     public override double ComputeDegenerateContribution(int index)
     {
-        ThrowIfPartial();
+        ThrowIfPartialSolve();
         return 0.0;
     }
 
     /// <inheritdoc/>
     public override double ComputeDegenerateContributionTransposed(int index)
     {
-        ThrowIfPartial();
+        ThrowIfPartialSolve();
         return 0.0;
+    }
+
+    /// <summary>
+    /// Throws if the system is partial. These can be factored, but they can't be solved yet.
+    /// </summary>
+    private void ThrowIfPartialSolve()
+    {
+        ThrowIfPartial();
+        if (Degeneracy != 0)
+            throw new AlgebraException("The KLU solver can't solve partial systems yet.");
     }
 
     /// <summary>
@@ -827,7 +988,7 @@ public partial class KluRealSolver : KluSolver<double>
     private int PrepareSolve(IVector<double> solution)
     {
         solution.ThrowIfNull(nameof(solution));
-        ThrowIfPartial();
+        ThrowIfPartialSolve();
         if (!IsFactored || Symbolic == null || Symbolic.Size != Size || Symbolic.Eliminated != Size - Degeneracy)
             throw new AlgebraException(Properties.Resources.Algebra_SolverNotFactored);
         if (solution.Length != Size)

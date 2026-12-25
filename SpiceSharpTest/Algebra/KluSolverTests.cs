@@ -599,14 +599,6 @@ public class KluSolverTests : SolveFramework
     }
 
     [Test]
-    public void When_DegeneracySet_Expect_Exception()
-    {
-        var solver = new KluRealSolver { Degeneracy = 1 };
-        solver.GetElement(new MatrixLocation(1, 1)).Value = 1.0;
-        Assert.Throws<AlgebraException>(() => solver.OrderAndFactor());
-    }
-
-    [Test]
     public void When_PivotSearchReductionLargerThanDegeneracy_Expect_Exception()
     {
         var solver = new KluRealSolver { PivotSearchReduction = 1 };

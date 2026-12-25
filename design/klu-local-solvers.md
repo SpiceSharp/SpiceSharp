@@ -1,8 +1,8 @@
 # KLU as a local solver — design plan
 
-Status: [step 1](#step-1-analysis) is implemented. Factoring a partial system still throws until
-[step 2](#step-2-factoring) is done. Factoring as a single block has been tried in a throwaway
-prototype, see [First timings](#first-timings). The handling of the pins has not.
+Status: [step 1](#step-1-analysis) and [step 2](#step-2-factoring) are implemented. Partial systems
+can be factored, but solving them still throws until [step 3](#step-3-solving) is done. The
+[first timings](#first-timings) come from a throwaway prototype without pins.
 
 ## 1. Goal
 
@@ -245,9 +245,9 @@ The right-hand side of the pins is not included in the contributions, because
 
 - Run the partial decomposition and partial solve tests in
   [SparseSolverTests.cs](../SpiceSharpTest/Algebra/SparseSolverTests.cs) on the KLU solvers too.
-- Replace `When_DegeneracySet_Expect_Exception` in
-  [KluSolverTests.cs](../SpiceSharpTest/Algebra/KluSolverTests.cs), which expects the current
-  limitation.
+- Replace `When_PartialSolved_Expect_Exception` in
+  [KluPartialSolverTests.cs](../SpiceSharpTest/Algebra/KluPartialSolverTests.cs), which expects the
+  current limitation. The tests for factoring are already there, for both solvers.
 - Compare random systems with zero to several pins against the sparse solver, real and complex:
   `S`, the contributions and solutions in both directions, refactoring with new values, a changed
   `Degeneracy`, reuse after `Clear()`, and the reported singular row.

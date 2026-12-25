@@ -52,7 +52,8 @@ public abstract partial class KluSolver<T> : SparsePivotingSolver<T>,
     /// Gets the number of nonzero entries in the factors that the last factorization
     /// produced. This counts everything the substitution has to walk over: the diagonal, the
     /// two triangles, and the entries above the diagonal blocks that block triangular form
-    /// leaves outside them. Comparing this against <see cref="MatrixNonZeroCount"/> says how
+    /// leaves outside them. For a partial system it also counts what remains in the rows and
+    /// columns that are not eliminated. Comparing this against <see cref="MatrixNonZeroCount"/> says how
     /// much fill the ordering ended up causing, and cannot come out negative because every
     /// entry of the matrix lands in exactly one of those places.
     /// </summary>
@@ -111,6 +112,14 @@ public abstract partial class KluSolver<T> : SparsePivotingSolver<T>,
     /// The row indices.
     /// </value>
     protected int[] PatternRows => _patternRows;
+
+    /// <summary>
+    /// Gets the matrix element that every entry of the snapshot refers to.
+    /// </summary>
+    /// <value>
+    /// The matrix elements.
+    /// </value>
+    protected ISparseMatrixElement<T>[] PatternElements => _patternElements;
 
     /// <inheritdoc/>
     protected override Element<T> GetInternalElement(MatrixLocation location)
