@@ -607,6 +607,103 @@ public class KluSolverTests : SolveFramework
     }
 
     [Test]
+    public void When_PivotSearchReductionLargerThanDegeneracy_Expect_Exception()
+    {
+        var solver = new KluRealSolver { PivotSearchReduction = 1 };
+        solver.GetElement(new MatrixLocation(1, 1)).Value = 1.0;
+        Assert.Throws<AlgebraException>(() => solver.OrderAndFactor());
+        Assert.Throws<AlgebraException>(() => solver.Factor());
+    }
+
+    [Test]
+    public void When_DegeneracySetAfterFactoring_Expect_FactorsNotUsed()
+    {
+        var solver = new KluRealSolver();
+        Load(solver, [[2.0, 1.0], [1.0, 3.0]], [1.0, 2.0]);
+        Assert.That(solver.OrderAndFactor(), Is.EqualTo(2));
+
+        solver.Degeneracy = 1;
+        IVector<double> solution = new DenseVector<double>(2);
+        Assert.Throws<AlgebraException>(() => solver.ForwardSubstitute(solution));
+        Assert.That(solver.Factor(), Is.False);
+    }
+
+    [Test]
+    public void When_PartialAnalyzed_Expect_OnlyFillableElementsCreated()
+    {
+        // Rows and columns 3 to 5 are not eliminated. Only rows 3 and 4 have entries in the
+        // first two columns, and only columns 3 and 5 have entries in the first two rows.
+        double[][] matrix =
+        [
+            [2.0, 1.0, 1.0, 0.0, 0.0],
+            [1.0, 3.0, 0.0, 0.0, 1.0],
+            [1.0, 0.0, 4.0, 0.0, 0.0],
+            [0.0, 1.0, 0.0, 5.0, 0.0],
+            [0.0, 0.0, 0.0, 1.0, 6.0]
+        ];
+        var solver = new AnalysisSolver();
+        Load(solver, matrix, [1.0, 2.0, 3.0, 4.0, 5.0]);
+        solver.Degeneracy = 3;
+        solver.PivotSearchReduction = 3;
+        solver.Analyze();
+
+        for (int r = 1; r <= 5; r++)
+        {
+            for (int c = 1; c <= 5; c++)
+            {
+                double expected = matrix[r - 1][c - 1];
+                bool fillable = r is 3 or 4 && c is 3 or 5;
+                var element = solver.FindElement(new MatrixLocation(r, c));
+                Assert.That(element != null, Is.EqualTo(expected != 0.0 || fillable), $"row {r}, column {c}");
+                Assert.That(element?.Value ?? 0.0, Is.EqualTo(expected), $"row {r}, column {c}");
+            }
+        }
+        Assert.Multiple(() =>
+        {
+            Assert.That(solver.Symbolic.Eliminated, Is.EqualTo(2));
+            Assert.That(solver.IsAnalyzed(), Is.True);
+        });
+    }
+
+    [Test]
+    public void When_DegeneracyChanged_Expect_NewAnalysisNeeded()
+    {
+        var solver = new AnalysisSolver();
+        Load(solver, [[2.0, 1.0, 0.0], [1.0, 3.0, 1.0], [0.0, 1.0, 4.0]], [1.0, 2.0, 3.0]);
+        foreach (int degeneracy in new[] { 0, 1, 3, 2, 0 })
+        {
+            solver.Degeneracy = degeneracy;
+            solver.Analyze();
+            Assert.That(solver.Symbolic.Eliminated, Is.EqualTo(3 - degeneracy));
+            Assert.That(solver.IsAnalyzed(), Is.True);
+
+            solver.Degeneracy = (degeneracy + 1) % 4;
+            Assert.That(solver.IsAnalyzed(), Is.False);
+        }
+    }
+
+    [Test]
+    public void When_PartialSolverCleared_Expect_FullSystemSolvable()
+    {
+        var solver = new KluRealSolver { Degeneracy = 1, PivotSearchReduction = 1 };
+        solver.Clear();
+        Assert.That(solver.PivotSearchReduction, Is.EqualTo(0));
+
+        Load(solver, [[2.0, 1.0], [1.0, 3.0]], [1.0, 2.0]);
+        Assert.That(solver.OrderAndFactor(), Is.EqualTo(2));
+    }
+
+    /// <summary>
+    /// Gives access to the analysis without factoring.
+    /// </summary>
+    private class AnalysisSolver : KluRealSolver
+    {
+        public new void Analyze() => base.Analyze();
+
+        public bool IsAnalyzed() => TryGather(new double[NonZeroCount]);
+    }
+
+    [Test]
     public void When_ClearedAndReused_Expect_CorrectSolution()
     {
         double[][] matrix =

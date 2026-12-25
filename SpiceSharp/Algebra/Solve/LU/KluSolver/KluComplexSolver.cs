@@ -77,6 +77,10 @@ public partial class KluComplexSolver : KluSolver<Complex>
     public override int OrderAndFactor()
     {
         ThrowIfPartial();
+
+        // The analysis can deal with partial systems, but the factorization can't yet
+        if (Degeneracy != 0)
+            throw new AlgebraException("The KLU solver can't factor partial systems yet.");
         IsFactored = false;
         SingularRow = 0;
 
@@ -855,7 +859,7 @@ public partial class KluComplexSolver : KluSolver<Complex>
     {
         solution.ThrowIfNull(nameof(solution));
         ThrowIfPartial();
-        if (!IsFactored || Symbolic == null || Symbolic.Size != Size)
+        if (!IsFactored || Symbolic == null || Symbolic.Size != Size || Symbolic.Eliminated != Size - Degeneracy)
             throw new AlgebraException(Properties.Resources.Algebra_SolverNotFactored);
         if (solution.Length != Size)
             throw new ArgumentException(Properties.Resources.Algebra_VectorLengthMismatch.FormatString(solution.Length, Size), nameof(solution));

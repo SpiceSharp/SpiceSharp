@@ -16,7 +16,15 @@ public sealed class KluSymbolic
     public int Size { get; }
 
     /// <summary>
-    /// Gets the number of diagonal blocks.
+    /// Gets the number of rows and columns that are eliminated. The remaining ones are at the
+    /// end of the matrix. They keep their place there, and can never be used as a pivot.
+    /// </summary>
+    public int Eliminated { get; }
+
+    /// <summary>
+    /// Gets the number of diagonal blocks that can be factored independently. If some rows and
+    /// columns are not eliminated, then all the others are in a single block, because the rows
+    /// that are not eliminated couple the blocks together.
     /// </summary>
     public int Blocks { get; }
 
@@ -32,7 +40,8 @@ public sealed class KluSymbolic
     public int[] ColumnPermutation { get; }
 
     /// <summary>
-    /// Gets the diagonal position at which each block starts, terminated by <see cref="Size"/>.
+    /// Gets the diagonal position at which each block starts, terminated by
+    /// <see cref="Eliminated"/>.
     /// </summary>
     public int[] BlockStarts { get; }
 
@@ -44,20 +53,81 @@ public sealed class KluSymbolic
 
     /// <summary>
     /// Gets a value indicating whether no nonzero diagonal could be found, which means the
-    /// matrix is singular no matter what values it holds.
+    /// matrix is singular no matter what values it holds. This only considers the rows and
+    /// columns that are eliminated.
     /// </summary>
     public bool StructurallySingular { get; }
 
-    private KluSymbolic(int size, int blocks, int[] rowPermutation, int[] columnPermutation,
+    private KluSymbolic(int size, int eliminated, int blocks, int[] rowPermutation, int[] columnPermutation,
         int[] blockStarts, int largestBlock, bool structurallySingular)
     {
         Size = size;
+        Eliminated = eliminated;
         Blocks = blocks;
         RowPermutation = rowPermutation;
         ColumnPermutation = columnPermutation;
         BlockStarts = blockStarts;
         LargestBlock = largestBlock;
         StructurallySingular = structurallySingular;
+    }
+
+    /// <summary>
+    /// Analyses a sparsity pattern of which only the first rows and columns are eliminated.
+    /// The remaining ones are ignored while ordering, and stay in place at the end.
+    /// </summary>
+    /// <param name="size">The number of rows and columns.</param>
+    /// <param name="eliminated">The number of rows and columns to eliminate.</param>
+    /// <param name="columns">The column pointers, with <paramref name="size"/> + 1 elements.</param>
+    /// <param name="rows">The row indices, ascending within each column.</param>
+    /// <param name="parameters">The parameters deciding which ordering to use.</param>
+    /// <returns>The analysis result.</returns>
+    /// <exception cref="ArgumentNullException">Thrown if any argument is <c>null</c>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// Thrown if <paramref name="eliminated"/> is negative or larger than <paramref name="size"/>.
+    /// </exception>
+    public static KluSymbolic Analyze(int size, int eliminated, int[] columns, int[] rows, KluParameters parameters)
+    {
+        columns.ThrowIfNull(nameof(columns));
+        rows.ThrowIfNull(nameof(rows));
+        parameters.ThrowIfNull(nameof(parameters));
+        if (eliminated < 0 || eliminated > size)
+            throw new ArgumentOutOfRangeException(nameof(eliminated));
+        if (eliminated == size)
+            return Analyze(size, columns, rows, parameters);
+
+        // Cut out the part that is eliminated
+        int[] innerColumns = new int[eliminated + 1];
+        int[] innerRows = new int[columns[eliminated]];
+        int written = 0;
+        for (int j = 0; j < eliminated; j++)
+        {
+            innerColumns[j] = written;
+            for (int p = columns[j]; p < columns[j + 1]; p++)
+            {
+                if (rows[p] < eliminated)
+                    innerRows[written++] = rows[p];
+            }
+        }
+        innerColumns[eliminated] = written;
+        var inner = Analyze(eliminated, innerColumns, innerRows, parameters);
+
+        int[] rowPermutation = new int[size];
+        int[] columnPermutation = new int[size];
+        Array.Copy(inner.RowPermutation, rowPermutation, eliminated);
+        Array.Copy(inner.ColumnPermutation, columnPermutation, eliminated);
+        for (int k = eliminated; k < size; k++)
+        {
+            rowPermutation[k] = k;
+            columnPermutation[k] = k;
+        }
+
+        // The rows that are not eliminated sit below every diagonal block, so the blocks can't
+        // be factored independently anymore. Only their ordering is kept.
+        int blocks = eliminated > 0 ? 1 : 0;
+        int[] blockStarts = new int[blocks + 1];
+        blockStarts[blocks] = eliminated;
+        return new KluSymbolic(size, eliminated, blocks, rowPermutation, columnPermutation,
+            blockStarts, eliminated, inner.StructurallySingular);
     }
 
     /// <summary>
@@ -84,7 +154,7 @@ public sealed class KluSymbolic
         if (size == 0)
         {
             blockStarts[0] = 0;
-            return new KluSymbolic(0, 0, rowPermutation, columnPermutation, blockStarts, 0, false);
+            return new KluSymbolic(0, 0, 0, rowPermutation, columnPermutation, blockStarts, 0, false);
         }
 
         if (parameters.UseBlockTriangularForm)
@@ -208,6 +278,6 @@ public sealed class KluSymbolic
             }
         }
 
-        return new KluSymbolic(size, blocks, rowPermutation, columnPermutation, blockStarts, largest, singular);
+        return new KluSymbolic(size, size, blocks, rowPermutation, columnPermutation, blockStarts, largest, singular);
     }
 }

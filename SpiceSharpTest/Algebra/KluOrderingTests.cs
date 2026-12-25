@@ -513,4 +513,108 @@ public class KluOrderingTests
         }
         return (neighbours.Sum(n => n.Count) - original) / 2;
     }
+
+    [Test]
+    public void When_AnalyzePartialOnRandomPatterns_Expect_OrderedInsideAndRestInPlace(
+        [Values] KluOrdering ordering, [Values] bool blockTriangular)
+    {
+        var parameters = new KluParameters { Ordering = ordering, UseBlockTriangularForm = blockTriangular };
+        for (int seed = 0; seed < 40; seed++)
+        {
+            int size = 5 + seed;
+            int eliminated = size - 1 - (seed % 5);
+            if (eliminated == 0)
+                continue;
+            var (columns, rows) = RandomPattern(size, 2.5 / size, seed, seed % 2 == 0);
+            var symbolic = KluSymbolic.Analyze(size, eliminated, columns, rows, parameters);
+
+            // The part that is eliminated should be ordered as if the rest didn't exist
+            var entries = new List<(int, int)>();
+            for (int j = 0; j < eliminated; j++)
+            {
+                for (int p = columns[j]; p < columns[j + 1]; p++)
+                {
+                    if (rows[p] < eliminated)
+                        entries.Add((rows[p], j));
+                }
+            }
+            var (innerColumns, innerRows) = Pattern(eliminated, entries);
+            var inner = KluSymbolic.Analyze(eliminated, innerColumns, innerRows, parameters);
+            var rest = Enumerable.Range(eliminated, size - eliminated);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(symbolic.Size, Is.EqualTo(size));
+                Assert.That(symbolic.Eliminated, Is.EqualTo(eliminated));
+                Assert.That(symbolic.RowPermutation, Is.EqualTo(inner.RowPermutation.Take(eliminated).Concat(rest)), $"seed {seed}");
+                Assert.That(symbolic.ColumnPermutation, Is.EqualTo(inner.ColumnPermutation.Take(eliminated).Concat(rest)), $"seed {seed}");
+                Assert.That(symbolic.StructurallySingular, Is.EqualTo(inner.StructurallySingular));
+                Assert.That(symbolic.Blocks, Is.EqualTo(1));
+                Assert.That(symbolic.BlockStarts, Is.EqualTo(new[] { 0, eliminated }));
+                Assert.That(symbolic.LargestBlock, Is.EqualTo(eliminated));
+            });
+            AssertIsPermutation(symbolic.RowPermutation, size);
+            AssertIsPermutation(symbolic.ColumnPermutation, size);
+        }
+    }
+
+    [Test]
+    public void When_AnalyzePartialEliminatesEverything_Expect_SameAsFull()
+    {
+        var parameters = new KluParameters();
+        for (int seed = 0; seed < 20; seed++)
+        {
+            int size = 5 + seed;
+            var (columns, rows) = RandomPattern(size, 1.5 / size, seed, true);
+            var expected = KluSymbolic.Analyze(size, columns, rows, parameters);
+            var actual = KluSymbolic.Analyze(size, size, columns, rows, parameters);
+            Assert.Multiple(() =>
+            {
+                Assert.That(expected.Eliminated, Is.EqualTo(size));
+                Assert.That(actual.Eliminated, Is.EqualTo(size));
+                Assert.That(actual.Blocks, Is.EqualTo(expected.Blocks));
+                Assert.That(actual.BlockStarts, Is.EqualTo(expected.BlockStarts));
+                Assert.That(actual.RowPermutation, Is.EqualTo(expected.RowPermutation));
+                Assert.That(actual.ColumnPermutation, Is.EqualTo(expected.ColumnPermutation));
+            });
+        }
+    }
+
+    [Test]
+    public void When_AnalyzePartialEliminatesNothing_Expect_NoBlocks()
+    {
+        var (columns, rows) = Pattern(2, [(0, 0), (1, 0), (1, 1)]);
+        var symbolic = KluSymbolic.Analyze(2, 0, columns, rows, new KluParameters());
+        Assert.Multiple(() =>
+        {
+            Assert.That(symbolic.Size, Is.EqualTo(2));
+            Assert.That(symbolic.Eliminated, Is.EqualTo(0));
+            Assert.That(symbolic.Blocks, Is.EqualTo(0));
+            Assert.That(symbolic.BlockStarts, Is.EqualTo(new[] { 0 }));
+            Assert.That(symbolic.RowPermutation, Is.EqualTo(new[] { 0, 1 }));
+            Assert.That(symbolic.ColumnPermutation, Is.EqualTo(new[] { 0, 1 }));
+            Assert.That(symbolic.StructurallySingular, Is.False);
+        });
+    }
+
+    [Test]
+    public void When_AnalyzePartialNeedsRemainingRowAsPivot_Expect_StructurallySingular()
+    {
+        // The full matrix is fine, but the first column only has an entry in the last row
+        var (columns, rows) = Pattern(2, [(1, 0), (0, 1)]);
+        Assert.Multiple(() =>
+        {
+            Assert.That(KluSymbolic.Analyze(2, columns, rows, new KluParameters()).StructurallySingular, Is.False);
+            Assert.That(KluSymbolic.Analyze(2, 1, columns, rows, new KluParameters()).StructurallySingular, Is.True);
+        });
+    }
+
+    [Test]
+    [TestCase(-1)]
+    [TestCase(3)]
+    public void When_AnalyzePartialOutOfRange_Expect_Exception(int eliminated)
+    {
+        var (columns, rows) = Pattern(2, [(0, 0), (1, 1)]);
+        Assert.Throws<ArgumentOutOfRangeException>(() => KluSymbolic.Analyze(2, eliminated, columns, rows, new KluParameters()));
+    }
 }

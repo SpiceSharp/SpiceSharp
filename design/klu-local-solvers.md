@@ -1,6 +1,7 @@
 # KLU as a local solver — design plan
 
-Status: planned, nothing implemented. Factoring as a single block has been tried in a throwaway
+Status: [step 1](#step-1-analysis) is implemented. Factoring a partial system still throws until
+[step 2](#step-2-factoring) is done. Factoring as a single block has been tried in a throwaway
 prototype, see [First timings](#first-timings). The handling of the pins has not.
 
 ## 1. Goal
