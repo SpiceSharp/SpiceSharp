@@ -1,0 +1,186 @@
+# Performance findings in the SpiceSharp library
+
+This is a list of places in the `SpiceSharp` project that do avoidable work, ordered so that we can go through them one by one. Nothing in the library has been changed yet.
+
+## Summary
+
+| # | Finding | When it costs time | Evidence | Effort | Risk |
+|---|---|---|---|---|---|
+| 1 | [Every device load allocates an array](#1-every-device-load-allocates-an-array) | Every iteration | Load time −44% (RC), −13% (inverters) | Small | Low |
+| 2 | [Truncation error allocates for every state](#2-truncation-error-allocates-for-every-state) | Every time point | About a third of all allocations (RC) | Small | Low |
+| 3 | [The slower solver is the default](#3-the-slower-solver-is-the-default) | Every iteration, on mesh-like circuits | Factoring 9× slower than KLU (grid) | Tiny | Medium |
+| 4 | [Parallel components start one task per behavior](#4-parallel-components-start-one-task-per-behavior) | Every iteration, only with a work distributor | Load 3.6× slower than without | Small | Low |
+| 5 | [Nodesets scan all nodes at every load](#5-nodesets-scan-all-nodes-at-every-load) | Every load that applies nodesets or initial conditions | 89 ms → 333 ms with 400 nodesets | Small | Low |
+| 6 | [A prediction is computed that nobody uses](#6-a-prediction-is-computed-that-nobody-uses) | Every time point | From the code; gain within noise | Tiny | Low |
+| 7 | [Looping over behaviors allocates and uses interface calls](#7-looping-over-behaviors-allocates-and-uses-interface-calls) | Every iteration | From the code; gain within noise | Small | Low |
+| 8 | [The convergence check walks a dictionary](#8-the-convergence-check-walks-a-dictionary) | Every iteration | From the code; gain within noise | Small | Low |
+| 9 | [Adding to a matrix element goes through a delegate](#9-adding-to-a-matrix-element-goes-through-a-delegate) | Every stamp | From the code; gain within noise | Small | Low |
+| 10 | [The level 2 mosfet allocates four arrays per load](#10-the-level-2-mosfet-allocates-four-arrays-per-load) | Every iteration, per device | From the code | Tiny | Low |
+| 11 | [Linear circuits are solved twice per point](#11-linear-circuits-are-solved-twice-per-point) | Every time point | 2016 iterations for 1009 points | Large | High |
+| 12 | [The sparse solver walks linked lists through interfaces](#12-the-sparse-solver-walks-linked-lists-through-interfaces) | Every iteration | See 3 | Large | Medium |
+| 13 | [KLU checks its pattern at every factorization](#13-klu-checks-its-pattern-at-every-factorization) | Every iteration with KLU | Measured, no gain found | Medium | Medium |
+| 14 | [Dense vectors are copied and cleared one element at a time](#14-dense-vectors-are-copied-and-cleared-one-element-at-a-time) | Every iteration | From the code | Small | Low |
+| 15 | [Smaller costs while setting up](#15-smaller-costs-while-setting-up) | Once per run | From the code | Small | Low |
+
+I suggest starting with 1 and 2. They are small changes, and they remove most of the allocations. Finding 3 needs a decision more than it needs code.
+
+### What the simple fixes give together
+
+I made throwaway prototypes of findings 1, 2, 6, 7, 8 and 9 in a copy of the project, and compared them with the current code. All times are for the default sparse solver unless noted.
+
+| Transient simulation | Time now | Time with prototypes | Change | Allocated now | Allocated with prototypes |
+|---|---|---|---|---|---|
+| RC ladder, 1000 sections | 32.7 ms | 16.9 ms | −48% | 49.2 MB | 6.2 MB |
+| 50 chains of 4 inverters | 71.4 ms | 53.6 ms | −25% | 109.6 MB | 3.3 MB |
+| 25×25 RC grid | 205 ms | 172 ms | −16% | 17.8 MB | 5.5 MB |
+| 25×25 RC grid, KLU | 28.0 ms | 26.4 ms | −6% (within noise) | 17.8 MB | 5.6 MB |
+| RC ladder, 5 sections | 6.4 ms | 5.1 ms | −20% | 4.6 MB | 0.0 MB |
+
+### How far to trust the numbers
+
+- They were measured on a laptop (Core Ultra 5 125H, .NET 10, Release build). Each time is the best of several runs. Between identical runs the times still moved by about 20%, so smaller differences mean little. The RC ladder and inverter rows had the most runs and are the most reliable. The sparse grid row had only a few.
+- The allocation numbers are repeatable. In the table above they were measured with the .NET 10 stack allocation of small objects turned off, because it removed some of the arrays in some runs and not in others. Older runtimes do not have it.
+- The prototypes gave the same number of iterations and time points on the RC ladder. They were **not** run against the test suite.
+- "From the code" means that I read it but did not measure it separately. "Within noise" means that I did measure it, and could not tell the difference from normal variation.
+
+## Findings
+
+### 1. Every device load allocates an array
+
+[ElementSet.cs:70](../SpiceSharp/Algebra/ElementSet.cs#L70) declares `Add(params T[] values)`, and `Subtract` just below does the same. Each call creates a new array, so every device allocates at least once per iteration. A resistor passes 4 values ([Biasing.cs:58](../SpiceSharp/Components/RLC/Resistors/Biasing.cs#L58)), a capacitor 6 ([Time.cs:83](../SpiceSharp/Components/RLC/Capacitors/Time.cs#L83)) and a mosfet 26. The frequency behaviors do this too, with complex numbers.
+
+**Measured:** load time went from 15.5 to 8.7 ms on the RC ladder and from 41.1 to 35.9 ms on the inverters. Allocations roughly halved in both.
+
+**Fix:** add overloads with a fixed number of arguments for the small sizes, and keep the `params` version for compatibility. The calling code does not change. For the big devices, the behavior can keep one array as a field, fill it and pass it, which already works with `params`. The prototype used overloads for `Add` only, up to 30 arguments, which is more than we would want to keep.
+
+### 2. Truncation error allocates for every state
+
+`Truncate()` creates two arrays and an iterator over the history for each state. This happens at every time point, and up to twice when the method considers raising its order ([SpiceMethod.SpiceInstance.cs:278](../SpiceSharp/Simulations/Implementations/Time/IntegrationMethods/Spice/SpiceMethod.SpiceInstance.cs#L278) and line 292). The same code is in four places:
+
+- [Trapezoidal derivative, line 98](../SpiceSharp/Simulations/Implementations/Time/IntegrationMethods/Spice/Trapezoidal/Trapezoidal.Instance.DerivativeInstance.cs#L98)
+- [Trapezoidal integral, line 97](../SpiceSharp/Simulations/Implementations/Time/IntegrationMethods/Spice/Trapezoidal/Trapezoidal.Instance.IntegralInstance.cs#L97)
+- [Gear derivative, line 89](../SpiceSharp/Simulations/Implementations/Time/IntegrationMethods/Spice/Gear/Gear.Instance.DerivativeInstance.cs#L89)
+- [Gear integral, line 90](../SpiceSharp/Simulations/Implementations/Time/IntegrationMethods/Spice/Gear/Gear.Instance.IntegralInstance.cs#L90)
+
+**Measured:** allocations on the RC ladder went from 49.2 to 32.7 MB. The time for the run went from 32.7 to 30.6 ms, which is within noise by itself. Only the trapezoidal method was tried.
+
+**Fix:** create the two arrays once per state or once per integration method, and read the history by index instead of with `foreach`. They should not be static, because simulations can run on several threads.
+
+### 3. The slower solver is the default
+
+[BiasingParameters.cs:150](../SpiceSharp/Simulations/Base/Biasing/BiasingParameters.cs#L150) and [FrequencyParameters.cs:71](../SpiceSharp/Simulations/Base/Frequency/FrequencyParameters.cs#L71) both choose `SolverTypes.Sparse`.
+
+**Measured:**
+
+| Circuit | Sparse | KLU |
+|---|---|---|
+| 25×25 RC grid, whole run | 205 ms | 28 ms |
+| 25×25 RC grid, factoring only | 99.8 ms | 11.1 ms |
+| 60×60 RC grid, ordering for an operating point | 373 ms | 71 ms |
+| 75 chains of 4 inverters, whole run | 438 ms | 476 ms |
+| AC of an RC ladder, 2000 sections | 183 ms | 166 ms |
+
+KLU wins clearly when the circuit is a mesh, because the matrix fills up while factoring. For ladders and separate small blocks the two are about equal.
+
+**Fix:** change the default to KLU, or pick the solver by circuit size. **To decide:** a different pivot order changes results in the last digits and can change which difficult circuits converge. It is safest to run the full test suite with KLU as the default first.
+
+### 4. Parallel components start one task per behavior
+
+[TPLWorkDistributor.cs:19](../SpiceSharp/Components/ParallelComponents/TPLWorkDistributors/TPLWorkDistributor.cs#L19) and [TPLBooleanAndWorkDistributor.cs:20](../SpiceSharp/Components/ParallelComponents/TPLWorkDistributors/TPLBooleanAndWorkDistributor.cs#L20) call `Task.Run` for each behavior in each iteration. Loading a resistor takes far less time than starting a task.
+
+**Measured:** with 500 RC sections in a parallel component, loading took 39 ms without a distributor and 143 ms with one. The feature made it 3.6× slower.
+
+**Fix:** split the list into one range per processor and start one task per range. Below a certain number of behaviors, just run them in order.
+
+### 5. Nodesets scan all nodes at every load
+
+[ConvergenceAid.cs:63](../SpiceSharp/Simulations/Base/Biasing/ConvergenceAid.cs#L63) clears one matrix row by looping over every node in the circuit and searching for a matching element. This is done for each nodeset or initial condition, at each load, so the cost grows with nodesets × nodes.
+
+**Measured:** operating point of an RC ladder with 4000 sections:
+
+| Nodesets | Time | Iterations |
+|---|---|---|
+| 0 | 89 ms | 3 |
+| 100 | 196 ms | 4 |
+| 400 | 333 ms | 4 |
+
+One extra iteration explains part of the first step, but not the second.
+
+**Fix:** walk only the elements that exist in that row, or remember them after the first time. If they are remembered, elements created later need to be picked up as well.
+
+### 6. A prediction is computed that nobody uses
+
+[SpiceMethod.SpiceInstance.cs:195](../SpiceSharp/Simulations/Implementations/Time/IntegrationMethods/Spice/SpiceMethod.SpiceInstance.cs#L195) calls `Predict()` at every time point, for all nodes. Within the library the result is only read by the node truncation, which is off unless `TruncateNodes` is set. The Gear version is the most expensive, because it looks up the history again for every node and every order ([Gear.Instance.cs:151](../SpiceSharp/Simulations/Implementations/Time/IntegrationMethods/Spice/Gear/Gear.Instance.cs#L151)).
+
+**Fix:** only call it when `TruncateNodes` is set. `Prediction` is protected, so an integration method outside this library could be reading it. In Gear, also get each history entry once, outside the loop over the nodes.
+
+### 7. Looping over behaviors allocates and uses interface calls
+
+[BehaviorList.cs:53](../SpiceSharp/Simulations/Behaviors/BehaviorList.cs#L53) returns an `IEnumerator<T>`. Each `foreach` over the behaviors therefore allocates an object, and makes two interface calls per behavior. This is used for loading, convergence, accepting and truncation.
+
+**Fix:** return a struct enumerator from the public method, and keep the interface version as an explicit implementation. Existing `foreach` loops pick it up after recompiling. The return type of a public method changes, so already compiled code that calls it would need to be rebuilt.
+
+### 8. The convergence check walks a dictionary
+
+[BiasingSimulation.cs:646](../SpiceSharp/Simulations/Base/Biasing/BiasingSimulation.cs#L646) goes through the variable map with an interface enumerator. For each node it reads the solution vectors and the tolerances again through properties. The subcircuit version does the same ([Biasing.cs:108](../SpiceSharp/Components/Subcircuits/Behaviors/Biasing.cs#L108)), and so does the node truncation when it is enabled.
+
+**Fix:** make an array of the nodes once, with a flag for voltage or current, and read the tolerances before the loop. The array has to be rebuilt if variables are added later.
+
+### 9. Adding to a matrix element goes through a delegate
+
+[Element.cs:40](../SpiceSharp/Algebra/Element.cs#L40) checks a static delegate and then calls it, just to add two numbers. `Subtract` does the same.
+
+**Fix:** handle `double` and `Complex` directly with a `typeof(T)` check, which the JIT resolves at compile time, and keep the delegate for other types. A custom `Addition` delegate for `double` or `Complex` would then be ignored. On .NET 10 the gain was within noise, but older runtimes are less good at optimizing delegates, so it is worth measuring there before deciding.
+
+### 10. The level 2 mosfet allocates four arrays per load
+
+[Biasing.cs:217](../SpiceSharp/Components/Semiconductors/Mosfets/Level2/Biasing.cs#L217) creates `a4`, `b4`, `x4` and `poly4` at the start of each load. They are only used around line 597, inside the branch for `MaxDriftVelocity > 0`.
+
+**Fix:** move them into that branch, or make them fields of the behavior.
+
+### 11. Linear circuits are solved twice per point
+
+[Transient.cs:409](../SpiceSharp/Simulations/Implementations/Time/Transient.cs#L409) and [BiasingSimulation.cs:511](../SpiceSharp/Simulations/Base/Biasing/BiasingSimulation.cs#L511) never accept the first iteration. For a circuit without nonlinear devices, the second one loads, factors and solves the same matrix again. The RC ladder used 2016 iterations for 1009 time points.
+
+This is how Spice works, so it is an opportunity and not a mistake. It could nearly halve the time for linear circuits. It needs a way for behaviors to say that they are linear, and custom behaviors that say nothing must count as nonlinear.
+
+A smaller first step is to skip factoring when the matrix values did not change since the last iteration.
+
+### 12. The sparse solver walks linked lists through interfaces
+
+[SparseRealSolver.cs:198](../SpiceSharp/Algebra/Solve/LU/SparseSolver/SparseRealSolver.cs#L198) does the elimination by following linked elements through `ISparseMatrixElement<T>`, so each step is an interface call and a jump in memory. The forward and backward substitution and [SparseMatrix.Reset](../SpiceSharp/Algebra/Matrix/SparseMatrix/SparseMatrix.cs#L337) work the same way. The [Markowitz pivot search](../SpiceSharp/Algebra/Solve/LU/SparseSolver/Pivoting/MarkowitzQuickDiagonal.cs) also looks at all remaining diagonal elements for every pivot, so ordering grows with the square of the circuit size.
+
+**Fix:** if finding 3 makes KLU the default, this is probably not worth doing. Otherwise the elements could be copied to flat arrays after ordering, which is what the KLU solver does.
+
+### 13. KLU checks its pattern at every factorization
+
+[KluSolver.cs:188](../SpiceSharp/Algebra/Solve/LU/KluSolver/KluSolver.cs#L188) compares the row and column of each element with the stored pattern while it copies the values. That is two extra interface calls per element.
+
+**Measured:** no gain. Without the check, factoring on the grid was slightly faster in one comparison (9.7 against 11.2 ms) and slightly slower in the next (11.9 against 11.1 ms). I would skip this one.
+
+**Fix, if we ever want it:** the check protects against rows or columns that were swapped, so it cannot simply go. The matrix could keep a counter that goes up whenever its structure changes, and KLU would compare that one number.
+
+### 14. Dense vectors are copied and cleared one element at a time
+
+[DenseVector.cs:121](../SpiceSharp/Algebra/Vector/DenseVector/DenseVector.cs#L121) (`Reset`) and [line 140](../SpiceSharp/Algebra/Vector/DenseVector/DenseVector.cs#L140) (`CopyTo`) use loops, and `CopyTo` writes through the `IVector<T>` interface. The [indexer](../SpiceSharp/Algebra/Vector/DenseVector/DenseVector.cs#L36) checks the range itself, on top of the check that .NET already does.
+
+**Fix:** use `Array.Clear`, and `Array.Copy` when the target is also a `DenseVector<T>`. The indexer can stay as it is.
+
+### 15. Smaller costs while setting up
+
+These happen once per run, so they only matter for big circuits or for many short simulations. None were measured separately.
+
+- [ParameterSetCollection.cs:58](../SpiceSharp/Parameters/ParameterSetCollection.cs#L58): `ParameterSets` uses reflection each time it is read, which happens when parameters are set by name. The property lookup could be cached per type.
+- [Component.cs:24](../SpiceSharp/Components/Component.cs#L24) and [Subcircuit.cs:31](../SpiceSharp/Components/Subcircuits/Subcircuit.cs#L31): `Nodes` creates a new wrapper on each access.
+- [Component.cs:56](../SpiceSharp/Components/Component.cs#L56): `Connect` formats an error text for every node, even when nothing is wrong.
+- [SubcircuitSolverState.cs:79](../SpiceSharp/Components/Subcircuits/Common/SubcircuitSolverState.cs#L79): the full node name is put together again for every lookup.
+- [VoltageLoopRule.cs:67](../SpiceSharp/Validation/Components/VoltageLoopRule.cs#L67): merging two groups always moves the second one, even if it is the biggest. `FloatingNodeRule` already moves the smallest.
+- [VariableMap.cs:25](../SpiceSharp/Simulations/Variables/VariableMap.cs#L25): finding a variable by index searches the whole map.
+
+## Found along the way
+
+[VariableMap.cs:30](../SpiceSharp/Simulations/Variables/VariableMap.cs#L30) looks like a bug and not a performance problem. When no variable has the given index, `result.Equals(default(IVariable))` compares a key/value pair with `null`, which is never true. The method then returns `null` instead of throwing the exception that was intended. I read this in the code and did not write a test for it.
+
+## Looked at and left alone
+
+I found nothing obvious in the KLU factorization itself, the waveforms, the delayed signals of the transmission line, the exports, the noise simulations or the breakpoints.
