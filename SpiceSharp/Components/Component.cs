@@ -19,9 +19,10 @@ public abstract class Component : Entity,
     IRuleSubject
 {
     private string[] _connections;
+    private ReadOnlyCollection<string> _nodes;
 
     /// <inheritdoc/>
-    public IReadOnlyList<string> Nodes => new ReadOnlyCollection<string>(_connections);
+    public IReadOnlyList<string> Nodes => _nodes ??= new ReadOnlyCollection<string>(_connections);
 
     /// <inheritdoc/>
     public string Model { get; set; }
@@ -89,6 +90,7 @@ public abstract class Component : Entity,
     {
         var clone = (Component)MemberwiseClone();
         clone._connections = (string[])_connections?.Clone();
+        clone._nodes = null; // Still wraps the connections of the original
         return clone;
     }
 }

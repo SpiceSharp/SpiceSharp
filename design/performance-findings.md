@@ -1,6 +1,6 @@
 # Performance findings in the SpiceSharp library
 
-This is a list of places in the `SpiceSharp` project that do avoidable work, ordered so that we can go through them one by one. Findings 1 to 10 are done, the others have not been started.
+This is a list of places in the `SpiceSharp` project that do avoidable work, ordered so that we can go through them one by one. Findings 1 to 10 and some of the points in 15 are done, the others have not been started.
 
 ## Summary
 
@@ -265,8 +265,8 @@ A smaller first step is to skip factoring when the matrix values did not change 
 These happen once per run, so they only matter for big circuits or for many short simulations. None were measured separately.
 
 - [ParameterSetCollection.cs:58](../SpiceSharp/Parameters/ParameterSetCollection.cs#L58): `ParameterSets` uses reflection each time it is read, which happens when parameters are set by name. The property lookup could be cached per type.
-- [Component.cs:24](../SpiceSharp/Components/Component.cs#L24) and [Subcircuit.cs:31](../SpiceSharp/Components/Subcircuits/Subcircuit.cs#L31): `Nodes` creates a new wrapper on each access.
-- [Component.cs:56](../SpiceSharp/Components/Component.cs#L56): `Connect` formats an error text for every node, even when nothing is wrong.
+- [Component.cs:25](../SpiceSharp/Components/Component.cs#L25) and [Subcircuit.cs:32](../SpiceSharp/Components/Subcircuits/Subcircuit.cs#L32): `Nodes` created a new wrapper on each access. This is done, the wrapper is now kept.
+- [Component.cs:57](../SpiceSharp/Components/Component.cs#L57): `Connect` formats an error text for every node, even when nothing is wrong.
 - [SubcircuitSolverState.cs:79](../SpiceSharp/Components/Subcircuits/Common/SubcircuitSolverState.cs#L79): the full node name is put together again for every lookup.
 - [VoltageLoopRule.cs:67](../SpiceSharp/Validation/Components/VoltageLoopRule.cs#L67): merging two groups always moves the second one, even if it is the biggest. `FloatingNodeRule` already moves the smallest.
 - [VariableMap.cs:25](../SpiceSharp/Simulations/Variables/VariableMap.cs#L25): finding a variable by index searches the whole map. This is done, see 5.
