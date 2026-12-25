@@ -1,6 +1,6 @@
 # Performance findings in the SpiceSharp library
 
-This is a list of places in the `SpiceSharp` project that do avoidable work, ordered so that we can go through them one by one. Findings 1 to 6 are done, the others have not been started.
+This is a list of places in the `SpiceSharp` project that do avoidable work, ordered so that we can go through them one by one. Findings 1 to 7 are done, the others have not been started.
 
 ## Summary
 
@@ -173,9 +173,13 @@ On an RC ladder with 1000 sections, two comparisons with Gear went from 597 to 5
 
 ### 7. Looping over behaviors allocates and uses interface calls
 
-[BehaviorList.cs:53](../SpiceSharp/Simulations/Behaviors/BehaviorList.cs#L53) returns an `IEnumerator<T>`. Each `foreach` over the behaviors therefore allocates an object, and makes two interface calls per behavior. This is used for loading, convergence, accepting and truncation.
+[BehaviorList.cs:53](../SpiceSharp/Simulations/Behaviors/BehaviorList.cs#L53) returned an `IEnumerator<T>`. Each `foreach` over the behaviors therefore allocated an object, and made two interface calls per behavior. This is used for loading, convergence, accepting and truncation.
 
 **Fix:** return a struct enumerator from the public method, and keep the interface version as an explicit implementation. Existing `foreach` loops pick it up after recompiling. The return type of a public method changes, so already compiled code that calls it would need to be rebuilt.
+
+**Done:** `GetEnumerator()` now returns the struct `BehaviorList<T>.Enumerator`, and none of the loops had to change. The struct still implements `IEnumerator<T>`, so code that stores the enumerator in a variable of that type also only needs to be rebuilt.
+
+This removes about 32 kB for a transient simulation of about 250 time points, no matter how big the circuit is. On an RC ladder with 5 sections, allocations went from 0.101 to 0.070 MB, and with 1000 sections from 7.31 to 7.28 MB. The difference in time was within noise. The number of time points and the voltages stayed exactly the same.
 
 ### 8. The convergence check walks a dictionary
 
