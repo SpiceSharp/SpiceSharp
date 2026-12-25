@@ -1,6 +1,6 @@
 # Performance findings in the SpiceSharp library
 
-This is a list of places in the `SpiceSharp` project that do avoidable work, ordered so that we can go through them one by one. Findings 1 to 4 are done, the others have not been started.
+This is a list of places in the `SpiceSharp` project that do avoidable work, ordered so that we can go through them one by one. Findings 1 to 5 are done, the others have not been started.
 
 ## Summary
 
@@ -151,6 +151,16 @@ One extra iteration explains part of the first step, but not the second.
 
 **Fix:** walk only the elements that exist in that row, or remember them after the first time. If they are remembered, elements created later need to be picked up as well.
 
+**Done:** the row is now walked through its existing elements, and nothing is remembered. The unit of each column is needed to recognize currents, so `VariableMap` now finds a variable by index with a dictionary instead of a search. These are the times for the same circuit as above, measured again before and after:
+
+| Nodesets | Sparse, before | Sparse, after | Automatic, before | Automatic, after |
+|---|---|---|---|---|
+| 0 | 27 ms | 28 ms | 29 ms | 29 ms |
+| 100 | 44 ms | 27 ms | 29 ms | 28 ms |
+| 400 | 90 ms | 27 ms | 63 ms | 27 ms |
+
+The solutions and number of iterations stayed exactly the same. There is one difference in the matrix: the large value of 1e10 on the diagonal is now only used if the row itself has a current, like Spice does. Before, any current in the circuit was enough. Other rows get 1 on the diagonal, which gives the same voltage.
+
 ### 6. A prediction is computed that nobody uses
 
 [SpiceMethod.SpiceInstance.cs:195](../SpiceSharp/Simulations/Implementations/Time/IntegrationMethods/Spice/SpiceMethod.SpiceInstance.cs#L195) calls `Predict()` at every time point, for all nodes. Within the library the result is only read by the node truncation, which is off unless `TruncateNodes` is set. The Gear version is the most expensive, because it looks up the history again for every node and every order ([Gear.Instance.cs:151](../SpiceSharp/Simulations/Implementations/Time/IntegrationMethods/Spice/Gear/Gear.Instance.cs#L151)).
@@ -218,11 +228,11 @@ These happen once per run, so they only matter for big circuits or for many shor
 - [Component.cs:56](../SpiceSharp/Components/Component.cs#L56): `Connect` formats an error text for every node, even when nothing is wrong.
 - [SubcircuitSolverState.cs:79](../SpiceSharp/Components/Subcircuits/Common/SubcircuitSolverState.cs#L79): the full node name is put together again for every lookup.
 - [VoltageLoopRule.cs:67](../SpiceSharp/Validation/Components/VoltageLoopRule.cs#L67): merging two groups always moves the second one, even if it is the biggest. `FloatingNodeRule` already moves the smallest.
-- [VariableMap.cs:25](../SpiceSharp/Simulations/Variables/VariableMap.cs#L25): finding a variable by index searches the whole map.
+- [VariableMap.cs:25](../SpiceSharp/Simulations/Variables/VariableMap.cs#L25): finding a variable by index searches the whole map. This is done, see 5.
 
 ## Found along the way
 
-[VariableMap.cs:30](../SpiceSharp/Simulations/Variables/VariableMap.cs#L30) looks like a bug and not a performance problem. When no variable has the given index, `result.Equals(default(IVariable))` compares a key/value pair with `null`, which is never true. The method then returns `null` instead of throwing the exception that was intended. I read this in the code and did not write a test for it.
+[VariableMap.cs:25](../SpiceSharp/Simulations/Variables/VariableMap.cs#L25) had a bug that was not a performance problem. When no variable had the given index, it returned `null` instead of throwing the exception that was intended. This was fixed together with finding 5. Adding two variables with the same index now also throws an exception, as the documentation already said.
 
 ## Looked at and left alone
 

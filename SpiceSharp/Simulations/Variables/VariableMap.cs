@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Linq;
 
 namespace SpiceSharp.Simulations;
 
@@ -14,6 +13,7 @@ namespace SpiceSharp.Simulations;
 public class VariableMap : IVariableMap
 {
     private readonly Dictionary<IVariable, int> _map = [];
+    private readonly Dictionary<int, IVariable> _variables = [];
 
     /// <inheritdoc/>
     public int Count => _map.Count;
@@ -26,10 +26,9 @@ public class VariableMap : IVariableMap
     {
         get
         {
-            var result = _map.FirstOrDefault(p => p.Value == index);
-            if (result.Equals(default(IVariable)))
+            if (!_variables.TryGetValue(index, out var result))
                 throw new ArgumentException(Properties.Resources.VariableNotFound.FormatString(index));
-            return result.Key;
+            return result;
         }
     }
 
@@ -40,6 +39,7 @@ public class VariableMap : IVariableMap
     public VariableMap(IVariable ground)
     {
         _map.Add(ground, 0);
+        _variables.Add(0, ground);
     }
 
     /// <inheritdoc/>
@@ -51,25 +51,25 @@ public class VariableMap : IVariableMap
     /// <param name="variable">The variable.</param>
     /// <param name="index">The index.</param>
     /// <exception cref="ArgumentOutOfRangeException">Thrown if the index is not strictly positive.</exception>
-    /// <exception cref="ArgumentException">Thrown if a variable already exists with the same index.</exception>
+    /// <exception cref="ArgumentException">Thrown if the variable already exists, or if another variable has the same index.</exception>
     public void Add(IVariable variable, int index)
     {
         variable.ThrowIfNull(nameof(variable));
         index.GreaterThan(nameof(index), 0);
-        try
-        {
-            _map.Add(variable, index);
-        }
-        catch (ArgumentException)
-        {
+        if (_map.ContainsKey(variable) || _variables.ContainsKey(index))
             throw new ArgumentException(Properties.Resources.VariableMap_KeyExists.FormatString(variable));
-        }
+        _map.Add(variable, index);
+        _variables.Add(index, variable);
     }
 
     /// <summary>
     /// Clears the map.
     /// </summary>
-    public void Clear() => _map.Clear();
+    public void Clear()
+    {
+        _map.Clear();
+        _variables.Clear();
+    }
 
     /// <summary>
     /// Returns an enumerator that iterates through the collection.

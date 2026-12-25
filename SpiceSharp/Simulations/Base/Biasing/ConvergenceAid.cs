@@ -62,20 +62,25 @@ public class ConvergenceAid
     /// </summary>
     public virtual void Aid()
     {
+        // The equation of the ground node is never solved
+        if (_index == 0)
+            return;
+
         // Clear the row
         bool hasOtherTypes = false;
-        foreach (var v in _state.Map)
+        _state.Solver.Precondition((matrix, vector) =>
         {
-            // If the variable is a current, then we can't just set it to 0... 
-            if (v.Key.Unit != Units.Volt)
-                hasOtherTypes = true;
-            else
+            int row = _state.Solver.ExternalToInternal(new MatrixLocation(_index, _index)).Row;
+            for (var elt = matrix.GetFirstInRow(row); elt != null; elt = elt.Right)
             {
-                var elt = _state.Solver.FindElement(new MatrixLocation(_index, v.Value));
-                if (elt != null)
+                // If the variable is a current, then we can't just set it to 0... 
+                int column = _state.Solver.InternalToExternal(new MatrixLocation(row, elt.Column)).Column;
+                if (_state.Map[column].Unit != Units.Volt)
+                    hasOtherTypes = true;
+                else
                     elt.Value = 0.0;
             }
-        }
+        });
 
         // If there are current contributions, then we can't just hard-set the value
         if (hasOtherTypes)
