@@ -12,11 +12,16 @@ namespace SpiceSharp.Algebra;
 /// This doesn't really make a difference for indexing the vector though.
 /// </para>
 /// <para>This vector automatically expands size if necessary.</para>
+/// <para>The time to find an element does not depend on the number of elements in the vector.</para>
 /// </remarks>
 public partial class SparseVector<T> : ISparseVector<T>
 {
     private Element _firstInVector, _lastInVector;
+    private Element[] _elements;
     private readonly Element _trashCan;
+
+    private const int _initialSize = 4;
+    private const float _expansionFactor = 1.5f;
 
     /// <summary>
     /// Gets the length of the vector.
@@ -42,6 +47,7 @@ public partial class SparseVector<T> : ISparseVector<T>
     public SparseVector()
     {
         Length = 0;
+        _elements = new Element[_initialSize + 1];
         _trashCan = new Element(0);
         ElementCount = 1;
     }
@@ -54,6 +60,7 @@ public partial class SparseVector<T> : ISparseVector<T>
     public SparseVector(int length)
     {
         Length = length.GreaterThanOrEquals(nameof(length), 0);
+        _elements = new Element[_initialSize + 1];
         _trashCan = new Element(0);
         ElementCount = 1;
     }
@@ -70,36 +77,14 @@ public partial class SparseVector<T> : ISparseVector<T>
             Length = index;
 
         // Find the element
-        Element element = _firstInVector, lastElement = null;
-        while (element != null)
-        {
-            if (element.Index > index)
-                break;
-            if (element.Index == index)
-                return element;
-            lastElement = element;
-            element = element.NextInVector;
-        }
-
-        // Create a new element
-        var result = new Element(index);
-
-        // Update links for last element
-        if (lastElement == null)
-            _firstInVector = result;
-        else
-            lastElement.NextInVector = result;
-        result.PreviousInVector = lastElement;
-
-        // Update links for next element
+        var element = Find(index);
         if (element == null)
-            _lastInVector = result;
-        else
-            element.PreviousInVector = result;
-        result.NextInVector = element;
-
-        ElementCount++;
-        return result;
+        {
+            element = new Element(index);
+            Insert(element);
+            ElementCount++;
+        }
+        return element;
     }
 
     /// <inheritdoc/>
@@ -109,19 +94,11 @@ public partial class SparseVector<T> : ISparseVector<T>
             return false;
 
         // Find the element
-        var element = _firstInVector;
-        while (element != null)
-        {
-            if (element.Index == index)
-                break;
-            if (element.Index > index)
-                return false;
-            element = element.NextInVector;
-        }
-
+        var element = Find(index);
         if (element == null)
             return false;
         Remove(element);
+        ElementCount--;
         return true;
     }
 
@@ -134,17 +111,7 @@ public partial class SparseVector<T> : ISparseVector<T>
         if (index == 0)
             return _trashCan;
 
-        // Find the element
-        var element = _firstInVector;
-        while (element != null)
-        {
-            if (element.Index == index)
-                return element;
-            if (element.Index > index)
-                return null;
-            element = element.NextInVector;
-        }
-        return null;
+        return Find(index);
     }
 
     /// <inheritdoc/>
@@ -181,32 +148,8 @@ public partial class SparseVector<T> : ISparseVector<T>
         if (index2 > Length)
             Length = index2;
 
-        // Get the two elements
-        Element first = null, second = null;
-
-        // Find first element
-        var element = _firstInVector;
-        while (element != null)
-        {
-            if (element.Index == index1)
-                first = element;
-            if (element.Index > index1)
-                break;
-            element = element.NextInVector;
-        }
-
-        // Find second element
-        while (element != null)
-        {
-            if (element.Index == index2)
-                second = element;
-            if (element.Index > index2)
-                break;
-            element = element.NextInVector;
-        }
-
-        // Swap these elements
-        Swap(first, second, index1, index2);
+        // Swap the elements
+        Swap(Find(index1), Find(index2), index1, index2);
     }
 
     /// <inheritdoc/>
@@ -227,6 +170,7 @@ public partial class SparseVector<T> : ISparseVector<T>
         _trashCan.Value = default;
         _firstInVector = null;
         _lastInVector = null;
+        _elements = new Element[_initialSize + 1];
         ElementCount = 1;
         Length = 0;
     }
@@ -261,6 +205,7 @@ public partial class SparseVector<T> : ISparseVector<T>
             element.Value = value;
         }
     }
+    private Element Find(int index) => index < _elements.Length ? _elements[index] : null;
     private void Swap(Element first, Element second, int index1, int index2)
     {
         // Nothing to do
@@ -270,56 +215,23 @@ public partial class SparseVector<T> : ISparseVector<T>
         // Swap the elements
         if (first == null)
         {
-            // Do we need to move the element?
-            if (second.PreviousInVector == null || second.PreviousInVector.Index < index1)
-            {
-                second.Index = index1;
-                return;
-            }
-
             // Move the element back
-            var element = second.PreviousInVector;
             Remove(second);
-            while (element.PreviousInVector != null && element.PreviousInVector.Index > index1)
-                element = element.PreviousInVector;
-
-            // We now have the element below the insertion point
-            if (element.PreviousInVector == null)
-                _firstInVector = second;
-            else
-                element.PreviousInVector.NextInVector = second;
-            second.PreviousInVector = element.PreviousInVector;
-            element.PreviousInVector = second;
-            second.NextInVector = element;
             second.Index = index1;
+            Insert(second);
         }
         else if (second == null)
         {
-            // Do we need to move the element?
-            if (first.NextInVector == null || first.NextInVector.Index > index2)
-            {
-                first.Index = index2;
-                return;
-            }
-
-            // Move element forward
-            var element = first.NextInVector;
+            // Move the element forward
             Remove(first);
-            while (element.NextInVector != null && element.NextInVector.Index < index2)
-                element = element.NextInVector;
-
-            // We now have the first element above the insertion point
-            if (element.NextInVector == null)
-                _lastInVector = first;
-            else
-                element.NextInVector.PreviousInVector = first;
-            first.NextInVector = element.NextInVector;
-            element.NextInVector = first;
-            first.PreviousInVector = element;
             first.Index = index2;
+            Insert(first);
         }
         else
         {
+            _elements[index1] = second;
+            _elements[index2] = first;
+
             // Are they adjacent or not?
             if (first.NextInVector == second)
             {
@@ -363,6 +275,50 @@ public partial class SparseVector<T> : ISparseVector<T>
             }
         }
     }
+    private void Insert(Element element)
+    {
+        int index = element.Index;
+        if (index >= _elements.Length)
+            Array.Resize(ref _elements, Math.Max(index + 1, (int)(_elements.Length * _expansionFactor)));
+
+        // Find the neighbors
+        Element previous, next;
+        if (_lastInVector == null || _lastInVector.Index < index)
+        {
+            previous = _lastInVector;
+            next = null;
+        }
+        else if (_firstInVector.Index > index)
+        {
+            previous = null;
+            next = _firstInVector;
+        }
+        else
+        {
+            // Search both sides at the same time to avoid going through large gaps over and over
+            int below = index - 1, above = index + 1;
+            while (_elements[below] == null && _elements[above] == null)
+            {
+                below--;
+                above++;
+            }
+            previous = _elements[below] ?? _elements[above].PreviousInVector;
+            next = previous.NextInVector;
+        }
+
+        // Update links
+        element.PreviousInVector = previous;
+        if (previous == null)
+            _firstInVector = element;
+        else
+            previous.NextInVector = element;
+        element.NextInVector = next;
+        if (next == null)
+            _lastInVector = element;
+        else
+            next.PreviousInVector = element;
+        _elements[index] = element;
+    }
     private void Remove(Element element)
     {
         // Update surrounding links
@@ -374,6 +330,6 @@ public partial class SparseVector<T> : ISparseVector<T>
             _lastInVector = element.PreviousInVector;
         else
             element.NextInVector.PreviousInVector = element.PreviousInVector;
-        ElementCount--;
+        _elements[element.Index] = null;
     }
 }

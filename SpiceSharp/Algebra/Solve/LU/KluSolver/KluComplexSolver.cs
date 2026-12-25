@@ -18,10 +18,16 @@ namespace SpiceSharp.Algebra;
 /// the simulations in this library already do.
 /// </para>
 /// <para>
-/// Note that <see cref="ForwardSubstitute"/> performs the whole solve and
-/// <see cref="BackwardSubstitute"/> only writes the answer out. The two halves cannot be
-/// separated here, because block triangular form interleaves them: each diagonal block has
-/// to be solved completely before the block above it can be started.
+/// If <see cref="ISolver{T}.Degeneracy"/> is not zero, then the last rows and columns are not
+/// eliminated. Factoring writes what remains of them to the matrix, so the matrix has to be
+/// loaded again before every factorization. <see cref="Factor"/> chooses new pivots by itself
+/// if the old ones can't be used anymore.
+/// </para>
+/// <para>
+/// For full systems, <see cref="ForwardSubstitute"/> performs the whole solve and
+/// <see cref="BackwardSubstitute"/> only writes the answer out. For partial systems, the
+/// unknowns that are not eliminated have to be in the solution vector before calling
+/// <see cref="BackwardSubstitute"/>.
 /// </para>
 /// </remarks>
 /// <seealso cref="KluSolver{T}"/>
@@ -47,6 +53,9 @@ public partial class KluComplexSolver : KluSolver<Complex>
     private int[] _offRows;
     private Complex[] _offValues;
     private int _offCount;
+
+    // The number of entries in both the rows and the columns that are not eliminated.
+    private int _remainderCount;
 
     private int[] _rowPermutation;
     private int[] _rowPosition;
@@ -94,21 +103,18 @@ public partial class KluComplexSolver : KluSolver<Complex>
         }
 
         Allocate(size);
+        int order = Symbolic.Eliminated;
         int eliminated = FactorFromScratch();
-        if (eliminated < size)
+        if (eliminated < order)
             return eliminated;
 
         BuildRefactorPlan();
 
-        // The entries above the diagonal blocks count too. They are never factored, but they
-        // are part of what the substitution walks over, and every entry of the matrix ends up
-        // in exactly one of L, U, the diagonal or there. Leaving them out made the count come
-        // out below the number of entries in the matrix for anything that block triangular
-        // form actually managed to split up.
-        FactorNonZeroCount = _lowerCount + _upperCount + size + _offCount;
+        // Count everything that the substitution uses, which includes every entry of the matrix
+        FactorNonZeroCount = _lowerCount + _upperCount + order + _offCount + _remainderCount;
         IsFactored = true;
         NeedsReordering = false;
-        return size;
+        return order;
     }
 
     /// <inheritdoc/>
@@ -123,7 +129,10 @@ public partial class KluComplexSolver : KluSolver<Complex>
             return false;
 
         if (!Refactor())
-            return false;
+        {
+            // The matrix is still intact, so a partial system can choose new pivots without loading
+            return Degeneracy > 0 && OrderAndFactor() == Symbolic.Eliminated;
+        }
         IsFactored = true;
         return true;
     }
@@ -180,6 +189,7 @@ public partial class KluComplexSolver : KluSolver<Complex>
         _lowerCount = 0;
         _upperCount = 0;
         _offCount = 0;
+        _remainderCount = 0;
     }
 
     /// <summary>
@@ -188,6 +198,10 @@ public partial class KluComplexSolver : KluSolver<Complex>
     /// reciprocals are kept, because the right hand side has to be scaled the same way and
     /// multiplying is cheaper than dividing.
     /// </summary>
+    /// <remarks>
+    /// Rows that are not eliminated are not scaled, and columns that are not eliminated don't
+    /// count towards the size of a row.
+    /// </remarks>
     private void ApplyScaling(int size)
     {
         int[] rows = PatternRows;
@@ -201,16 +215,19 @@ public partial class KluComplexSolver : KluSolver<Complex>
             return;
         }
 
+        // The columns that are not eliminated are the last ones
+        int eliminated = Symbolic.Eliminated;
+        int measured = PatternColumns[eliminated];
         for (int i = 0; i < size; i++)
             _rowScaleReciprocal[i] = 0.0;
         if (scaling == KluScaling.Sum)
         {
-            for (int p = 0; p < count; p++)
+            for (int p = 0; p < measured; p++)
                 _rowScaleReciprocal[rows[p]] += Magnitude(_values[p]);
         }
         else
         {
-            for (int p = 0; p < count; p++)
+            for (int p = 0; p < measured; p++)
             {
                 double magnitude = Magnitude(_values[p]);
                 if (magnitude > _rowScaleReciprocal[rows[p]])
@@ -218,12 +235,14 @@ public partial class KluComplexSolver : KluSolver<Complex>
             }
         }
 
-        for (int i = 0; i < size; i++)
+        for (int i = 0; i < eliminated; i++)
         {
             // An empty row, or one that has gone non-finite, is left alone. Also catches NaN.
             double scale = _rowScaleReciprocal[i];
             _rowScaleReciprocal[i] = scale > 0.0 && !double.IsPositiveInfinity(scale) ? 1.0 / scale : 1.0;
         }
+        for (int i = eliminated; i < size; i++)
+            _rowScaleReciprocal[i] = 1.0;
         for (int p = 0; p < count; p++)
             _values[p] = Scale(_values[p], _rowScaleReciprocal[rows[p]]);
     }
@@ -232,13 +251,14 @@ public partial class KluComplexSolver : KluSolver<Complex>
     /// Factors the matrix from scratch, choosing pivots as it goes.
     /// </summary>
     /// <returns>
-    /// The number of positions that were successfully eliminated, which is the size of the
-    /// matrix if the factorization succeeded.
+    /// The number of positions that were successfully eliminated, which is
+    /// <see cref="KluSymbolic.Eliminated"/> if the factorization succeeded.
     /// </returns>
     private int FactorFromScratch()
     {
         var symbolic = Symbolic;
         int size = symbolic.Size;
+        int eliminated = symbolic.Eliminated;
         int[] columnPermutation = symbolic.ColumnPermutation;
         int[] blockStarts = symbolic.BlockStarts;
 
@@ -264,21 +284,26 @@ public partial class KluComplexSolver : KluSolver<Complex>
         double relative = Parameters.RelativePivotThreshold;
         double absolute = Parameters.AbsolutePivotThreshold;
 
+        // The rows that are not eliminated never get a pivot
+        for (int i = eliminated; i < size; i++)
+            _pivotColumn[i] = -1;
+
         for (int block = 0; block < symbolic.Blocks; block++)
         {
             int from = blockStarts[block];
             int to = blockStarts[block + 1];
-            int failed = to - from == 1
+            int failed = to - from == 1 && eliminated == size
                 ? FactorSingleton(from, absolute)
                 : FactorBlock(from, to, relative, absolute);
             if (failed >= 0)
                 return failed;
         }
 
-        _lowerStart[size] = _lowerCount;
-        _upperStart[size] = _upperCount;
-        _offStart[size] = _offCount;
-        return size;
+        _lowerStart[eliminated] = _lowerCount;
+        _upperStart[eliminated] = _upperCount;
+        _offStart[eliminated] = _offCount;
+        FactorRemainingColumns();
+        return eliminated;
     }
 
     /// <summary>
@@ -327,6 +352,9 @@ public partial class KluComplexSolver : KluSolver<Complex>
     /// new column reaches through the factor, the work stays proportional to the number of
     /// nonzero entries rather than to the size of the block.
     /// </summary>
+    /// <remarks>
+    /// Rows that are not eliminated are included, but they are never used as a pivot.
+    /// </remarks>
     /// <returns>The position that failed, or -1 on success.</returns>
     private int FactorBlock(int from, int to, double relative, double absolute)
     {
@@ -389,6 +417,8 @@ public partial class KluComplexSolver : KluSolver<Complex>
             for (int c = 0; c < candidateCount; c++)
             {
                 int row = _candidates[c];
+                if (row >= size)
+                    continue;
                 double magnitude = Magnitude(_work[row]);
                 if (magnitude > largest)
                 {
@@ -441,11 +471,14 @@ public partial class KluComplexSolver : KluSolver<Complex>
         _upperStart[to] = _upperCount;
         _offStart[to] = _offCount;
 
-        // The columns of L were built while the rows were still numbered the way the analysis
-        // left them. Now that every row has a pivot, they can be renumbered by position.
+        // Renumber the rows of L by position. Rows that are not eliminated keep their place.
         int lowerEndOfBlock = _lowerStart[to];
         for (int p = _lowerStart[from]; p < lowerEndOfBlock; p++)
-            _lowerRows[p] = from + _pivotColumn[_lowerRows[p]];
+        {
+            int row = _lowerRows[p];
+            if (row < size)
+                _lowerRows[p] = from + _pivotColumn[row];
+        }
 
         // And the block's share of the row permutation follows the pivots.
         for (int r = 0; r < size; r++)
@@ -457,6 +490,81 @@ public partial class KluComplexSolver : KluSolver<Complex>
             _rowPosition[row] = from + j;
         }
         return -1;
+    }
+
+    /// <summary>
+    /// Factors the columns that are not eliminated, and writes what remains to the matrix. This
+    /// overwrites the matrix, so every pivot has to be accepted first.
+    /// </summary>
+    private void FactorRemainingColumns()
+    {
+        int size = Symbolic.Size;
+        int eliminated = Symbolic.Eliminated;
+        int[] patternColumns = PatternColumns;
+        int[] patternRows = PatternRows;
+        _remainderCount = 0;
+        if (eliminated == size)
+            return;
+
+        // The factors are numbered by position now, so every row has its pivot on the diagonal
+        for (int k = 0; k < eliminated; k++)
+            _pivotColumn[k] = k;
+
+        for (int position = eliminated; position < size; position++)
+        {
+            _visitFlag++;
+            int top = eliminated;
+            int candidateCount = 0;
+            int end = patternColumns[position + 1];
+            for (int p = patternColumns[position]; p < end; p++)
+            {
+                int row = _rowPosition[patternRows[p]];
+                _work[row] = _values[p];
+                if (_visited[row] != _visitFlag)
+                    top = Reach(row, top, 0, ref candidateCount);
+            }
+
+            for (int s = top; s < eliminated; s++)
+            {
+                int earlier = _pattern[s];
+                Complex value = _work[earlier];
+                _work[earlier] = 0.0;
+                AddUpper(earlier, value);
+
+                int lowerEnd = _lowerStart[earlier + 1];
+                for (int p = _lowerStart[earlier]; p < lowerEnd; p++)
+                    _work[_lowerRows[p]] -= _lowerValues[p] * value;
+            }
+
+            _lowerStart[position + 1] = _lowerCount;
+            _upperStart[position + 1] = _upperCount;
+            _offStart[position + 1] = _offCount;
+            _remainderCount += StoreRemainder(position);
+        }
+    }
+
+    /// <summary>
+    /// Writes what remains of a column that is not eliminated to the matrix.
+    /// </summary>
+    /// <param name="position">The position of the column.</param>
+    /// <returns>The number of entries that were written.</returns>
+    private int StoreRemainder(int position)
+    {
+        int eliminated = Symbolic.Eliminated;
+        int[] patternRows = PatternRows;
+        var elements = PatternElements;
+
+        // The rows are ascending, and the ones that are not eliminated are the last ones
+        int start = PatternColumns[position];
+        int end = PatternColumns[position + 1];
+        int p = end - 1;
+        for (; p >= start && patternRows[p] >= eliminated; p--)
+        {
+            int row = patternRows[p];
+            elements[p].Value = _work[row];
+            _work[row] = 0.0;
+        }
+        return end - 1 - p;
     }
 
     /// <summary>
@@ -550,7 +658,7 @@ public partial class KluComplexSolver : KluSolver<Complex>
                 }
             }
         }
-        _entryColumnStart[size] = entry;
+        _entryColumnStart[symbolic.Eliminated] = entry;
         _planValid = true;
     }
 
@@ -565,6 +673,7 @@ public partial class KluComplexSolver : KluSolver<Complex>
     {
         var symbolic = Symbolic;
         int size = symbolic.Size;
+        int eliminated = symbolic.Eliminated;
         int[] blockStarts = symbolic.BlockStarts;
         double absolute = Parameters.AbsolutePivotThreshold;
         double relative = Parameters.RelativePivotThreshold;
@@ -617,7 +726,7 @@ public partial class KluComplexSolver : KluSolver<Complex>
                     _work[row] = 0.0;
                     _lowerValues[p] = value;
                     double candidate = Magnitude(value);
-                    if (candidate > largest)
+                    if (candidate > largest && row < eliminated)
                         largest = candidate;
                 }
 
@@ -630,7 +739,37 @@ public partial class KluComplexSolver : KluSolver<Complex>
                     _lowerValues[p] *= reciprocal;
             }
         }
+
+        // Every pivot is accepted, so the matrix can be overwritten from here on
+        for (int position = eliminated; position < size; position++)
+            RefactorRemainingColumn(position);
         return true;
+    }
+
+    /// <summary>
+    /// Recomputes a column that is not eliminated, and writes what remains of it to the matrix.
+    /// </summary>
+    /// <param name="position">The position of the column.</param>
+    private void RefactorRemainingColumn(int position)
+    {
+        int[] patternRows = PatternRows;
+        int end = PatternColumns[position + 1];
+        for (int p = PatternColumns[position]; p < end; p++)
+            _work[_rowPosition[patternRows[p]]] = _values[p];
+
+        int upperEnd = _upperStart[position + 1];
+        for (int p = _upperStart[position]; p < upperEnd; p++)
+        {
+            int earlier = _upperRows[p];
+            Complex value = _work[earlier];
+            _work[earlier] = 0.0;
+            _upperValues[p] = value;
+
+            int lowerEnd = _lowerStart[earlier + 1];
+            for (int q = _lowerStart[earlier]; q < lowerEnd; q++)
+                _work[_lowerRows[q]] -= _lowerValues[q] * value;
+        }
+        StoreRemainder(position);
     }
 
     /// <summary>
@@ -707,7 +846,9 @@ public partial class KluComplexSolver : KluSolver<Complex>
     /// <inheritdoc/>
     public override void ForwardSubstitute(IVector<Complex> solution)
     {
-        int size = PrepareSolve(solution);
+        PrepareSolve(solution);
+        int size = Symbolic.Size;
+        int eliminated = Symbolic.Eliminated;
 
         // Gather the right hand side into the order the blocks are in, scaled the way the
         // matrix was.
@@ -716,8 +857,15 @@ public partial class KluComplexSolver : KluSolver<Complex>
         for (var element = Vector.GetFirstInVector(); element != null; element = element.Below)
         {
             int row = element.Index - 1;
-            if (row >= 0 && row < size)
+            if (row >= 0 && row < eliminated)
                 _intermediate[_rowPosition[row]] = Scale(element.Value, _rowScaleReciprocal[row]);
+        }
+
+        if (eliminated < size)
+        {
+            // The rest has to wait until the unknowns that are not eliminated are given
+            SolveLower(0, eliminated);
+            return;
         }
 
         int[] blockStarts = Symbolic.BlockStarts;
@@ -725,27 +873,8 @@ public partial class KluComplexSolver : KluSolver<Complex>
         {
             int from = blockStarts[block];
             int to = blockStarts[block + 1];
-
-            for (int k = from; k < to; k++)
-            {
-                Complex value = _intermediate[k];
-                if (value == Complex.Zero)
-                    continue;
-                int end = _lowerStart[k + 1];
-                for (int p = _lowerStart[k]; p < end; p++)
-                    _intermediate[_lowerRows[p]] -= _lowerValues[p] * value;
-            }
-
-            for (int k = to - 1; k >= from; k--)
-            {
-                Complex value = _intermediate[k] / _diagonal[k];
-                _intermediate[k] = value;
-                if (value == Complex.Zero)
-                    continue;
-                int end = _upperStart[k + 1];
-                for (int p = _upperStart[k]; p < end; p++)
-                    _intermediate[_upperRows[p]] -= _upperValues[p] * value;
-            }
+            SolveLower(from, to);
+            SolveUpper(from, to);
 
             // Now that this block is known, take its contribution out of the blocks above it.
             for (int k = from; k < to; k++)
@@ -764,7 +893,21 @@ public partial class KluComplexSolver : KluSolver<Complex>
     public override void BackwardSubstitute(IVector<Complex> solution)
     {
         int size = Symbolic.Size;
+        int eliminated = Symbolic.Eliminated;
         int[] columnPermutation = Symbolic.ColumnPermutation;
+
+        if (eliminated < size)
+        {
+            // Move the unknowns that are given to the right hand side
+            for (int k = eliminated; k < size; k++)
+            {
+                Complex value = solution[Column.Reverse(columnPermutation[k] + 1)];
+                _intermediate[k] = value;
+                SubtractUpper(k, value);
+            }
+            SolveUpper(0, eliminated);
+        }
+
         for (int k = 0; k < size; k++)
             solution[Column.Reverse(columnPermutation[k] + 1)] = _intermediate[k];
     }
@@ -772,7 +915,9 @@ public partial class KluComplexSolver : KluSolver<Complex>
     /// <inheritdoc/>
     public override void ForwardSubstituteTransposed(IVector<Complex> solution)
     {
-        int size = PrepareSolve(solution);
+        PrepareSolve(solution);
+        int size = Symbolic.Size;
+        int eliminated = Symbolic.Eliminated;
 
         // The right hand side of the transposed system is indexed by column, so every entry
         // has to travel through the outside index to get there.
@@ -781,8 +926,15 @@ public partial class KluComplexSolver : KluSolver<Complex>
         for (var element = Vector.GetFirstInVector(); element != null; element = element.Below)
         {
             int column = Column[Row.Reverse(element.Index)] - 1;
-            if (column >= 0 && column < size)
+            if (column >= 0 && column < eliminated)
                 _intermediate[_columnPosition[column]] = element.Value;
+        }
+
+        if (eliminated < size)
+        {
+            // The rest has to wait until the unknowns that are not eliminated are given
+            SolveUpperTransposed(0, eliminated);
+            return;
         }
 
         int[] blockStarts = Symbolic.BlockStarts;
@@ -802,23 +954,8 @@ public partial class KluComplexSolver : KluSolver<Complex>
                 _intermediate[k] = sum;
             }
 
-            for (int k = from; k < to; k++)
-            {
-                Complex sum = _intermediate[k];
-                int end = _upperStart[k + 1];
-                for (int p = _upperStart[k]; p < end; p++)
-                    sum -= _upperValues[p] * _intermediate[_upperRows[p]];
-                _intermediate[k] = sum / _diagonal[k];
-            }
-
-            for (int k = to - 1; k >= from; k--)
-            {
-                Complex sum = _intermediate[k];
-                int end = _lowerStart[k + 1];
-                for (int p = _lowerStart[k]; p < end; p++)
-                    sum -= _lowerValues[p] * _intermediate[_lowerRows[p]];
-                _intermediate[k] = sum;
-            }
+            SolveUpperTransposed(from, to);
+            SolveLowerTransposed(from, to);
         }
     }
 
@@ -826,6 +963,16 @@ public partial class KluComplexSolver : KluSolver<Complex>
     public override void BackwardSubstituteTransposed(IVector<Complex> solution)
     {
         int size = Symbolic.Size;
+        int eliminated = Symbolic.Eliminated;
+
+        if (eliminated < size)
+        {
+            // The unknowns that are given only have to be in place, and are not scaled
+            for (int k = eliminated; k < size; k++)
+                _intermediate[k] = solution[Row.Reverse(_rowPermutation[k] + 1)];
+            SolveLowerTransposed(0, eliminated);
+        }
+
         for (int k = 0; k < size; k++)
         {
             int row = _rowPermutation[k];
@@ -837,28 +984,118 @@ public partial class KluComplexSolver : KluSolver<Complex>
     public override Complex ComputeDegenerateContribution(int index)
     {
         ThrowIfPartial();
-        return 0.0;
+        int position = Row[index] - 1;
+        if (!IsRemaining(position))
+            return 0.0;
+
+        // Forward substitution started from 0 here, and subtracted the contribution
+        return -_intermediate[position];
     }
 
     /// <inheritdoc/>
     public override Complex ComputeDegenerateContributionTransposed(int index)
     {
         ThrowIfPartial();
-        return 0.0;
+        int position = Column[index] - 1;
+        if (!IsRemaining(position))
+            return 0.0;
+
+        Complex result = 0.0;
+        int end = _upperStart[position + 1];
+        for (int p = _upperStart[position]; p < end; p++)
+            result += _upperValues[p] * _intermediate[_upperRows[p]];
+        return result;
+    }
+
+    /// <summary>
+    /// Determines whether a row or column is one of those that are not eliminated.
+    /// </summary>
+    /// <param name="position">The zero-based index of the row or column in the reordered matrix.</param>
+    /// <returns><c>true</c> if the row or column is not eliminated; otherwise, <c>false</c>.</returns>
+    private bool IsRemaining(int position)
+        => Symbolic != null && position >= Symbolic.Eliminated && position < Symbolic.Size;
+
+    /// <summary>
+    /// Solves the intermediate vector against the columns of L in the given range.
+    /// </summary>
+    private void SolveLower(int from, int to)
+    {
+        for (int k = from; k < to; k++)
+        {
+            Complex value = _intermediate[k];
+            if (value == Complex.Zero)
+                continue;
+            int end = _lowerStart[k + 1];
+            for (int p = _lowerStart[k]; p < end; p++)
+                _intermediate[_lowerRows[p]] -= _lowerValues[p] * value;
+        }
+    }
+
+    /// <summary>
+    /// Solves the intermediate vector against the columns of U in the given range.
+    /// </summary>
+    private void SolveUpper(int from, int to)
+    {
+        for (int k = to - 1; k >= from; k--)
+        {
+            Complex value = _intermediate[k] / _diagonal[k];
+            _intermediate[k] = value;
+            SubtractUpper(k, value);
+        }
+    }
+
+    /// <summary>
+    /// Subtracts the contribution of an unknown from the intermediate vector.
+    /// </summary>
+    private void SubtractUpper(int position, Complex value)
+    {
+        if (value == Complex.Zero)
+            return;
+        int end = _upperStart[position + 1];
+        for (int p = _upperStart[position]; p < end; p++)
+            _intermediate[_upperRows[p]] -= _upperValues[p] * value;
+    }
+
+    /// <summary>
+    /// Solves the intermediate vector against the transposed columns of U in the given range.
+    /// </summary>
+    private void SolveUpperTransposed(int from, int to)
+    {
+        for (int k = from; k < to; k++)
+        {
+            Complex sum = _intermediate[k];
+            int end = _upperStart[k + 1];
+            for (int p = _upperStart[k]; p < end; p++)
+                sum -= _upperValues[p] * _intermediate[_upperRows[p]];
+            _intermediate[k] = sum / _diagonal[k];
+        }
+    }
+
+    /// <summary>
+    /// Solves the intermediate vector against the transposed columns of L in the given range.
+    /// </summary>
+    private void SolveLowerTransposed(int from, int to)
+    {
+        for (int k = to - 1; k >= from; k--)
+        {
+            Complex sum = _intermediate[k];
+            int end = _lowerStart[k + 1];
+            for (int p = _lowerStart[k]; p < end; p++)
+                sum -= _lowerValues[p] * _intermediate[_lowerRows[p]];
+            _intermediate[k] = sum;
+        }
     }
 
     /// <summary>
     /// Checks that the solver is in a state where it can produce a solution.
     /// </summary>
-    /// <returns>The size of the system.</returns>
-    private int PrepareSolve(IVector<Complex> solution)
+    private void PrepareSolve(IVector<Complex> solution)
     {
         solution.ThrowIfNull(nameof(solution));
         ThrowIfPartial();
-        if (!IsFactored || Symbolic == null || Symbolic.Size != Size)
+        if (!IsFactored || Symbolic == null || Symbolic.Size != Size || Symbolic.Eliminated != Size - Degeneracy)
             throw new AlgebraException(Properties.Resources.Algebra_SolverNotFactored);
         if (solution.Length != Size)
             throw new ArgumentException(Properties.Resources.Algebra_VectorLengthMismatch.FormatString(solution.Length, Size), nameof(solution));
-        return Symbolic.Size;
     }
 }

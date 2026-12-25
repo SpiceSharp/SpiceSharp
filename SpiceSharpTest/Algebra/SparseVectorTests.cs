@@ -1,4 +1,6 @@
-﻿using NUnit.Framework;
+﻿using System;
+using System.Collections.Generic;
+using NUnit.Framework;
 using SpiceSharp.Algebra;
 
 namespace SpiceSharpTest.Algebra;
@@ -74,5 +76,87 @@ public class SparseVectorTests
         Assert.That(vector.Length, Is.EqualTo(5));
         Assert.That(vector[2], Is.EqualTo(0.0));
         Assert.That(vector[5], Is.EqualTo(3.0));
+    }
+
+    [Test]
+    public void When_MovingElements_Expect_ElementCount()
+    {
+        // The trashcan element is counted as well
+        var vector = new SparseVector<double>();
+        vector.GetElement(1);
+        vector.GetElement(3);
+        vector.SwapElements(1, 5);
+        Assert.That(vector.ElementCount, Is.EqualTo(3));
+        vector.SwapElements(2, 5);
+        Assert.That(vector.ElementCount, Is.EqualTo(3));
+        vector.RemoveElement(2);
+        Assert.That(vector.ElementCount, Is.EqualTo(2));
+    }
+
+    [Test]
+    public void When_RandomOperations_Expect_Reference([Values(5, 100, 1000)] int size, [Values(1, 2, 3)] int seed)
+    {
+        // Compare to a sorted dictionary of the elements
+        var random = new Random(seed);
+        var vector = new SparseVector<double>();
+        var reference = new SortedDictionary<int, Element<double>>();
+        for (int i = 0; i < 3000; i++)
+        {
+            int index = random.Next(1, size + 1);
+            switch (random.Next(5))
+            {
+                case 0:
+                case 1:
+                    var element = vector.GetElement(index);
+                    if (reference.TryGetValue(index, out var expected))
+                        Assert.That(element, Is.SameAs(expected));
+                    else
+                        reference.Add(index, element);
+                    break;
+
+                case 2:
+                    Assert.That(vector.RemoveElement(index), Is.EqualTo(reference.Remove(index)));
+                    break;
+
+                default:
+                    int other = random.Next(1, size + 1);
+                    vector.SwapElements(index, other);
+                    reference.Remove(index, out var first);
+                    reference.Remove(other, out var second);
+                    if (first != null)
+                        reference[other] = first;
+                    if (second != null)
+                        reference[index] = second;
+                    break;
+            }
+
+            Assert.That(vector.FindElement(index), Is.SameAs(reference.GetValueOrDefault(index)));
+            if (i % 10 == 0)
+                CheckLinks(vector, reference);
+        }
+        CheckLinks(vector, reference);
+
+        // Everything should be gone
+        vector.Clear();
+        reference.Clear();
+        CheckLinks(vector, reference);
+        for (int i = 1; i <= size; i++)
+            Assert.That(vector.FindElement(i), Is.Null);
+    }
+
+    private static void CheckLinks(SparseVector<double> vector, SortedDictionary<int, Element<double>> reference)
+    {
+        Assert.That(vector.ElementCount, Is.EqualTo(reference.Count + 1));
+        ISparseVectorElement<double> last = null, current = vector.GetFirstInVector();
+        foreach (var pair in reference)
+        {
+            Assert.That(current, Is.SameAs(pair.Value));
+            Assert.That(current.Index, Is.EqualTo(pair.Key));
+            Assert.That(current.Above, Is.SameAs(last));
+            last = current;
+            current = current.Below;
+        }
+        Assert.That(current, Is.Null);
+        Assert.That(vector.GetLastInVector(), Is.SameAs(last));
     }
 }

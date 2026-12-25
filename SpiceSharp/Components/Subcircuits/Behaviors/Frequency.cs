@@ -3,6 +3,7 @@ using SpiceSharp.Attributes;
 using SpiceSharp.Behaviors;
 using SpiceSharp.Simulations;
 using System;
+using System.Numerics;
 
 namespace SpiceSharp.Components.Subcircuits;
 
@@ -35,14 +36,16 @@ public partial class Frequency : SubcircuitBehavior<IFrequencyBehavior>,
         var parent = context.GetState<IComplexSimulationState>();
         if (parameters.LocalSolver)
         {
-            // A local solver only factors a part of its matrix, which the KLU solver does not support
-            var solver = new SparseComplexSolver();
-
-            // A DC analysis can have frequency behaviors, but it does not have frequency parameters
+            ISparsePivotingSolver<Complex> solver;
             if (context.TryGetSimulationParameterSet<FrequencyParameters>(out var frequencyParameters))
             {
-                solver.Parameters.AbsolutePivotThreshold = frequencyParameters.AbsolutePivotThreshold;
-                solver.Parameters.RelativePivotThreshold = frequencyParameters.RelativePivotThreshold;
+                var type = parameters.LocalSolverType.Given ? parameters.LocalSolverType.Value : frequencyParameters.Solver;
+                solver = frequencyParameters.CreateSolver(type);
+            }
+            else
+            {
+                // A DC analysis has no frequency parameters, but it never solves the complex system either
+                solver = new SparseComplexSolver();
             }
             _state = new LocalSimulationState(Name, parent, solver);
             context.AddLocalState<IComplexSimulationState>(_state);

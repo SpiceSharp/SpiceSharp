@@ -6,6 +6,7 @@ using SpiceSharp.Components;
 using SpiceSharp.Components.ParallelComponents;
 using SpiceSharp.Entities;
 using SpiceSharp.Simulations;
+using SpiceSharp.Simulations.IntegrationMethods;
 using System;
 using System.Collections.Generic;
 using System.Numerics;
@@ -147,6 +148,91 @@ public class SimpleParallelTests : Framework
         var tranExports = new IExport<double>[] { new RealVoltageExport(tran, "out") };
         AnalyzeTransient(tran, ckt, tranExports, new Func<double, double>[] { time => 0.5 });
         DestroyExports(tranExports);
+    }
+
+    /// <summary>
+    /// Creates a nonlinear circuit that is split into a few subcircuits, which are run in parallel.
+    /// </summary>
+    /// <param name="localSolver">If <c>true</c>, the subcircuits have a local solver.</param>
+    /// <param name="type">The kind of local solver.</param>
+    /// <returns>The circuit.</returns>
+    private static Circuit CreatePartitionedCircuit(bool localSolver, SolverTypes type)
+    {
+        const int partitions = 4;
+        const int sections = 25;
+        var subcircuits = new List<IEntity>();
+        for (int i = 0; i < partitions; i++)
+        {
+            var entities = new Circuit(new DiodeModel("DM1").SetParameter("is", 1e-14));
+            for (int k = 0; k < sections; k++)
+            {
+                string left = k == 0 ? "a" : $"n{k}";
+                string right = k == sections - 1 ? "b" : $"n{k + 1}";
+                entities.Add(new Resistor($"R{k}", left, $"m{k}", 10.0 + i));
+                entities.Add(new Inductor($"L{k}", $"m{k}", right, 1e-8));
+                entities.Add(new Capacitor($"C{k}", right, "0", 1e-12));
+                entities.Add(new Diode($"D{k}", right, $"d{k}", "DM1"));
+                entities.Add(new Resistor($"Rd{k}", $"d{k}", "0", 1e4));
+            }
+            subcircuits.Add(new Subcircuit($"X{i}", new SubcircuitDefinition(entities, "a", "b"), $"p{i}", $"p{i + 1}")
+                .SetParameter("localsolver", localSolver)
+                .SetParameter("localsolver.type", type));
+        }
+
+        var parallel = new Parallel("PC1", subcircuits);
+        var distributor = new TPLWorkDistributor();
+        foreach (var behavior in new[] { typeof(IBiasingBehavior), typeof(IBiasingUpdateBehavior), typeof(IFrequencyBehavior), typeof(IFrequencyUpdateBehavior) })
+            parallel.SetParameter("workdistributor", new KeyValuePair<Type, IWorkDistributor>(behavior, distributor));
+        parallel.SetParameter("workdistributor", new KeyValuePair<Type, IWorkDistributor>(typeof(IConvergenceBehavior), new TPLBooleanAndWorkDistributor()));
+
+        return new Circuit(
+            new VoltageSource("V1", "in", "0", new Pulse(1.0, 3.0, 1e-9, 1e-9, 1e-9, 2e-8, 5e-8)).SetParameter("acmag", 1.0),
+            new Resistor("Rs", "in", "p0", 50.0),
+            parallel,
+            new Resistor("Rl", $"p{partitions}", "0", 1e3));
+    }
+
+    [Test]
+    public void When_ParallelLocalSolvers_Expect_NonLocal([Values] SolverTypes simulationType, [Values] SolverTypes localType)
+    {
+        List<double> Run(Circuit ckt, SolverTypes type)
+        {
+            var values = new List<double>();
+            string[] path = ["PC1", "X2", "n10"];
+
+            var op = new OP("op");
+            op.BiasingParameters.Solver = type;
+            op.BiasingParameters.RelativeTolerance = 1e-9;
+            op.BiasingParameters.VoltageTolerance = 1e-10;
+            var opExport = new RealVoltageExport(op, path);
+            foreach (int _ in op.Run(ckt))
+                values.AddRange([op.GetVoltage("p4"), opExport.Value]);
+
+            // Fixed timesteps, so that the results can be compared directly
+            var tran = new Transient("tran", new FixedTrapezoidal { Step = 5e-10, StopTime = 5e-8 });
+            tran.BiasingParameters.Solver = type;
+            tran.BiasingParameters.RelativeTolerance = 1e-9;
+            tran.BiasingParameters.VoltageTolerance = 1e-10;
+            var tranExport = new RealVoltageExport(tran, path);
+            foreach (int _ in tran.Run(ckt, Transient.ExportTransient))
+                values.AddRange([tran.GetVoltage("p4"), tranExport.Value]);
+
+            var ac = new AC("ac", new DecadeSweep(1e3, 1e9, 3));
+            ac.BiasingParameters.Solver = type;
+            ac.BiasingParameters.RelativeTolerance = 1e-9;
+            ac.BiasingParameters.VoltageTolerance = 1e-10;
+            ac.FrequencyParameters.Solver = type;
+            var acOut = new ComplexVoltageExport(ac, "p4");
+            var acExport = new ComplexVoltageExport(ac, path);
+            foreach (int _ in ac.Run(ckt, AC.ExportSmallSignal))
+                values.AddRange([acOut.Value.Real, acOut.Value.Imaginary, acExport.Value.Real, acExport.Value.Imaginary]);
+            return values;
+        }
+
+        var expected = Run(CreatePartitionedCircuit(false, localType), SolverTypes.Sparse);
+        var actual = Run(CreatePartitionedCircuit(true, localType), simulationType);
+        Assert.That(expected.Count, Is.GreaterThan(200));
+        Assert.That(actual, Is.EqualTo(expected).Within(1e-7));
     }
 
     [Test]

@@ -79,7 +79,7 @@ namespace SpiceSharp.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The KLU solver factors the whole system, so a nonzero degeneracy or pivot search reduction is not supported..
+        ///   Looks up a localized string similar to The KLU solver does not support a pivot search reduction that is larger than the degeneracy..
         /// </summary>
         public static string Algebra_KluPartialNotSupported {
             get {
