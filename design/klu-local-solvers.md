@@ -365,14 +365,15 @@ solver:
 
 #### Problems found by the benchmark
 
-Both of these already existed before this plan, and are not fixed here.
+Both of these already existed before this plan. The first one is fixed, the second one is not.
 
-- **Internal nodes that did not converge are accepted.** `BiasingSimulation.IsConvergent()` ignores it if
-  a behavior is not convergent, like Spice 3f5 does for devices. A subcircuit with a local solver
-  uses the same method to report that its internal nodes did not converge, so that is ignored too.
-  The inverters take less than half the iterations with local solvers because of this. The results can
-  be less accurate than the tolerances. The comparison above uses the time for each iteration, so
-  that it is not affected.
+- **Internal nodes that did not converge were accepted (fixed).** `BiasingSimulation.IsConvergent()`
+  ignores it if a behavior is not convergent, like Spice 3f5 does for devices. A subcircuit with a local
+  solver used the same method to report that its internal nodes did not converge, so that was ignored
+  too. The inverters took less than half the iterations with local solvers because of this. The internal
+  nodes are now tested by `INodeConvergenceBehavior`, which counts like the nodes of the simulation
+  itself. The comparison above was measured before this was fixed, but it uses the time for each
+  iteration, so that it is not affected by the number of iterations.
 - **Setting up a big circuit is slow.** The time to create the behaviors grows about quadratically with
   the size of the solver. `SparseVector` searches from its first element for every element that is
   requested, which is the likely cause. With one solver, a circuit of 20000 nodes took about 10 s to

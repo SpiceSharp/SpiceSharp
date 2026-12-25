@@ -29,6 +29,7 @@ public abstract partial class BiasingSimulation : Simulation,
     private LoadStateEventArgs _realStateLoadArgs;
     private BehaviorList<IBiasingBehavior> _loadBehaviors;
     private BehaviorList<IConvergenceBehavior> _convergenceBehaviors;
+    private BehaviorList<INodeConvergenceBehavior> _nodeConvergenceBehaviors;
     private BehaviorList<IBiasingUpdateBehavior> _updateBehaviors;
     private BehaviorList<ITemperatureBehavior> _temperatureBehaviors;
     private readonly List<ConvergenceAid> _nodesets = [];
@@ -151,6 +152,7 @@ public abstract partial class BiasingSimulation : Simulation,
         _temperatureBehaviors = EntityBehaviors.GetBehaviorList<ITemperatureBehavior>();
         _loadBehaviors = EntityBehaviors.GetBehaviorList<IBiasingBehavior>();
         _convergenceBehaviors = EntityBehaviors.GetBehaviorList<IConvergenceBehavior>();
+        _nodeConvergenceBehaviors = EntityBehaviors.GetBehaviorList<INodeConvergenceBehavior>();
         _updateBehaviors = EntityBehaviors.GetBehaviorList<IBiasingUpdateBehavior>();
 
         // We're going to set up our state now that all behaviors have allocated elements in the solver
@@ -670,6 +672,16 @@ public abstract partial class BiasingSimulation : Simulation,
                     ProblemVariable = node;
                     return false;
                 }
+            }
+        }
+
+        // Check convergence for nodes that are solved by the behaviors themselves (e.g. by a local solver)
+        foreach (var behavior in _nodeConvergenceBehaviors)
+        {
+            if (!behavior.AreNodesConvergent())
+            {
+                ProblemVariable = behavior.ProblemVariable;
+                return false;
             }
         }
 
