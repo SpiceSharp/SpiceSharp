@@ -1,0 +1,373 @@
+# KLU as a local solver — design plan
+
+Status: planned, nothing implemented. Factoring as a single block has been tried in a throwaway
+prototype, see [First timings](#first-timings). The handling of the pins has not.
+
+## 1. Goal
+
+Let a subcircuit with `localsolver` set use the KLU solver for its own matrix. The solver type
+can be chosen for each subcircuit. If it isn't, the subcircuit follows the solver type that is
+configured on the simulation.
+
+A local solver eliminates only the internal nodes of the subcircuit and leaves the pins to the
+parent. `KluSolver` can only factor the whole matrix: it throws on any nonzero `Degeneracy` or
+`PivotSearchReduction`. [Biasing.cs](../SpiceSharp/Components/Subcircuits/Behaviors/Biasing.cs)
+and [Frequency.cs](../SpiceSharp/Components/Subcircuits/Behaviors/Frequency.cs) therefore always
+create a sparse solver, even if the simulation is set to `SolverTypes.Klu`.
+
+### Main use case
+
+Local solvers are mainly there for solving on multiple threads: a very big circuit is partitioned
+into a few large subcircuits with as few pins between them as possible, and these run inside a
+`Parallel` entity. Each partition then loads, factors and does its half of the solve on its own
+thread. Choices in this plan favor that case: few large partitions, few pins, and many
+factorizations of the same pattern.
+
+Without KLU as a local solver, partitioning a circuit means giving up KLU for nearly all of the
+work.
+
+### In scope
+
+- Partial factorization and partial solves in `KluRealSolver` and `KluComplexSolver`, including
+  the transposed solves that noise analysis needs.
+- A subcircuit parameter for choosing the solver type of its local solver, see
+  [Choosing the solver](#choosing-the-solver).
+- Recovering from a rejected pivot without loading the subcircuit again.
+- Optionally, an ordering that takes the pin entries into account, see
+  [step 7](#step-7-pin-aware-ordering-optional).
+
+### Out of scope
+
+- Choosing different solver types for the real and the complex solver of one subcircuit. The
+  simulation has separate settings for these, so leaving the subcircuit parameter unset still
+  allows it.
+- Other solver settings per subcircuit, such as pivot thresholds or the KLU ordering.
+- `PivotSearchReduction` larger than `Degeneracy`. Nothing in the library uses it.
+- Changes to `LocalSolverState`. The existing solver contract should be enough.
+- Partitioning a circuit automatically. The user decides on the subcircuits.
+
+### Behavior change
+
+Simulations that already combine `SolverTypes.Klu` with `localsolver` currently get a sparse
+solver inside those subcircuits, without being told. They will switch to KLU, unless the
+subcircuit asks for `SolverTypes.Sparse`.
+
+## 2. Approach
+
+[LocalSolverState.cs](../SpiceSharp/Components/Subcircuits/Common/LocalSolverState.cs) already
+moves the pins to the back of the matrix, so the local system is
+
+```
+[ A  B ] [ x ]   [ f ]
+[ C  D ] [ y ] = [ g ]
+```
+
+with `x` the internal unknowns and `y` the pins. The parent needs `S = D - C*inv(A)*B` for its
+matrix and `g - C*inv(A)*f` for its right-hand side.
+
+The existing left-looking factorization is continued across the pins:
+
+- **Pin rows** take part in the elimination, but can never be chosen as a pivot.
+- **Pin columns** are processed last. What remains in their pin rows is `S`.
+
+With row scaling `R` and permutations `P` and `Q` such that `P*R*A*Q = L*U`, this gives:
+
+| Quantity | Value | Where it ends up |
+|---|---|---|
+| `Lc` | `C*Q*inv(U)` | the pin rows of the L columns |
+| `Ub` | `inv(L)*P*R*B` | the U part of the pin columns |
+| `S` | `D - Lc*Ub` | the matrix elements of `D` |
+
+### Block triangular form
+
+`C` sits below every diagonal block, so the blocks can no longer be factored independently.
+The analysis is still used for ordering `A`: the zero-free diagonal and the fill-reducing order
+of each block are kept, but the result is then factored as a single block.
+
+- Pivots still stay inside their original block. By the time a column is reached, every row of
+  the earlier blocks already has a pivot, and the later blocks have no entries in it.
+- The cost is some extra fill above the diagonal blocks.
+- In return, the forward and backward halves of the solve separate cleanly. The KLU solver
+  currently does the whole solve in `ForwardSubstitute`, but `LocalSolverState` needs the halves
+  separately: `Apply()` runs the first, and `Update()` runs the second once the parent has
+  solved the pins.
+
+### Rejected alternative
+
+Keep the independent blocks and compute `inv(A)*B` with one full solve per pin. It changes less
+code, but it adds a solve per pin to every Newton iteration.
+
+### Full systems
+
+The path for `Degeneracy == 0` stays as it is, including the independent blocks.
+
+### Rejected pivots
+
+KLU's `Factor()` rejects a reused pivot that has become small compared to the rest of its column,
+while the sparse solver only rejects a pivot of exactly zero. KLU will therefore fall back to
+`OrderAndFactor()` more often. In a local solver, `Factor()` returning `false` makes the subcircuit
+load all its devices again first. In the main use case every other thread waits for that.
+
+The reload is not needed for KLU: the factors are stored separately, and `S` is only written once
+all pivots have been accepted, so the loaded matrix is still intact. For partial systems,
+`Factor()` therefore calls `OrderAndFactor()` itself if `Refactor()` rejects a pivot. It only
+returns `false` if that fails too, or if there is no earlier factorization to reuse. The subcircuit
+then loads again and reports a singular matrix as it does now.
+
+Full systems keep returning `false`, so nothing changes for the simulations.
+
+### Choosing the solver
+
+[Parameters.cs](../SpiceSharp/Components/Subcircuits/Parameters.cs) of the subcircuit gets a
+`LocalSolverType` property next to `LocalSolver`:
+
+```csharp
+[ParameterName("localsolver.type"), ParameterInfo("The kind of solver used by the local solver. Follows the simulation if not given.")]
+public GivenParameter<SolverTypes> LocalSolverType { get; set; }
+```
+
+```csharp
+var subckt = new Subcircuit("X1", definition, "in", "out")
+    .SetParameter("localsolver", true)
+    .SetParameter("localsolver.type", SolverTypes.Klu);
+```
+
+| `localsolver` | `localsolver.type` | Solver used by the subcircuit |
+|---|---|---|
+| `false` | anything | none, it loads the parent solver directly |
+| `true` | not given | the type set on the simulation: `BiasingParameters.Solver` for the real solver, `FrequencyParameters.Solver` for the complex solver |
+| `true` | given | the given type, for both the real and the complex solver |
+
+- `localsolver` stays the only switch that enables a local solver. Giving a type without it has
+  no effect.
+- `GivenParameter<T>` is needed to tell "not given" apart from `SolverTypes.Sparse`, which is the
+  default value of the enum. The source generator already lets such a parameter be set with a
+  plain `SolverTypes` value.
+- The pivot thresholds always come from the simulation.
+- A nested subcircuit does not inherit the type from the subcircuit around it. If its own type is
+  not given, it follows the simulation.
+- The parent solver does not matter, so any combination of parent and local solver type is allowed.
+
+### First timings
+
+One iteration (writing the values, factoring and solving) for matrices from
+`SpiceSharpTest/Algebra/Matrices`, each treated as one partition. "4 threads" means four of these
+at the same time. The last column estimates solving all four with one KLU solver on one thread, as
+four times the time for a single matrix.
+
+| Matrix | Nodes | Sparse, 4 threads | KLU as planned, 4 threads | One KLU solver, 1 thread (estimate) |
+|---|---|---|---|---|
+| `circuit_2` | 4510 | 6.5 ms | 0.84 ms | 2.4 ms |
+| `add32` | 4960 | 0.65 ms | 0.35 ms | 1.2 ms |
+| `Hamrle2` | 5952 | 9.4 ms | 4.1 ms | 10 ms |
+| `circuit_3` | 12127 | 45 ms | 2.8 ms | 7.9 ms |
+| `memplus` | 17758 | 29 ms | 8.9 ms | 28 ms |
+
+- Local KLU solvers were about 2 to 16 times faster than local sparse solvers.
+- Four threads with local KLU solvers would be about 2.5 to 3.5 times faster than one KLU solver on
+  one thread. With local sparse solvers, only `add32` clearly gains from the threads.
+- Factoring as a single block gave up to 1.6 times the fill of independent blocks, with residuals
+  of the same size.
+
+These are best-case numbers. They leave out the pins, the parent solve, waiting for the slowest
+partition and evaluating the devices. The values only changed by a common factor, so no pivots were
+rejected.
+
+## 3. Steps
+
+### Step 1: Analysis
+
+[KluSymbolic.cs](../SpiceSharp/Algebra/Solve/LU/KluSolver/KluSymbolic.cs) and
+[KluSolver.cs](../SpiceSharp/Algebra/Solve/LU/KluSolver/KluSolver.cs)
+
+- Add an `Analyze` overload that also takes the number of rows to eliminate. It cuts `A` out of
+  the pattern, orders it, and leaves the pins in place at the end. The existing overload keeps
+  its behavior.
+- Before taking the pattern snapshot, create the elements of `D` that elimination can fill:
+  those for which both the row of `C` and the column of `B` are not empty. This is the same rule
+  that `LocalSolverState.LinkElement` uses. Creating them later would invalidate the snapshot.
+- Analyze again if `Degeneracy` changed since the last analysis.
+- Replace the check in `ThrowIfPartial()` so that it only throws if `PivotSearchReduction` is
+  larger than `Degeneracy`, and update the `Algebra.KluPartialNotSupported` resource text.
+- Reset `PivotSearchReduction` in `Clear()`, as `SparseLUSolver` does. `Degeneracy` is already
+  reset there, so leaving it would make a reused solver throw.
+
+### Step 2: Factoring
+
+[KluRealSolver.cs](../SpiceSharp/Algebra/Solve/LU/KluSolver/KluRealSolver.cs), then the same in
+[KluComplexSolver.cs](../SpiceSharp/Algebra/Solve/LU/KluSolver/KluComplexSolver.cs)
+
+- Extend `FactorBlock`, `BuildRefactorPlan` and `Refactor` with the pin rows and columns.
+- Write `S` into the matrix elements of `D`, but only after every pivot has been accepted. After a
+  successful factorization the matrix has to be loaded again before it is factored again, as with
+  the sparse solver. After a rejected pivot it is still intact.
+- For partial systems, let `Factor()` continue with `OrderAndFactor()` if `Refactor()` rejects a
+  pivot, see [Rejected pivots](#rejected-pivots).
+- `OrderAndFactor` returns `Size - Degeneracy` on success.
+- Pin rows are left out of the pivot threshold in **both** `FactorBlock` and `Refactor`. If only
+  `Refactor` counted them, it could reject pivots that `OrderAndFactor` accepts, and every
+  iteration would fall back to a full factorization.
+- Pin rows are not scaled, and pin columns do not count towards the scale of a row. Otherwise
+  `S` would come out scaled.
+- Handle an empty `A`: a subcircuit without internal nodes is valid.
+
+### Step 3: Solving
+
+Both solvers. All of this only applies if `Degeneracy` is not zero.
+
+| Method | Calculates |
+|---|---|
+| `ForwardSubstitute` | `z = inv(L)*P*R*f` |
+| `ComputeDegenerateContribution` | the pin's row of `Lc*z` |
+| `BackwardSubstitute` | `x = Q*inv(U)*(z - Ub*y)` |
+| `ForwardSubstituteTransposed` | `z = inv(U')*Q'*f` |
+| `ComputeDegenerateContributionTransposed` | the pin's row of `Ub'*z` |
+| `BackwardSubstituteTransposed` | `x = R*P'*inv(L')*(z - Lc'*y)` |
+
+The right-hand side of the pins is not included in the contributions, because
+`LocalSolverState` adds it separately.
+
+### Step 4: Subcircuits
+
+- Add `LocalSolverType` to the subcircuit parameters. `Clone()` already copies it.
+- Add a `CreateSolver(SolverTypes type)` overload to
+  [BiasingParameters.cs](../SpiceSharp/Simulations/Base/Biasing/BiasingParameters.cs) and
+  [FrequencyParameters.cs](../SpiceSharp/Simulations/Base/Frequency/FrequencyParameters.cs), which
+  sets the pivot thresholds. The existing `CreateSolver()` calls it with `Solver`.
+- Use these in the biasing and frequency behaviors, with the given type or else the one of the
+  simulation.
+- Keep the sparse complex solver if there are no frequency parameters, whatever type is given.
+  This happens for a DC analysis with frequency behaviors, where the complex system is only a
+  placeholder that is never solved.
+
+### Step 5: Tests
+
+- Run the partial decomposition and partial solve tests in
+  [SparseSolverTests.cs](../SpiceSharpTest/Algebra/SparseSolverTests.cs) on the KLU solvers too.
+- Replace `When_DegeneracySet_Expect_Exception` in
+  [KluSolverTests.cs](../SpiceSharpTest/Algebra/KluSolverTests.cs), which expects the current
+  limitation.
+- Compare random systems with zero to several pins against the sparse solver, real and complex:
+  `S`, the contributions and solutions in both directions, refactoring with new values, a changed
+  `Degeneracy`, reuse after `Clear()`, and the reported singular row.
+- Check that refactoring succeeds when a pin row has much larger values than the pivots.
+- Check that a partial `Factor()` with a degraded pivot succeeds without loading again and gives the
+  same result as a new solver, that it still returns `false` for a singular matrix, and that a full
+  system still returns `false` for a degraded pivot.
+- Check that a subcircuit with a local KLU solver loads its devices only once when a pivot is
+  rejected.
+- Run
+  [SubcircuitLocalSolverTests.cs](../SpiceSharpTest/Models/Subcircuits/SubcircuitLocalSolverTests.cs)
+  with both solver types: OP, AC, transient, noise and nested subcircuits.
+- Update `When_PivotThresholds_Expect_UsedByLocalSolver`, which expects a sparse solver for both
+  solver types. Extend it to every combination of the simulation type and the subcircuit type
+  (not given, sparse, KLU), checking the type and the thresholds of both local solvers.
+- Compare results for a parent and a local solver of different types, in both directions, and for
+  nested subcircuits that each choose a different type.
+- Check that the type can be set by name, survives cloning, and does nothing without
+  `localsolver`.
+- Compare a circuit split into a few subcircuits inside a `Parallel` entity against the same circuit
+  without local solvers, for OP, transient and AC, with work distributors for loading, updating and
+  convergence. The parallel tests are in
+  [SimpleParallelTests.cs](../SpiceSharpTest/Models/Parallel/SimpleParallelTests.cs).
+
+### Step 6: Benchmark and documentation
+
+- Main benchmark: a big circuit split into a few large subcircuits with few pins, run inside a
+  `Parallel` entity with 1, 2, 4 and 8 threads. Compare local KLU solvers against local sparse
+  solvers, and against the same circuit without partitions on one KLU solver. The last one is what
+  partitioning has to beat.
+- Vary the balance between the partitions, and report the number of rejected pivots.
+- Add cases with different numbers of pins and with small subcircuits to
+  [KluBenchmark.cs](../SpiceSharpTest/Algebra/KluBenchmark.cs), to find out where KLU stops paying
+  off.
+- Update the remarks on the KLU solvers. They state that the two halves of the solve cannot be
+  separated, which will only be true for full systems.
+- Describe `localsolver` and `localsolver.type` in the local solver section of
+  [parallel.md](../articles/structure/parallel.md), with advice on when to choose KLU based on the
+  benchmark.
+- Describe there how to set up partitions for multiple threads:
+  - Few pins and partitions of similar size, because every iteration waits for the slowest one.
+    Shared supplies count as pins.
+  - Register work distributors for `IBiasingBehavior`, `IBiasingUpdateBehavior` and
+    `IConvergenceBehavior`. With only the first one, the second half of the local solve and the
+    convergence checks run one partition at a time. The convergence checks need a
+    `TPLBooleanAndWorkDistributor`.
+  - The same goes for `IFrequencyBehavior` and `IFrequencyUpdateBehavior` in a frequency analysis.
+
+### Step 7: Pin-aware ordering (optional)
+
+Until this step, the fill-reducing ordering only looks at `A`. The sparse solver also counts the
+pin entries when it picks a pivot, so KLU may create more fill in the pin rows and columns. This
+step only affects speed, not results.
+
+It is optional, because it does little for the main use case: with 2 to 4 pins, the comparison
+below shows a gain of 0 to 4%. It is only worth doing if the benchmark shows that partitions with
+many pins matter.
+
+[ApproximateMinimumDegree.cs](../SpiceSharp/Algebra/Solve/LU/KluSolver/Ordering/ApproximateMinimumDegree.cs)
+gets an overload that also takes the number of pins, which are the last nodes of the pattern. The
+pins count as connections, but are never eliminated:
+
+- Pins never enter the degree lists that pivots are picked from.
+- Pins are never eliminated together with a pivot, even if nothing outside the clique is left.
+- Pins are never merged with an internal node, even if their neighborhoods are identical.
+- Elimination stops once all internal nodes are done, and the pins keep their place at the end.
+
+[KluSymbolic.cs](../SpiceSharp/Algebra/Solve/LU/KluSolver/KluSymbolic.cs) then orders each block
+with the pins added to it, including their entries in `B` and `C`. Blocks of one or two nodes are
+still skipped. Full systems keep using the existing overload.
+
+`ColumnApproximateMinimumDegree` stays as it is. It relies on any row being usable as a pivot,
+which does not hold for pin rows, and it is not the default.
+
+Tests, in [KluOrderingTests.cs](../SpiceSharpTest/Algebra/KluOrderingTests.cs):
+
+- Random patterns give a valid permutation with the pins last, including pins without connections,
+  pins connected to every node, and a pattern with only pins.
+- Without pins, the overload gives the same permutation as the existing one.
+- A mesh with many pins along one edge gives less fill than when the pins are ignored.
+
+A small symbolic comparison gave the following change from counting the pins:
+
+| Pattern | Factor entries | Factor operations |
+|---|---|---|
+| Ladder of 200 nodes, 2 pins | 0% | 0% |
+| 300 transistor-like cells, input and output | -1% | -2% |
+| 300 transistor-like cells, input, output and supplies | -1% | -1% |
+| Mesh of 20x20, 4 pins | -2% | -4% |
+| Random, 300 nodes, 4 pins | -1% | -3% |
+| Random, 300 nodes, 20 pins | -4% | -8% |
+| Mesh of 20x20, 20 pins spread out | -5% | -13% |
+| Mesh of 20x20, 20 pins along one edge | -9% | -27% |
+
+These numbers are only indicative. They come from exact minimum degree on made-up symmetric
+patterns, without block triangular form or numerical pivoting, and they count operations rather
+than time.
+
+### Order of work
+
+Steps 1 to 3 can land together, followed by step 4, each with its own tests from step 5. Step 6
+then decides whether step 7 is worth doing. If it is, it lands separately.
+
+## 4. Risks
+
+- **Speed in a real simulation is unknown.** The first timings leave out the pins, the parent solve
+  and the threading overhead. If evaluating the devices takes most of the time, that already runs in
+  parallel and KLU adds less.
+- **Small subcircuits or many pins.** KLU may not beat the sparse solver there. `localsolver.type`
+  allows going back to the sparse solver for those subcircuits.
+- **Unbalanced partitions.** One slow partition holds up all threads. KLU does not change that.
+- **Extra fill.** Subcircuits that split up into many blocks lose part of the advantage of the
+  block triangular form. Ignoring the pins while ordering adds fill in the pin rows and columns,
+  which step 7 addresses.
+- **Slower analysis.** If step 7 is done, pins with very many connections, such as supplies, make
+  the ordering slower. It normally runs once per solver, so this mostly affects short simulations.
+- **Duplicated code.** The real and complex solvers are near-identical copies, so every change has
+  to be made twice. The tests should cover both equally.
+
+## 5. Licensing
+
+SuiteSparse KLU and BTF are LGPL and Spice# is MIT, so the solver is written from the published
+algorithms. The pin handling follows from the left-looking factorization that is already in
+place, and nothing should be taken from the SuiteSparse sources.
