@@ -6,6 +6,8 @@ There is some overhead associated with parallelization. The entity will avoid tw
 
 Using the entity works best in conjunction with entities that are heavily CPU limited. For most "simple" components (e.g. resistors, capacitors, etc.), most of the time would be spent dealing with simultaneously accessing shared memory. However, if there are many *complex* models (e.g. some bipolar or mosfet model computations) then it is worth a shot.
 
+The [TPLWorkDistributor](xref:SpiceSharp.Components.ParallelComponents.TPLWorkDistributor) only uses more threads while there is work left, which limits the overhead for small circuits. It is still faster not to register a work distributor if there are only simple components.
+
 If it is possible to group the circuit in rather large subcircuits, it may be useful to try **local solvers** instead, even if those subcircuits contain many "simple" components.
 
 ## Local solvers

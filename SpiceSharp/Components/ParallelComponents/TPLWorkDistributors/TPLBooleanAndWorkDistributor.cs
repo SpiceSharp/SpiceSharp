@@ -1,6 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Threading.Tasks;
+using System.Threading;
 
 namespace SpiceSharp.Components.ParallelComponents;
 
@@ -12,18 +12,18 @@ public class TPLBooleanAndWorkDistributor : TPLWorkDistributor,
     IWorkDistributor<bool>
 {
     /// <inheritdoc/>
+    /// <exception cref="AggregateException">Thrown if any of the methods throws an exception.</exception>
     public bool Execute(IReadOnlyList<Func<bool>> methods)
     {
         methods.ThrowIfNull(nameof(methods));
-        var tasks = new Task<bool>[methods.Count];
-        for (int i = 0; i < methods.Count; i++)
-            tasks[i] = Task.Run(methods[i]);
-        Task.WaitAll(tasks);
 
-        // Combine the results synchronously
+        // All methods are called, even if one of them already returned false
         bool result = true;
-        for (int i = 0; i < tasks.Length; i++)
-            result &= tasks[i].Result;
+        Distribute(methods.Count, index =>
+        {
+            if (!methods[index]())
+                Volatile.Write(ref result, false);
+        });
         return result;
     }
 }

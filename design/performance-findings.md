@@ -1,6 +1,6 @@
 # Performance findings in the SpiceSharp library
 
-This is a list of places in the `SpiceSharp` project that do avoidable work, ordered so that we can go through them one by one. Findings 1, 2 and 3 are done, the others have not been started.
+This is a list of places in the `SpiceSharp` project that do avoidable work, ordered so that we can go through them one by one. Findings 1 to 4 are done, the others have not been started.
 
 ## Summary
 
@@ -110,11 +110,30 @@ With KLU for every circuit, the test suite found one problem: a local KLU solver
 
 ### 4. Parallel components start one task per behavior
 
-[TPLWorkDistributor.cs:19](../SpiceSharp/Components/ParallelComponents/TPLWorkDistributors/TPLWorkDistributor.cs#L19) and [TPLBooleanAndWorkDistributor.cs:20](../SpiceSharp/Components/ParallelComponents/TPLWorkDistributors/TPLBooleanAndWorkDistributor.cs#L20) call `Task.Run` for each behavior in each iteration. Loading a resistor takes far less time than starting a task.
+[TPLWorkDistributor.cs](../SpiceSharp/Components/ParallelComponents/TPLWorkDistributors/TPLWorkDistributor.cs) and [TPLBooleanAndWorkDistributor.cs](../SpiceSharp/Components/ParallelComponents/TPLWorkDistributors/TPLBooleanAndWorkDistributor.cs) called `Task.Run` for each behavior in each iteration. Loading a resistor takes far less time than starting a task.
 
 **Measured:** with 500 RC sections in a parallel component, loading took 39 ms without a distributor and 143 ms with one. The feature made it 3.6× slower.
 
 **Fix:** split the list into one range per processor and start one task per range. Below a certain number of behaviors, just run them in order.
+
+**Done:** the thread that runs the simulation now does work too, in small ranges of behaviors. Other threads join one by one, but only while there is work left. This differs from the suggested fix in two ways:
+
+- There is no minimum number of behaviors, because the number says nothing about the amount of work. Four large subcircuits with local solvers are worth running in parallel, while 20 resistors are not. With little work, the first thread can finish before the others start, and then it doesn't wait for them.
+- There are up to about four ranges per processor instead of one. With one range each, 60 subcircuits of different sizes took about twice as long, because some threads got all the big ones.
+
+These are the median times for a transient simulation with a fixed step, on 18 logical processors. The number of steps is different for each circuit.
+
+| Circuit | No distributor | Before | After |
+|---|---|---|---|
+| 2 RC sections | 0.58 ms | 3.60 ms | 1.25 ms |
+| 20 RC sections | 1.96 ms | 26.2 ms | 7.87 ms |
+| 500 RC sections | 12.7 ms | 74.4 ms | 16.9 ms |
+| 5000 RC sections | 26.4 ms | 151 ms | 34.2 ms |
+| 1000 bipolar transistors | 25.2 ms | 96.7 ms | 35.1 ms |
+| 4 subcircuits with local solvers | 36.7 ms | 24.6 ms | 18.6 ms |
+| 60 subcircuits of different sizes with local solvers | 114 ms | 25.3 ms | 26.4 ms |
+
+For simple components, a work distributor is still slower than not using one. The times vary a lot between runs, so the differences in the last two rows between before and after mean little.
 
 ### 5. Nodesets scan all nodes at every load
 
