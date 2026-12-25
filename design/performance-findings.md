@@ -1,6 +1,6 @@
 # Performance findings in the SpiceSharp library
 
-This is a list of places in the `SpiceSharp` project that do avoidable work, ordered so that we can go through them one by one. Finding 1 is done, the others have not been started.
+This is a list of places in the `SpiceSharp` project that do avoidable work, ordered so that we can go through them one by one. Findings 1 and 2 are done, the others have not been started.
 
 ## Summary
 
@@ -67,6 +67,8 @@ I made throwaway prototypes of findings 1, 2, 6, 7, 8 and 9 in a copy of the pro
 **Measured:** allocations on the RC ladder went from 49.2 to 32.7 MB. The time for the run went from 32.7 to 30.6 ms, which is within noise by itself. Only the trapezoidal method was tried.
 
 **Fix:** create the two arrays once per state or once per integration method, and read the history by index instead of with `foreach`. They should not be static, because simulations can run on several threads.
+
+**Done:** the four copies now call `GetDividedDifference()` on `SpiceInstance`, which keeps the two arrays once per integration method. On an RC ladder with 1000 sections, allocations went from 30.5 to 6.5 MB with the trapezoidal method and from 33.8 to 6.5 MB with Gear. The time points and voltages stayed exactly the same. The run time was not measured again.
 
 ### 3. The slower solver is the default
 

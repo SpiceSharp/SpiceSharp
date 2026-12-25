@@ -14,6 +14,7 @@ public abstract partial class SpiceMethod
     protected abstract class SpiceInstance : IBreakpointMethod
     {
         private double _saveDelta;
+        private readonly double[] _differences, _timesteps;
 
         /// <inheritdoc/>
         public double Delta { get; protected set; }
@@ -99,6 +100,8 @@ public abstract partial class SpiceMethod
             State = state.ThrowIfNull(nameof(state));
             MaxOrder = maxOrder;
             States = new NodeHistory<SpiceIntegrationState>(maxOrder + 2);
+            _differences = new double[maxOrder + 2];
+            _timesteps = new double[maxOrder + 1];
         }
 
         /// <inheritdoc/>
@@ -204,6 +207,33 @@ public abstract partial class SpiceMethod
         /// Predicts a solution for truncation.
         /// </summary>
         protected abstract void Predict();
+
+        /// <summary>
+        /// Computes the divided difference of a state value that is needed to estimate the
+        /// truncation error for the current integration order.
+        /// </summary>
+        /// <param name="index">The index of the state value.</param>
+        /// <returns>The divided difference of order <see cref="Order"/> + 1.</returns>
+        protected double GetDividedDifference(int index)
+        {
+            int order = Order;
+            for (int i = 0; i <= order; i++)
+            {
+                var state = States.GetPreviousValue(i);
+                _differences[i] = state.State[index];
+                _timesteps[i] = state.Delta;
+            }
+            _differences[order + 1] = States.GetPreviousValue(order + 1).State[index];
+
+            for (int j = order; j >= 0; j--)
+            {
+                for (int i = 0; i <= j; i++)
+                    _differences[i] = (_differences[i] - _differences[i + 1]) / _timesteps[i];
+                for (int i = 0; i < j; i++)
+                    _timesteps[i] = _timesteps[i + 1] + States.GetPreviousValue(i).Delta;
+            }
+            return _differences[0];
+        }
 
         /// <summary>
         /// Accepts a solution at the current timepoint.

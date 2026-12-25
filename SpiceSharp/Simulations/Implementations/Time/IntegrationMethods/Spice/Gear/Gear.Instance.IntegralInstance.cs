@@ -87,9 +87,6 @@ public partial class Gear
                 var current = _states.Value.State;
                 var previous = _states.GetPreviousValue(1).State;
 
-                double[] diff = new double[_method.MaxOrder + 2];
-                double[] deltmp = new double[_states.Length];
-
                 // Calculate the tolerance
                 double volttol =
                     parameters.AbsoluteTolerance + parameters.RelativeTolerance * Math.Max(Math.Abs(current[derivativeIndex]), Math.Abs(previous[derivativeIndex]));
@@ -97,25 +94,7 @@ public partial class Gear
                 chargetol = parameters.RelativeTolerance * Math.Max(chargetol, parameters.ChargeTolerance) / _states.Value.Delta;
                 double tol = Math.Max(volttol, chargetol);
 
-                // Now compute divided differences
-                int j = 0;
-                foreach (var state in _states)
-                {
-                    diff[j] = state.State[_index];
-                    deltmp[j] = state.Delta;
-                    j++;
-                }
-
-                j = _method.Order;
-                while (true)
-                {
-                    for (int i = 0; i <= j; i++)
-                        diff[i] = (diff[i] - diff[i + 1]) / deltmp[i];
-                    if (--j < 0)
-                        break;
-                    for (int i = 0; i <= j; i++)
-                        deltmp[i] = deltmp[i + 1] + _states.GetPreviousValue(i).Delta;
-                }
+                double diff = _method.GetDividedDifference(_index);
 
                 // Calculate the new timestep
                 double factor = double.NaN;
@@ -141,7 +120,7 @@ public partial class Gear
                         break;
                 }
 
-                double del = parameters.TrTol * tol / Math.Max(parameters.AbsoluteTolerance, factor * Math.Abs(diff[0]));
+                double del = parameters.TrTol * tol / Math.Max(parameters.AbsoluteTolerance, factor * Math.Abs(diff));
                 if (_method.Order == 2)
                     del = Math.Sqrt(del);
                 else if (_method.Order > 2)
