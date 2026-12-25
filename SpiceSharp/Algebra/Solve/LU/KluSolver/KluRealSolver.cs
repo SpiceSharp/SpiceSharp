@@ -18,19 +18,15 @@ namespace SpiceSharp.Algebra;
 /// </para>
 /// <para>
 /// If <see cref="ISolver{T}.Degeneracy"/> is not zero, then the last rows and columns are not
-/// eliminated. What remains of them is written back to the matrix once every pivot has been
-/// accepted, so the matrix has to be loaded again before it can be factored again. If a pivot
-/// is rejected, the matrix is still intact, and <see cref="Factor"/> then calls
-/// <see cref="OrderAndFactor"/> by itself.
+/// eliminated. Factoring writes what remains of them to the matrix, so the matrix has to be
+/// loaded again before every factorization. <see cref="Factor"/> chooses new pivots by itself
+/// if the old ones can't be used anymore.
 /// </para>
 /// <para>
-/// Note that for full systems <see cref="ForwardSubstitute"/> performs the whole solve and
-/// <see cref="BackwardSubstitute"/> only writes the answer out. The two halves cannot be
-/// separated there, because block triangular form interleaves them: each diagonal block has
-/// to be solved completely before the block above it can be started. Partial systems are
-/// factored as a single block, so there <see cref="ForwardSubstitute"/> only does the first
-/// half, and <see cref="BackwardSubstitute"/> does the second half with the unknowns that are
-/// not eliminated taken from the solution vector.
+/// For full systems, <see cref="ForwardSubstitute"/> performs the whole solve and
+/// <see cref="BackwardSubstitute"/> only writes the answer out. For partial systems, the
+/// unknowns that are not eliminated have to be in the solution vector before calling
+/// <see cref="BackwardSubstitute"/>.
 /// </para>
 /// </remarks>
 /// <seealso cref="KluSolver{T}"/>
@@ -113,12 +109,7 @@ public partial class KluRealSolver : KluSolver<double>
 
         BuildRefactorPlan();
 
-        // The entries above the diagonal blocks count too. They are never factored, but they
-        // are part of what the substitution walks over, and every entry of the matrix ends up
-        // in exactly one of L, U, the diagonal or there. Leaving them out made the count come
-        // out below the number of entries in the matrix for anything that block triangular
-        // form actually managed to split up. The same goes for the entries that are left in the
-        // rows and columns that are not eliminated.
+        // Count everything that the substitution uses, which includes every entry of the matrix
         FactorNonZeroCount = _lowerCount + _upperCount + order + _offCount + _remainderCount;
         IsFactored = true;
         NeedsReordering = false;
@@ -138,8 +129,7 @@ public partial class KluRealSolver : KluSolver<double>
 
         if (!Refactor())
         {
-            // The matrix is still intact, so a partial system can choose new pivots right away.
-            // This avoids that a subcircuit has to load all of its devices again.
+            // The matrix is still intact, so a partial system can choose new pivots without loading
             return Degeneracy > 0 && OrderAndFactor() == Symbolic.Eliminated;
         }
         IsFactored = true;
@@ -208,9 +198,8 @@ public partial class KluRealSolver : KluSolver<double>
     /// multiplying is cheaper than dividing.
     /// </summary>
     /// <remarks>
-    /// Rows that are not eliminated are not scaled, because what remains of them is written
-    /// back to the matrix. Columns that are not eliminated don't count towards the size of a
-    /// row, because they never contain a pivot.
+    /// Rows that are not eliminated are not scaled, and columns that are not eliminated don't
+    /// count towards the size of a row.
     /// </remarks>
     private void ApplyScaling(int size)
     {
@@ -363,9 +352,7 @@ public partial class KluRealSolver : KluSolver<double>
     /// nonzero entries rather than to the size of the block.
     /// </summary>
     /// <remarks>
-    /// In a partial system there is only one block, and the rows that are not eliminated are
-    /// below it. They end up in the columns of L like any other row, but they can't be picked
-    /// as a pivot. They don't count for the pivot threshold either.
+    /// Rows that are not eliminated are included, but they are never used as a pivot.
     /// </remarks>
     /// <returns>The position that failed, or -1 on success.</returns>
     private int FactorBlock(int from, int to, double relative, double absolute)
@@ -483,9 +470,7 @@ public partial class KluRealSolver : KluSolver<double>
         _upperStart[to] = _upperCount;
         _offStart[to] = _offCount;
 
-        // The columns of L were built while the rows were still numbered the way the analysis
-        // left them. Now that every row has a pivot, they can be renumbered by position. The
-        // rows that are not eliminated don't have a pivot, and keep their place.
+        // Renumber the rows of L by position. Rows that are not eliminated keep their place.
         int lowerEndOfBlock = _lowerStart[to];
         for (int p = _lowerStart[from]; p < lowerEndOfBlock; p++)
         {
@@ -507,9 +492,8 @@ public partial class KluRealSolver : KluSolver<double>
     }
 
     /// <summary>
-    /// Solves the columns that are not eliminated against the factors, and writes what remains
-    /// in the rows that are not eliminated to the matrix. This can only be done after every
-    /// pivot has been accepted, because it overwrites the matrix.
+    /// Factors the columns that are not eliminated, and writes what remains to the matrix. This
+    /// overwrites the matrix, so every pivot has to be accepted first.
     /// </summary>
     private void FactorRemainingColumns()
     {
@@ -559,8 +543,7 @@ public partial class KluRealSolver : KluSolver<double>
     }
 
     /// <summary>
-    /// Moves what remains of a column that is not eliminated from the workspace to the matrix.
-    /// The analysis made sure that there is a matrix element for every row that can be filled.
+    /// Writes what remains of a column that is not eliminated to the matrix.
     /// </summary>
     /// <param name="position">The position of the column.</param>
     /// <returns>The number of entries that were written.</returns>
@@ -634,8 +617,7 @@ public partial class KluRealSolver : KluSolver<double>
 
     /// <summary>
     /// Records where every matrix entry has to go once the pivots are settled, so that a
-    /// refactorization is a straight pass over the values. The columns that are not eliminated
-    /// don't need this, because they are never moved.
+    /// refactorization is a straight pass over the values.
     /// </summary>
     private void BuildRefactorPlan()
     {
@@ -772,8 +754,7 @@ public partial class KluRealSolver : KluSolver<double>
     }
 
     /// <summary>
-    /// Recomputes a column that is not eliminated along the route the previous factorization
-    /// laid out, and writes what remains of it to the matrix.
+    /// Recomputes a column that is not eliminated, and writes what remains of it to the matrix.
     /// </summary>
     /// <param name="position">The position of the column.</param>
     private void RefactorRemainingColumn(int position)
@@ -851,8 +832,7 @@ public partial class KluRealSolver : KluSolver<double>
 
         if (eliminated < size)
         {
-            // The rest has to wait until the unknowns that are not eliminated are given. This
-            // also subtracts the contributions to the rows that are not eliminated.
+            // The rest has to wait until the unknowns that are not eliminated are given
             SolveLower(0, eliminated);
             return;
         }
@@ -956,8 +936,7 @@ public partial class KluRealSolver : KluSolver<double>
 
         if (eliminated < size)
         {
-            // The columns of L also contain the rows that are not eliminated, so the unknowns
-            // that are given only have to be in place. These rows are not scaled.
+            // The unknowns that are given only have to be in place, and are not scaled
             for (int k = eliminated; k < size; k++)
                 _intermediate[k] = solution[Row.Reverse(_rowPermutation[k] + 1)];
             SolveLowerTransposed(0, eliminated);
@@ -998,8 +977,7 @@ public partial class KluRealSolver : KluSolver<double>
     }
 
     /// <summary>
-    /// Determines whether a row or column is one of those that are not eliminated. These keep
-    /// their place, so their index is also their position.
+    /// Determines whether a row or column is one of those that are not eliminated.
     /// </summary>
     /// <param name="position">The zero-based index of the row or column in the reordered matrix.</param>
     /// <returns><c>true</c> if the row or column is not eliminated; otherwise, <c>false</c>.</returns>
@@ -1036,8 +1014,7 @@ public partial class KluRealSolver : KluSolver<double>
     }
 
     /// <summary>
-    /// Takes the contribution of an unknown out of the intermediate vector, using the entries
-    /// above the diagonal in its column of U.
+    /// Subtracts the contribution of an unknown from the intermediate vector.
     /// </summary>
     private void SubtractUpper(int position, double value)
     {

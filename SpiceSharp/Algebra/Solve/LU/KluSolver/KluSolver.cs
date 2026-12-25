@@ -49,13 +49,9 @@ public abstract partial class KluSolver<T> : SparsePivotingSolver<T>,
     public KluSymbolic Symbolic { get; private set; }
 
     /// <summary>
-    /// Gets the number of nonzero entries in the factors that the last factorization
-    /// produced. This counts everything the substitution has to walk over: the diagonal, the
-    /// two triangles, and the entries above the diagonal blocks that block triangular form
-    /// leaves outside them. For a partial system it also counts what remains in the rows and
-    /// columns that are not eliminated. Comparing this against <see cref="MatrixNonZeroCount"/> says how
-    /// much fill the ordering ended up causing, and cannot come out negative because every
-    /// entry of the matrix lands in exactly one of those places.
+    /// Gets the number of nonzero entries in the factors that the last factorization produced,
+    /// including what remains in rows and columns that are not eliminated. Compare this to
+    /// <see cref="MatrixNonZeroCount"/> to find out how much fill the ordering caused.
     /// </summary>
     /// <value>
     /// The number of nonzero entries in the factors.
@@ -142,11 +138,11 @@ public abstract partial class KluSolver<T> : SparsePivotingSolver<T>,
 
     /// <summary>
     /// Takes a fresh snapshot of the sparsity pattern and analyses it. Any factors from
-    /// before are thrown away, because they describe a pattern that no longer applies.
+    /// before are thrown away.
     /// </summary>
     /// <remarks>
-    /// The last <see cref="ISolver{T}.Degeneracy"/> rows and columns are not eliminated. The
-    /// elements that elimination can fill there are created first, if they don't exist yet.
+    /// This can create new elements in the last <see cref="ISolver{T}.Degeneracy"/> rows and
+    /// columns, which are not eliminated.
     /// </remarks>
     protected void Analyze()
     {
@@ -157,8 +153,8 @@ public abstract partial class KluSolver<T> : SparsePivotingSolver<T>,
     }
 
     /// <summary>
-    /// Creates the elements that elimination can fill in the rows and columns that are not
-    /// eliminated themselves. Creating them after taking the snapshot would invalidate it.
+    /// Creates the elements that can be filled in the rows and columns that are not eliminated.
+    /// This has to be done before taking the snapshot.
     /// </summary>
     /// <param name="eliminated">The number of rows and columns that are eliminated.</param>
     private void CreateDegenerateElements(int eliminated)
@@ -261,8 +257,7 @@ public abstract partial class KluSolver<T> : SparsePivotingSolver<T>,
     }
 
     /// <summary>
-    /// Throws if the solver has been asked to eliminate rows and columns that can't be used
-    /// as a pivot, which this solver does not support.
+    /// Throws if some of the rows and columns that are eliminated can't be used as a pivot.
     /// </summary>
     /// <exception cref="AlgebraException">
     /// Thrown if <see cref="IPivotingSolver{M, V, T}.PivotSearchReduction"/> is larger than

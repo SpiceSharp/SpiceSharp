@@ -44,8 +44,7 @@ public partial class Frequency : SubcircuitBehavior<IFrequencyBehavior>,
             }
             else
             {
-                // A DC analysis can have frequency behaviors, but it does not have frequency parameters.
-                // The complex system is never solved in that case, so the kind of solver doesn't matter.
+                // A DC analysis has no frequency parameters, but it never solves the complex system either
                 solver = new SparseComplexSolver();
             }
             _state = new LocalSimulationState(Name, parent, solver);

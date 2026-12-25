@@ -19,8 +19,7 @@ using Parallel = SpiceSharp.Components.Parallel;
 namespace SpiceSharpTest.Models;
 
 /// <summary>
-/// Compares the kinds of local solvers for a big circuit that is split into a few large partitions, which are
-/// solved on multiple threads.
+/// Compares the kinds of local solvers for a big circuit that is split into a few large partitions.
 /// </summary>
 [TestFixture]
 public class LocalSolverBenchmark
@@ -30,8 +29,7 @@ public class LocalSolverBenchmark
     private const int _rounds = 3;
 
     /// <summary>
-    /// A work distributor that uses a limited number of threads. A thread that is done with one partition
-    /// continues with the next one.
+    /// A work distributor that uses a limited number of threads.
     /// </summary>
     private class LimitedWorkDistributor(int threads) : IWorkDistributor, IWorkDistributor<bool>
     {
@@ -66,8 +64,7 @@ public class LocalSolverBenchmark
     }
 
     /// <summary>
-    /// A KLU solver that counts how many times new pivots are chosen. For partial systems this can happen
-    /// while calling <see cref="KluRealSolver.Factor"/>.
+    /// A KLU solver that counts how many times new pivots are chosen.
     /// </summary>
     private class CountingKluSolver : KluRealSolver
     {
@@ -186,8 +183,7 @@ public class LocalSolverBenchmark
     }
 
     /// <summary>
-    /// Supply and clock lines with chains of CMOS inverters connected to them. Most of the time goes to the transistors, and
-    /// the matrix has little fill.
+    /// Supply and clock lines with chains of CMOS inverters connected to them. The matrix has little fill.
     /// </summary>
     /// <remarks>
     /// The pins are the clock and both ends of the supply rail.
@@ -229,8 +225,7 @@ public class LocalSolverBenchmark
     }
 
     /// <summary>
-    /// A square mesh of resistors with a capacitor at every node and a diode at some of them. Most of the time goes to
-    /// the matrix, which has a lot of fill.
+    /// A square mesh of resistors, with capacitors and diodes. The matrix has a lot of fill.
     /// </summary>
     /// <remarks>
     /// The pins are the corners of the mesh.

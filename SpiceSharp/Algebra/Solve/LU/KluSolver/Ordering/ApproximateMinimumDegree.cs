@@ -33,15 +33,8 @@ namespace SpiceSharp.Algebra.Solve;
 /// the same fill while factoring over the values far more locally.
 /// </para>
 /// <para>
-/// The last nodes can be kept out of the elimination, which is what a partial system needs
-/// for its pins. They still count as neighbours, so the nodes connected to them have a
-/// higher degree and tend to be eliminated later, but they are never eliminated themselves.
-/// </para>
-/// <para>
-/// Nodes that are connected to a large part of the graph, like supplies, are left out and
-/// placed at the end, just before the pins. They would come out late anyway and make little
-/// difference between the other nodes, but their long lists would have to be gone through at
-/// almost every step. Pins like that are ignored for the same reason.
+/// The last nodes can be pins, which stay at the end and are never eliminated. Nodes that
+/// are connected to a large part of the graph, like supplies, are placed just before them.
 /// </para>
 /// </remarks>
 public static class ApproximateMinimumDegree
@@ -65,8 +58,7 @@ public static class ApproximateMinimumDegree
 
     /// <summary>
     /// Computes a fill-reducing ordering for the given sparsity pattern, of which the last
-    /// nodes are pins that are not eliminated. The pattern does not have to be symmetric;
-    /// the ordering is computed for the pattern of the matrix plus its transpose.
+    /// nodes are pins that are not eliminated. The pattern does not have to be symmetric.
     /// </summary>
     /// <param name="size">The number of rows and columns, including the pins.</param>
     /// <param name="pins">The number of pins.</param>
@@ -156,10 +148,7 @@ public static class ApproximateMinimumDegree
         /// <summary>How many original nodes a live node stands for; 0 for anything else.</summary>
         private readonly int[] _count;
 
-        /// <summary>
-        /// Approximate external degree of a node, or the size of an element. It is not kept up
-        /// to date for pins, because these are never picked as a pivot.
-        /// </summary>
+        /// <summary>Approximate external degree of a node, or the size of an element. Not kept up to date for pins.</summary>
         private readonly int[] _degree;
 
         /// <summary><see cref="Variable"/>, <see cref="Element"/> or <see cref="Dead"/>.</summary>
@@ -244,8 +233,7 @@ public static class ApproximateMinimumDegree
                 _hashHead[i] = -1;
             }
 
-            // This is the limit that Amestoy, Davis and Duff use to leave out nearly dense rows.
-            // Without a count, a node is skipped wherever it shows up in the list of another node.
+            // Leave out nearly dense nodes, using the limit of Amestoy, Davis and Duff
             double limit = Math.Max(16.0, 10.0 * Math.Sqrt(_internal));
             for (int i = 0; i < n; i++)
             {
@@ -450,8 +438,7 @@ public static class ApproximateMinimumDegree
 
                     if (keptElements == 0 && variableStart == write && member < _internal)
                     {
-                        // Nothing outside the clique is left, so this node has no external
-                        // degree and comes out together with the pivot. A pin has to stay.
+                        // Nothing outside the clique is left, so this node comes out with the pivot
                         _state[member] = Dead;
                         _parent[member] = pivot;
                         _count[member] = 0;
@@ -522,11 +509,8 @@ public static class ApproximateMinimumDegree
                 _workFlag = highest + 1;
             }
 
-            // Every other node should be accounted for by now, either as a pivot or through
-            // whatever absorbed it. The nodes that were left out and the pins still need a
-            // position. They are the last steps and nothing ever absorbed them, so they stay at
-            // the end in the same order, which puts the pins last. This also makes sure that
-            // building the permutation always terminates on a valid one.
+            // The nodes that were left out and the pins still need a position. They stay at the end
+            // in the same order, which puts the pins last.
             for (int i = 0; i < n; i++)
             {
                 if (_step[i] < 0 && _parent[i] < 0)
@@ -536,10 +520,8 @@ public static class ApproximateMinimumDegree
         }
 
         /// <summary>
-        /// Folds together the clique members whose remaining neighbourhoods have become
-        /// identical. Such nodes are interchangeable from here on, so treating them as a
-        /// single node of larger weight costs nothing and shrinks the graph. Pins are left out,
-        /// because they are not interchangeable with nodes that are eliminated.
+        /// Merges the clique members that have become interchangeable into a single node. Pins are
+        /// left out.
         /// </summary>
         private void MergeIndistinguishable(int cliqueStart, int cliqueEnd)
         {

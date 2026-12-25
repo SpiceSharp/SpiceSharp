@@ -3,11 +3,10 @@
 namespace SpiceSharp.Behaviors;
 
 /// <summary>
-/// Interface for a behavior that solves nodes that the simulation does not know about, and that can check them for convergence.
+/// Interface for a behavior that checks convergence of nodes that it solves by itself, for example with a local solver.
 /// </summary>
 /// <remarks>
-/// An <see cref="IConvergenceBehavior"/> tests convergence at the device-level, which does not stop a simulation from
-/// accepting a solution. The nodes that are tested by this behavior do, just like the nodes of the simulation itself.
+/// Unlike an <see cref="IConvergenceBehavior"/>, this can stop a simulation from accepting a solution.
 /// </remarks>
 /// <seealso cref="IBehavior" />
 /// <seealso cref="IConvergenceBehavior"/>

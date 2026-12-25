@@ -16,15 +16,14 @@ public sealed class KluSymbolic
     public int Size { get; }
 
     /// <summary>
-    /// Gets the number of rows and columns that are eliminated. The remaining ones are at the
-    /// end of the matrix. They keep their place there, and can never be used as a pivot.
+    /// Gets the number of rows and columns that are eliminated. The remaining ones stay at the
+    /// end of the matrix.
     /// </summary>
     public int Eliminated { get; }
 
     /// <summary>
-    /// Gets the number of diagonal blocks that can be factored independently. If some rows and
-    /// columns are not eliminated, then all the others are in a single block, because the rows
-    /// that are not eliminated couple the blocks together.
+    /// Gets the number of diagonal blocks that can be factored independently. There is at most
+    /// one if some rows and columns are not eliminated.
     /// </summary>
     public int Blocks { get; }
 
@@ -76,9 +75,8 @@ public sealed class KluSymbolic
     /// The remaining ones stay in place at the end.
     /// </summary>
     /// <remarks>
-    /// <see cref="KluOrdering.ApproximateMinimumDegree"/> takes the entries in the remaining
-    /// rows and columns into account, because elimination causes fill there too. The other
-    /// orderings ignore them.
+    /// Use <see cref="KluOrdering.ApproximateMinimumDegree"/> if some rows and columns are not
+    /// eliminated. The other orderings don't take fill in these into account.
     /// </remarks>
     /// <param name="size">The number of rows and columns.</param>
     /// <param name="eliminated">The number of rows and columns to eliminate.</param>
@@ -126,8 +124,7 @@ public sealed class KluSymbolic
             columnPermutation[k] = k;
         }
 
-        // The rows that are not eliminated sit below every diagonal block, so the blocks can't
-        // be factored independently anymore. Only their ordering is kept.
+        // The rows that are not eliminated couple the blocks, so only their ordering is kept
         int blocks = eliminated > 0 ? 1 : 0;
         int[] blockStarts = new int[blocks + 1];
         blockStarts[blocks] = eliminated;
@@ -220,8 +217,7 @@ public sealed class KluSymbolic
             for (int k = 0; k < size; k++)
                 rowPosition[rowPermutation[k]] = k;
 
-            // Only minimum degree can deal with rows and columns that are not eliminated.
-            // Column minimum degree relies on being able to use any row as a pivot.
+            // The other orderings can't deal with rows and columns that are not eliminated
             int pins = parameters.Ordering == KluOrdering.ApproximateMinimumDegree ? fullSize - size : 0;
             int[] pinPointers = null;
             int[] pinIndices = null;
@@ -267,9 +263,7 @@ public sealed class KluSymbolic
                     if (pins == 0)
                         continue;
 
-                    // Add the pins after the block. The ordering ignores the direction of a
-                    // connection, so the entries that the row of this node has in the pin
-                    // columns can go in the column of this node as well.
+                    // Add the pins after the block. The direction of a connection doesn't matter.
                     for (int p = fullColumns[column]; p < fullColumns[column + 1]; p++)
                     {
                         if (fullRows[p] >= size)
@@ -314,8 +308,7 @@ public sealed class KluSymbolic
     }
 
     /// <summary>
-    /// Finds out which of the columns that are not eliminated have an entry in each of the
-    /// rows that are.
+    /// Groups the entries in the columns that are not eliminated by row.
     /// </summary>
     /// <param name="size">The number of rows and columns.</param>
     /// <param name="eliminated">The number of rows and columns to eliminate.</param>

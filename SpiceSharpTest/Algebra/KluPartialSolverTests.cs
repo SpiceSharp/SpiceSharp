@@ -155,8 +155,7 @@ public class KluPartialSolverTests<T> where T : struct, INumberBase<T>
     }
 
     /// <summary>
-    /// Checks the contributions and the solution in both directions for a factored system. The
-    /// right-hand side and the unknowns that are not solved are random.
+    /// Checks the contributions and the solution in both directions for random right-hand sides.
     /// </summary>
     private static void AssertSolutions(KluSolver<T> solver, T[][] matrix, string message = null)
     {
@@ -396,8 +395,7 @@ public class KluPartialSolverTests<T> where T : struct, INumberBase<T>
     [Test]
     public void When_RemainingColumnsLarge_Expect_PivotsReused()
     {
-        // The last column should not count for the scale of a row. If it did, the pivots would
-        // drop below the absolute threshold.
+        // The last column should not count for the scale of a row, or the pivots become too small
         double[][] values = [[4.0, 1.0, 1.0], [1.0, 3.0, 2.0], [1.0, 1.0, 5.0]];
         var solver = CreateSolver();
         Load(solver, Convert(values));

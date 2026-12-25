@@ -12,8 +12,7 @@ namespace SpiceSharp.Algebra;
 /// This doesn't really make a difference for indexing the vector though.
 /// </para>
 /// <para>This vector automatically expands size if necessary.</para>
-/// <para>The elements are also stored by their index, such that finding an element does not depend on the number of
-/// elements in the vector.</para>
+/// <para>The time to find an element does not depend on the number of elements in the vector.</para>
 /// </remarks>
 public partial class SparseVector<T> : ISparseVector<T>
 {
@@ -296,8 +295,7 @@ public partial class SparseVector<T> : ISparseVector<T>
         }
         else
         {
-            // There are elements on both sides, so the search stops at the nearest one. Searching both sides at the
-            // same time avoids that a large gap has to be searched again for every element that is inserted next to it.
+            // Search both sides at the same time to avoid going through large gaps over and over
             int below = index - 1, above = index + 1;
             while (_elements[below] == null && _elements[above] == null)
             {

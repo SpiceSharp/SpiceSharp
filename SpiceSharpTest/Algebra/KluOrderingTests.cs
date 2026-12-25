@@ -463,8 +463,7 @@ public class KluOrderingTests
     [Test]
     public void When_AmdWithDenseNodes_Expect_DenseNodesBeforePins([Values(0, 1, 3)] int pins)
     {
-        // The nodes at the start and halfway are connected to all others, like supplies. The last
-        // pin is as well, but it has to stay at the end.
+        // The first node, the middle node and the last pin are connected to all others, like supplies
         const int nodes = 500;
         int size = nodes + pins;
         int[] dense = [0, nodes / 2];
@@ -672,10 +671,8 @@ public class KluOrderingTests
     }
 
     /// <summary>
-    /// Counts the fill-ins that symmetric elimination in the given order produces on the
-    /// symmetrized pattern. Straightforward elimination-graph bookkeeping, meant for
-    /// checking the ordering rather than for speed. The last nodes can be pins, which are not
-    /// eliminated.
+    /// Counts the fill-ins that elimination in the given order produces on the symmetrized
+    /// pattern. The last nodes can be pins, which are not eliminated.
     /// </summary>
     private static int CountFill(int size, int[] columns, int[] rows, int[] permutation, int pins = 0)
     {
@@ -767,8 +764,7 @@ public class KluOrderingTests
     [Test]
     public void When_AnalyzePartialOnLadderWithPins_Expect_LittleFill([Values] bool inRows, [Values] bool inColumns)
     {
-        // Eliminating a chain from its ends drags all the pins along that it passes, so ignoring
-        // the pins causes a lot of fill. The direction of their connections doesn't matter.
+        // Ignoring the pins causes a lot of fill here, whatever the direction of their connections
         if (!inRows && !inColumns)
             return;
         const int nodes = 1000;

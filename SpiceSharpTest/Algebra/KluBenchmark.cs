@@ -136,8 +136,7 @@ public class KluBenchmark : SolveFramework
     }
 
     /// <summary>
-    /// Counts the number of times that new pivots are chosen, because <see cref="KluRealSolver.Factor"/> can do this
-    /// by itself for partial systems.
+    /// Counts the number of times that new pivots are chosen.
     /// </summary>
     private class CountingKluSolver : KluRealSolver
     {

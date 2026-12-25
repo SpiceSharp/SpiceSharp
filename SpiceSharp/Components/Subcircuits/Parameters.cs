@@ -36,8 +36,7 @@ public partial class Parameters : ParameterSet, ICloneable<Parameters>
     /// The solver type.
     /// </value>
     /// <remarks>
-    /// This has no effect if <see cref="LocalSolver"/> is <c>false</c>. If it is not given, then the solver type
-    /// of the simulation is used, also if the subcircuit is inside another subcircuit with a local solver.
+    /// Only used if <see cref="LocalSolver"/> is <c>true</c>. If not given, the solver type of the simulation is used.
     /// </remarks>
     [ParameterName("localsolver.type"), ParameterInfo("The kind of solver used by the local solver. Follows the simulation if not given.")]
     public GivenParameter<SolverTypes> LocalSolverType { get; set; }

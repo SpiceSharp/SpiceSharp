@@ -5,8 +5,7 @@ namespace SpiceSharp.Algebra;
 public partial class SparseMatrix<T>
 {
     /// <summary>
-    /// A sorted array of the elements in a row or column. It avoids stepping through all the elements of a long row or
-    /// column to find one, for example for a supply node that is connected to a large part of the circuit.
+    /// A sorted array of the elements in a long row or column, which is used to find elements faster.
     /// </summary>
     protected class ElementIndex
     {
@@ -14,8 +13,7 @@ public partial class SparseMatrix<T>
         private Element[] _elements;
 
         /// <summary>
-        /// The number of elements in a row or column above which an index is used. Stepping through
-        /// the elements is fast enough for shorter ones, which are by far the most common.
+        /// The number of elements in a row or column above which an index is used.
         /// </summary>
         public const int Threshold = 128;
 
