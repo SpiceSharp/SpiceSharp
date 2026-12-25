@@ -1,5 +1,4 @@
-﻿using SpiceSharp.Algebra;
-using SpiceSharp.Attributes;
+﻿using SpiceSharp.Attributes;
 using SpiceSharp.Behaviors;
 using SpiceSharp.Simulations;
 using System;
@@ -40,10 +39,8 @@ public partial class Biasing : SubcircuitBehavior<IBiasingBehavior>,
         _biasingParameters = context.GetSimulationParameterSet<BiasingParameters>();
         if (parameters.LocalSolver)
         {
-            // A local solver only factors a part of its matrix, which the KLU solver does not support
-            var solver = new SparseRealSolver();
-            solver.Parameters.AbsolutePivotThreshold = _biasingParameters.AbsolutePivotThreshold;
-            solver.Parameters.RelativePivotThreshold = _biasingParameters.RelativePivotThreshold;
+            var type = parameters.LocalSolverType.Given ? parameters.LocalSolverType.Value : _biasingParameters.Solver;
+            var solver = _biasingParameters.CreateSolver(type);
             _state = new LocalSimulationState(Name, parent, solver);
             context.AddLocalState<IBiasingSimulationState>(_state);
         }

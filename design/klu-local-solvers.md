@@ -1,9 +1,9 @@
 # KLU as a local solver — design plan
 
-Status: [step 1](#step-1-analysis), [step 2](#step-2-factoring) and [step 3](#step-3-solving) are
-implemented. The KLU solvers can factor and solve partial systems, but subcircuits don't use them
-until [step 4](#step-4-subcircuits) is done. The [first timings](#first-timings) come from a
-throwaway prototype without pins.
+Status: steps 1 to 4 are implemented, together with their [tests](#step-5-tests). Subcircuits can
+use the KLU solvers for their local solver. The
+[benchmark and documentation](#step-6-benchmark-and-documentation) still have to be done. The
+[first timings](#first-timings) come from a throwaway prototype without pins.
 
 ## 1. Goal
 
@@ -12,10 +12,10 @@ can be chosen for each subcircuit. If it isn't, the subcircuit follows the solve
 configured on the simulation.
 
 A local solver eliminates only the internal nodes of the subcircuit and leaves the pins to the
-parent. `KluSolver` can only factor the whole matrix: it throws on any nonzero `Degeneracy` or
-`PivotSearchReduction`. [Biasing.cs](../SpiceSharp/Components/Subcircuits/Behaviors/Biasing.cs)
+parent. Before this plan, `KluSolver` could only factor the whole matrix: it threw on any nonzero
+`Degeneracy` or `PivotSearchReduction`. [Biasing.cs](../SpiceSharp/Components/Subcircuits/Behaviors/Biasing.cs)
 and [Frequency.cs](../SpiceSharp/Components/Subcircuits/Behaviors/Frequency.cs) therefore always
-create a sparse solver, even if the simulation is set to `SolverTypes.Klu`.
+created a sparse solver, even if the simulation is set to `SolverTypes.Klu`.
 
 ### Main use case
 
@@ -50,8 +50,8 @@ work.
 
 ### Behavior change
 
-Simulations that already combine `SolverTypes.Klu` with `localsolver` currently get a sparse
-solver inside those subcircuits, without being told. They will switch to KLU, unless the
+Simulations that already combined `SolverTypes.Klu` with `localsolver` used to get a sparse
+solver inside those subcircuits, without being told. They now switch to KLU, unless the
 subcircuit asks for `SolverTypes.Sparse`.
 
 ## 2. Approach
@@ -250,6 +250,12 @@ and [SparseSolverTests.cs](../SpiceSharpTest/Algebra/SparseSolverTests.cs) runs 
 the KLU solvers too. Random systems are compared against dense elimination instead of the sparse
 solver.
 
+The tests for step 4 are done as well.
+[SubcircuitLocalSolverTests.cs](../SpiceSharpTest/Models/Subcircuits/SubcircuitLocalSolverTests.cs)
+runs with both solver types, and
+[SubcircuitLocalSolverTypeTests.cs](../SpiceSharpTest/Models/Subcircuits/SubcircuitLocalSolverTypeTests.cs)
+tests choosing the type.
+
 - Compare random systems with zero to several pins against a reference, real and complex:
   `S`, the contributions and solutions in both directions, refactoring with new values, a changed
   `Degeneracy`, reuse after `Clear()`, and the reported singular row.
@@ -262,9 +268,10 @@ solver.
 - Run
   [SubcircuitLocalSolverTests.cs](../SpiceSharpTest/Models/Subcircuits/SubcircuitLocalSolverTests.cs)
   with both solver types: OP, AC, transient, noise and nested subcircuits.
-- Update `When_PivotThresholds_Expect_UsedByLocalSolver`, which expects a sparse solver for both
-  solver types. Extend it to every combination of the simulation type and the subcircuit type
-  (not given, sparse, KLU), checking the type and the thresholds of both local solvers.
+- Replace `When_PivotThresholds_Expect_UsedByLocalSolver`, which expected a sparse solver for both
+  solver types, by `When_SolverType_Expect_UsedByLocalSolver`. It covers every combination of the
+  simulation type and the subcircuit type (not given, sparse, KLU), checking the type and the
+  thresholds of both local solvers.
 - Compare results for a parent and a local solver of different types, in both directions, and for
   nested subcircuits that each choose a different type.
 - Check that the type can be set by name, survives cloning, and does nothing without

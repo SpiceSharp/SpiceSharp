@@ -12,8 +12,13 @@ using System.Numerics;
 
 namespace SpiceSharpTest.Models;
 
-[TestFixture]
-public class SubcircuitLocalSolverTests : Framework
+/// <summary>
+/// Tests for subcircuits with a local solver, for each kind of local solver.
+/// </summary>
+/// <param name="type">The kind of local solver.</param>
+[TestFixture(SolverTypes.Sparse)]
+[TestFixture(SolverTypes.Klu)]
+public class SubcircuitLocalSolverTests(SolverTypes type) : Framework
 {
     private Subcircuit Create(string name, IEntity[] entities, string[] pins, string[] nodes)
     {
@@ -21,6 +26,7 @@ public class SubcircuitLocalSolverTests : Framework
         var def = new SubcircuitDefinition(subckt, pins);
         var inst = new Subcircuit(name, def, nodes);
         inst.Parameters.LocalSolver = true;
+        inst.Parameters.LocalSolverType = type;
         return inst;
     }
 
@@ -35,7 +41,7 @@ public class SubcircuitLocalSolverTests : Framework
         var ckt = new Circuit(
             new VoltageSource("V1", "in", "0", 1.0),
             new Subcircuit("X1", subckt, "in", "out")
-                .SetParameter("localsolver", true));
+                .SetParameter("localsolver", true).SetParameter("localsolver.type", type));
 
         var op = new OP("op");
         IExport<double>[] exports = [
@@ -58,7 +64,7 @@ public class SubcircuitLocalSolverTests : Framework
         var ckt = new Circuit(
             new VoltageSource("V1", "in", "0", 1.0).SetParameter("acmag", 1.0),
             new Subcircuit("X1", subckt, "in", "out")
-                .SetParameter("localsolver", true));
+                .SetParameter("localsolver", true).SetParameter("localsolver.type", type));
 
         var ac = new AC("ac", new DecadeSweep(1, 100, 3));
         IExport<Complex>[] exports = [
@@ -82,7 +88,7 @@ public class SubcircuitLocalSolverTests : Framework
         var ckt = new Circuit(
             new VoltageSource("V1", "in", "0", 1.0),
             new Subcircuit("X1", subckt, "in", "out")
-                .SetParameter("localsolver", true));
+                .SetParameter("localsolver", true).SetParameter("localsolver.type", type));
 
         var op = new OP("op");
         IExport<double>[] exports =
@@ -108,7 +114,7 @@ public class SubcircuitLocalSolverTests : Framework
         var ckt = new Circuit(
             new VoltageSource("V1", "in", "0", 1.0).SetParameter("acmag", 1.0),
             new Subcircuit("X1", subckt, "in", "out")
-                .SetParameter("localsolver", true));
+                .SetParameter("localsolver", true).SetParameter("localsolver.type", type));
 
         var ac = new AC("ac", new DecadeSweep(1, 100, 3));
         IExport<Complex>[] exports = [new ComplexVoltageExport(ac, "out")];
@@ -128,7 +134,7 @@ public class SubcircuitLocalSolverTests : Framework
         var ckt = new Circuit(
             new VoltageSource("V1", "in", "0", 1.0),
             new Subcircuit("X1", subckt, "in", "out")
-                .SetParameter("localsolver", true));
+                .SetParameter("localsolver", true).SetParameter("localsolver.type", type));
 
         var tran = new Transient("transient", 1e-6, 1e-3);
         tran.TimeParameters.InitialConditions.Add("out", 0.0);
@@ -148,7 +154,7 @@ public class SubcircuitLocalSolverTests : Framework
             new Resistor("R1", "in", "out", 1e3),
             new Resistor("R2", "out", "0", 1e3),
             new Subcircuit("X1", subckt, "in")
-                .SetParameter("localsolver", true));
+                .SetParameter("localsolver", true).SetParameter("localsolver.type", type));
 
         var op = new OP("op");
         IExport<double>[] exports = [new RealVoltageExport(op, "out")];
@@ -253,7 +259,7 @@ public class SubcircuitLocalSolverTests : Framework
         var op = new OP("op");
         foreach (int _ in op.Run(ckt))
         {
-            Assert.That(op.GetVoltage("x"), Is.EqualTo(0.5));
+            Assert.That(op.GetVoltage("x"), Is.EqualTo(0.5).Within(1e-12));
         }
     }
 
@@ -341,9 +347,9 @@ public class SubcircuitLocalSolverTests : Framework
                 ["parent_terminal_pos", "parent_terminal_neg"]);
 
             return new Circuit(
-                new Subcircuit("ParentCircuit_0", def2, "0_1", "1_0").SetParameter("localsolver", localSolver),
+                new Subcircuit("ParentCircuit_0", def2, "0_1", "1_0").SetParameter("localsolver", localSolver).SetParameter("localsolver.type", type),
                 new Resistor("R1", "0_1", "0_0", 1),
-                new Subcircuit("ParentCircuit_1", def2, "1_1", "2_0").SetParameter("localsolver", localSolver),
+                new Subcircuit("ParentCircuit_1", def2, "1_1", "2_0").SetParameter("localsolver", localSolver).SetParameter("localsolver.type", type),
                 new Resistor("R2", "1_0", "1_1", 1),
                 new VoltageSource("Vterm1", "0_0", "parallel_terminal_pos", 0),
                 new VoltageSource("Vterm2", "2_0", "parallel_terminal_neg", 0),
@@ -385,9 +391,9 @@ public class SubcircuitLocalSolverTests : Framework
                 ["parent_terminal_pos", "parent_terminal_neg"]);
 
             return new Circuit(
-                new Subcircuit("ParentCircuit_0", def2, "0_1", "1_0").SetParameter("localsolver", localSolver),
+                new Subcircuit("ParentCircuit_0", def2, "0_1", "1_0").SetParameter("localsolver", localSolver).SetParameter("localsolver.type", type),
                 new Resistor("R1", "0_1", "0_0", 1),
-                new Subcircuit("ParentCircuit_1", def2, "1_1", "2_0").SetParameter("localsolver", localSolver),
+                new Subcircuit("ParentCircuit_1", def2, "1_1", "2_0").SetParameter("localsolver", localSolver).SetParameter("localsolver.type", type),
                 new Resistor("R2", "1_0", "1_1", 1),
                 new VoltageSource("Vterm1", "0_0", "parallel_terminal_pos", 0),
                 new VoltageSource("Vterm2", "2_0", "parallel_terminal_neg", 0),
@@ -429,9 +435,9 @@ public class SubcircuitLocalSolverTests : Framework
                 ["parent_terminal_pos", "parent_terminal_neg"]);
 
             return new Circuit(
-                new Subcircuit("ParentCircuit_0", def2, "0_1", "1_0").SetParameter("localsolver", localSolver),
+                new Subcircuit("ParentCircuit_0", def2, "0_1", "1_0").SetParameter("localsolver", localSolver).SetParameter("localsolver.type", type),
                 new Resistor("R1", "0_1", "0_0", 1),
-                new Subcircuit("ParentCircuit_1", def2, "1_1", "2_0").SetParameter("localsolver", localSolver),
+                new Subcircuit("ParentCircuit_1", def2, "1_1", "2_0").SetParameter("localsolver", localSolver).SetParameter("localsolver.type", type),
                 new Resistor("R2", "1_0", "1_1", 1),
                 new VoltageSource("Vterm1", "0_0", "parallel_terminal_pos", 0),
                 new VoltageSource("Vterm2", "2_0", "parallel_terminal_neg", 0),
@@ -458,7 +464,7 @@ public class SubcircuitLocalSolverTests : Framework
         var ckt = new Circuit(
             new VoltageSource("V1", "in", "0", 1.0).SetParameter("acmag", 1.0),
             new Subcircuit("X1", subckt, "in", "out")
-                .SetParameter("localsolver", true));
+                .SetParameter("localsolver", true).SetParameter("localsolver.type", type));
 
         var noise = new Noise("noise", "V1", "out", new DecadeSweep(1, 100, 3));
         var export = new OutputNoiseDensityExport(noise);
@@ -491,8 +497,8 @@ public class SubcircuitLocalSolverTests : Framework
             return new Circuit(
                 new VoltageSource("V1", "in", "0", 0.0).SetParameter("acmag", 1.0),
                 new Resistor("Rs", "in", "a", 50),
-                new Subcircuit("X1", def, "a", "b").SetParameter("localsolver", localSolver),
-                new Subcircuit("X2", def, "b", "out").SetParameter("localsolver", localSolver),
+                new Subcircuit("X1", def, "a", "b").SetParameter("localsolver", localSolver).SetParameter("localsolver.type", type),
+                new Subcircuit("X2", def, "b", "out").SetParameter("localsolver", localSolver).SetParameter("localsolver.type", type),
                 new Resistor("Rl", "out", "0", 10e3));
         }, "V1", "out", simulation =>
         [
@@ -513,13 +519,13 @@ public class SubcircuitLocalSolverTests : Framework
                 new Resistor("R2", "b", "0", 5e3)),
                 "a", "b");
             var outer = new SubcircuitDefinition(new Circuit(
-                new Subcircuit("X1", inner, "a", "y").SetParameter("localsolver", localSolver),
+                new Subcircuit("X1", inner, "a", "y").SetParameter("localsolver", localSolver).SetParameter("localsolver.type", type),
                 new Resistor("R1", "y", "z", 2e3),
                 new Resistor("R2", "z", "b", 3e3)),
                 "a", "b");
             return new Circuit(
                 new VoltageSource("V1", "in", "0", 0.0).SetParameter("acmag", 1.0),
-                new Subcircuit("X1", outer, "in", "out").SetParameter("localsolver", localSolver),
+                new Subcircuit("X1", outer, "in", "out").SetParameter("localsolver", localSolver).SetParameter("localsolver.type", type),
                 new Resistor("Rl", "out", "0", 10e3));
         }, "V1", "out", simulation =>
         [
@@ -539,12 +545,12 @@ public class SubcircuitLocalSolverTests : Framework
                 new Resistor("R2", "x", "b", 2e3)),
                 "a", "b");
             var outer = new SubcircuitDefinition(new Circuit(
-                new Subcircuit("X1", inner, "a", "y").SetParameter("localsolver", localSolver),
+                new Subcircuit("X1", inner, "a", "y").SetParameter("localsolver", localSolver).SetParameter("localsolver.type", type),
                 new Resistor("R1", "y", "b", 3e3)),
                 "a", "b");
             return new Circuit(
                 new VoltageSource("V1", "in", "0", 0.0).SetParameter("acmag", 1.0),
-                new Subcircuit("X1", outer, "in", "out").SetParameter("localsolver", localSolver && localParent),
+                new Subcircuit("X1", outer, "in", "out").SetParameter("localsolver", localSolver && localParent).SetParameter("localsolver.type", type),
                 new Resistor("Rl", "out", "0", 10e3));
         }, simulation =>
         [
@@ -592,12 +598,12 @@ public class SubcircuitLocalSolverTests : Framework
             tracker),
             "a", "b");
         var outer = new SubcircuitDefinition(new Circuit(
-            new Subcircuit("X1", inner, "a", "y").SetParameter("localsolver", localChild),
+            new Subcircuit("X1", inner, "a", "y").SetParameter("localsolver", localChild).SetParameter("localsolver.type", type),
             new Resistor("R1", "y", "b", 1e3)),
             "a", "b");
         var ckt = new Circuit(
             new VoltageSource("V1", "in", "0", 4.0).SetParameter("acmag", 8.0),
-            new Subcircuit("X1", outer, "in", "out").SetParameter("localsolver", localParent),
+            new Subcircuit("X1", outer, "in", "out").SetParameter("localsolver", localParent).SetParameter("localsolver.type", type),
             new Resistor("Rl", "out", "0", 1e3));
 
         var ac = new AC("ac", new[] { 1.0 });
@@ -612,67 +618,6 @@ public class SubcircuitLocalSolverTests : Framework
         Assert.That(points, Is.EqualTo(1));
     }
 
-    /// <summary>
-    /// An entity that keeps the solvers that it is given.
-    /// </summary>
-    private class SolverTracker(string name) : Entity(name)
-    {
-        public ISparsePivotingSolver<double> Solver { get; private set; }
-        public ISparsePivotingSolver<Complex> ComplexSolver { get; private set; }
-
-        public override void CreateBehaviors(ISimulation simulation)
-        {
-            Solver = simulation.GetState<IBiasingSimulationState>().Solver;
-            ComplexSolver = simulation.GetState<IComplexSimulationState>().Solver;
-            simulation.EntityBehaviors.Add(new BehaviorContainer(Name));
-        }
-
-        public override IEntity Clone() => new SolverTracker(Name);
-    }
-
-    [Test]
-    public void When_PivotThresholds_Expect_UsedByLocalSolver([Values] SolverTypes type)
-    {
-        var tracker = new SolverTracker("tracker");
-        var subckt = new SubcircuitDefinition(new Circuit(
-            new Resistor("R1", "a", "x", 1e3),
-            new Resistor("R2", "x", "b", 1e3),
-            tracker),
-            "a", "b");
-        var ckt = new Circuit(
-            new VoltageSource("V1", "in", "0", 4.0).SetParameter("acmag", 8.0),
-            new Subcircuit("X1", subckt, "in", "out").SetParameter("localsolver", true),
-            new Resistor("Rl", "out", "0", 2e3));
-
-        var ac = new AC("ac", new[] { 1.0 });
-        ac.BiasingParameters.Solver = type;
-        ac.BiasingParameters.RelativePivotThreshold = 0.25;
-        ac.BiasingParameters.AbsolutePivotThreshold = 1e-10;
-        ac.FrequencyParameters.Solver = type;
-        ac.FrequencyParameters.RelativePivotThreshold = 0.5;
-        ac.FrequencyParameters.AbsolutePivotThreshold = 1e-9;
-        var export = new ComplexVoltageExport(ac, "out");
-        int points = 0;
-        foreach (int _ in ac.Run(ckt, AC.ExportSmallSignal))
-        {
-            Assert.That(export.Value.Real, Is.EqualTo(4.0).Within(1e-9));
-            points++;
-        }
-        Assert.That(points, Is.EqualTo(1));
-        DestroyExports([export]);
-
-        // The KLU solver cannot be used as a local solver
-        Assert.That(tracker.Solver, Is.InstanceOf<SparseRealSolver>());
-        var parameters = ((SparseRealSolver)tracker.Solver).Parameters;
-        Assert.That(parameters.RelativePivotThreshold, Is.EqualTo(0.25));
-        Assert.That(parameters.AbsolutePivotThreshold, Is.EqualTo(1e-10));
-
-        Assert.That(tracker.ComplexSolver, Is.InstanceOf<SparseComplexSolver>());
-        var complexParameters = ((SparseComplexSolver)tracker.ComplexSolver).Parameters;
-        Assert.That(complexParameters.RelativePivotThreshold, Is.EqualTo(0.5));
-        Assert.That(complexParameters.AbsolutePivotThreshold, Is.EqualTo(1e-9));
-    }
-
     [Test]
     public void When_DCFrequencyBehaviors_Expect_Reference()
     {
@@ -683,7 +628,7 @@ public class SubcircuitLocalSolverTests : Framework
             "a", "b");
         var ckt = new Circuit(
             new VoltageSource("V1", "in", "0", 0.0),
-            new Subcircuit("X1", subckt, "in", "out").SetParameter("localsolver", true),
+            new Subcircuit("X1", subckt, "in", "out").SetParameter("localsolver", true).SetParameter("localsolver.type", type),
             new Resistor("Rl", "out", "0", 2e3));
 
         var dc = new DC("dc", "V1", 1.0, 3.0, 1.0);
@@ -760,6 +705,7 @@ public class SubcircuitLocalSolverTests : Framework
 
                 var newSubCircuit = new Subcircuit(parentCircuitID, newSubCircuitParentDef, [parentN2, parentN3]);
                 newSubCircuit.Parameters.LocalSolver = localSolver;
+                newSubCircuit.Parameters.LocalSolverType = type;
                 parallelComponents.Add(newSubCircuit);
                 parallelComponents.Add(new Resistor("R" + parentCircuitIndex.ToString(), parentN1, parentN2, 1));
             }

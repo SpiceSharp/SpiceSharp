@@ -1,5 +1,6 @@
 ﻿using SpiceSharp.ParameterSets;
 using SpiceSharp.Attributes;
+using SpiceSharp.Simulations;
 
 namespace SpiceSharp.Components.Subcircuits;
 
@@ -27,6 +28,19 @@ public partial class Parameters : ParameterSet, ICloneable<Parameters>
     /// </value>
     [ParameterName("localsolver"), ParameterInfo("Flag indicating whether or not a local solver should be used.")]
     public bool LocalSolver { get; set; }
+
+    /// <summary>
+    /// Gets or sets the kind of solver that is used by the local solver.
+    /// </summary>
+    /// <value>
+    /// The solver type.
+    /// </value>
+    /// <remarks>
+    /// This has no effect if <see cref="LocalSolver"/> is <c>false</c>. If it is not given, then the solver type
+    /// of the simulation is used, also if the subcircuit is inside another subcircuit with a local solver.
+    /// </remarks>
+    [ParameterName("localsolver.type"), ParameterInfo("The kind of solver used by the local solver. Follows the simulation if not given.")]
+    public GivenParameter<SolverTypes> LocalSolverType { get; set; }
 
     /// <inheritdoc/>
     public Parameters Clone()

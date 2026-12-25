@@ -153,9 +153,17 @@ public partial class BiasingParameters : ParameterSet, ICloneable<BiasingParamet
     /// Creates solver used to solve equations.
     /// </summary>
     /// <returns>A solver that can be used to solve equations.</returns>
-    public ISparsePivotingSolver<double> CreateSolver()
+    public ISparsePivotingSolver<double> CreateSolver() => CreateSolver(Solver);
+
+    /// <summary>
+    /// Creates a solver of the given type, using the pivot thresholds of these parameters.
+    /// </summary>
+    /// <param name="type">The kind of solver.</param>
+    /// <returns>A solver that can be used to solve equations.</returns>
+    /// <exception cref="NotImplementedException">Thrown if the solver type is not recognized.</exception>
+    public ISparsePivotingSolver<double> CreateSolver(SolverTypes type)
     {
-        switch (Solver)
+        switch (type)
         {
             case SolverTypes.Klu:
                 var klu = new KluRealSolver();

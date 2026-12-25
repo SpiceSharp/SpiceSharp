@@ -191,8 +191,7 @@ public class KluSolverSimulationTests
     [Test]
     public void When_SubcircuitWithKlu_Expect_SameAsSparseSolver()
     {
-        // Subcircuits keep their own local solver, so this checks that the two kinds of solver
-        // coexist in one simulation.
+        // Without a local solver, the subcircuit loads the solver of the simulation directly.
         double[] reference = RunSubcircuit(SolverTypes.Sparse);
         double[] actual = RunSubcircuit(SolverTypes.Klu);
 
