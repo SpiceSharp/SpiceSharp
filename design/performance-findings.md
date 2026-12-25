@@ -1,6 +1,6 @@
 # Performance findings in the SpiceSharp library
 
-This is a list of places in the `SpiceSharp` project that do avoidable work, ordered so that we can go through them one by one. Findings 1 to 5 are done, the others have not been started.
+This is a list of places in the `SpiceSharp` project that do avoidable work, ordered so that we can go through them one by one. Findings 1 to 6 are done, the others have not been started.
 
 ## Summary
 
@@ -163,9 +163,13 @@ The solutions and number of iterations stayed exactly the same. There is one dif
 
 ### 6. A prediction is computed that nobody uses
 
-[SpiceMethod.SpiceInstance.cs:195](../SpiceSharp/Simulations/Implementations/Time/IntegrationMethods/Spice/SpiceMethod.SpiceInstance.cs#L195) calls `Predict()` at every time point, for all nodes. Within the library the result is only read by the node truncation, which is off unless `TruncateNodes` is set. The Gear version is the most expensive, because it looks up the history again for every node and every order ([Gear.Instance.cs:151](../SpiceSharp/Simulations/Implementations/Time/IntegrationMethods/Spice/Gear/Gear.Instance.cs#L151)).
+[SpiceMethod.SpiceInstance.cs:202](../SpiceSharp/Simulations/Implementations/Time/IntegrationMethods/Spice/SpiceMethod.SpiceInstance.cs#L202) calls `Predict()` at every time point, which computed a prediction for all nodes. Within the library the result is only read by the node truncation, which is off unless `TruncateNodes` is set. The Gear version was the most expensive, because it looked up the history again for every node and every order ([Gear.Instance.cs:124](../SpiceSharp/Simulations/Implementations/Time/IntegrationMethods/Spice/Gear/Gear.Instance.cs#L124)).
 
 **Fix:** only call it when `TruncateNodes` is set. `Prediction` is protected, so an integration method outside this library could be reading it. In Gear, also get each history entry once, outside the loop over the nodes.
+
+**Done:** the Gear and trapezoidal methods now skip the prediction themselves if `TruncateNodes` is not set. `Predict()` is still always called, so integration methods outside this library that implement it are not affected. Only a class that derives from the Gear or trapezoidal instance and reads `Prediction` or `PredictionCoefficients` needs to set `TruncateNodes` now. Gear also gets each history entry once, and only computes the prediction coefficients if it needs them.
+
+On an RC ladder with 1000 sections, two comparisons with Gear went from 597 to 541 ms and from 559 to 454 ms. With the trapezoidal method there was no measurable difference. On a ladder with 50 sections, the time points and voltages stayed exactly the same, with and without `TruncateNodes`.
 
 ### 7. Looping over behaviors allocates and uses interface calls
 

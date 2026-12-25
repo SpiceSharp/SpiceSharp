@@ -14,6 +14,7 @@ public partial class Gear
         private const int _gearOrder = 2;
         private int _stateValues = 0;
         private readonly NodeTruncation _nodeTruncation;
+        private bool _truncateNodes;
 
         /// <summary>
         /// The integration coefficients.
@@ -21,7 +22,7 @@ public partial class Gear
         protected readonly DenseVector<double> Coefficients = new(_gearOrder + 1);
 
         /// <summary>
-        /// The prediction coefficients.
+        /// The prediction coefficients. They are only computed if <see cref="SpiceMethod.TruncateNodes"/> was set when the simulation started.
         /// </summary>
         protected readonly DenseVector<double> PredictionCoefficients = new(_gearOrder + 1);
 
@@ -60,7 +61,8 @@ public partial class Gear
 
             // Add our own truncatable states (only once, as this is also called for every rerun)
             TruncatableStates.Remove(_nodeTruncation);
-            if (Parameters.TruncateNodes)
+            _truncateNodes = Parameters.TruncateNodes;
+            if (_truncateNodes)
                 TruncatableStates.Add(_nodeTruncation);
         }
 
@@ -114,13 +116,26 @@ public partial class Gear
             Solver.ForwardSubstitute(Coefficients, n);
             Solver.BackwardSubstitute(Coefficients, n);
 
-            // Predictor calculations
+            // Store the derivative w.r.t. the current timestep
+            Slope = Coefficients[1];
+        }
+
+        /// <inheritdoc/>
+        protected override void Predict()
+        {
+            // Only the node truncation uses the prediction
+            if (!_truncateNodes)
+                return;
+
+            // Compute the prediction coefficients
+            double delta = States.Value.Delta;
+            int n = Order + 1;
             for (int i = 2; i <= n; i++)
                 Solver[i] = 0.0;
             Solver[1] = 1.0;
             for (int i = 1; i <= n; i++)
                 Solver[1, i] = 1.0;
-            arg = 0.0;
+            double arg = 0.0, arg1;
             for (int i = 1; i <= n; i++)
             {
                 arg += States.GetPreviousValue(i - 1).Delta;
@@ -135,21 +150,14 @@ public partial class Gear
             Solver.ForwardSubstitute(PredictionCoefficients, n);
             Solver.BackwardSubstitute(PredictionCoefficients, n);
 
-            // Store the derivative w.r.t. the current timestep
-            Slope = Coefficients[1];
-        }
-
-        /// <inheritdoc/>
-        protected override void Predict()
-        {
             // Use the previous solutions to predict a new one
-            for (int i = 0; i <= Prediction.Length; i++)
+            Prediction.Reset();
+            for (int k = 1; k <= n; k++)
             {
-                Prediction[i] = 0.0;
-                for (int k = 0; k <= Order; k++)
-                {
-                    Prediction[i] += PredictionCoefficients[k + 1] * States.GetPreviousValue(k + 1).Solution[i];
-                }
+                double coefficient = PredictionCoefficients[k];
+                var solution = States.GetPreviousValue(k).Solution;
+                for (int i = 0; i <= Prediction.Length; i++)
+                    Prediction[i] += coefficient * solution[i];
             }
         }
     }

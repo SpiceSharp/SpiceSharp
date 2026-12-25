@@ -78,6 +78,10 @@ public abstract partial class SpiceMethod
         /// <value>
         /// The prediction.
         /// </value>
+        /// <remarks>
+        /// <see cref="Gear"/> and <see cref="Trapezoidal"/> only compute the prediction if
+        /// <see cref="TruncateNodes"/> was set when the simulation started.
+        /// </remarks>
         protected IVector<double> Prediction { get; private set; }
 
         /// <summary>
