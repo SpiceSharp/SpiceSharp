@@ -82,6 +82,26 @@ public partial class KluComplexSolver : KluSolver<Complex>
 
     private Complex[] _intermediate;
 
+    /// <summary>
+    /// Initializes a new instance of the <see cref="KluComplexSolver"/> class.
+    /// </summary>
+    public KluComplexSolver()
+    {
+    }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="KluComplexSolver"/> class that takes over the
+    /// equations and the pivot thresholds of a sparse solver. Elements of the sparse solver stay valid.
+    /// </summary>
+    /// <param name="source">
+    /// The sparse solver, which should not have factored its equations yet. It can't be used anymore.
+    /// </param>
+    /// <exception cref="ArgumentNullException">Thrown if <paramref name="source"/> is <c>null</c>.</exception>
+    public KluComplexSolver(SparseLUSolver<Complex> source)
+        : base(source)
+    {
+    }
+
     /// <inheritdoc/>
     public override int OrderAndFactor()
     {
@@ -420,7 +440,9 @@ public partial class KluComplexSolver : KluSolver<Complex>
                 if (row >= size)
                     continue;
                 double magnitude = Magnitude(_work[row]);
-                if (magnitude > largest)
+
+                // Not a number is not the same as singular, so let it end up in the solution
+                if (magnitude > largest || double.IsNaN(magnitude))
                 {
                     largest = magnitude;
                     chosen = row;

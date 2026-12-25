@@ -59,6 +59,17 @@ public enum KluScaling
 public partial class KluParameters : ParameterSet, ICloneable<KluParameters>
 {
     /// <summary>
+    /// The number of equations from which <see cref="SpiceSharp.Simulations.SolverTypes.Automatic"/>
+    /// uses the KLU solver.
+    /// </summary>
+    /// <remarks>
+    /// In benchmarks, the KLU solver overtakes the sparse solver at 40 equations for meshes and at 100
+    /// equations for logic gates. It stays up to 1.5 times slower for long chains, but it can be many
+    /// times faster for big circuits with a lot of fill.
+    /// </remarks>
+    public const int AutomaticThreshold = 100;
+
+    /// <summary>
     /// Gets or sets how much smaller than the largest candidate in a column the diagonal
     /// entry is still allowed to be while remaining the chosen pivot.
     /// </summary>

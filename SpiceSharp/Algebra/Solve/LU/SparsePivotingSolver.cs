@@ -23,6 +23,17 @@ public abstract partial class SparsePivotingSolver<T> : PivotingSolver<ISparseMa
     {
     }
 
+    /// <summary>
+    /// Initializes a new instance of the <see cref="SparsePivotingSolver{T}"/> class that takes over
+    /// the equations of another solver. Elements of the other solver stay valid.
+    /// </summary>
+    /// <param name="source">The other solver. It shares its equations, so it can't be used anymore.</param>
+    /// <exception cref="ArgumentNullException">Thrown if <paramref name="source"/> is <c>null</c>.</exception>
+    protected SparsePivotingSolver(SparsePivotingSolver<T> source)
+        : base(source)
+    {
+    }
+
     /// <inheritdoc/>
     public override void Precondition(PreconditioningMethod<ISparseMatrix<T>, ISparseVector<T>, T> method)
     {

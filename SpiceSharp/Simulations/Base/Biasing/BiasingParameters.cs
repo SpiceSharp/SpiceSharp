@@ -1,4 +1,5 @@
 using SpiceSharp.Algebra;
+using SpiceSharp.Algebra.Solve;
 using SpiceSharp.ParameterSets;
 using System;
 using System.Collections.Generic;
@@ -144,10 +145,10 @@ public partial class BiasingParameters : ParameterSet, ICloneable<BiasingParamet
     /// Gets or sets the kind of solver used for the linear system.
     /// </summary>
     /// <value>
-    /// The solver type.
+    /// The solver type. The default is <see cref="SolverTypes.Automatic"/>.
     /// </value>
     [ParameterName("solver"), ParameterInfo("The kind of solver used for the linear system")]
-    public SolverTypes Solver { get; set; } = SolverTypes.Sparse;
+    public SolverTypes Solver { get; set; } = SolverTypes.Automatic;
 
     /// <summary>
     /// Creates solver used to solve equations.
@@ -165,6 +166,11 @@ public partial class BiasingParameters : ParameterSet, ICloneable<BiasingParamet
     {
         switch (type)
         {
+            case SolverTypes.Automatic:
+                var small = (SparseRealSolver)CreateSolver(SolverTypes.Sparse);
+                return new AutomaticSolver<double>(small)
+                    .AddLevel(KluParameters.AutomaticThreshold, () => new KluRealSolver(small));
+
             case SolverTypes.Klu:
                 var klu = new KluRealSolver();
                 klu.Parameters.AbsolutePivotThreshold = AbsolutePivotThreshold;

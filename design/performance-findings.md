@@ -1,6 +1,6 @@
 # Performance findings in the SpiceSharp library
 
-This is a list of places in the `SpiceSharp` project that do avoidable work, ordered so that we can go through them one by one. Findings 1 and 2 are done, the others have not been started.
+This is a list of places in the `SpiceSharp` project that do avoidable work, ordered so that we can go through them one by one. Findings 1, 2 and 3 are done, the others have not been started.
 
 ## Summary
 
@@ -22,11 +22,11 @@ This is a list of places in the `SpiceSharp` project that do avoidable work, ord
 | 14 | [Dense vectors are copied and cleared one element at a time](#14-dense-vectors-are-copied-and-cleared-one-element-at-a-time) | Every iteration | From the code | Small | Low |
 | 15 | [Smaller costs while setting up](#15-smaller-costs-while-setting-up) | Once per run | From the code | Small | Low |
 
-I suggest starting with 1 and 2. They are small changes, and they remove most of the allocations. Finding 3 needs a decision more than it needs code.
+I suggest starting with 1 and 2. They are small changes, and they remove most of the allocations.
 
 ### What the simple fixes give together
 
-I made throwaway prototypes of findings 1, 2, 6, 7, 8 and 9 in a copy of the project, and compared them with the current code. All times are for the default sparse solver unless noted.
+I made throwaway prototypes of findings 1, 2, 6, 7, 8 and 9 in a copy of the project, and compared them with the current code. All times are for the sparse solver unless noted, which was still the default at that time.
 
 | Transient simulation | Time now | Time with prototypes | Change | Allocated now | Allocated with prototypes |
 |---|---|---|---|---|---|
@@ -72,7 +72,7 @@ I made throwaway prototypes of findings 1, 2, 6, 7, 8 and 9 in a copy of the pro
 
 ### 3. The slower solver is the default
 
-[BiasingParameters.cs:150](../SpiceSharp/Simulations/Base/Biasing/BiasingParameters.cs#L150) and [FrequencyParameters.cs:71](../SpiceSharp/Simulations/Base/Frequency/FrequencyParameters.cs#L71) both choose `SolverTypes.Sparse`.
+[BiasingParameters.cs:151](../SpiceSharp/Simulations/Base/Biasing/BiasingParameters.cs#L151) and [FrequencyParameters.cs:72](../SpiceSharp/Simulations/Base/Frequency/FrequencyParameters.cs#L72) both chose `SolverTypes.Sparse`.
 
 **Measured:**
 
@@ -87,6 +87,26 @@ I made throwaway prototypes of findings 1, 2, 6, 7, 8 and 9 in a copy of the pro
 KLU wins clearly when the circuit is a mesh, because the matrix fills up while factoring. For ladders and separate small blocks the two are about equal.
 
 **Fix:** change the default to KLU, or pick the solver by circuit size. **To decide:** a different pivot order changes results in the last digits and can change which difficult circuits converge. It is safest to run the full test suite with KLU as the default first.
+
+**Done:** the default is now `SolverTypes.Automatic`. It uses KLU if there are at least 100 equations to eliminate, and the sparse solver otherwise. The number of equations is only known after all behaviors are created, so [AutomaticSolver.cs](../SpiceSharp/Algebra/Solve/LU/AutomaticSolver.cs) makes the choice when it factors for the first time. Local solvers of subcircuits each make their own choice. `SolverTypes.Sparse` and `SolverTypes.Klu` still force one of the two.
+
+These are the times for a transient simulation of 100 fixed steps:
+
+| Circuit | Nodes | Sparse | KLU | Automatic |
+|---|---|---|---|---|
+| RC grid | 25 | 1.12 ms | 1.08 ms | 1.14 ms |
+| RC grid | 121 | 19.2 ms | 9.2 ms | 9.1 ms |
+| RC grid | 625 | 433 ms | 78 ms | 76 ms |
+| Random RC network | 25 | 0.78 ms | 0.94 ms | 0.79 ms |
+| Random RC network | 625 | 706 ms | 141 ms | 123 ms |
+| Inverters | 25 | 3.9 ms | 4.4 ms | 4.0 ms |
+| Inverters | 625 | 184 ms | 165 ms | 169 ms |
+| RC ladder | 25 | 0.86 ms | 1.05 ms | 0.86 ms |
+| RC ladder | 625 | 20.5 ms | 24.5 ms | 23.0 ms |
+
+KLU overtakes the sparse solver at about 40 equations for a grid, 65 for the random network and 100 for the inverters. It never does for the ladder, where big circuits now take 10 to 20% longer. The size alone can't tell a ladder from a grid, but the loss is small compared to what the others gain.
+
+With KLU for every circuit, the test suite found one problem: a local KLU solver called a matrix with NaN singular, which stopped the simulation before it could try source stepping. KLU now lets NaN end up in the solution, like the sparse solver does. All other results stayed within the tolerances of the tests.
 
 ### 4. Parallel components start one task per behavior
 
@@ -154,7 +174,7 @@ A smaller first step is to skip factoring when the matrix values did not change 
 
 [SparseRealSolver.cs:198](../SpiceSharp/Algebra/Solve/LU/SparseSolver/SparseRealSolver.cs#L198) does the elimination by following linked elements through `ISparseMatrixElement<T>`, so each step is an interface call and a jump in memory. The forward and backward substitution and [SparseMatrix.Reset](../SpiceSharp/Algebra/Matrix/SparseMatrix/SparseMatrix.cs#L337) work the same way. The [Markowitz pivot search](../SpiceSharp/Algebra/Solve/LU/SparseSolver/Pivoting/MarkowitzQuickDiagonal.cs) also looks at all remaining diagonal elements for every pivot, so ordering grows with the square of the circuit size.
 
-**Fix:** if finding 3 makes KLU the default, this is probably not worth doing. Otherwise the elements could be copied to flat arrays after ordering, which is what the KLU solver does.
+**Fix:** big circuits use KLU by default since finding 3, so this is probably not worth doing. Otherwise the elements could be copied to flat arrays after ordering, which is what the KLU solver does.
 
 ### 13. KLU checks its pattern at every factorization
 
