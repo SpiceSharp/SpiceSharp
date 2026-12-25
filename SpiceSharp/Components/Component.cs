@@ -54,8 +54,7 @@ public abstract class Component : Entity,
             throw new NodeMismatchException(Name, _connections.Length, nodes?.Length ?? 0);
         for (int i = 0; i < nodes.Length; i++)
         {
-            nodes[i].ThrowIfNull("node{0}".FormatString(i + 1));
-            _connections[i] = nodes[i];
+            _connections[i] = nodes[i] ?? throw new ArgumentNullException("node{0}".FormatString(i + 1));
         }
         return this;
     }

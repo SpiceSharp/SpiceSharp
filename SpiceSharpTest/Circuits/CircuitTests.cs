@@ -4,6 +4,7 @@ using SpiceSharp.Components;
 using SpiceSharp.Entities;
 using SpiceSharp.Simulations;
 using SpiceSharp.Validation;
+using System;
 using System.Linq;
 
 namespace SpiceSharpTest.Circuits;
@@ -72,6 +73,17 @@ public class CircuitTests
             component.Connect("c", "d");
             Assert.That(component.Nodes, Is.EqualTo(new[] { "c", "d" }));
         }
+    }
+
+    [Test]
+    public void When_ConnectNullNode_Expect_ArgumentNullException()
+    {
+        var resistor = new Resistor("R1", "in", "out", 100);
+        var subckt = new Subcircuit("X1", new SubcircuitDefinition(new Circuit(), "a", "b"), "in", "out");
+        Assert.That(() => resistor.Connect("c", null),
+            Throws.TypeOf<ArgumentNullException>().With.Property("ParamName").EqualTo("node2"));
+        Assert.That(() => subckt.Connect("c", null),
+            Throws.TypeOf<ArgumentNullException>().With.Property("ParamName").EqualTo("node 2"));
     }
 
     [Test]

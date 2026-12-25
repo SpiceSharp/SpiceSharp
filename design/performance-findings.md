@@ -266,7 +266,7 @@ These happen once per run, so they only matter for big circuits or for many shor
 
 - [ParameterSetCollection.cs:58](../SpiceSharp/Parameters/ParameterSetCollection.cs#L58): `ParameterSets` uses reflection each time it is read, which happens when parameters are set by name. The property lookup could be cached per type.
 - [Component.cs:25](../SpiceSharp/Components/Component.cs#L25) and [Subcircuit.cs:32](../SpiceSharp/Components/Subcircuits/Subcircuit.cs#L32): `Nodes` created a new wrapper on each access. This is done, the wrapper is now kept.
-- [Component.cs:57](../SpiceSharp/Components/Component.cs#L57): `Connect` formats an error text for every node, even when nothing is wrong.
+- [Component.cs:57](../SpiceSharp/Components/Component.cs#L57) and [Subcircuit.cs:122](../SpiceSharp/Components/Subcircuits/Subcircuit.cs#L122): `Connect` formatted an error text for every node, even when nothing was wrong. This is done, the text is now only made if a node is `null`.
 - [SubcircuitSolverState.cs:79](../SpiceSharp/Components/Subcircuits/Common/SubcircuitSolverState.cs#L79): the full node name is put together again for every lookup.
 - [VoltageLoopRule.cs:67](../SpiceSharp/Validation/Components/VoltageLoopRule.cs#L67): merging two groups always moves the second one, even if it is the biggest. `FloatingNodeRule` already moves the smallest.
 - [VariableMap.cs:25](../SpiceSharp/Simulations/Variables/VariableMap.cs#L25): finding a variable by index searches the whole map. This is done, see 5.
