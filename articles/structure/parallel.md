@@ -14,6 +14,59 @@ Subcircuits can be configured to use their own local solver with a Y-matrix and 
 
 In order to maximize the performance gain, you must make sure that there are many subcircuits that can be parallelized. Also, each of these subcircuits should contain many internal nodes, and preferably only a few ports in comparison. In worst case, if you use subcircuits with no internal nodes, then the global matrix will still be the same size, and all overhead needed for making local solvers work will only reduce the overall performance.
 
+A local solver is enabled for each subcircuit separately, using the parameter `localsolver`. The parameter `localsolver.type` chooses the kind of solver. If it is not given, then the subcircuit uses the same kind of solver as the simulation. The parameter does nothing if `localsolver` is not set.
+
+```csharp
+var subckt = new Subcircuit("X1", definition, "in", "out")
+    .SetParameter("localsolver", true)
+    .SetParameter("localsolver.type", SolverTypes.Klu);
+```
+
+The type also applies to the complex solver that is used by frequency analyses. The global solver can be of a different type than the local solvers.
+
+### Setting up partitions for multiple threads
+
+Local solvers are most useful for a big circuit that is split into a few large subcircuits. If these are placed inside a **[Parallel](xref:SpiceSharp.Components.Parallel)** entity, then every subcircuit can load and solve its own part on a different thread.
+
+- Use few pins. The global solver has to deal with all of them, and it only runs on one thread. A supply or clock that is shared between subcircuits also counts as a pin, but ground does not.
+- Use partitions of similar size. Every iteration has to wait for the slowest partition, so using more threads doesn't help if one partition is much bigger than the others.
+- Register a work distributor for each step that has to run in parallel:
+
+| Behavior | Work | Needed for |
+|---|---|---|
+| `IBiasingBehavior` | Loading, factoring, and the first half of solving | All analyses |
+| `IBiasingUpdateBehavior` | The second half of solving | All analyses |
+| `IConvergenceBehavior` | Checking convergence | All analyses |
+| `IFrequencyBehavior` | Loading, factoring, and the first half of solving | Frequency analyses |
+| `IFrequencyUpdateBehavior` | The second half of solving | Frequency analyses |
+
+If only the first one is registered, then the second half of solving and the convergence checks still run one partition at a time. The convergence checks return a result, so they need a [TPLBooleanAndWorkDistributor](xref:SpiceSharp.Components.ParallelComponents.TPLBooleanAndWorkDistributor).
+
+```csharp
+var parallel = new Parallel("PC1", subcircuits);
+var distributor = new TPLWorkDistributor();
+parallel.Parameters.WorkDistributors[typeof(IBiasingBehavior)] = distributor;
+parallel.Parameters.WorkDistributors[typeof(IBiasingUpdateBehavior)] = distributor;
+parallel.Parameters.WorkDistributors[typeof(IConvergenceBehavior)] = new TPLBooleanAndWorkDistributor();
+
+// Only needed for frequency analyses
+parallel.Parameters.WorkDistributors[typeof(IFrequencyBehavior)] = distributor;
+parallel.Parameters.WorkDistributors[typeof(IFrequencyUpdateBehavior)] = distributor;
+```
+
+### Choosing the kind of local solver
+
+What matters most is how much *fill* the matrix has, which are the elements that only appear because of the LU decomposition. Circuits with many loops, such as meshes, have a lot of it. Long chains have almost none.
+
+| Subcircuit | Advice |
+|---|---|
+| Large with a lot of fill, like a mesh or a supply grid | Use `SolverTypes.Klu`. Solving was about 5 to 10 times faster for meshes of 400 nodes and more. |
+| Large with little fill, like chains of logic gates | Either one. Evaluating the devices takes most of the time. |
+| Small, up to a few tens of nodes | Use `SolverTypes.Sparse`. It was up to 1.8 times faster, but these subcircuits rarely benefit from a local solver at all. |
+| Long chains with about 8 pins or more, spread out over the chain | Use `SolverTypes.Sparse`. The KLU solver doesn't take the pins into account when it orders the matrix, which can make it many times slower here. |
+
+These numbers come from the benchmarks in *KluBenchmark.cs* and *LocalSolverBenchmark.cs* of the test project, and they depend on the circuit and the computer. It is always best to try it on your own circuit. Also compare with the KLU solver without any partitions, because for a circuit with a lot of fill that is much faster than partitions with sparse solvers.
+
 ### How does it work?
 
 If you are interested in how the math works out, this is your turn. Let us look at the *global* Y-matrix and right-hand side vector as follows:

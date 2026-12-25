@@ -1,9 +1,9 @@
 # KLU as a local solver — design plan
 
-Status: steps 1 to 4 are implemented, together with their [tests](#step-5-tests). Subcircuits can
-use the KLU solvers for their local solver. The
-[benchmark and documentation](#step-6-benchmark-and-documentation) still have to be done. The
-[first timings](#first-timings) come from a throwaway prototype without pins.
+Status: steps 1 to 6 are implemented. Subcircuits can use the KLU solvers for their local solver. The
+[benchmark](#benchmark-results) shows that [step 7](#step-7-pin-aware-ordering-optional) is worth
+doing for long chains with many pins. The [first timings](#first-timings) come from a throwaway
+prototype without pins.
 
 ## 1. Goal
 
@@ -303,6 +303,81 @@ tests choosing the type.
     `TPLBooleanAndWorkDistributor`.
   - The same goes for `IFrequencyBehavior` and `IFrequencyUpdateBehavior` in a frequency analysis.
 
+#### Benchmark results
+
+The benchmarks are explicit tests, so they only run on demand. Use a release build and leave the
+computer alone while they run:
+
+```
+dotnet test SpiceSharpTest -c Release --filter "Name=BenchmarkPartial"
+dotnet test SpiceSharpTest -c Release --filter "FullyQualifiedName~LocalSolverBenchmark"
+```
+
+[LocalSolverBenchmark.cs](../SpiceSharpTest/Models/Parallel/LocalSolverBenchmark.cs) runs a transient
+analysis with fixed timesteps on 12000 nodes, split into 8 partitions. The *inverters* are chains of
+CMOS inverters along a supply and clock line, with 3 pins for each partition. The *meshes* are square
+grids of resistors with capacitors and diodes, with 4 pins. The parent solver is a KLU solver. "2x"
+and "4x" mean that one partition is that many times bigger than each of the others.
+
+The time for one iteration in ms, on a laptop with an Intel Core Ultra 5 125H:
+
+| Circuit | One KLU solver | Local KLU, 1 / 2 / 4 / 8 threads | Local sparse, 1 / 2 / 4 / 8 threads |
+|---|---|---|---|
+| Inverters, equal | 12.0 | 11.3 / 6.5 / 3.6 / 3.6 | 12.9 / 6.8 / 4.0 / 3.8 |
+| Inverters, 2x | 12.9 | 14.1 / 8.4 / 5.6 / 4.6 | 16.1 / 8.5 / 5.3 / 4.6 |
+| Inverters, 4x | 12.5 | 12.0 / 6.5 / 5.0 / 5.1 | 13.4 / 7.5 / 5.9 / 5.7 |
+| Meshes, equal | 15.9 | 14.5 / 7.4 / 4.1 / 3.5 | 63 / 49 / 31 / 28 |
+| Meshes, 2x | 18.6 | 23.2 / 11.8 / 7.6 / 7.3 | 101 / 56 / 39 / 51 |
+| Meshes, 4x | 18.8 | 19.0 / 11.0 / 10.5 / 9.2 | 163 / 142 / 150 / 167 |
+
+- These are the best of 3 rounds. The worst round was usually within 20% for the inverters, but often 2
+  times slower for the meshes, because the computer was also used for other things. Only the big
+  differences mean something.
+- Local KLU solvers on 8 threads were 2.5 to 3.4 times faster than one KLU solver for the inverters, and
+  2 to 4.6 times faster for the meshes.
+- Local sparse solvers are about as fast as local KLU solvers for the inverters, where evaluating the
+  transistors takes most of the time. For the meshes they are 4 to 18 times slower, and even 8
+  threads don't beat one KLU solver.
+- Balance matters more than the number of threads. With one partition of 4x, there is little to gain
+  from more than 2 to 4 threads.
+- Loading the devices on 8 threads for one KLU solver gave at most a factor 1.2.
+- No pivots were rejected by any solver, in any of these circuits.
+
+`BenchmarkPartial` in [KluBenchmark.cs](../SpiceSharpTest/Algebra/KluBenchmark.cs) only looks at the local
+solver. The pins are spread out over the matrix. This is how many times faster KLU is than the sparse
+solver:
+
+| Matrix | 2 pins | 4 | 8 | 16 | 32 | 64 | 128 |
+|---|---|---|---|---|---|---|---|
+| Ladder of 1 to 50 nodes | 0.6 - 0.7 | 0.6 - 0.7 | | | | | |
+| Ladder of 200 nodes | 0.8 | 0.8 | | | | | |
+| Ladder of 2000 nodes | 2.8 | 1.0 | 0.7 | 0.3 | 0.1 | 0.04 | 0.04 |
+| Mesh of 5x5 | 1.0 | 1.0 | | | | | |
+| Mesh of 10x10 | 1.9 | 1.6 | | | | | |
+| Mesh of 20x20 | 7.1 | 6.4 | 7.0 | 6.6 | 5.7 | 5.0 | 5.4 |
+| Mesh of 50x50 | 9.2 | 10 | 8.6 | 9.2 | 9.1 | 9.3 | 11 |
+
+- KLU stops paying off for small subcircuits: below about 25 nodes for meshes, and a few hundred nodes
+  for ladders.
+- The number of pins doesn't matter for meshes. For the ladder of 2000 nodes, KLU goes from 0.10 ms
+  with 2 pins to 15 ms with 128 pins, while the sparse solver only needs 0.56 ms. The sparse solver
+  counts the pin entries when it picks a pivot, so a much better order exists. This is what step 7 is for.
+
+#### Problems found by the benchmark
+
+Both of these already existed before this plan, and are not fixed here.
+
+- **Internal nodes that did not converge are accepted.** `BiasingSimulation.IsConvergent()` ignores it if
+  a behavior is not convergent, like Spice 3f5 does for devices. A subcircuit with a local solver
+  uses the same method to report that its internal nodes did not converge, so that is ignored too.
+  The inverters take less than half the iterations with local solvers because of this. The results can
+  be less accurate than the tolerances. The comparison above uses the time for each iteration, so
+  that it is not affected.
+- **Setting up a big circuit is slow.** The time to create the behaviors grows about quadratically with
+  the size of the solver. `SparseVector` searches from its first element for every element that is
+  requested, which is the likely cause. With one solver, a circuit of 20000 nodes took about 10 s to
+  set up, and 1 s with local solvers.
+
 ### Step 7: Pin-aware ordering (optional)
 
 Until this step, the fill-reducing ordering only looks at `A`. The sparse solver also counts the
@@ -310,8 +385,9 @@ pin entries when it picks a pivot, so KLU may create more fill in the pin rows a
 step only affects speed, not results.
 
 It is optional, because it does little for the main use case: with 2 to 4 pins, the comparison
-below shows a gain of 0 to 4%. It is only worth doing if the benchmark shows that partitions with
-many pins matter.
+below shows a gain of 0 to 4%. The [benchmark](#benchmark-results) shows that it does matter for long
+chains with about 8 pins or more, which the comparison below doesn't include. Until then,
+`localsolver.type` can be used to choose the sparse solver for these.
 
 [ApproximateMinimumDegree.cs](../SpiceSharp/Algebra/Solve/LU/KluSolver/Ordering/ApproximateMinimumDegree.cs)
 gets an overload that also takes the number of pins, which are the last nodes of the pattern. The
@@ -356,15 +432,14 @@ than time.
 ### Order of work
 
 Steps 1 to 3 can land together, followed by step 4, each with its own tests from step 5. Step 6
-then decides whether step 7 is worth doing. If it is, it lands separately.
+then decides whether step 7 is worth doing. It is for long chains with many pins, and lands separately.
 
 ## 4. Risks
 
-- **Speed in a real simulation is unknown.** The first timings leave out the pins, the parent solve
-  and the threading overhead. If evaluating the devices takes most of the time, that already runs in
-  parallel and KLU adds less.
-- **Small subcircuits or many pins.** KLU may not beat the sparse solver there. `localsolver.type`
-  allows going back to the sparse solver for those subcircuits.
+- **Speed depends on the circuit.** If evaluating the devices takes most of the time, that already runs
+  in parallel and KLU adds little, as for the inverters in the [benchmark](#benchmark-results).
+- **Small subcircuits or many pins.** KLU does not beat the sparse solver for small subcircuits, or for
+  long chains with many pins. `localsolver.type` allows going back to the sparse solver for those.
 - **Unbalanced partitions.** One slow partition holds up all threads. KLU does not change that.
 - **Extra fill.** Subcircuits that split up into many blocks lose part of the advantage of the
   block triangular form. Ignoring the pins while ordering adds fill in the pin rows and columns,
