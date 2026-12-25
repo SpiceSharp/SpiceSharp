@@ -1,6 +1,6 @@
 # Performance findings in the SpiceSharp library
 
-This is a list of places in the `SpiceSharp` project that do avoidable work, ordered so that we can go through them one by one. Findings 1 to 9 are done, the others have not been started.
+This is a list of places in the `SpiceSharp` project that do avoidable work, ordered so that we can go through them one by one. Findings 1 to 10 are done, the others have not been started.
 
 ## Summary
 
@@ -15,7 +15,7 @@ This is a list of places in the `SpiceSharp` project that do avoidable work, ord
 | 7 | [Looping over behaviors allocates and uses interface calls](#7-looping-over-behaviors-allocates-and-uses-interface-calls) | Every iteration | From the code; gain within noise | Small | Low |
 | 8 | [The convergence check walks a dictionary](#8-the-convergence-check-walks-a-dictionary) | Every iteration | From the code; gain within noise | Small | Low |
 | 9 | [Adding to a matrix element goes through a delegate](#9-adding-to-a-matrix-element-goes-through-a-delegate) | Every stamp | Load time −55% (AC, .NET 8 and 10), −22% (RC, .NET Framework) | Small | Low |
-| 10 | [The level 2 mosfet allocates four arrays per load](#10-the-level-2-mosfet-allocates-four-arrays-per-load) | Every iteration, per device | From the code | Tiny | Low |
+| 10 | [The level 2 mosfet allocates four arrays per load](#10-the-level-2-mosfet-allocates-four-arrays-per-load) | Every iteration, per device | Allocations −73%, total time −8 to −10% (inverters) | Tiny | Low |
 | 11 | [Linear circuits are solved twice per point](#11-linear-circuits-are-solved-twice-per-point) | Every time point | 2016 iterations for 1009 points | Large | High |
 | 12 | [The sparse solver walks linked lists through interfaces](#12-the-sparse-solver-walks-linked-lists-through-interfaces) | Every iteration | See 3 | Large | Medium |
 | 13 | [KLU checks its pattern at every factorization](#13-klu-checks-its-pattern-at-every-factorization) | Every iteration with KLU | Measured, no gain found | Medium | Medium |
@@ -217,9 +217,20 @@ Complex numbers gain the most. For transient simulations on .NET 8 and 10, the d
 
 ### 10. The level 2 mosfet allocates four arrays per load
 
-[Biasing.cs:217](../SpiceSharp/Components/Semiconductors/Mosfets/Level2/Biasing.cs#L217) creates `a4`, `b4`, `x4` and `poly4` at the start of each load. They are only used around line 597, inside the branch for `MaxDriftVelocity > 0`.
+[Biasing.cs:219](../SpiceSharp/Components/Semiconductors/Mosfets/Level2/Biasing.cs#L219) created `a4`, `b4`, `x4` and `poly4` at the start of each load. They are only used around line 600, inside the branch for `MaxDriftVelocity > 0`.
 
 **Fix:** move them into that branch, or make them fields of the behavior.
+
+**Done:** `x4` is now a field. The other three did not need to be arrays, because each value is only used in the same pass of the loop, so they are plain numbers now.
+
+These are the best times for a transient simulation of 50 chains of 4 inverters with level 2 mosfets, on .NET 10 with the stack allocation of small objects turned off:
+
+| `MaxDriftVelocity` | Time, before | Time, after | Allocated, before | Allocated, after |
+|---|---|---|---|---|
+| 0 | 141.9 ms | 128.0 ms | 147.3 MB | 40.2 MB |
+| 5e4 | 175.3 ms | 160.8 ms | 162.2 MB | 43.8 MB |
+
+The voltages and time points stayed exactly the same, and so did the currents and conductances in DC sweeps with several values of `MaxDriftVelocity`.
 
 ### 11. Linear circuits are solved twice per point
 

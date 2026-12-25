@@ -25,6 +25,7 @@ public partial class Biasing : Temperature,
     private readonly IIterationSimulationState _iteration;
     private readonly ElementSet<double> _elements;
     private readonly double[] _values = new double[26];
+    private readonly double[] _x4 = new double[8];
     private readonly BiasingParameters _config;
     private readonly Contributions<double> _contributions = new();
     private readonly MosfetContributionEventArgs _args;
@@ -215,7 +216,9 @@ public partial class Biasing : Temperature,
 
             double arg;
             double sarg;
-            double[] a4 = new double[4], b4 = new double[4], x4 = new double[8], poly4 = new double[8];
+            double a4;
+            double b4;
+            double poly4;
             double beta1;
             double dsrgdb;
             double d2sdb2;
@@ -595,36 +598,36 @@ public partial class Biasing : Temperature,
                 b3 = Math.Sqrt(y3 * y3 / 4.0 - d1);
                 for (i = 1; i <= 4; i++)
                 {
-                    a4[i - 1] = a1 / 2.0 + _sig1[i - 1] * a3;
-                    b4[i - 1] = y3 / 2.0 + _sig2[i - 1] * b3;
-                    delta4 = a4[i - 1] * a4[i - 1] / 4.0 - b4[i - 1];
+                    a4 = a1 / 2.0 + _sig1[i - 1] * a3;
+                    b4 = y3 / 2.0 + _sig2[i - 1] * b3;
+                    delta4 = a4 * a4 / 4.0 - b4;
                     if (delta4 < 0)
                         continue;
                     iknt += 1;
                     tmp = Math.Sqrt(delta4);
-                    x4[iknt - 1] = -a4[i - 1] / 2.0 + tmp;
+                    _x4[iknt - 1] = -a4 / 2.0 + tmp;
                     iknt += 1;
-                    x4[iknt - 1] = -a4[i - 1] / 2.0 - tmp;
+                    _x4[iknt - 1] = -a4 / 2.0 - tmp;
                 }
                 jknt = 0;
                 for (j = 1; j <= iknt; j++)
                 {
-                    if (x4[j - 1] <= 0)
+                    if (_x4[j - 1] <= 0)
                         continue;
                     /* XXX implement this sanely */
-                    poly4[j - 1] = x4[j - 1] * x4[j - 1] * x4[j - 1] * x4[j - 1] + a1 * x4[j - 1] *
-                        x4[j - 1] * x4[j - 1];
-                    poly4[j - 1] = poly4[j - 1] + b1 * x4[j - 1] * x4[j - 1] + c1 * x4[j - 1] + d1;
-                    if (Math.Abs(poly4[j - 1]) > 1.0e-6)
+                    poly4 = _x4[j - 1] * _x4[j - 1] * _x4[j - 1] * _x4[j - 1] + a1 * _x4[j - 1] *
+                        _x4[j - 1] * _x4[j - 1];
+                    poly4 = poly4 + b1 * _x4[j - 1] * _x4[j - 1] + c1 * _x4[j - 1] + d1;
+                    if (Math.Abs(poly4) > 1.0e-6)
                         continue;
                     jknt += 1;
                     if (jknt <= 1)
                     {
-                        xvalid = x4[j - 1];
+                        xvalid = _x4[j - 1];
                     }
-                    if (x4[j - 1] > xvalid)
+                    if (_x4[j - 1] > xvalid)
                         continue;
-                    xvalid = x4[j - 1];
+                    xvalid = _x4[j - 1];
                 }
                 if (jknt > 0)
                 {
