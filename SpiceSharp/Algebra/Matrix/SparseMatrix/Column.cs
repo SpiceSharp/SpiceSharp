@@ -9,6 +9,9 @@ public partial class SparseMatrix<T>
     /// </summary>
     protected class Column
     {
+        private ElementIndex _index;
+        private int _count;
+
         /// <summary>
         /// Gets the first element in the column.
         /// </summary>
@@ -35,13 +38,23 @@ public partial class SparseMatrix<T>
             newElement.ThrowIfNull(nameof(newElement));
 
             int row = newElement.Row;
-            Element element = FirstInColumn, lastElement = null;
-            while (element != null)
+            Element element, lastElement;
+            int position = 0;
+            if (_index != null)
             {
-                if (element.Row > row)
-                    break;
-                lastElement = element;
-                element = element.Below;
+                position = _index.Search(row);
+                element = _index[position];
+                lastElement = element == null ? LastInColumn : element.Above;
+            }
+            else
+            {
+                element = FirstInColumn;
+                lastElement = null;
+                while (element != null && element.Row < row)
+                {
+                    lastElement = element;
+                    element = element.Below;
+                }
             }
 
             // Update links for last element
@@ -57,6 +70,7 @@ public partial class SparseMatrix<T>
             else
                 element.Above = newElement;
             newElement.Below = element;
+            UpdateIndex(position, newElement);
         }
 
         /// <summary>
@@ -73,6 +87,8 @@ public partial class SparseMatrix<T>
                 LastInColumn = element.Above;
             else
                 element.Below.Above = element.Above;
+            _index?.RemoveAt(_index.Search(element.Row));
+            _count--;
         }
 
         /// <summary>
@@ -82,6 +98,8 @@ public partial class SparseMatrix<T>
         {
             LastInColumn = null;
             FirstInColumn = null;
+            _index = null;
+            _count = 0;
         }
 
         /// <summary>
@@ -110,8 +128,17 @@ public partial class SparseMatrix<T>
                 // Move the element back
                 var element = second.Above;
                 Remove(second);
-                while (element.Above != null && element.Above.Row > rowFirst)
-                    element = element.Above;
+                int position = 0;
+                if (_index != null)
+                {
+                    position = _index.Search(rowFirst);
+                    element = _index[position];
+                }
+                else
+                {
+                    while (element.Above != null && element.Above.Row > rowFirst)
+                        element = element.Above;
+                }
 
                 // We now have the first element below the insertion point
                 if (element.Above == null)
@@ -122,6 +149,7 @@ public partial class SparseMatrix<T>
                 element.Above = second;
                 second.Below = element;
                 second.Row = rowFirst;
+                UpdateIndex(position, second);
             }
             else if (second == null)
             {
@@ -135,8 +163,17 @@ public partial class SparseMatrix<T>
                 // Move the element forward
                 var element = first.Below;
                 Remove(first);
-                while (element.Below != null && element.Below.Row < rowSecond)
-                    element = element.Below;
+                int position = 0;
+                if (_index != null)
+                {
+                    position = _index.Search(rowSecond);
+                    element = _index[position - 1];
+                }
+                else
+                {
+                    while (element.Below != null && element.Below.Row < rowSecond)
+                        element = element.Below;
+                }
 
                 // We now have the first element above the insertion point
                 if (element.Below == null)
@@ -147,9 +184,12 @@ public partial class SparseMatrix<T>
                 element.Below = first;
                 first.Above = element;
                 first.Row = rowSecond;
+                UpdateIndex(position, first);
             }
             else
             {
+                _index?.Swap(_index.Search(rowFirst), _index.Search(rowSecond));
+
                 // Are they adjacent or not?
                 if (first.Below == second)
                 {
@@ -192,6 +232,15 @@ public partial class SparseMatrix<T>
                     second.Row = rowFirst;
                 }
             }
+        }
+
+        private void UpdateIndex(int position, Element element)
+        {
+            _count++;
+            if (_index != null)
+                _index.Insert(position, element);
+            else if (_count > ElementIndex.Threshold)
+                _index = new ElementIndex(FirstInColumn, false);
         }
     }
 }

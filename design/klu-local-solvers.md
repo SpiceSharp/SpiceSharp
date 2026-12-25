@@ -374,10 +374,14 @@ Both of these already existed before this plan. The first one is fixed, the seco
   nodes are now tested by `INodeConvergenceBehavior`, which counts like the nodes of the simulation
   itself. The comparison above was measured before this was fixed, but it uses the time for each
   iteration, so that it is not affected by the number of iterations.
-- **Setting up a big circuit is slow.** The time to create the behaviors grows about quadratically with
-  the size of the solver. `SparseVector` searches from its first element for every element that is
-  requested, which is the likely cause. With one solver, a circuit of 20000 nodes took about 10 s to
-  set up, and 1 s with local solvers.
+- **Setting up a big circuit was slow (fixed).** The time to create the behaviors grew quadratically with
+  the size of the solver, for two reasons. `SparseVector` searched from its first element for every element
+  that was requested; it now also stores its elements by index. `SparseMatrix` stepped through the complete
+  row, which is long for a node that is connected to a large part of the circuit, like a supply; rows and
+  columns of more than 128 elements now have a sorted index (`SparseMatrix<T>.ElementIndex`). Shorter ones
+  don't, because the index then costs the sparse solver more time while reordering than it saves. The second
+  reason was the worst: 20000 inverters with a common supply and input took about 2 minutes to create, and
+  now take a few seconds.
 
 ### Step 7: Pin-aware ordering (optional)
 

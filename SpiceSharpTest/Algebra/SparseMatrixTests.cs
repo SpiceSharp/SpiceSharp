@@ -1,4 +1,6 @@
-﻿using NUnit.Framework;
+﻿using System;
+using System.Linq;
+using NUnit.Framework;
 using SpiceSharp.Algebra;
 using System.Collections.Generic;
 
@@ -248,5 +250,96 @@ public class SparseMatrixTests
         Assert.That(matrix.RemoveElement(new MatrixLocation(1, 1)), Is.False);
         Assert.That(matrix.RemoveElement(new MatrixLocation(1, 2)), Is.False);
         Assert.That(matrix.ElementCount, Is.EqualTo(empty));
+    }
+
+    [Test]
+    public void When_RandomOperationsLongRowsAndColumns_Expect_Reference([Values(40, 400)] int size, [Values(1, 2, 3)] int seed)
+    {
+        // Compare to a dictionary of the elements. Some rows and columns are favored, so that they become long.
+        var random = new Random(seed);
+        var matrix = new SparseMatrix<double>();
+        var reference = new Dictionary<(int Row, int Column), Element<double>>();
+        int Index() => random.Next(3) == 0 ? random.Next(1, 4) * size / 4 : random.Next(1, size + 1);
+        for (int i = 0; i < 20000; i++)
+        {
+            int row = Index(), column = Index();
+            var location = new MatrixLocation(row, column);
+            int operation = random.Next(200);
+            if (operation < 160)
+            {
+                var element = matrix.GetElement(location);
+                if (reference.TryGetValue((row, column), out var expected))
+                    Assert.That(element, Is.SameAs(expected));
+                else
+                    reference.Add((row, column), element);
+            }
+            else if (operation < 198)
+                Assert.That(matrix.RemoveElement(location), Is.EqualTo(reference.Remove((row, column))));
+            else
+            {
+                bool rows = operation == 198;
+                if (rows)
+                    matrix.SwapRows(row, column);
+                else
+                    matrix.SwapColumns(row, column);
+                int Swap(int index) => index == row ? column : index == column ? row : index;
+                reference = reference.ToDictionary(
+                    p => rows ? (Swap(p.Key.Row), p.Key.Column) : (p.Key.Row, Swap(p.Key.Column)),
+                    p => p.Value);
+            }
+
+            Assert.That(matrix.FindElement(location), Is.SameAs(reference.GetValueOrDefault((row, column))));
+            if (operation >= 198 || i % 500 == 0)
+                CheckLinks(matrix, reference);
+        }
+        CheckLinks(matrix, reference);
+        if (size > 128)
+        {
+            // Only long rows and columns are indexed
+            Assert.That(reference.Keys.GroupBy(k => k.Row).Max(g => g.Count()), Is.GreaterThan(128));
+            Assert.That(reference.Keys.GroupBy(k => k.Column).Max(g => g.Count()), Is.GreaterThan(128));
+        }
+
+        // The matrix can be used again after clearing it
+        matrix.Clear();
+        reference.Clear();
+        for (int i = size; i > 0; i--)
+        {
+            reference.Add((1, i), matrix.GetElement(new MatrixLocation(1, i)));
+            if (i > 1)
+                reference.Add((i, 1), matrix.GetElement(new MatrixLocation(i, 1)));
+        }
+        CheckLinks(matrix, reference);
+    }
+
+    private static void CheckLinks(SparseMatrix<double> matrix, Dictionary<(int Row, int Column), Element<double>> reference)
+    {
+        Assert.That(matrix.ElementCount, Is.EqualTo(reference.Count + 1));
+        var rows = reference.OrderBy(p => p.Key.Column).ToLookup(p => p.Key.Row);
+        var columns = reference.OrderBy(p => p.Key.Row).ToLookup(p => p.Key.Column);
+        for (int i = 1; i <= matrix.Size; i++)
+        {
+            // There are a lot of elements, so only assert once for each row and column
+            bool isCorrect = true;
+            ISparseMatrixElement<double> last = null, current = matrix.GetFirstInRow(i);
+            foreach (var pair in rows[i])
+            {
+                isCorrect &= ReferenceEquals(current, pair.Value) && (current.Row, current.Column) == pair.Key && current.Left == last;
+                last = current;
+                current = current?.Right;
+            }
+            Assert.That(isCorrect && current == null && matrix.GetLastInRow(i) == last, Is.True, $"Row {i}");
+
+            last = null;
+            current = matrix.GetFirstInColumn(i);
+            foreach (var pair in columns[i])
+            {
+                isCorrect &= ReferenceEquals(current, pair.Value) && current.Above == last;
+                last = current;
+                current = current?.Below;
+            }
+            Assert.That(isCorrect && current == null && matrix.GetLastInColumn(i) == last, Is.True, $"Column {i}");
+            Assert.That(matrix.FindDiagonalElement(i), Is.SameAs(reference.GetValueOrDefault((i, i))));
+        }
     }
 }
