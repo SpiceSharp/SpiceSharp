@@ -1,6 +1,6 @@
 # Performance findings in the SpiceSharp library
 
-This is a list of places in the `SpiceSharp` project that do avoidable work, ordered so that we can go through them one by one. Findings 1 to 10 and some of the points in 15 are done, the others have not been started.
+This is a list of places in the `SpiceSharp` project that do avoidable work, ordered so that we can go through them one by one. Findings 1 to 11 and some of the points in 15 are done, the others have not been started.
 
 ## Summary
 
@@ -16,7 +16,7 @@ This is a list of places in the `SpiceSharp` project that do avoidable work, ord
 | 8 | [The convergence check walks a dictionary](#8-the-convergence-check-walks-a-dictionary) | Every iteration | From the code; gain within noise | Small | Low |
 | 9 | [Adding to a matrix element goes through a delegate](#9-adding-to-a-matrix-element-goes-through-a-delegate) | Every stamp | Load time −55% (AC, .NET 8 and 10), −22% (RC, .NET Framework) | Small | Low |
 | 10 | [The level 2 mosfet allocates four arrays per load](#10-the-level-2-mosfet-allocates-four-arrays-per-load) | Every iteration, per device | Allocations −73%, total time −8 to −10% (inverters) | Tiny | Low |
-| 11 | [Linear circuits are solved twice per point](#11-linear-circuits-are-solved-twice-per-point) | Every time point | 2016 iterations for 1009 points | Large | High |
+| 11 | [Linear circuits are solved twice per point](#11-linear-circuits-are-solved-twice-per-point) | Every time point, only with `ForceLinear` | Total time −14 to −32% (RC ladders and grid) | Small | Low |
 | 12 | [The sparse solver walks linked lists through interfaces](#12-the-sparse-solver-walks-linked-lists-through-interfaces) | Every iteration | See 3 | Large | Medium |
 | 13 | [KLU checks its pattern at every factorization](#13-klu-checks-its-pattern-at-every-factorization) | Every iteration with KLU | Measured, no gain found | Medium | Medium |
 | 14 | [Dense vectors are copied and cleared one element at a time](#14-dense-vectors-are-copied-and-cleared-one-element-at-a-time) | Every iteration | From the code | Small | Low |
@@ -239,6 +239,22 @@ The voltages and time points stayed exactly the same, and so did the currents an
 This is how Spice works, so it is an opportunity and not a mistake. It could nearly halve the time for linear circuits. It needs a way for behaviors to say that they are linear, and custom behaviors that say nothing must count as nonlinear.
 
 A smaller first step is to skip factoring when the matrix values did not change since the last iteration.
+
+**Done:** [BiasingParameters](../SpiceSharp/Simulations/Base/Biasing/BiasingParameters.cs) has a new parameter `ForceLinear`, which is off by default. If it is on, the equations are factored and solved only once, and the solution is accepted without checking for convergence. The simulation does not check that the circuit really is linear, that is up to the user. Nodesets are ignored, because they are only released by iterating.
+
+We first tried a property that lets behaviors say whether they are linear. It worked, but all behaviors needed it, including custom ones, while most circuits are nonlinear anyway.
+
+The behaviors are still loaded a second time. This is needed because loading also calculates the charges and fluxes for the new solution, which the next time point uses. The gain is therefore smaller than the "nearly half" above.
+
+These are median times for transient simulations on .NET 8 with the default solver. Runs with and without `ForceLinear` were alternated:
+
+| Circuit | Iterations | Iterations, forced | Factor and solve | Factor and solve, forced | Total | Total, forced |
+|---|---|---|---|---|---|---|
+| RC ladder, 5 sections | 2106 | 1053 | 1.0 ms | 0.5 ms | 2.9 ms | 2.3 ms |
+| RC ladder, 1000 sections | 474 | 237 | 23.9 ms | 12.7 ms | 81.7 ms | 70.3 ms |
+| 25×25 RC grid | 472 | 236 | 65.4 ms | 32.9 ms | 108.6 ms | 73.3 ms |
+
+The times for factoring and solving are those of the fastest run. The number of time points stayed the same, and the voltages only changed by rounding errors.
 
 ### 12. The sparse solver walks linked lists through interfaces
 

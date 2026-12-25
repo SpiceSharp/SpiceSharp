@@ -24,6 +24,27 @@ public partial class BiasingParameters : ParameterSet, ICloneable<BiasingParamet
     public bool NoOperatingPointIterate { get; set; } = false;
 
     /// <summary>
+    /// Gets or sets a value indicating whether the simulation should treat the circuit as if it is linear. The equations
+    /// are then only solved once to find a solution, without checking for convergence.
+    /// </summary>
+    /// <value>
+    ///   <c>true</c> if the circuit should be treated as linear; otherwise, <c>false</c>. The default is <c>false</c>.
+    /// </value>
+    /// <remarks>
+    /// <para>
+    /// Only use this if the circuit does not have any nonlinear components, such as diodes, transistors or switches. The
+    /// simulation does not check this, and it gives wrong results without a warning if there are any. The same is true for event
+    /// handlers for <see cref="BiasingSimulation.BeforeLoad"/> and <see cref="BiasingSimulation.AfterLoad"/> that add
+    /// contributions that depend on the solution.
+    /// </para>
+    /// <para>
+    /// Nodesets are ignored, because they only help to converge to a solution.
+    /// </para>
+    /// </remarks>
+    [ParameterName("forcelinear"), ParameterInfo("Treat the circuit as linear, and only solve the equations once.")]
+    public bool ForceLinear { get; set; } = false;
+
+    /// <summary>
     /// Gets or sets the minimum conductance.
     /// </summary>
     /// <value>

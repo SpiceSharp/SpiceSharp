@@ -510,10 +510,15 @@ public abstract partial class BiasingSimulation : Simulation,
                 if (iterno > maxIterations)
                     return false;
 
-                if (Iteration.IsConvergent && iterno != 1)
+                if (BiasingParameters.ForceLinear || (Iteration.IsConvergent && iterno != 1))
                 {
                     try
                     {
+                        if (BiasingParameters.ForceLinear)
+                        {
+                            AcceptLinearSolution();
+                            return true;
+                        }
                         Iteration.IsConvergent = IsConvergent();
                     }
                     catch (Exception ex) when (IsNotANumber(ex))
@@ -596,6 +601,31 @@ public abstract partial class BiasingSimulation : Simulation,
     }
 
     /// <summary>
+    /// Accepts the current solution without iterating any further. This is used if <see cref="BiasingParameters.ForceLinear"/>
+    /// is <c>true</c>.
+    /// </summary>
+    /// <remarks>
+    /// The solver is not factored anymore after this.
+    /// </remarks>
+    /// <exception cref="SpiceSharpException">Thrown if any behavior cannot load the matrix or right hand side vector.</exception>
+    /// <exception cref="SolutionNotANumberException">Thrown if a solution is not a number (NaN).</exception>
+    protected void AcceptLinearSolution()
+    {
+        // Another iteration would find the same solution
+        _state.Solution.CopyTo(_state.OldSolution);
+        Iteration.Mode = IterationModes.Float;
+
+        // Behaviors also calculate their states when loading (e.g. the charge of a capacitor), which
+        // still has to be done for the new solution
+        Load();
+        UpdateBehaviors();
+
+        // This is only used to detect solutions that are not a number
+        IsConvergent();
+        Iteration.IsConvergent = true;
+    }
+
+    /// <summary>
     /// Load the current simulation state solver.
     /// </summary>
     /// <exception cref="SpiceSharpException">Thrown if any behavior cannot load the matrix or right hand side vector.</exception>
@@ -626,6 +656,10 @@ public abstract partial class BiasingSimulation : Simulation,
     /// <param name="e">The event arguments for loading the convergence aids.</param>
     protected void LoadNodeSets(object sender, LoadStateEventArgs e)
     {
+        // Nodesets are only released by iterating
+        if (BiasingParameters.ForceLinear)
+            return;
+
         // Consider doing nodeset assignments when we're starting out or in trouble
         if (Iteration.Mode != IterationModes.Junction && Iteration.Mode != IterationModes.Fix)
             return;
