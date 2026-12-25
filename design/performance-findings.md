@@ -1,6 +1,6 @@
 # Performance findings in the SpiceSharp library
 
-This is a list of places in the `SpiceSharp` project that do avoidable work, ordered so that we can go through them one by one. Findings 1 to 7 are done, the others have not been started.
+This is a list of places in the `SpiceSharp` project that do avoidable work, ordered so that we can go through them one by one. Findings 1 to 8 are done, the others have not been started.
 
 ## Summary
 
@@ -183,9 +183,13 @@ This removes about 32 kB for a transient simulation of about 250 time points, no
 
 ### 8. The convergence check walks a dictionary
 
-[BiasingSimulation.cs:646](../SpiceSharp/Simulations/Base/Biasing/BiasingSimulation.cs#L646) goes through the variable map with an interface enumerator. For each node it reads the solution vectors and the tolerances again through properties. The subcircuit version does the same ([Biasing.cs:108](../SpiceSharp/Components/Subcircuits/Behaviors/Biasing.cs#L108)), and so does the node truncation when it is enabled.
+[BiasingSimulation.cs:648](../SpiceSharp/Simulations/Base/Biasing/BiasingSimulation.cs#L648) went through the variable map with an interface enumerator. For each node it read the solution vectors and the tolerances again through properties. The subcircuit version did the same ([Biasing.cs:109](../SpiceSharp/Components/Subcircuits/Behaviors/Biasing.cs#L109)), and so did the node truncation when it is enabled.
 
 **Fix:** make an array of the nodes once, with a flag for voltage or current, and read the tolerances before the loop. The array has to be rebuilt if variables are added later.
+
+**Done:** the simulation and the local solver of a subcircuit now share the class [NodeConvergence](../SpiceSharp/Simulations/Base/Biasing/NodeConvergence.cs), which keeps such an array. The node truncation of the Gear and trapezoidal methods only needs the voltages, so `SpiceInstance` keeps an array with their indices. Both arrays are rebuilt if the number of variables changed.
+
+The difference in time was within noise, on RC ladders with 5 and 1000 sections, with a local solver and with `TruncateNodes`. On the ladder with 5 sections, allocations went from 0.055 to 0.045 MB. The time points and voltages stayed exactly the same.
 
 ### 9. Adding to a matrix element goes through a delegate
 
@@ -201,7 +205,7 @@ This removes about 32 kB for a transient simulation of about 250 time points, no
 
 ### 11. Linear circuits are solved twice per point
 
-[Transient.cs:409](../SpiceSharp/Simulations/Implementations/Time/Transient.cs#L409) and [BiasingSimulation.cs:511](../SpiceSharp/Simulations/Base/Biasing/BiasingSimulation.cs#L511) never accept the first iteration. For a circuit without nonlinear devices, the second one loads, factors and solves the same matrix again. The RC ladder used 2016 iterations for 1009 time points.
+[Transient.cs:409](../SpiceSharp/Simulations/Implementations/Time/Transient.cs#L409) and [BiasingSimulation.cs:513](../SpiceSharp/Simulations/Base/Biasing/BiasingSimulation.cs#L513) never accept the first iteration. For a circuit without nonlinear devices, the second one loads, factors and solves the same matrix again. The RC ladder used 2016 iterations for 1009 time points.
 
 This is how Spice works, so it is an opportunity and not a mistake. It could nearly halve the time for linear circuits. It needs a way for behaviors to say that they are linear, and custom behaviors that say nothing must count as nonlinear.
 

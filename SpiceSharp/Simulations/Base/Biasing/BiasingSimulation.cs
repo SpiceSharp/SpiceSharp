@@ -35,6 +35,7 @@ public abstract partial class BiasingSimulation : Simulation,
     private readonly List<ConvergenceAid> _nodesets = [];
     private bool _isPreordered, _shouldReorder;
     private SimulationState _state;
+    private NodeConvergence _nodeConvergence;
     private TemperatureSimulationState _temperature;
     private double _lastTemperature, _lastNominalTemperature;
 
@@ -139,6 +140,7 @@ public abstract partial class BiasingSimulation : Simulation,
         _lastNominalTemperature = BiasingParameters.NominalTemperature;
         _temperature = new TemperatureSimulationState(_lastTemperature, _lastNominalTemperature);
         _state = new SimulationState(BiasingParameters.CreateSolver(), BiasingParameters.NodeComparer);
+        _nodeConvergence = new NodeConvergence(_state, BiasingParameters);
         Iteration.Gmin = BiasingParameters.Gmin;
         _isPreordered = false;
         _shouldReorder = true;
@@ -643,36 +645,13 @@ public abstract partial class BiasingSimulation : Simulation,
     protected bool IsConvergent()
     {
         // Check convergence for each node
-        foreach (var v in _state.Map)
+        var problem = _nodeConvergence.FindProblemVariable(out bool isNaN);
+        if (problem is not null)
         {
-            var node = v.Key;
-            double n = _state.Solution[v.Value];
-            double o = _state.OldSolution[v.Value];
-
-            if (double.IsNaN(n))
-            {
-                ProblemVariable = node;
-                throw new SolutionNotANumberException(node);
-            }
-
-            if (node.Unit == Units.Volt)
-            {
-                double tol = BiasingParameters.RelativeTolerance * Math.Max(Math.Abs(n), Math.Abs(o)) + BiasingParameters.VoltageTolerance;
-                if (Math.Abs(n - o) > tol)
-                {
-                    ProblemVariable = node;
-                    return false;
-                }
-            }
-            else
-            {
-                double tol = BiasingParameters.RelativeTolerance * Math.Max(Math.Abs(n), Math.Abs(o)) + BiasingParameters.AbsoluteTolerance;
-                if (Math.Abs(n - o) > tol)
-                {
-                    ProblemVariable = node;
-                    return false;
-                }
-            }
+            ProblemVariable = problem;
+            if (isNaN)
+                throw new SolutionNotANumberException(problem);
+            return false;
         }
 
         // Check convergence for nodes that are solved by the behaviors themselves (e.g. by a local solver)

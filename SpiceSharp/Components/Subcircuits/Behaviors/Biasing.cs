@@ -23,7 +23,7 @@ public partial class Biasing : SubcircuitBehavior<IBiasingBehavior>,
     private BehaviorList<INodeConvergenceBehavior> _nodeConvergenceBehaviors;
     private IVariable _problemVariable;
     private readonly LocalSimulationState _state;
-    private readonly BiasingParameters _biasingParameters;
+    private readonly NodeConvergence _nodeConvergence;
 
     /// <summary>
     /// Gets the update behaviors.
@@ -43,12 +43,13 @@ public partial class Biasing : SubcircuitBehavior<IBiasingBehavior>,
     {
         var parameters = context.GetParameterSet<Parameters>();
         var parent = context.GetState<IBiasingSimulationState>();
-        _biasingParameters = context.GetSimulationParameterSet<BiasingParameters>();
+        var biasingParameters = context.GetSimulationParameterSet<BiasingParameters>();
         if (parameters.LocalSolver)
         {
-            var type = parameters.LocalSolverType.Given ? parameters.LocalSolverType.Value : _biasingParameters.Solver;
-            var solver = _biasingParameters.CreateSolver(type);
+            var type = parameters.LocalSolverType.Given ? parameters.LocalSolverType.Value : biasingParameters.Solver;
+            var solver = biasingParameters.CreateSolver(type);
             _state = new LocalSimulationState(Name, parent, solver);
+            _nodeConvergence = new NodeConvergence(_state, biasingParameters);
             context.AddLocalState<IBiasingSimulationState>(_state);
         }
         else
@@ -105,33 +106,13 @@ public partial class Biasing : SubcircuitBehavior<IBiasingBehavior>,
         // Check convergence for each node
         if (_state is not null)
         {
-            foreach (var v in _state.Map)
+            var problem = _nodeConvergence.FindProblemVariable(out bool isNaN);
+            if (isNaN)
+                throw new SolutionNotANumberException(problem);
+            if (problem is not null)
             {
-                var node = v.Key;
-                double n = _state.Solution[v.Value];
-                double o = _state.OldSolution[v.Value];
-
-                if (double.IsNaN(n))
-                    throw new SolutionNotANumberException(node);
-
-                if (node.Unit == Units.Volt)
-                {
-                    double tol = _biasingParameters.RelativeTolerance * Math.Max(Math.Abs(n), Math.Abs(o)) + _biasingParameters.VoltageTolerance;
-                    if (Math.Abs(n - o) > tol)
-                    {
-                        _problemVariable = node;
-                        return false;
-                    }
-                }
-                else
-                {
-                    double tol = _biasingParameters.RelativeTolerance * Math.Max(Math.Abs(n), Math.Abs(o)) + _biasingParameters.AbsoluteTolerance;
-                    if (Math.Abs(n - o) > tol)
-                    {
-                        _problemVariable = node;
-                        return false;
-                    }
-                }
+                _problemVariable = problem;
+                return false;
             }
         }
 

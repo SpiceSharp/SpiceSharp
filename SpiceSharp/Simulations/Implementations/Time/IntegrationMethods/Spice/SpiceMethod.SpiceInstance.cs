@@ -15,6 +15,8 @@ public abstract partial class SpiceMethod
     {
         private double _saveDelta;
         private readonly double[] _differences, _timesteps;
+        private int[] _voltageIndices;
+        private int _variableCount;
 
         /// <inheritdoc/>
         public double Delta { get; protected set; }
@@ -237,6 +239,28 @@ public abstract partial class SpiceMethod
                     _timesteps[i] = _timesteps[i + 1] + States.GetPreviousValue(i).Delta;
             }
             return _differences[0];
+        }
+
+        /// <summary>
+        /// Gets the indices of all variables in the solution that are voltages.
+        /// </summary>
+        /// <returns>The indices, which should not be modified.</returns>
+        protected int[] GetVoltageIndices()
+        {
+            // Variables may have been added since the last time
+            var map = State.Map;
+            if (_voltageIndices is null || _variableCount != map.Count)
+            {
+                var indices = new List<int>(map.Count);
+                foreach (var pair in map)
+                {
+                    if (pair.Key.Unit == Units.Volt)
+                        indices.Add(pair.Value);
+                }
+                _voltageIndices = [.. indices];
+                _variableCount = map.Count;
+            }
+            return _voltageIndices;
         }
 
         /// <summary>
