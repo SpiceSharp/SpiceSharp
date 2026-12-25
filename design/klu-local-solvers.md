@@ -1,9 +1,9 @@
 # KLU as a local solver — design plan
 
-Status: steps 1 to 6 are implemented. Subcircuits can use the KLU solvers for their local solver. The
-[benchmark](#benchmark-results) shows that [step 7](#step-7-pin-aware-ordering-optional) is worth
-doing for long chains with many pins. The [first timings](#first-timings) come from a throwaway
-prototype without pins.
+Status: all steps are implemented. Subcircuits can use the KLU solvers for their local solver, and the
+default ordering takes the pins into account. The [first timings](#first-timings) come from a
+throwaway prototype without pins, and the [benchmark](#benchmark-results) was run before
+[step 7](#step-7-pin-aware-ordering-optional), which has its own results.
 
 ## 1. Goal
 
@@ -344,8 +344,8 @@ The time for one iteration in ms, on a laptop with an Intel Core Ultra 5 125H:
 - No pivots were rejected by any solver, in any of these circuits.
 
 `BenchmarkPartial` in [KluBenchmark.cs](../SpiceSharpTest/Algebra/KluBenchmark.cs) only looks at the local
-solver. The pins are spread out over the matrix. This is how many times faster KLU is than the sparse
-solver:
+solver. The pins are spread out over the matrix. This is how many times faster KLU was than the sparse
+solver before step 7:
 
 | Matrix | 2 pins | 4 | 8 | 16 | 32 | 64 | 128 |
 |---|---|---|---|---|---|---|---|
@@ -361,7 +361,8 @@ solver:
   for ladders.
 - The number of pins doesn't matter for meshes. For the ladder of 2000 nodes, KLU goes from 0.10 ms
   with 2 pins to 15 ms with 128 pins, while the sparse solver only needs 0.56 ms. The sparse solver
-  counts the pin entries when it picks a pivot, so a much better order exists. This is what step 7 is for.
+  counts the pin entries when it picks a pivot, so a much better order exists. This is what step 7 is for,
+  see its [results](#results-of-counting-the-pins).
 
 #### Problems found by the benchmark
 
@@ -385,27 +386,35 @@ Both of these already existed before this plan. The first one is fixed, the seco
 
 ### Step 7: Pin-aware ordering (optional)
 
-Until this step, the fill-reducing ordering only looks at `A`. The sparse solver also counts the
-pin entries when it picks a pivot, so KLU may create more fill in the pin rows and columns. This
+Before this step, the fill-reducing ordering only looked at `A`. The sparse solver also counts the
+pin entries when it picks a pivot, so KLU could create more fill in the pin rows and columns. This
 step only affects speed, not results.
 
-It is optional, because it does little for the main use case: with 2 to 4 pins, the comparison
-below shows a gain of 0 to 4%. The [benchmark](#benchmark-results) shows that it does matter for long
-chains with about 8 pins or more, which the comparison below doesn't include. Until then,
-`localsolver.type` can be used to choose the sparse solver for these.
+It was optional, because it does little for the main use case: with 2 to 4 pins, the comparison
+below shows a gain of 0 to 4%. The [benchmark](#benchmark-results) showed that it does matter for long
+chains with about 8 pins or more, which the comparison below doesn't include.
 
 [ApproximateMinimumDegree.cs](../SpiceSharp/Algebra/Solve/LU/KluSolver/Ordering/ApproximateMinimumDegree.cs)
-gets an overload that also takes the number of pins, which are the last nodes of the pattern. The
+has an overload that also takes the number of pins, which are the last nodes of the pattern. The
 pins count as connections, but are never eliminated:
 
 - Pins never enter the degree lists that pivots are picked from.
 - Pins are never eliminated together with a pivot, even if nothing outside the clique is left.
 - Pins are never merged with an internal node, even if their neighborhoods are identical.
 - Elimination stops once all internal nodes are done, and the pins keep their place at the end.
+- Pins with more than `max(16, 10*sqrt(n))` connections, with `n` the number of internal nodes, are
+  ignored. This is the limit that Amestoy, Davis and Duff use for nearly dense rows. These pins, like
+  supplies, make little difference between one node and the next, but going through their long lists
+  made the time to order grow quadratically: 1.5 to 2.4 s for 20000 nodes with 3 supplies, instead of
+  8 to 26 ms.
+- Internal nodes over that limit are left out as well, and are placed last, just before the pins. This
+  also applies to full systems, which had the same problem. The factors of the real matrices in
+  `SpiceSharpTest/Algebra/Matrices` kept the same size. For chains and meshes of 10000 nodes with 1, 3
+  or 10 supplies, they were between 8% smaller and 12% bigger.
 
 [KluSymbolic.cs](../SpiceSharp/Algebra/Solve/LU/KluSolver/KluSymbolic.cs) then orders each block
 with the pins added to it, including their entries in `B` and `C`. Blocks of one or two nodes are
-still skipped. Full systems keep using the existing overload.
+still skipped. Full systems have no pins.
 
 `ColumnApproximateMinimumDegree` stays as it is. It relies on any row being usable as a pivot,
 which does not hold for pin rows, and it is not the default.
@@ -416,6 +425,31 @@ Tests, in [KluOrderingTests.cs](../SpiceSharpTest/Algebra/KluOrderingTests.cs):
   pins connected to every node, and a pattern with only pins.
 - Without pins, the overload gives the same permutation as the existing one.
 - A mesh with many pins along one edge gives less fill than when the pins are ignored.
+- A long chain with many pins gives little fill, whether the pins are connected through their rows,
+  their columns or both.
+- A pin that is connected to every node doesn't make the order worse.
+- Internal nodes that are connected to every node are placed just before the pins, and a completely full
+  pattern keeps its order.
+
+#### Results of counting the pins
+
+`BenchmarkPartial` for the ladder of 2000 nodes, on the same laptop. The time for one iteration of the
+KLU solver in ms, and how many times faster that is than the sparse solver. The two numbers for "after"
+are from two runs, which shows how noisy these are:
+
+| Pins | 2 | 4 | 8 | 16 | 32 | 64 | 128 |
+|---|---|---|---|---|---|---|---|
+| Time before | 0.20 | 0.27 | 0.40 | 0.79 | 2.3 | 8.0 | 27 |
+| Time after | 0.21, 0.16 | 0.21, 0.37 | 0.19, 0.14 | 0.17, 0.17 | 0.21, 0.25 | 0.30, 0.22 | 1.0, 0.44 |
+| Speedup before | 2.9 | 1.1 | 0.8 | 0.4 | 0.1 | 0.05 | 0.04 |
+| Speedup after | 3.0, 2.0 | 1.5, 0.6 | 1.7, 1.8 | 1.8, 1.3 | 1.3, 1.1 | 1.5, 2.4 | 2.1, 3.2 |
+
+- KLU is no longer slower than the sparse solver for long chains with many pins.
+- For the meshes the differences are within the noise. KLU is still 5 to 18 times faster than the sparse
+  solver for 400 nodes and more.
+- Small subcircuits didn't change: the sparse solver is still faster there.
+
+#### Comparison before implementing it
 
 A small symbolic comparison gave the following change from counting the pins:
 
@@ -437,20 +471,21 @@ than time.
 ### Order of work
 
 Steps 1 to 3 can land together, followed by step 4, each with its own tests from step 5. Step 6
-then decides whether step 7 is worth doing. It is for long chains with many pins, and lands separately.
+decided that step 7 was worth doing for long chains with many pins, and it lands separately.
 
 ## 4. Risks
 
 - **Speed depends on the circuit.** If evaluating the devices takes most of the time, that already runs
   in parallel and KLU adds little, as for the inverters in the [benchmark](#benchmark-results).
-- **Small subcircuits or many pins.** KLU does not beat the sparse solver for small subcircuits, or for
-  long chains with many pins. `localsolver.type` allows going back to the sparse solver for those.
+- **Small subcircuits.** KLU does not beat the sparse solver for small subcircuits. `localsolver.type`
+  allows going back to the sparse solver for those.
 - **Unbalanced partitions.** One slow partition holds up all threads. KLU does not change that.
 - **Extra fill.** Subcircuits that split up into many blocks lose part of the advantage of the
-  block triangular form. Ignoring the pins while ordering adds fill in the pin rows and columns,
-  which step 7 addresses.
-- **Slower analysis.** If step 7 is done, pins with very many connections, such as supplies, make
-  the ordering slower. It normally runs once per solver, so this mostly affects short simulations.
+  block triangular form. `ColumnApproximateMinimumDegree` and `Natural` still ignore the pins, which
+  adds fill in the pin rows and columns.
+- **Slower analysis.** Nodes and pins with many connections make the ordering slower, which is why step 7
+  leaves out those with the most connections. Many supplies that each stay just below the limit still
+  take longer.
 - **Duplicated code.** The real and complex solvers are near-identical copies, so every change has
   to be made twice. The tests should cover both equally.
 

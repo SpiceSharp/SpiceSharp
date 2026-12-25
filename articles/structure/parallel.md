@@ -63,7 +63,7 @@ What matters most is how much *fill* the matrix has, which are the elements that
 | Large with a lot of fill, like a mesh or a supply grid | Use `SolverTypes.Klu`. Solving was about 5 to 10 times faster for meshes of 400 nodes and more. |
 | Large with little fill, like chains of logic gates | Either one. Evaluating the devices takes most of the time. |
 | Small, up to a few tens of nodes | Use `SolverTypes.Sparse`. It was up to 1.8 times faster, but these subcircuits rarely benefit from a local solver at all. |
-| Long chains with about 8 pins or more, spread out over the chain | Use `SolverTypes.Sparse`. The KLU solver doesn't take the pins into account when it orders the matrix, which can make it many times slower here. |
+| Long chains with many pins, spread out over the chain | Either one, as long as the KLU solver uses its default ordering. The other orderings don't take the pins into account, which can make it many times slower here. |
 
 These numbers come from the benchmarks in *KluBenchmark.cs* and *LocalSolverBenchmark.cs* of the test project, and they depend on the circuit and the computer. It is always best to try it on your own circuit. Also compare with the KLU solver without any partitions, because for a circuit with a lot of fill that is much faster than partitions with sparse solvers.
 
