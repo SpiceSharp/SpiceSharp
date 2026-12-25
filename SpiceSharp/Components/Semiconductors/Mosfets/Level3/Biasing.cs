@@ -24,6 +24,7 @@ public partial class Biasing : Temperature,
     private readonly ITimeSimulationState _time;
     private readonly IIterationSimulationState _iteration;
     private readonly ElementSet<double> _elements;
+    private readonly double[] _values = new double[26];
     private readonly BiasingParameters _config;
     private readonly Contributions<double> _contributions = new();
     private readonly MosfetContributionEventArgs _args;
@@ -746,37 +747,36 @@ public partial class Biasing : Temperature,
             con.Ds.C = -ModelParameters.MosfetType * (con.Ds.C - con.Ds.G * (-vds) - Gm * vgd - Gmbs * vbd);
         }
 
-        _elements.Add(
-            // Y-matrix
-            Properties.DrainConductance,
-            con.Gd.G + con.Gs.G + con.Gb.G,
-            Properties.SourceConductance,
-            con.Bd.G + con.Bs.G + con.Gb.G,
-            Properties.DrainConductance + con.Ds.G + con.Bd.G + xrev * (Gm + Gmbs) + con.Gd.G,
-            Properties.SourceConductance + con.Ds.G + con.Bs.G + xnrm * (Gm + Gmbs) + con.Gs.G,
-            -Properties.DrainConductance,
-            -con.Gb.G,
-            -con.Gd.G,
-            -con.Gs.G,
-            -Properties.SourceConductance,
-            -con.Gb.G,
-            -con.Bd.G,
-            -con.Bs.G,
-            -Properties.DrainConductance,
-            (xnrm - xrev) * Gm - con.Gd.G,
-            -con.Bd.G + (xnrm - xrev) * Gmbs,
-            -con.Ds.G - xnrm * (Gm + Gmbs),
-            -(xnrm - xrev) * Gm - con.Gs.G,
-            -Properties.SourceConductance,
-            -con.Bs.G - (xnrm - xrev) * Gmbs,
-            -con.Ds.G - xrev * (Gm + Gmbs),
+        // Y-matrix
+        _values[0] = Properties.DrainConductance;
+        _values[1] = con.Gd.G + con.Gs.G + con.Gb.G;
+        _values[2] = Properties.SourceConductance;
+        _values[3] = con.Bd.G + con.Bs.G + con.Gb.G;
+        _values[4] = Properties.DrainConductance + con.Ds.G + con.Bd.G + xrev * (Gm + Gmbs) + con.Gd.G;
+        _values[5] = Properties.SourceConductance + con.Ds.G + con.Bs.G + xnrm * (Gm + Gmbs) + con.Gs.G;
+        _values[6] = -Properties.DrainConductance;
+        _values[7] = -con.Gb.G;
+        _values[8] = -con.Gd.G;
+        _values[9] = -con.Gs.G;
+        _values[10] = -Properties.SourceConductance;
+        _values[11] = -con.Gb.G;
+        _values[12] = -con.Bd.G;
+        _values[13] = -con.Bs.G;
+        _values[14] = -Properties.DrainConductance;
+        _values[15] = (xnrm - xrev) * Gm - con.Gd.G;
+        _values[16] = -con.Bd.G + (xnrm - xrev) * Gmbs;
+        _values[17] = -con.Ds.G - xnrm * (Gm + Gmbs);
+        _values[18] = -(xnrm - xrev) * Gm - con.Gs.G;
+        _values[19] = -Properties.SourceConductance;
+        _values[20] = -con.Bs.G - (xnrm - xrev) * Gmbs;
+        _values[21] = -con.Ds.G - xrev * (Gm + Gmbs);
 
-            // Right hand side vector
-            -ModelParameters.MosfetType * (con.Gs.C + con.Gb.C + con.Gd.C),
-            -(con.Bs.C + con.Bd.C - ModelParameters.MosfetType * con.Gb.C),
-            con.Bd.C - con.Ds.C + ModelParameters.MosfetType * con.Gd.C,
-            con.Ds.C + con.Bs.C + ModelParameters.MosfetType * con.Gs.C
-            );
+        // Right hand side vector
+        _values[22] = -ModelParameters.MosfetType * (con.Gs.C + con.Gb.C + con.Gd.C);
+        _values[23] = -(con.Bs.C + con.Bd.C - ModelParameters.MosfetType * con.Gb.C);
+        _values[24] = con.Bd.C - con.Ds.C + ModelParameters.MosfetType * con.Gd.C;
+        _values[25] = con.Ds.C + con.Bs.C + ModelParameters.MosfetType * con.Gs.C;
+        _elements.Add(_values);
     }
 
     /// <include file='../common/docs.xml' path='docs/methods/Initialize/*'/>

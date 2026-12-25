@@ -19,6 +19,7 @@ public partial class Frequency : Biasing,
 {
     private readonly int _pos1, _neg1, _pos2, _neg2, _int1, _int2, _br1, _br2;
     private readonly ElementSet<Complex> _elements;
+    private readonly Complex[] _values = new Complex[22];
     private readonly IComplexSimulationState _complex;
 
     /// <summary>
@@ -169,11 +170,28 @@ public partial class Frequency : Biasing,
         var factor = Complex.Exp(-laplace * Parameters.Delay.Value);
         double y = Parameters.Admittance * Parameters.ParallelMultiplier;
         double z = Parameters.Impedance / Parameters.ParallelMultiplier;
-        _elements.Add(
-            y, -y, -1, y, -1,
-            -y, y, 1, y, 1, -1, -factor,
-            factor, 1, -factor * z,
-            -factor, factor, -1, 1, -factor * z,
-            -y, -y);
+        _values[0] = y;
+        _values[1] = -y;
+        _values[2] = -1;
+        _values[3] = y;
+        _values[4] = -1;
+        _values[5] = -y;
+        _values[6] = y;
+        _values[7] = 1;
+        _values[8] = y;
+        _values[9] = 1;
+        _values[10] = -1;
+        _values[11] = -factor;
+        _values[12] = factor;
+        _values[13] = 1;
+        _values[14] = -factor * z;
+        _values[15] = -factor;
+        _values[16] = factor;
+        _values[17] = -1;
+        _values[18] = 1;
+        _values[19] = -factor * z;
+        _values[20] = -y;
+        _values[21] = -y;
+        _elements.Add(_values);
     }
 }

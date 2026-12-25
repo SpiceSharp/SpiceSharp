@@ -63,9 +63,203 @@ public class ElementSet<T>
     }
 
     /// <summary>
+    /// Adds the specified value to the first element. First come
+    /// the matrix elements, then the RHS vector elements.
+    /// </summary>
+    /// <param name="value1">The value for the first element.</param>
+    public void Add(T value1)
+    {
+        _elements[0].Add(value1);
+    }
+
+    /// <summary>
+    /// Adds the specified values to the first two elements. First come
+    /// the matrix elements, then the RHS vector elements.
+    /// </summary>
+    /// <param name="value1">The value for the first element.</param>
+    /// <param name="value2">The value for the second element.</param>
+    public void Add(T value1, T value2)
+    {
+        _elements[0].Add(value1);
+        _elements[1].Add(value2);
+    }
+
+    /// <summary>
+    /// Adds the specified values to the first three elements. First come
+    /// the matrix elements, then the RHS vector elements.
+    /// </summary>
+    /// <param name="value1">The value for the first element.</param>
+    /// <param name="value2">The value for the second element.</param>
+    /// <param name="value3">The value for the third element.</param>
+    public void Add(T value1, T value2, T value3)
+    {
+        _elements[0].Add(value1);
+        _elements[1].Add(value2);
+        _elements[2].Add(value3);
+    }
+
+    /// <summary>
+    /// Adds the specified values to the first four elements. First come
+    /// the matrix elements, then the RHS vector elements.
+    /// </summary>
+    /// <param name="value1">The value for the first element.</param>
+    /// <param name="value2">The value for the second element.</param>
+    /// <param name="value3">The value for the third element.</param>
+    /// <param name="value4">The value for the fourth element.</param>
+    public void Add(T value1, T value2, T value3, T value4)
+    {
+        _elements[0].Add(value1);
+        _elements[1].Add(value2);
+        _elements[2].Add(value3);
+        _elements[3].Add(value4);
+    }
+
+    /// <summary>
+    /// Adds the specified values to the first five elements. First come
+    /// the matrix elements, then the RHS vector elements.
+    /// </summary>
+    /// <param name="value1">The value for the first element.</param>
+    /// <param name="value2">The value for the second element.</param>
+    /// <param name="value3">The value for the third element.</param>
+    /// <param name="value4">The value for the fourth element.</param>
+    /// <param name="value5">The value for the fifth element.</param>
+    public void Add(T value1, T value2, T value3, T value4, T value5)
+    {
+        _elements[0].Add(value1);
+        _elements[1].Add(value2);
+        _elements[2].Add(value3);
+        _elements[3].Add(value4);
+        _elements[4].Add(value5);
+    }
+
+    /// <summary>
+    /// Adds the specified values to the first six elements. First come
+    /// the matrix elements, then the RHS vector elements.
+    /// </summary>
+    /// <param name="value1">The value for the first element.</param>
+    /// <param name="value2">The value for the second element.</param>
+    /// <param name="value3">The value for the third element.</param>
+    /// <param name="value4">The value for the fourth element.</param>
+    /// <param name="value5">The value for the fifth element.</param>
+    /// <param name="value6">The value for the sixth element.</param>
+    public void Add(T value1, T value2, T value3, T value4, T value5, T value6)
+    {
+        _elements[0].Add(value1);
+        _elements[1].Add(value2);
+        _elements[2].Add(value3);
+        _elements[3].Add(value4);
+        _elements[4].Add(value5);
+        _elements[5].Add(value6);
+    }
+
+    /// <summary>
+    /// Adds the specified values to the first seven elements. First come
+    /// the matrix elements, then the RHS vector elements.
+    /// </summary>
+    /// <param name="value1">The value for the first element.</param>
+    /// <param name="value2">The value for the second element.</param>
+    /// <param name="value3">The value for the third element.</param>
+    /// <param name="value4">The value for the fourth element.</param>
+    /// <param name="value5">The value for the fifth element.</param>
+    /// <param name="value6">The value for the sixth element.</param>
+    /// <param name="value7">The value for the seventh element.</param>
+    public void Add(T value1, T value2, T value3, T value4, T value5, T value6, T value7)
+    {
+        _elements[0].Add(value1);
+        _elements[1].Add(value2);
+        _elements[2].Add(value3);
+        _elements[3].Add(value4);
+        _elements[4].Add(value5);
+        _elements[5].Add(value6);
+        _elements[6].Add(value7);
+    }
+
+    /// <summary>
+    /// Adds the specified values to the first eight elements. First come
+    /// the matrix elements, then the RHS vector elements.
+    /// </summary>
+    /// <param name="value1">The value for the first element.</param>
+    /// <param name="value2">The value for the second element.</param>
+    /// <param name="value3">The value for the third element.</param>
+    /// <param name="value4">The value for the fourth element.</param>
+    /// <param name="value5">The value for the fifth element.</param>
+    /// <param name="value6">The value for the sixth element.</param>
+    /// <param name="value7">The value for the seventh element.</param>
+    /// <param name="value8">The value for the eighth element.</param>
+    public void Add(T value1, T value2, T value3, T value4, T value5, T value6, T value7, T value8)
+    {
+        _elements[0].Add(value1);
+        _elements[1].Add(value2);
+        _elements[2].Add(value3);
+        _elements[3].Add(value4);
+        _elements[4].Add(value5);
+        _elements[5].Add(value6);
+        _elements[6].Add(value7);
+        _elements[7].Add(value8);
+    }
+
+    /// <summary>
+    /// Adds the specified values to the first nine elements. First come
+    /// the matrix elements, then the RHS vector elements.
+    /// </summary>
+    /// <param name="value1">The value for the first element.</param>
+    /// <param name="value2">The value for the second element.</param>
+    /// <param name="value3">The value for the third element.</param>
+    /// <param name="value4">The value for the fourth element.</param>
+    /// <param name="value5">The value for the fifth element.</param>
+    /// <param name="value6">The value for the sixth element.</param>
+    /// <param name="value7">The value for the seventh element.</param>
+    /// <param name="value8">The value for the eighth element.</param>
+    /// <param name="value9">The value for the ninth element.</param>
+    public void Add(T value1, T value2, T value3, T value4, T value5, T value6, T value7, T value8, T value9)
+    {
+        _elements[0].Add(value1);
+        _elements[1].Add(value2);
+        _elements[2].Add(value3);
+        _elements[3].Add(value4);
+        _elements[4].Add(value5);
+        _elements[5].Add(value6);
+        _elements[6].Add(value7);
+        _elements[7].Add(value8);
+        _elements[8].Add(value9);
+    }
+
+    /// <summary>
+    /// Adds the specified values to the first ten elements. First come
+    /// the matrix elements, then the RHS vector elements.
+    /// </summary>
+    /// <param name="value1">The value for the first element.</param>
+    /// <param name="value2">The value for the second element.</param>
+    /// <param name="value3">The value for the third element.</param>
+    /// <param name="value4">The value for the fourth element.</param>
+    /// <param name="value5">The value for the fifth element.</param>
+    /// <param name="value6">The value for the sixth element.</param>
+    /// <param name="value7">The value for the seventh element.</param>
+    /// <param name="value8">The value for the eighth element.</param>
+    /// <param name="value9">The value for the ninth element.</param>
+    /// <param name="value10">The value for the tenth element.</param>
+    public void Add(T value1, T value2, T value3, T value4, T value5, T value6, T value7, T value8, T value9, T value10)
+    {
+        _elements[0].Add(value1);
+        _elements[1].Add(value2);
+        _elements[2].Add(value3);
+        _elements[3].Add(value4);
+        _elements[4].Add(value5);
+        _elements[5].Add(value6);
+        _elements[6].Add(value7);
+        _elements[7].Add(value8);
+        _elements[8].Add(value9);
+        _elements[9].Add(value10);
+    }
+
+    /// <summary>
     /// Adds the specified values to each element. First come
     /// the matrix elements, then the RHS vector elements.
     /// </summary>
+    /// <remarks>
+    /// Passing the values separately creates a new array for each call. If this is called often,
+    /// keep an array and pass that one instead.
+    /// </remarks>
     /// <param name="values">The values.</param>
     public void Add(params T[] values)
     {

@@ -23,6 +23,7 @@ public partial class Time : Dynamic,
     private readonly int _baseNode, _substrateNode, _collectorPrimeNode, _basePrimeNode, _emitterPrimeNode;
     private readonly ITimeSimulationState _time;
     private readonly ElementSet<double> _elements;
+    private readonly double[] _values = new double[19];
 
     /// <summary>
     /// Gets the base-emitter capacitor current.
@@ -214,28 +215,30 @@ public partial class Time : Dynamic,
         double ceqbc = ModelParameters.BipolarType * (-cc + -vbc * gmu);
 
         double m = Parameters.ParallelMultiplier;
-        _elements.Add(
-            // Y-matrix
-            geqbx * m,
-            (gmu + gccs + geqbx) * m,
-            (gpi + gmu + geqcb) * m,
-            gpi * m,
-            -gmu * m,
-            (-gmu - geqcb) * m,
-            -gpi * m,
-            geqcb * m,
-            (-gpi - geqcb) * m,
-            gccs * m,
-            -gccs * m,
-            -gccs * m,
-            -geqbx * m,
-            -geqbx * m,
-            // RHS vector
-            -ceqbx * m,
-            -ceqcs * m,
-            (ceqcs + ceqbx + ceqbc) * m,
-            (-ceqbe - ceqbc) * m,
-            ceqbe * m);
+
+        // Y-matrix
+        _values[0] = geqbx * m;
+        _values[1] = (gmu + gccs + geqbx) * m;
+        _values[2] = (gpi + gmu + geqcb) * m;
+        _values[3] = gpi * m;
+        _values[4] = -gmu * m;
+        _values[5] = (-gmu - geqcb) * m;
+        _values[6] = -gpi * m;
+        _values[7] = geqcb * m;
+        _values[8] = (-gpi - geqcb) * m;
+        _values[9] = gccs * m;
+        _values[10] = -gccs * m;
+        _values[11] = -gccs * m;
+        _values[12] = -geqbx * m;
+        _values[13] = -geqbx * m;
+
+        // RHS vector
+        _values[14] = -ceqbx * m;
+        _values[15] = -ceqcs * m;
+        _values[16] = (ceqcs + ceqbx + ceqbc) * m;
+        _values[17] = (-ceqbe - ceqbc) * m;
+        _values[18] = ceqbe * m;
+        _elements.Add(_values);
     }
 
     /// <inheritdoc/>

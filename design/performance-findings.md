@@ -1,6 +1,6 @@
 # Performance findings in the SpiceSharp library
 
-This is a list of places in the `SpiceSharp` project that do avoidable work, ordered so that we can go through them one by one. Nothing in the library has been changed yet.
+This is a list of places in the `SpiceSharp` project that do avoidable work, ordered so that we can go through them one by one. Finding 1 is done, the others have not been started.
 
 ## Summary
 
@@ -52,6 +52,8 @@ I made throwaway prototypes of findings 1, 2, 6, 7, 8 and 9 in a copy of the pro
 **Measured:** load time went from 15.5 to 8.7 ms on the RC ladder and from 41.1 to 35.9 ms on the inverters. Allocations roughly halved in both.
 
 **Fix:** add overloads with a fixed number of arguments for the small sizes, and keep the `params` version for compatibility. The calling code does not change. For the big devices, the behavior can keep one array as a field, fill it and pass it, which already works with `params`. The prototype used overloads for `Add` only, up to 30 arguments, which is more than we would want to keep.
+
+**Done:** `Add` has overloads for 1 to 10 values. The bipolar transistor, JFET, mosfets and transmission line keep an array as a field. `Subtract` was left alone, because nothing in the library calls it.
 
 ### 2. Truncation error allocates for every state
 

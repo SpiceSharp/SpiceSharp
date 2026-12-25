@@ -25,6 +25,7 @@ public partial class Biasing : Temperature,
     private readonly IIterationSimulationState _iteration;
     private readonly ITimeSimulationState _time;
     private readonly ElementSet<double> _elements;
+    private readonly double[] _values = new double[18];
 
     /// <summary>
     /// Gets the biasing parameters.
@@ -361,28 +362,29 @@ public partial class Biasing : Temperature,
         double cdreq = ModelParameters.JFETType * (cd + cgd - gds * vds - gm * vgs);
 
         double m = Parameters.ParallelMultiplier;
-        _elements.Add(
-            // Y-matrix
-            -gdpr * m,
-            -ggd * m,
-            -ggs * m,
-            -gspr * m,
-            -gdpr * m,
-            (gm - ggd) * m,
-            (-gds - gm) * m,
-            (-ggs - gm) * m,
-            -gspr * m,
-            -gds * m,
-            gdpr * m,
-            (ggd + ggs) * m,
-            gspr * m,
-            (gdpr + gds + ggd) * m,
-            (gspr + gds + gm + ggs) * m,
-            // RHS
-            (-ceqgs - ceqgd) * m,
-            (-cdreq + ceqgd) * m,
-            (cdreq + ceqgs) * m
-            );
+
+        // Y-matrix
+        _values[0] = -gdpr * m;
+        _values[1] = -ggd * m;
+        _values[2] = -ggs * m;
+        _values[3] = -gspr * m;
+        _values[4] = -gdpr * m;
+        _values[5] = (gm - ggd) * m;
+        _values[6] = (-gds - gm) * m;
+        _values[7] = (-ggs - gm) * m;
+        _values[8] = -gspr * m;
+        _values[9] = -gds * m;
+        _values[10] = gdpr * m;
+        _values[11] = (ggd + ggs) * m;
+        _values[12] = gspr * m;
+        _values[13] = (gdpr + gds + ggd) * m;
+        _values[14] = (gspr + gds + gm + ggs) * m;
+
+        // RHS
+        _values[15] = (-ceqgs - ceqgd) * m;
+        _values[16] = (-cdreq + ceqgd) * m;
+        _values[17] = (cdreq + ceqgs) * m;
+        _elements.Add(_values);
     }
 
     /// <summary>
