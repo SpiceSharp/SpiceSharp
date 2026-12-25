@@ -1,8 +1,9 @@
 # KLU as a local solver — design plan
 
-Status: [step 1](#step-1-analysis) and [step 2](#step-2-factoring) are implemented. Partial systems
-can be factored, but solving them still throws until [step 3](#step-3-solving) is done. The
-[first timings](#first-timings) come from a throwaway prototype without pins.
+Status: [step 1](#step-1-analysis), [step 2](#step-2-factoring) and [step 3](#step-3-solving) are
+implemented. The KLU solvers can factor and solve partial systems, but subcircuits don't use them
+until [step 4](#step-4-subcircuits) is done. The [first timings](#first-timings) come from a
+throwaway prototype without pins.
 
 ## 1. Goal
 
@@ -243,12 +244,13 @@ The right-hand side of the pins is not included in the contributions, because
 
 ### Step 5: Tests
 
-- Run the partial decomposition and partial solve tests in
-  [SparseSolverTests.cs](../SpiceSharpTest/Algebra/SparseSolverTests.cs) on the KLU solvers too.
-- Replace `When_PartialSolved_Expect_Exception` in
-  [KluPartialSolverTests.cs](../SpiceSharpTest/Algebra/KluPartialSolverTests.cs), which expects the
-  current limitation. The tests for factoring are already there, for both solvers.
-- Compare random systems with zero to several pins against the sparse solver, real and complex:
+The tests for steps 1 to 3 are done. They are in
+[KluPartialSolverTests.cs](../SpiceSharpTest/Algebra/KluPartialSolverTests.cs) for both KLU solvers,
+and [SparseSolverTests.cs](../SpiceSharpTest/Algebra/SparseSolverTests.cs) runs its partial tests on
+the KLU solvers too. Random systems are compared against dense elimination instead of the sparse
+solver.
+
+- Compare random systems with zero to several pins against a reference, real and complex:
   `S`, the contributions and solutions in both directions, refactoring with new values, a changed
   `Degeneracy`, reuse after `Clear()`, and the reported singular row.
 - Check that refactoring succeeds when a pin row has much larger values than the pivots.
@@ -282,8 +284,6 @@ The right-hand side of the pins is not included in the contributions, because
 - Add cases with different numbers of pins and with small subcircuits to
   [KluBenchmark.cs](../SpiceSharpTest/Algebra/KluBenchmark.cs), to find out where KLU stops paying
   off.
-- Update the remarks on the KLU solvers. They state that the two halves of the solve cannot be
-  separated, which will only be true for full systems.
 - Describe `localsolver` and `localsolver.type` in the local solver section of
   [parallel.md](../articles/structure/parallel.md), with advice on when to choose KLU based on the
   benchmark.

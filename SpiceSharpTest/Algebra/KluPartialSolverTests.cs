@@ -144,6 +144,110 @@ public class KluPartialSolverTests<T> where T : struct, INumberBase<T>
         }
     }
 
+    private static void LoadRightHandSide(KluSolver<T> solver, T[] rhs)
+    {
+        for (int i = 0; i < rhs.Length; i++)
+        {
+            // Not every equation has an element
+            if (rhs[i] != T.Zero || solver.FindElement(i + 1) != null)
+                solver.GetElement(i + 1).Value = rhs[i];
+        }
+    }
+
+    /// <summary>
+    /// Checks the contributions and the solution in both directions for a factored system. The
+    /// right-hand side and the unknowns that are not solved are random.
+    /// </summary>
+    private static void AssertSolutions(KluSolver<T> solver, T[][] matrix, string message = null)
+    {
+        // The factors should be reusable, and one direction should not affect the other
+        var random = new Random(1234);
+        foreach (bool transposed in new[] { false, true, true, false })
+        {
+            var rhs = new T[matrix.Length];
+            var given = new T[matrix.Length];
+            for (int i = 0; i < matrix.Length; i++)
+            {
+                if (random.NextDouble() < 0.7)
+                    rhs[i] = Value(random.NextDouble() - 0.5, random.NextDouble() - 0.5);
+                given[i] = Value(random.NextDouble() - 0.5, random.NextDouble() - 0.5);
+            }
+            LoadRightHandSide(solver, rhs);
+            AssertSolution(solver, matrix, rhs, given, transposed, $"{message} transposed {transposed},");
+        }
+    }
+
+    private static void AssertSolution(KluSolver<T> solver, T[][] matrix, T[] rhs, T[] given, bool transposed, string message)
+    {
+        const double tolerance = 1e-9;
+        int size = matrix.Length;
+        int order = size - solver.Degeneracy;
+
+        // The equations of the transposed system are the columns, and its unknowns are the rows
+        var equations = new int[size];
+        var unknowns = new int[size];
+        for (int i = 0; i < size; i++)
+        {
+            var location = solver.InternalToExternal(new MatrixLocation(i + 1, i + 1));
+            equations[i] = transposed ? location.Column : location.Row;
+            unknowns[i] = transposed ? location.Row : location.Column;
+        }
+        T Coefficient(int i, int j) => transposed
+            ? matrix[unknowns[j] - 1][equations[i] - 1]
+            : matrix[equations[i] - 1][unknowns[j] - 1];
+
+        // Eliminating with the right-hand side as an extra column leaves the negative
+        // contributions in the rows that are not eliminated
+        var expected = new T[size + 1][];
+        for (int i = 0; i <= size; i++)
+            expected[i] = new T[size + 1];
+        for (int i = 0; i < size; i++)
+        {
+            for (int j = 0; j < size; j++)
+                expected[i][j] = Coefficient(i, j);
+            if (i < order)
+                expected[i][size] = rhs[equations[i] - 1];
+        }
+        Eliminate(expected, order);
+
+        var solution = new DenseVector<T>(size);
+        if (transposed)
+            solver.ForwardSubstituteTransposed(solution);
+        else
+            solver.ForwardSubstitute(solution);
+        for (int i = order; i < size; i++)
+        {
+            T actual = transposed
+                ? solver.ComputeDegenerateContributionTransposed(equations[i])
+                : solver.ComputeDegenerateContribution(equations[i]);
+            Assert.That(Magnitude(actual + expected[i][size]), Is.LessThan(tolerance * (1.0 + Magnitude(actual))),
+                $"{message} contribution {i + 1}: {actual} instead of {-expected[i][size]}");
+        }
+
+        // The unknowns that are not solved are only known after the contributions are used
+        for (int i = order; i < size; i++)
+            solution[unknowns[i]] = given[i];
+        if (transposed)
+            solver.BackwardSubstituteTransposed(solution);
+        else
+            solver.BackwardSubstitute(solution);
+
+        for (int i = order; i < size; i++)
+            Assert.That(solution[unknowns[i]], Is.EqualTo(given[i]), $"{message} unknown {i + 1}");
+        for (int i = 0; i < order; i++)
+        {
+            T error = -rhs[equations[i] - 1];
+            double scale = 1.0;
+            for (int j = 0; j < size; j++)
+            {
+                T term = Coefficient(i, j) * solution[unknowns[j]];
+                error += term;
+                scale += Magnitude(term);
+            }
+            Assert.That(Magnitude(error), Is.LessThan(tolerance * scale), $"{message} equation {i + 1}");
+        }
+    }
+
     private static void AssertUnchanged(KluSolver<T> solver, T[][] matrix)
     {
         for (int r = 0; r < matrix.Length; r++)
@@ -240,6 +344,7 @@ public class KluPartialSolverTests<T> where T : struct, INumberBase<T>
                 Assert.That(solver.IsFactored, Is.True, message);
                 Assert.That(solver.FactorNonZeroCount, Is.GreaterThanOrEqualTo(solver.MatrixNonZeroCount), message);
                 AssertRemainder(solver, matrix, message);
+                AssertSolutions(solver, matrix, message);
                 tested++;
             }
         }
@@ -259,11 +364,13 @@ public class KluPartialSolverTests<T> where T : struct, INumberBase<T>
         solver.PivotSearchReduction = degeneracy;
         Assert.That(solver.OrderAndFactor(), Is.EqualTo(3 - degeneracy));
         AssertRemainder(solver, matrix);
+        AssertSolutions(solver, matrix);
 
         Load(solver, matrix);
         Assert.That(solver.Factor(), Is.True);
         Assert.That(Orderings(solver), Is.EqualTo(1));
         AssertRemainder(solver, matrix);
+        AssertSolutions(solver, matrix);
     }
 
     [Test]
@@ -283,6 +390,7 @@ public class KluPartialSolverTests<T> where T : struct, INumberBase<T>
         Assert.That(solver.Factor(), Is.True);
         Assert.That(Orderings(solver), Is.EqualTo(1));
         AssertRemainder(solver, matrix);
+        AssertSolutions(solver, matrix);
     }
 
     [Test]
@@ -304,6 +412,7 @@ public class KluPartialSolverTests<T> where T : struct, INumberBase<T>
         Assert.That(solver.Factor(), Is.True);
         Assert.That(Orderings(solver), Is.EqualTo(1));
         AssertRemainder(solver, matrix);
+        AssertSolutions(solver, matrix);
     }
 
     [Test]
@@ -323,12 +432,14 @@ public class KluPartialSolverTests<T> where T : struct, INumberBase<T>
         Assert.That(solver.IsFactored, Is.True);
         Assert.That(Orderings(solver), Is.EqualTo(2));
         AssertRemainder(solver, matrix);
+        AssertSolutions(solver, matrix);
 
         // The new pivots can be reused
         Load(solver, matrix);
         Assert.That(solver.Factor(), Is.True);
         Assert.That(Orderings(solver), Is.EqualTo(2));
         AssertRemainder(solver, matrix);
+        AssertSolutions(solver, matrix);
     }
 
     [Test]
@@ -399,6 +510,7 @@ public class KluPartialSolverTests<T> where T : struct, INumberBase<T>
             Assert.That(solver.Factor(), Is.False);
             Assert.That(solver.OrderAndFactor(), Is.EqualTo(4 - degeneracy));
             AssertRemainder(solver, matrix);
+            AssertSolutions(solver, matrix);
         }
 
         solver.Clear();
@@ -408,22 +520,46 @@ public class KluPartialSolverTests<T> where T : struct, INumberBase<T>
         solver.PivotSearchReduction = 1;
         Assert.That(solver.OrderAndFactor(), Is.EqualTo(1));
         AssertRemainder(solver, matrix);
+        AssertSolutions(solver, matrix);
     }
 
     [Test]
-    public void When_PartialSolved_Expect_Exception()
+    public void When_ContributionOfOtherIndex_Expect_Zero()
     {
-        // Partial systems can be factored, but not solved yet
         var solver = CreateSolver();
         Load(solver, Convert([[4.0, 1.0], [1.0, 3.0]]));
+        LoadRightHandSide(solver, [Value(1), Value(2)]);
         solver.Degeneracy = 1;
         solver.PivotSearchReduction = 1;
         Assert.That(solver.OrderAndFactor(), Is.EqualTo(1));
 
+        // Pins can be connected to ground, which has index 0
+        var solution = new DenseVector<T>(2);
+        solver.ForwardSubstitute(solution);
+        Assert.That(solver.ComputeDegenerateContribution(0), Is.EqualTo(T.Zero));
+        Assert.That(solver.ComputeDegenerateContribution(1), Is.EqualTo(T.Zero));
+        Assert.That(solver.ComputeDegenerateContribution(2), Is.Not.EqualTo(T.Zero));
+        solver.ForwardSubstituteTransposed(solution);
+        Assert.That(solver.ComputeDegenerateContributionTransposed(0), Is.EqualTo(T.Zero));
+        Assert.That(solver.ComputeDegenerateContributionTransposed(1), Is.EqualTo(T.Zero));
+        Assert.That(solver.ComputeDegenerateContributionTransposed(2), Is.Not.EqualTo(T.Zero));
+    }
+
+    [Test]
+    public void When_PartialNotFactored_Expect_Exception()
+    {
+        var solver = CreateSolver();
+        Load(solver, Convert([[4.0, 1.0], [1.0, 3.0]]));
+        solver.Degeneracy = 1;
+        solver.PivotSearchReduction = 1;
         var solution = new DenseVector<T>(2);
         Assert.Throws<AlgebraException>(() => solver.ForwardSubstitute(solution));
         Assert.Throws<AlgebraException>(() => solver.ForwardSubstituteTransposed(solution));
-        Assert.Throws<AlgebraException>(() => solver.ComputeDegenerateContribution(2));
-        Assert.Throws<AlgebraException>(() => solver.ComputeDegenerateContributionTransposed(2));
+
+        // The factors are for another degeneracy
+        Assert.That(solver.OrderAndFactor(), Is.EqualTo(1));
+        solver.Degeneracy = 2;
+        Assert.Throws<AlgebraException>(() => solver.ForwardSubstitute(solution));
+        Assert.Throws<AlgebraException>(() => solver.ForwardSubstituteTransposed(solution));
     }
 }

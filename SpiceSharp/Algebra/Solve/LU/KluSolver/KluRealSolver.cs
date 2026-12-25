@@ -24,10 +24,13 @@ namespace SpiceSharp.Algebra;
 /// <see cref="OrderAndFactor"/> by itself.
 /// </para>
 /// <para>
-/// Note that <see cref="ForwardSubstitute"/> performs the whole solve and
+/// Note that for full systems <see cref="ForwardSubstitute"/> performs the whole solve and
 /// <see cref="BackwardSubstitute"/> only writes the answer out. The two halves cannot be
-/// separated here, because block triangular form interleaves them: each diagonal block has
-/// to be solved completely before the block above it can be started.
+/// separated there, because block triangular form interleaves them: each diagonal block has
+/// to be solved completely before the block above it can be started. Partial systems are
+/// factored as a single block, so there <see cref="ForwardSubstitute"/> only does the first
+/// half, and <see cref="BackwardSubstitute"/> does the second half with the unknowns that are
+/// not eliminated taken from the solution vector.
 /// </para>
 /// </remarks>
 /// <seealso cref="KluSolver{T}"/>
@@ -831,7 +834,9 @@ public partial class KluRealSolver : KluSolver<double>
     /// <inheritdoc/>
     public override void ForwardSubstitute(IVector<double> solution)
     {
-        int size = PrepareSolve(solution);
+        PrepareSolve(solution);
+        int size = Symbolic.Size;
+        int eliminated = Symbolic.Eliminated;
 
         // Gather the right hand side into the order the blocks are in, scaled the way the
         // matrix was.
@@ -840,8 +845,16 @@ public partial class KluRealSolver : KluSolver<double>
         for (var element = Vector.GetFirstInVector(); element != null; element = element.Below)
         {
             int row = element.Index - 1;
-            if (row >= 0 && row < size)
+            if (row >= 0 && row < eliminated)
                 _intermediate[_rowPosition[row]] = element.Value * _rowScaleReciprocal[row];
+        }
+
+        if (eliminated < size)
+        {
+            // The rest has to wait until the unknowns that are not eliminated are given. This
+            // also subtracts the contributions to the rows that are not eliminated.
+            SolveLower(0, eliminated);
+            return;
         }
 
         int[] blockStarts = Symbolic.BlockStarts;
@@ -849,27 +862,8 @@ public partial class KluRealSolver : KluSolver<double>
         {
             int from = blockStarts[block];
             int to = blockStarts[block + 1];
-
-            for (int k = from; k < to; k++)
-            {
-                double value = _intermediate[k];
-                if (value == 0.0)
-                    continue;
-                int end = _lowerStart[k + 1];
-                for (int p = _lowerStart[k]; p < end; p++)
-                    _intermediate[_lowerRows[p]] -= _lowerValues[p] * value;
-            }
-
-            for (int k = to - 1; k >= from; k--)
-            {
-                double value = _intermediate[k] / _diagonal[k];
-                _intermediate[k] = value;
-                if (value == 0.0)
-                    continue;
-                int end = _upperStart[k + 1];
-                for (int p = _upperStart[k]; p < end; p++)
-                    _intermediate[_upperRows[p]] -= _upperValues[p] * value;
-            }
+            SolveLower(from, to);
+            SolveUpper(from, to);
 
             // Now that this block is known, take its contribution out of the blocks above it.
             for (int k = from; k < to; k++)
@@ -888,7 +882,21 @@ public partial class KluRealSolver : KluSolver<double>
     public override void BackwardSubstitute(IVector<double> solution)
     {
         int size = Symbolic.Size;
+        int eliminated = Symbolic.Eliminated;
         int[] columnPermutation = Symbolic.ColumnPermutation;
+
+        if (eliminated < size)
+        {
+            // Move the unknowns that are given to the right hand side
+            for (int k = eliminated; k < size; k++)
+            {
+                double value = solution[Column.Reverse(columnPermutation[k] + 1)];
+                _intermediate[k] = value;
+                SubtractUpper(k, value);
+            }
+            SolveUpper(0, eliminated);
+        }
+
         for (int k = 0; k < size; k++)
             solution[Column.Reverse(columnPermutation[k] + 1)] = _intermediate[k];
     }
@@ -896,7 +904,9 @@ public partial class KluRealSolver : KluSolver<double>
     /// <inheritdoc/>
     public override void ForwardSubstituteTransposed(IVector<double> solution)
     {
-        int size = PrepareSolve(solution);
+        PrepareSolve(solution);
+        int size = Symbolic.Size;
+        int eliminated = Symbolic.Eliminated;
 
         // The right hand side of the transposed system is indexed by column, so every entry
         // has to travel through the outside index to get there.
@@ -905,8 +915,15 @@ public partial class KluRealSolver : KluSolver<double>
         for (var element = Vector.GetFirstInVector(); element != null; element = element.Below)
         {
             int column = Column[Row.Reverse(element.Index)] - 1;
-            if (column >= 0 && column < size)
+            if (column >= 0 && column < eliminated)
                 _intermediate[_columnPosition[column]] = element.Value;
+        }
+
+        if (eliminated < size)
+        {
+            // The rest has to wait until the unknowns that are not eliminated are given
+            SolveUpperTransposed(0, eliminated);
+            return;
         }
 
         int[] blockStarts = Symbolic.BlockStarts;
@@ -926,23 +943,8 @@ public partial class KluRealSolver : KluSolver<double>
                 _intermediate[k] = sum;
             }
 
-            for (int k = from; k < to; k++)
-            {
-                double sum = _intermediate[k];
-                int end = _upperStart[k + 1];
-                for (int p = _upperStart[k]; p < end; p++)
-                    sum -= _upperValues[p] * _intermediate[_upperRows[p]];
-                _intermediate[k] = sum / _diagonal[k];
-            }
-
-            for (int k = to - 1; k >= from; k--)
-            {
-                double sum = _intermediate[k];
-                int end = _lowerStart[k + 1];
-                for (int p = _lowerStart[k]; p < end; p++)
-                    sum -= _lowerValues[p] * _intermediate[_lowerRows[p]];
-                _intermediate[k] = sum;
-            }
+            SolveUpperTransposed(from, to);
+            SolveLowerTransposed(from, to);
         }
     }
 
@@ -950,6 +952,17 @@ public partial class KluRealSolver : KluSolver<double>
     public override void BackwardSubstituteTransposed(IVector<double> solution)
     {
         int size = Symbolic.Size;
+        int eliminated = Symbolic.Eliminated;
+
+        if (eliminated < size)
+        {
+            // The columns of L also contain the rows that are not eliminated, so the unknowns
+            // that are given only have to be in place. These rows are not scaled.
+            for (int k = eliminated; k < size; k++)
+                _intermediate[k] = solution[Row.Reverse(_rowPermutation[k] + 1)];
+            SolveLowerTransposed(0, eliminated);
+        }
+
         for (int k = 0; k < size; k++)
         {
             int row = _rowPermutation[k];
@@ -960,39 +973,121 @@ public partial class KluRealSolver : KluSolver<double>
     /// <inheritdoc/>
     public override double ComputeDegenerateContribution(int index)
     {
-        ThrowIfPartialSolve();
-        return 0.0;
+        ThrowIfPartial();
+        int position = Row[index] - 1;
+        if (!IsRemaining(position))
+            return 0.0;
+
+        // Forward substitution started from 0 here, and subtracted the contribution
+        return -_intermediate[position];
     }
 
     /// <inheritdoc/>
     public override double ComputeDegenerateContributionTransposed(int index)
     {
-        ThrowIfPartialSolve();
-        return 0.0;
+        ThrowIfPartial();
+        int position = Column[index] - 1;
+        if (!IsRemaining(position))
+            return 0.0;
+
+        double result = 0.0;
+        int end = _upperStart[position + 1];
+        for (int p = _upperStart[position]; p < end; p++)
+            result += _upperValues[p] * _intermediate[_upperRows[p]];
+        return result;
     }
 
     /// <summary>
-    /// Throws if the system is partial. These can be factored, but they can't be solved yet.
+    /// Determines whether a row or column is one of those that are not eliminated. These keep
+    /// their place, so their index is also their position.
     /// </summary>
-    private void ThrowIfPartialSolve()
+    /// <param name="position">The zero-based index of the row or column in the reordered matrix.</param>
+    /// <returns><c>true</c> if the row or column is not eliminated; otherwise, <c>false</c>.</returns>
+    private bool IsRemaining(int position)
+        => Symbolic != null && position >= Symbolic.Eliminated && position < Symbolic.Size;
+
+    /// <summary>
+    /// Solves the intermediate vector against the columns of L in the given range.
+    /// </summary>
+    private void SolveLower(int from, int to)
     {
-        ThrowIfPartial();
-        if (Degeneracy != 0)
-            throw new AlgebraException("The KLU solver can't solve partial systems yet.");
+        for (int k = from; k < to; k++)
+        {
+            double value = _intermediate[k];
+            if (value == 0.0)
+                continue;
+            int end = _lowerStart[k + 1];
+            for (int p = _lowerStart[k]; p < end; p++)
+                _intermediate[_lowerRows[p]] -= _lowerValues[p] * value;
+        }
+    }
+
+    /// <summary>
+    /// Solves the intermediate vector against the columns of U in the given range.
+    /// </summary>
+    private void SolveUpper(int from, int to)
+    {
+        for (int k = to - 1; k >= from; k--)
+        {
+            double value = _intermediate[k] / _diagonal[k];
+            _intermediate[k] = value;
+            SubtractUpper(k, value);
+        }
+    }
+
+    /// <summary>
+    /// Takes the contribution of an unknown out of the intermediate vector, using the entries
+    /// above the diagonal in its column of U.
+    /// </summary>
+    private void SubtractUpper(int position, double value)
+    {
+        if (value == 0.0)
+            return;
+        int end = _upperStart[position + 1];
+        for (int p = _upperStart[position]; p < end; p++)
+            _intermediate[_upperRows[p]] -= _upperValues[p] * value;
+    }
+
+    /// <summary>
+    /// Solves the intermediate vector against the transposed columns of U in the given range.
+    /// </summary>
+    private void SolveUpperTransposed(int from, int to)
+    {
+        for (int k = from; k < to; k++)
+        {
+            double sum = _intermediate[k];
+            int end = _upperStart[k + 1];
+            for (int p = _upperStart[k]; p < end; p++)
+                sum -= _upperValues[p] * _intermediate[_upperRows[p]];
+            _intermediate[k] = sum / _diagonal[k];
+        }
+    }
+
+    /// <summary>
+    /// Solves the intermediate vector against the transposed columns of L in the given range.
+    /// </summary>
+    private void SolveLowerTransposed(int from, int to)
+    {
+        for (int k = to - 1; k >= from; k--)
+        {
+            double sum = _intermediate[k];
+            int end = _lowerStart[k + 1];
+            for (int p = _lowerStart[k]; p < end; p++)
+                sum -= _lowerValues[p] * _intermediate[_lowerRows[p]];
+            _intermediate[k] = sum;
+        }
     }
 
     /// <summary>
     /// Checks that the solver is in a state where it can produce a solution.
     /// </summary>
-    /// <returns>The size of the system.</returns>
-    private int PrepareSolve(IVector<double> solution)
+    private void PrepareSolve(IVector<double> solution)
     {
         solution.ThrowIfNull(nameof(solution));
-        ThrowIfPartialSolve();
+        ThrowIfPartial();
         if (!IsFactored || Symbolic == null || Symbolic.Size != Size || Symbolic.Eliminated != Size - Degeneracy)
             throw new AlgebraException(Properties.Resources.Algebra_SolverNotFactored);
         if (solution.Length != Size)
             throw new ArgumentException(Properties.Resources.Algebra_VectorLengthMismatch.FormatString(solution.Length, Size), nameof(solution));
-        return Symbolic.Size;
     }
 }
