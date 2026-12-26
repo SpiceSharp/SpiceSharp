@@ -65,6 +65,9 @@ public partial class BiasingParameters : ParameterSet, ICloneable<BiasingParamet
     /// <value>
     /// The number of steps used for gmin stepping.
     /// </value>
+    /// <remarks>
+    /// Each step changes the conductance by a factor of 10. Fewer steps are used if the conductance would otherwise start out larger than 1e-2 S.
+    /// </remarks>
     [ParameterName("gminsteps"), ParameterInfo("The number of steps used for gmin stepping.")]
     [GreaterThanOrEquals(0)]
     private int _gminSteps = 10;

@@ -174,25 +174,25 @@ public partial class Biasing : Temperature,
 
         if (vbs <= -3 * vt)
         {
-            con.Bs.G = _config.Gmin;
+            con.Bs.G = _iteration.Gmin;
             con.Bs.C = con.Bs.G * vbs - SourceSatCur;
         }
         else
         {
             double evbs = Math.Exp(Math.Min(MaximumExponentArgument, vbs / vt));
-            con.Bs.G = SourceSatCur * evbs / vt + _config.Gmin;
-            con.Bs.C = SourceSatCur * (evbs - 1) + _config.Gmin * vbs;
+            con.Bs.G = SourceSatCur * evbs / vt + _iteration.Gmin;
+            con.Bs.C = SourceSatCur * (evbs - 1) + _iteration.Gmin * vbs;
         }
         if (vbd <= -3 * vt)
         {
-            con.Bd.G = _config.Gmin;
+            con.Bd.G = _iteration.Gmin;
             con.Bd.C = con.Bd.G * vbd - DrainSatCur;
         }
         else
         {
             double evbd = Math.Exp(Math.Min(MaximumExponentArgument, vbd / vt));
-            con.Bd.G = DrainSatCur * evbd / vt + _config.Gmin;
-            con.Bd.C = DrainSatCur * (evbd - 1) + _config.Gmin * vbd;
+            con.Bd.G = DrainSatCur * evbd / vt + _iteration.Gmin;
+            con.Bd.C = DrainSatCur * (evbd - 1) + _iteration.Gmin * vbd;
         }
 
         if (vds >= 0)

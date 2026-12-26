@@ -440,8 +440,8 @@ public partial class Biasing : Temperature,
         if (vbe > -5 * vtn)
         {
             double evbe = Math.Exp(vbe / vtn);
-            CurrentBe = csat * (evbe - 1) + BaseConfiguration.Gmin * vbe;
-            CondBe = csat * evbe / vtn + BaseConfiguration.Gmin;
+            CurrentBe = csat * (evbe - 1) + Iteration.Gmin * vbe;
+            CondBe = csat * evbe / vtn + Iteration.Gmin;
             if (c2.Equals(0)) // Avoid Exp()
             {
                 cben = 0;
@@ -456,7 +456,7 @@ public partial class Biasing : Temperature,
         }
         else
         {
-            CondBe = -csat / vbe + BaseConfiguration.Gmin;
+            CondBe = -csat / vbe + Iteration.Gmin;
             CurrentBe = CondBe * vbe;
             gben = -c2 / vbe;
             cben = gben * vbe;
@@ -466,8 +466,8 @@ public partial class Biasing : Temperature,
         if (vbc > -5 * vtn)
         {
             double evbc = Math.Exp(vbc / vtn);
-            CurrentBc = csat * (evbc - 1) + BaseConfiguration.Gmin * vbc;
-            CondBc = csat * evbc / vtn + BaseConfiguration.Gmin;
+            CurrentBc = csat * (evbc - 1) + Iteration.Gmin * vbc;
+            CondBc = csat * evbc / vtn + Iteration.Gmin;
             if (c4.Equals(0)) // Avoid Exp()
             {
                 cbcn = 0;
@@ -482,7 +482,7 @@ public partial class Biasing : Temperature,
         }
         else
         {
-            CondBc = -csat / vbc + BaseConfiguration.Gmin;
+            CondBc = -csat / vbc + Iteration.Gmin;
             CurrentBc = CondBc * vbc;
             gbcn = -c4 / vbc;
             cbcn = gbcn * vbc;
