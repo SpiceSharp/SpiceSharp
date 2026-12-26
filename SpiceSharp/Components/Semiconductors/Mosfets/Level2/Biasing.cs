@@ -3,6 +3,7 @@ using SpiceSharp.Attributes;
 using SpiceSharp.Behaviors;
 using SpiceSharp.Components.Semiconductors;
 using SpiceSharp.Simulations;
+using SpiceSharp.Simulations.IntegrationMethods;
 using System;
 
 namespace SpiceSharp.Components.Mosfets.Level2;
@@ -135,6 +136,11 @@ public partial class Biasing : Temperature,
         _elements = new ElementSet<double>(state.Solver,
             Variables.GetMatrixLocations(state.Map),
             Variables.GetRhsIndices(state.Map));
+
+        // Voltages are limited with respect to the last ones, so they have to go back together with the solution
+        _method?.RegisterState(new RestorableState<(double Gs, double Ds, double Bs, double Bd, double On)>(
+            () => (Vgs, Vds, Vbs, Vbd, Von),
+            voltages => (Vgs, Vds, Vbs, Vbd, Von) = voltages));
     }
 
     /// <inheritdoc/>

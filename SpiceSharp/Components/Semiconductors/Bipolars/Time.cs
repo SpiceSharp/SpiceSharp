@@ -138,6 +138,11 @@ public partial class Time : Dynamic,
         _biasingStateChargeBx = _method.CreateDerivative(false); // Spice 3f5 does not include this state for LTE calculations
         _biasingStateExcessPhaseCurrentBc = new StateValue<double>(3);
         _method.RegisterState(_biasingStateExcessPhaseCurrentBc);
+
+        // Voltages are limited with respect to the last ones, so they have to go back together with the solution
+        _method.RegisterState(new RestorableState<(double Be, double Bc)>(
+            () => (VoltageBe, VoltageBc),
+            voltages => (VoltageBe, VoltageBc) = voltages));
     }
 
     /// <inheritdoc/>

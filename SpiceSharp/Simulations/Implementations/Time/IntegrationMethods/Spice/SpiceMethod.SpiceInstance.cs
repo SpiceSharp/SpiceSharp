@@ -53,6 +53,14 @@ public abstract partial class SpiceMethod
         /// </value>
         protected List<ITruncatable> TruncatableStates { get; } = [];
 
+        /// <summary>
+        /// Gets the restorable states.
+        /// </summary>
+        /// <value>
+        /// The restorable states.
+        /// </value>
+        protected List<IRestorable> RestorableStates { get; } = [];
+
         /// <inheritdoc/>
         public Breakpoints Breakpoints { get; } = new Breakpoints();
 
@@ -130,6 +138,8 @@ public abstract partial class SpiceMethod
             RegisteredStates.Add(state);
             if (state is ITruncatable truncatable)
                 TruncatableStates.Add(truncatable);
+            if (state is IRestorable restorable)
+                RestorableStates.Add(restorable);
         }
 
         /// <inheritdoc/>
@@ -301,6 +311,8 @@ public abstract partial class SpiceMethod
         {
             // Start once more from the last solution
             States.GetPreviousValue(1).Solution.CopyTo(State.Solution);
+            foreach (var state in RestorableStates)
+                state.Restore();
 
             // Is the previously tried timestep already at the minimum?
             if (States.Value.Delta <= Parameters.MinStep)
