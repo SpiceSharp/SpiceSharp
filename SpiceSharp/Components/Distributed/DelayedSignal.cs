@@ -179,6 +179,32 @@ public class DelayedSignal
     }
 
     /// <summary>
+    /// Sets the probed value of a delayed signal with one value.
+    /// </summary>
+    /// <param name="value">The value.</param>
+    /// <exception cref="ArgumentException">Thrown if <see cref="Size"/> is not 1.</exception>
+    public void SetProbedValues(double value)
+    {
+        if (Size != 1)
+            throw new ArgumentException(Properties.Resources.Parameters_ArgumentCountMismatch.FormatString(nameof(value), 1, Size));
+        _probed.Values[0] = value;
+    }
+
+    /// <summary>
+    /// Sets the probed values of a delayed signal with two values.
+    /// </summary>
+    /// <param name="value1">The first value.</param>
+    /// <param name="value2">The second value.</param>
+    /// <exception cref="ArgumentException">Thrown if <see cref="Size"/> is not 2.</exception>
+    public void SetProbedValues(double value1, double value2)
+    {
+        if (Size != 2)
+            throw new ArgumentException(Properties.Resources.Parameters_ArgumentCountMismatch.FormatString(nameof(value1), 2, Size));
+        _probed.Values[0] = value1;
+        _probed.Values[1] = value2;
+    }
+
+    /// <summary>
     /// Accepts the last probed values.
     /// </summary>
     public void AcceptProbedValues()
