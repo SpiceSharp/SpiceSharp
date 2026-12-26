@@ -26,6 +26,11 @@ public abstract partial class BiasingSimulation : Simulation,
     IBehavioral<IBiasingUpdateBehavior>,
     IParameterized<BiasingParameters>
 {
+    /// <summary>
+    /// The largest conductance that gmin stepping starts with. Larger conductances short the circuit instead of helping it converge.
+    /// </summary>
+    private const double _maximumInitialGmin = 1e-2;
+
     private LoadStateEventArgs _realStateLoadArgs;
     private BehaviorList<IBiasingBehavior> _loadBehaviors;
     private BehaviorList<IConvergenceBehavior> _convergenceBehaviors;
@@ -183,6 +188,9 @@ public abstract partial class BiasingSimulation : Simulation,
     {
         UpdateTemperatureState();
 
+        // The parameter may have changed since the last run
+        Iteration.Gmin = BiasingParameters.Gmin;
+
         if ((mask & BeforeTemperature) != 0)
             yield return BeforeTemperature;
 
@@ -284,10 +292,9 @@ public abstract partial class BiasingSimulation : Simulation,
         try
         {
             // Let's make it a bit easier for our iterations to converge
-            if (Iteration.Gmin <= 0)
-                Iteration.Gmin = 1e-12;
-            for (int i = 0; i < steps; i++)
-                Iteration.Gmin *= 10.0;
+            double gmin = original > 0 ? original : 1e-12;
+            steps = RaiseGmin(ref gmin, steps);
+            Iteration.Gmin = gmin;
 
             // Start GMIN stepping
             Iteration.Mode = IterationModes.Junction;
@@ -329,8 +336,12 @@ public abstract partial class BiasingSimulation : Simulation,
 
         // We'll hack into the loading algorithm to apply our diagonal contributions
         double diagonalGmin = Math.Max(Iteration.Gmin, 1e-12);
+        var diagonal = GetVoltageDiagonal();
         void ApplyGminStep(object sender, LoadStateEventArgs args)
-            => _state.Solver.Precondition((matrix, vector) => ModifiedNodalAnalysisHelper<double>.ApplyDiagonalGmin(matrix, diagonalGmin));
+        {
+            foreach (var element in diagonal)
+                element.Add(diagonalGmin);
+        }
         AfterLoad += ApplyGminStep;
 
         try
@@ -340,8 +351,7 @@ public abstract partial class BiasingSimulation : Simulation,
                 _state.Solution[i] = 0.0;
 
             // Let's make it a bit easier for our iterations to converge
-            for (int i = 0; i < steps; i++)
-                diagonalGmin *= 10.0;
+            steps = RaiseGmin(ref diagonalGmin, steps);
 
             // Start GMIN stepping
             Iteration.Mode = IterationModes.Junction;
@@ -364,6 +374,48 @@ public abstract partial class BiasingSimulation : Simulation,
 
         // Try one more time without the gmin stepping
         return Iterate(maxIterations);
+    }
+
+    /// <summary>
+    /// Raises a conductance by a factor of 10 for each step, as long as it doesn't become larger than
+    /// <see cref="_maximumInitialGmin"/>.
+    /// </summary>
+    /// <param name="gmin">The conductance.</param>
+    /// <param name="steps">The maximum number of steps.</param>
+    /// <returns>The number of steps needed to get back to the original conductance.</returns>
+    private static int RaiseGmin(ref double gmin, int steps)
+    {
+        int count = 0;
+
+        // Leave some margin for rounding errors
+        while (count < steps && gmin * 10.0 <= _maximumInitialGmin * 1.001)
+        {
+            gmin *= 10.0;
+            count++;
+        }
+        return count;
+    }
+
+    /// <summary>
+    /// Gets the diagonal matrix elements of all nodes that represent a voltage.
+    /// </summary>
+    /// <remarks>
+    /// These can't be found by going over the diagonal of the matrix in the solver, because rows and columns are
+    /// reordered. The diagonal can then contain elements of branch equations, e.g. those of a voltage source.
+    /// </remarks>
+    /// <returns>The matrix elements.</returns>
+    private List<Element<double>> GetVoltageDiagonal()
+    {
+        var elements = new List<Element<double>>();
+        int size = _state.Solver.Size;
+        foreach (var pair in _state.Map)
+        {
+            // Skip ground, and nodes that aren't used in any equation
+            int index = pair.Value;
+            if (index > 0 && index <= size && pair.Key.Unit == Units.Volt)
+                elements.Add(_state.Solver.GetElement(new MatrixLocation(index, index)));
+        }
+        return elements;
     }
 
     /// <summary>

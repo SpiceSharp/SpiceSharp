@@ -116,23 +116,23 @@ public partial class Biasing : Temperature,
         {
             // Forward bias
             double evd = Math.Exp(vd / Vte);
-            cd = csat * (evd - 1) + BiasingParameters.Gmin * vd;
-            gd = csat * evd / Vte + BiasingParameters.Gmin;
+            cd = csat * (evd - 1) + _iteration.Gmin * vd;
+            gd = csat * evd / Vte + _iteration.Gmin;
         }
         else if (!ModelParameters.BreakdownVoltage.Given || vd >= -TempBreakdownVoltage)
         {
             // Reverse bias
             double arg = 3 * Vte / (vd * Math.E);
             arg = arg * arg * arg;
-            cd = -csat * (1 + arg) + BiasingParameters.Gmin * vd;
-            gd = csat * 3 * arg / vd + BiasingParameters.Gmin;
+            cd = -csat * (1 + arg) + _iteration.Gmin * vd;
+            gd = csat * 3 * arg / vd + _iteration.Gmin;
         }
         else
         {
             // Reverse breakdown
             double evrev = Math.Exp(-(TempBreakdownVoltage + vd) / Vte);
-            cd = -csat * evrev + BiasingParameters.Gmin * vd;
-            gd = csat * evrev / Vte + BiasingParameters.Gmin;
+            cd = -csat * evrev + _iteration.Gmin * vd;
+            gd = csat * evrev / Vte + _iteration.Gmin;
         }
 
         // Check convergence

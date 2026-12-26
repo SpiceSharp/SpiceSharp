@@ -235,26 +235,26 @@ public partial class Biasing : Temperature,
         // Determine dc current and derivatives 
         if (vgs <= -5 * Parameters.Temperature * Constants.KOverQ)
         {
-            ggs = -csat / vgs + BiasingParameters.Gmin;
+            ggs = -csat / vgs + _iteration.Gmin;
             cg = ggs * vgs;
         }
         else
         {
             double evgs = Math.Exp(vgs / (Parameters.Temperature * Constants.KOverQ));
-            ggs = csat * evgs / (Parameters.Temperature * Constants.KOverQ) + BiasingParameters.Gmin;
-            cg = csat * (evgs - 1) + BiasingParameters.Gmin * vgs;
+            ggs = csat * evgs / (Parameters.Temperature * Constants.KOverQ) + _iteration.Gmin;
+            cg = csat * (evgs - 1) + _iteration.Gmin * vgs;
         }
 
         if (vgd <= -5 * (Parameters.Temperature * Constants.KOverQ))
         {
-            ggd = -csat / vgd + BiasingParameters.Gmin;
+            ggd = -csat / vgd + _iteration.Gmin;
             cgd = ggd * vgd;
         }
         else
         {
             double evgd = Math.Exp(vgd / (Parameters.Temperature * Constants.KOverQ));
-            ggd = csat * evgd / (Parameters.Temperature * Constants.KOverQ) + BiasingParameters.Gmin;
-            cgd = csat * (evgd - 1) + BiasingParameters.Gmin * vgd;
+            ggd = csat * evgd / (Parameters.Temperature * Constants.KOverQ) + _iteration.Gmin;
+            cgd = csat * (evgd - 1) + _iteration.Gmin * vgd;
         }
 
         cg += cgd;

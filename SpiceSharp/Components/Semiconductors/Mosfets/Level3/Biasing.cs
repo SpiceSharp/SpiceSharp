@@ -176,27 +176,27 @@ public partial class Biasing : Temperature,
             {
                 double arg = 3 * Properties.TempVt / (vbs * Math.E);
                 arg = arg * arg * arg;
-                con.Bs.C = -SourceSatCur * (1 + arg) + _config.Gmin * vbs;
-                con.Bs.G = SourceSatCur * 3 * arg / vbs + _config.Gmin;
+                con.Bs.C = -SourceSatCur * (1 + arg) + _iteration.Gmin * vbs;
+                con.Bs.G = SourceSatCur * 3 * arg / vbs + _iteration.Gmin;
             }
             else
             {
                 double evbs = Math.Exp(Math.Min(MaximumExponentArgument, vbs / Properties.TempVt));
-                con.Bs.G = SourceSatCur * evbs / Properties.TempVt + _config.Gmin;
-                con.Bs.C = SourceSatCur * (evbs - 1) + _config.Gmin * vbs;
+                con.Bs.G = SourceSatCur * evbs / Properties.TempVt + _iteration.Gmin;
+                con.Bs.C = SourceSatCur * (evbs - 1) + _iteration.Gmin * vbs;
             }
             if (vbd <= -3 * Properties.TempVt)
             {
                 double arg = 3 * Properties.TempVt / (vbd * Math.E);
                 arg = arg * arg * arg;
-                con.Bd.C = -DrainSatCur * (1 + arg) + _config.Gmin * vbd;
-                con.Bd.G = DrainSatCur * 3 * arg / vbd + _config.Gmin;
+                con.Bd.C = -DrainSatCur * (1 + arg) + _iteration.Gmin * vbd;
+                con.Bd.G = DrainSatCur * 3 * arg / vbd + _iteration.Gmin;
             }
             else
             {
                 double evbd = Math.Exp(Math.Min(MaximumExponentArgument, vbd / Properties.TempVt));
-                con.Bd.G = DrainSatCur * evbd / Properties.TempVt + _config.Gmin;
-                con.Bd.C = DrainSatCur * (evbd - 1) + _config.Gmin * vbd;
+                con.Bd.G = DrainSatCur * evbd / Properties.TempVt + _iteration.Gmin;
+                con.Bd.C = DrainSatCur * (evbd - 1) + _iteration.Gmin * vbd;
             }
         }
         else
@@ -205,24 +205,24 @@ public partial class Biasing : Temperature,
             {
                 con.Bs.G = SourceSatCur / Properties.TempVt;
                 con.Bs.C = con.Bs.G * vbs;
-                con.Bs.G += _config.Gmin;
+                con.Bs.G += _iteration.Gmin;
             }
             else
             {
                 double evbs = Math.Exp(Math.Min(MaximumExponentArgument, vbs / Properties.TempVt));
-                con.Bs.G = SourceSatCur * evbs / Properties.TempVt + _config.Gmin;
+                con.Bs.G = SourceSatCur * evbs / Properties.TempVt + _iteration.Gmin;
                 con.Bs.C = SourceSatCur * (evbs - 1);
             }
             if (vbd <= 0)
             {
                 con.Bd.G = DrainSatCur / Properties.TempVt;
                 con.Bd.C = con.Bd.G * vbd;
-                con.Bd.G += _config.Gmin;
+                con.Bd.G += _iteration.Gmin;
             }
             else
             {
                 double evbd = Math.Exp(Math.Min(MaximumExponentArgument, vbd / Properties.TempVt));
-                con.Bd.G = DrainSatCur * evbd / Properties.TempVt + _config.Gmin;
+                con.Bd.G = DrainSatCur * evbd / Properties.TempVt + _iteration.Gmin;
                 con.Bd.C = DrainSatCur * (evbd - 1);
             }
         }
@@ -731,7 +731,7 @@ public partial class Biasing : Temperature,
         // Right hand side contributions
         double xnrm, xrev;
         // The junction currents only include the current through Gmin for the ngSpice version
-        double gmin = ModelParameters.Version == ModelParameters.Versions.NgSpice ? 0.0 : _config.Gmin;
+        double gmin = ModelParameters.Version == ModelParameters.Versions.NgSpice ? 0.0 : _iteration.Gmin;
         con.Bs.C = ModelParameters.MosfetType * (con.Bs.C - (con.Bs.G - gmin) * vbs);
         con.Bd.C = ModelParameters.MosfetType * (con.Bd.C - (con.Bd.G - gmin) * vbd);
         if (Mode >= 0)

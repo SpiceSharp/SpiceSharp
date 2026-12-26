@@ -162,4 +162,22 @@ public class SimulationReuseTests
             last = tran.GetVoltage("out");
         Assert.That(last, Is.EqualTo(10.0).Within(1e-2));
     }
+
+    [Test]
+    public void When_GminChanged_Expect_UsedInRerun()
+    {
+        // The diode is reverse-biased, so only Gmin is left
+        var ckt = new Circuit(
+            new VoltageSource("V1", "in", "0", -1.0),
+            new Diode("D1", "in", "0", "DM"),
+            new DiodeModel("DM"));
+        var op = new OP("op");
+        var conductance = new RealPropertyExport(op, "D1", "gd");
+        foreach (int _ in op.Run(ckt, OP.ExportOperatingPoint))
+            Assert.That(conductance.Value, Is.EqualTo(1e-12).Within(1e-14));
+
+        op.BiasingParameters.Gmin = 1e-6;
+        foreach (int _ in op.Rerun(OP.ExportOperatingPoint))
+            Assert.That(conductance.Value, Is.EqualTo(1e-6).Within(1e-9));
+    }
 }
