@@ -17,6 +17,7 @@ public class Frequency : Dynamic,
     IFrequencyBehavior
 {
     private readonly ElementSet<Complex> _elements;
+    private readonly Complex[] _values = new Complex[23];
     private readonly IComplexSimulationState _complex;
     private readonly int _collectorNode, _baseNode, _emitterNode, _collectorPrimeNode, _basePrimeNode, _emitterPrimeNode, _substrateNode;
 
@@ -158,29 +159,29 @@ public class Frequency : Dynamic,
         var xcmcb = Geqcb * cstate.Laplace;
 
         double m = Parameters.ParallelMultiplier;
-        _elements.Add(
-            gcpr * m,
-            (gx + xcbx) * m,
-            gepr * m,
-            (gmu + go + gcpr + xcmu + xccs + xcbx) * m,
-            (gx + gpi + gmu + xcpi + xcmu + xcmcb) * m,
-            (gpi + gepr + gm + go + xcpi) * m,
-            -gcpr * m,
-            -gx * m,
-            -gepr * m,
-            -gcpr * m,
-            (-gmu + gm - xcmu) * m,
-            (-gm - go) * m,
-            -gx * m,
-            (-gmu - xcmu - xcmcb) * m,
-            (-gpi - xcpi) * m,
-            -gepr * m,
-            (-go + xcmcb) * m,
-            (-gpi - gm - xcpi - xcmcb) * m,
-            xccs * m,
-            -xccs * m,
-            -xccs * m,
-            -xcbx * m,
-            -xcbx * m);
+        _values[0] = gcpr * m;
+        _values[1] = (gx + xcbx) * m;
+        _values[2] = gepr * m;
+        _values[3] = (gmu + go + gcpr + xcmu + xccs + xcbx) * m;
+        _values[4] = (gx + gpi + gmu + xcpi + xcmu + xcmcb) * m;
+        _values[5] = (gpi + gepr + gm + go + xcpi) * m;
+        _values[6] = -gcpr * m;
+        _values[7] = -gx * m;
+        _values[8] = -gepr * m;
+        _values[9] = -gcpr * m;
+        _values[10] = (-gmu + gm - xcmu) * m;
+        _values[11] = (-gm - go) * m;
+        _values[12] = -gx * m;
+        _values[13] = (-gmu - xcmu - xcmcb) * m;
+        _values[14] = (-gpi - xcpi) * m;
+        _values[15] = -gepr * m;
+        _values[16] = (-go + xcmcb) * m;
+        _values[17] = (-gpi - gm - xcpi - xcmcb) * m;
+        _values[18] = xccs * m;
+        _values[19] = -xccs * m;
+        _values[20] = -xccs * m;
+        _values[21] = -xcbx * m;
+        _values[22] = -xcbx * m;
+        _elements.Add(_values);
     }
 }

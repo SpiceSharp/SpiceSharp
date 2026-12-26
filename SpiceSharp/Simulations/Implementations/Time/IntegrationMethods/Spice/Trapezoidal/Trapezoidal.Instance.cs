@@ -13,6 +13,7 @@ public partial class Trapezoidal
         private const int _trapezoidalOrder = 2;
         private int _stateValues = 0;
         private readonly NodeTruncation _nodeTruncation;
+        private bool _truncateNodes;
         private readonly double _xmu;
 
         /// <summary>
@@ -48,7 +49,8 @@ public partial class Trapezoidal
 
             // Add our own truncatable states (only once, as this is also called for every rerun)
             TruncatableStates.Remove(_nodeTruncation);
-            if (Parameters.TruncateNodes)
+            _truncateNodes = Parameters.TruncateNodes;
+            if (_truncateNodes)
                 TruncatableStates.Add(_nodeTruncation);
         }
 
@@ -98,6 +100,10 @@ public partial class Trapezoidal
         /// <inheritdoc/>
         protected override void Predict()
         {
+            // Only the node truncation uses the prediction
+            if (!_truncateNodes)
+                return;
+
             // Use the two previous solutions to predict a new one (the one we're about to test)
             var future = States.Value;
             var current = States.GetPreviousValue(1);

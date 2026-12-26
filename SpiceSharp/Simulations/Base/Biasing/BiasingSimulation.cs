@@ -35,6 +35,7 @@ public abstract partial class BiasingSimulation : Simulation,
     private readonly List<ConvergenceAid> _nodesets = [];
     private bool _isPreordered, _shouldReorder;
     private SimulationState _state;
+    private NodeConvergence _nodeConvergence;
     private TemperatureSimulationState _temperature;
     private double _lastTemperature, _lastNominalTemperature;
 
@@ -139,6 +140,7 @@ public abstract partial class BiasingSimulation : Simulation,
         _lastNominalTemperature = BiasingParameters.NominalTemperature;
         _temperature = new TemperatureSimulationState(_lastTemperature, _lastNominalTemperature);
         _state = new SimulationState(BiasingParameters.CreateSolver(), BiasingParameters.NodeComparer);
+        _nodeConvergence = new NodeConvergence(_state, BiasingParameters);
         Iteration.Gmin = BiasingParameters.Gmin;
         _isPreordered = false;
         _shouldReorder = true;
@@ -508,10 +510,15 @@ public abstract partial class BiasingSimulation : Simulation,
                 if (iterno > maxIterations)
                     return false;
 
-                if (Iteration.IsConvergent && iterno != 1)
+                if (BiasingParameters.ForceLinear || (Iteration.IsConvergent && iterno != 1))
                 {
                     try
                     {
+                        if (BiasingParameters.ForceLinear)
+                        {
+                            AcceptLinearSolution();
+                            return true;
+                        }
                         Iteration.IsConvergent = IsConvergent();
                     }
                     catch (Exception ex) when (IsNotANumber(ex))
@@ -594,6 +601,31 @@ public abstract partial class BiasingSimulation : Simulation,
     }
 
     /// <summary>
+    /// Accepts the current solution without iterating any further. This is used if <see cref="BiasingParameters.ForceLinear"/>
+    /// is <c>true</c>.
+    /// </summary>
+    /// <remarks>
+    /// The solver is not factored anymore after this.
+    /// </remarks>
+    /// <exception cref="SpiceSharpException">Thrown if any behavior cannot load the matrix or right hand side vector.</exception>
+    /// <exception cref="SolutionNotANumberException">Thrown if a solution is not a number (NaN).</exception>
+    protected void AcceptLinearSolution()
+    {
+        // Another iteration would find the same solution
+        _state.Solution.CopyTo(_state.OldSolution);
+        Iteration.Mode = IterationModes.Float;
+
+        // Behaviors also calculate their states when loading (e.g. the charge of a capacitor), which
+        // still has to be done for the new solution
+        Load();
+        UpdateBehaviors();
+
+        // This is only used to detect solutions that are not a number
+        IsConvergent();
+        Iteration.IsConvergent = true;
+    }
+
+    /// <summary>
     /// Load the current simulation state solver.
     /// </summary>
     /// <exception cref="SpiceSharpException">Thrown if any behavior cannot load the matrix or right hand side vector.</exception>
@@ -624,6 +656,10 @@ public abstract partial class BiasingSimulation : Simulation,
     /// <param name="e">The event arguments for loading the convergence aids.</param>
     protected void LoadNodeSets(object sender, LoadStateEventArgs e)
     {
+        // Nodesets are only released by iterating
+        if (BiasingParameters.ForceLinear)
+            return;
+
         // Consider doing nodeset assignments when we're starting out or in trouble
         if (Iteration.Mode != IterationModes.Junction && Iteration.Mode != IterationModes.Fix)
             return;
@@ -643,36 +679,13 @@ public abstract partial class BiasingSimulation : Simulation,
     protected bool IsConvergent()
     {
         // Check convergence for each node
-        foreach (var v in _state.Map)
+        var problem = _nodeConvergence.FindProblemVariable(out bool isNaN);
+        if (problem is not null)
         {
-            var node = v.Key;
-            double n = _state.Solution[v.Value];
-            double o = _state.OldSolution[v.Value];
-
-            if (double.IsNaN(n))
-            {
-                ProblemVariable = node;
-                throw new SolutionNotANumberException(node);
-            }
-
-            if (node.Unit == Units.Volt)
-            {
-                double tol = BiasingParameters.RelativeTolerance * Math.Max(Math.Abs(n), Math.Abs(o)) + BiasingParameters.VoltageTolerance;
-                if (Math.Abs(n - o) > tol)
-                {
-                    ProblemVariable = node;
-                    return false;
-                }
-            }
-            else
-            {
-                double tol = BiasingParameters.RelativeTolerance * Math.Max(Math.Abs(n), Math.Abs(o)) + BiasingParameters.AbsoluteTolerance;
-                if (Math.Abs(n - o) > tol)
-                {
-                    ProblemVariable = node;
-                    return false;
-                }
-            }
+            ProblemVariable = problem;
+            if (isNaN)
+                throw new SolutionNotANumberException(problem);
+            return false;
         }
 
         // Check convergence for nodes that are solved by the behaviors themselves (e.g. by a local solver)

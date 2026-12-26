@@ -98,10 +98,13 @@ public class OPTests
         Assert.That(op.Success, Is.True);
     }
 
-    [TestCase(false, false)]
-    [TestCase(true, false)]
-    [TestCase(true, true)]
-    public void When_SolutionNotANumber_Expect_Fallback(bool localSolver, bool parallel)
+    [TestCase(false, false, SolverTypes.Automatic)]
+    [TestCase(true, false, SolverTypes.Automatic)]
+    [TestCase(true, true, SolverTypes.Automatic)]
+    [TestCase(false, false, SolverTypes.Klu)]
+    [TestCase(true, false, SolverTypes.Klu)]
+    [TestCase(true, true, SolverTypes.Klu)]
+    public void When_SolutionNotANumber_Expect_Fallback(bool localSolver, bool parallel, SolverTypes solver)
     {
         // Normal iterations and gmin stepping overshoot to a voltage where the current is not a
         // number, only source stepping finds the solution
@@ -136,6 +139,7 @@ public class OPTests
         }
 
         var op = new OP("op 1");
+        op.BiasingParameters.Solver = solver;
         Reference reference = parallel ? new[] { "P1", "X1", "x" } : localSolver ? new[] { "X1", "x" } : "x";
         var export = new RealVoltageExport(op, reference);
 

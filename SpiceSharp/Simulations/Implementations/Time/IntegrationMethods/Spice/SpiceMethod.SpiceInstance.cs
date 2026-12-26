@@ -14,6 +14,9 @@ public abstract partial class SpiceMethod
     protected abstract class SpiceInstance : IBreakpointMethod
     {
         private double _saveDelta;
+        private readonly double[] _differences, _timesteps;
+        private int[] _voltageIndices;
+        private int _variableCount;
 
         /// <inheritdoc/>
         public double Delta { get; protected set; }
@@ -77,6 +80,10 @@ public abstract partial class SpiceMethod
         /// <value>
         /// The prediction.
         /// </value>
+        /// <remarks>
+        /// <see cref="Gear"/> and <see cref="Trapezoidal"/> only compute the prediction if
+        /// <see cref="TruncateNodes"/> was set when the simulation started.
+        /// </remarks>
         protected IVector<double> Prediction { get; private set; }
 
         /// <summary>
@@ -99,6 +106,8 @@ public abstract partial class SpiceMethod
             State = state.ThrowIfNull(nameof(state));
             MaxOrder = maxOrder;
             States = new NodeHistory<SpiceIntegrationState>(maxOrder + 2);
+            _differences = new double[maxOrder + 2];
+            _timesteps = new double[maxOrder + 1];
         }
 
         /// <inheritdoc/>
@@ -204,6 +213,55 @@ public abstract partial class SpiceMethod
         /// Predicts a solution for truncation.
         /// </summary>
         protected abstract void Predict();
+
+        /// <summary>
+        /// Computes the divided difference of a state value that is needed to estimate the
+        /// truncation error for the current integration order.
+        /// </summary>
+        /// <param name="index">The index of the state value.</param>
+        /// <returns>The divided difference of order <see cref="Order"/> + 1.</returns>
+        protected double GetDividedDifference(int index)
+        {
+            int order = Order;
+            for (int i = 0; i <= order; i++)
+            {
+                var state = States.GetPreviousValue(i);
+                _differences[i] = state.State[index];
+                _timesteps[i] = state.Delta;
+            }
+            _differences[order + 1] = States.GetPreviousValue(order + 1).State[index];
+
+            for (int j = order; j >= 0; j--)
+            {
+                for (int i = 0; i <= j; i++)
+                    _differences[i] = (_differences[i] - _differences[i + 1]) / _timesteps[i];
+                for (int i = 0; i < j; i++)
+                    _timesteps[i] = _timesteps[i + 1] + States.GetPreviousValue(i).Delta;
+            }
+            return _differences[0];
+        }
+
+        /// <summary>
+        /// Gets the indices of all variables in the solution that are voltages.
+        /// </summary>
+        /// <returns>The indices, which should not be modified.</returns>
+        protected int[] GetVoltageIndices()
+        {
+            // Variables may have been added since the last time
+            var map = State.Map;
+            if (_voltageIndices is null || _variableCount != map.Count)
+            {
+                var indices = new List<int>(map.Count);
+                foreach (var pair in map)
+                {
+                    if (pair.Key.Unit == Units.Volt)
+                        indices.Add(pair.Value);
+                }
+                _voltageIndices = [.. indices];
+                _variableCount = map.Count;
+            }
+            return _voltageIndices;
+        }
 
         /// <summary>
         /// Accepts a solution at the current timepoint.

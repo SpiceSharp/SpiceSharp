@@ -1,8 +1,10 @@
 ﻿using NUnit.Framework;
 using SpiceSharp;
 using SpiceSharp.Components;
+using SpiceSharp.Entities;
 using SpiceSharp.Simulations;
 using SpiceSharp.Validation;
+using System;
 using System.Linq;
 
 namespace SpiceSharpTest.Circuits;
@@ -49,6 +51,55 @@ public class CircuitTests
         Assert.That(original.Nodes, Is.EqualTo(new[] { "in", "out" }));
         Assert.That(resistor.GetProperty<double>("resistance"), Is.EqualTo(200.0));
         Assert.That(resistor.Nodes, Is.EqualTo(new[] { "a", "b" }));
+    }
+
+    [Test]
+    public void When_ReadNodesTwice_Expect_SameInstance()
+    {
+        var resistor = new Resistor("R1", "in", "out", 100);
+        var subckt = new Subcircuit("X1", new SubcircuitDefinition(new Circuit(), "a", "b"), "in", "out");
+        Assert.That(resistor.Nodes, Is.SameAs(resistor.Nodes));
+        Assert.That(subckt.Nodes, Is.SameAs(subckt.Nodes));
+    }
+
+    [Test]
+    public void When_ConnectAfterReadingNodes_Expect_NewNodes()
+    {
+        var resistor = new Resistor("R1", "in", "out", 100);
+        var subckt = new Subcircuit("X1", new SubcircuitDefinition(new Circuit(), "a", "b"), "in", "out");
+        foreach (var component in new IComponent[] { resistor, subckt })
+        {
+            Assert.That(component.Nodes, Is.EqualTo(new[] { "in", "out" }));
+            component.Connect("c", "d");
+            Assert.That(component.Nodes, Is.EqualTo(new[] { "c", "d" }));
+        }
+    }
+
+    [Test]
+    public void When_ConnectNullNode_Expect_ArgumentNullException()
+    {
+        var resistor = new Resistor("R1", "in", "out", 100);
+        var subckt = new Subcircuit("X1", new SubcircuitDefinition(new Circuit(), "a", "b"), "in", "out");
+        Assert.That(() => resistor.Connect("c", null),
+            Throws.TypeOf<ArgumentNullException>().With.Property("ParamName").EqualTo("node2"));
+        Assert.That(() => subckt.Connect("c", null),
+            Throws.TypeOf<ArgumentNullException>().With.Property("ParamName").EqualTo("node 2"));
+    }
+
+    [Test]
+    public void When_CloneAfterReadingNodes_Expect_IndependentNodes()
+    {
+        var resistor = new Resistor("R1", "in", "out", 100);
+        var subckt = new Subcircuit("X1", new SubcircuitDefinition(new Circuit(), "a", "b"), "in", "out");
+        foreach (var component in new IComponent[] { resistor, subckt })
+        {
+            // Read the nodes before cloning, because they are kept after the first time
+            Assert.That(component.Nodes, Is.EqualTo(new[] { "in", "out" }));
+            var clone = (IComponent)((IEntity)component).Clone();
+            clone.Connect("c", "d");
+            Assert.That(component.Nodes, Is.EqualTo(new[] { "in", "out" }));
+            Assert.That(clone.Nodes, Is.EqualTo(new[] { "c", "d" }));
+        }
     }
 
     [Test]

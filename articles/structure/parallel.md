@@ -6,6 +6,8 @@ There is some overhead associated with parallelization. The entity will avoid tw
 
 Using the entity works best in conjunction with entities that are heavily CPU limited. For most "simple" components (e.g. resistors, capacitors, etc.), most of the time would be spent dealing with simultaneously accessing shared memory. However, if there are many *complex* models (e.g. some bipolar or mosfet model computations) then it is worth a shot.
 
+The [TPLWorkDistributor](xref:SpiceSharp.Components.ParallelComponents.TPLWorkDistributor) only uses more threads while there is work left, which limits the overhead for small circuits. It is still faster not to register a work distributor if there are only simple components.
+
 If it is possible to group the circuit in rather large subcircuits, it may be useful to try **local solvers** instead, even if those subcircuits contain many "simple" components.
 
 ## Local solvers
@@ -14,7 +16,7 @@ Subcircuits can be configured to use their own local solver with a Y-matrix and 
 
 In order to maximize the performance gain, you must make sure that there are many subcircuits that can be parallelized. Also, each of these subcircuits should contain many internal nodes, and preferably only a few ports in comparison. In worst case, if you use subcircuits with no internal nodes, then the global matrix will still be the same size, and all overhead needed for making local solvers work will only reduce the overall performance.
 
-A local solver is enabled for each subcircuit separately, using the parameter `localsolver`. The parameter `localsolver.type` chooses the kind of solver. If it is not given, then the subcircuit uses the same kind of solver as the simulation. The parameter does nothing if `localsolver` is not set.
+A local solver is enabled for each subcircuit separately, using the parameter `localsolver`. The parameter `localsolver.type` chooses the kind of solver. If it is not given, then the subcircuit uses the same kind of solver as the simulation. By default this is `SolverTypes.Automatic`, which uses KLU for 100 equations or more and the sparse solver otherwise. Each local solver looks at its own size. The parameter does nothing if `localsolver` is not set.
 
 ```csharp
 var subckt = new Subcircuit("X1", definition, "in", "out")
@@ -55,6 +57,8 @@ parallel.Parameters.WorkDistributors[typeof(IFrequencyUpdateBehavior)] = distrib
 ```
 
 ### Choosing the kind of local solver
+
+The default only looks at the number of equations. You can choose a kind yourself if you know more about the circuit.
 
 What matters most is how much *fill* the matrix has, which are the elements that only appear because of the LU decomposition. Circuits with many loops, such as meshes, have a lot of it. Long chains have almost none.
 

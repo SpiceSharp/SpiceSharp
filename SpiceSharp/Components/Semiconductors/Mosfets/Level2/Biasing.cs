@@ -24,6 +24,8 @@ public partial class Biasing : Temperature,
     private readonly ITimeSimulationState _time;
     private readonly IIterationSimulationState _iteration;
     private readonly ElementSet<double> _elements;
+    private readonly double[] _values = new double[26];
+    private readonly double[] _x4 = new double[8];
     private readonly BiasingParameters _config;
     private readonly Contributions<double> _contributions = new();
     private readonly MosfetContributionEventArgs _args;
@@ -214,7 +216,9 @@ public partial class Biasing : Temperature,
 
             double arg;
             double sarg;
-            double[] a4 = new double[4], b4 = new double[4], x4 = new double[8], poly4 = new double[8];
+            double a4;
+            double b4;
+            double poly4;
             double beta1;
             double dsrgdb;
             double d2sdb2;
@@ -594,36 +598,36 @@ public partial class Biasing : Temperature,
                 b3 = Math.Sqrt(y3 * y3 / 4.0 - d1);
                 for (i = 1; i <= 4; i++)
                 {
-                    a4[i - 1] = a1 / 2.0 + _sig1[i - 1] * a3;
-                    b4[i - 1] = y3 / 2.0 + _sig2[i - 1] * b3;
-                    delta4 = a4[i - 1] * a4[i - 1] / 4.0 - b4[i - 1];
+                    a4 = a1 / 2.0 + _sig1[i - 1] * a3;
+                    b4 = y3 / 2.0 + _sig2[i - 1] * b3;
+                    delta4 = a4 * a4 / 4.0 - b4;
                     if (delta4 < 0)
                         continue;
                     iknt += 1;
                     tmp = Math.Sqrt(delta4);
-                    x4[iknt - 1] = -a4[i - 1] / 2.0 + tmp;
+                    _x4[iknt - 1] = -a4 / 2.0 + tmp;
                     iknt += 1;
-                    x4[iknt - 1] = -a4[i - 1] / 2.0 - tmp;
+                    _x4[iknt - 1] = -a4 / 2.0 - tmp;
                 }
                 jknt = 0;
                 for (j = 1; j <= iknt; j++)
                 {
-                    if (x4[j - 1] <= 0)
+                    if (_x4[j - 1] <= 0)
                         continue;
                     /* XXX implement this sanely */
-                    poly4[j - 1] = x4[j - 1] * x4[j - 1] * x4[j - 1] * x4[j - 1] + a1 * x4[j - 1] *
-                        x4[j - 1] * x4[j - 1];
-                    poly4[j - 1] = poly4[j - 1] + b1 * x4[j - 1] * x4[j - 1] + c1 * x4[j - 1] + d1;
-                    if (Math.Abs(poly4[j - 1]) > 1.0e-6)
+                    poly4 = _x4[j - 1] * _x4[j - 1] * _x4[j - 1] * _x4[j - 1] + a1 * _x4[j - 1] *
+                        _x4[j - 1] * _x4[j - 1];
+                    poly4 = poly4 + b1 * _x4[j - 1] * _x4[j - 1] + c1 * _x4[j - 1] + d1;
+                    if (Math.Abs(poly4) > 1.0e-6)
                         continue;
                     jknt += 1;
                     if (jknt <= 1)
                     {
-                        xvalid = x4[j - 1];
+                        xvalid = _x4[j - 1];
                     }
-                    if (x4[j - 1] > xvalid)
+                    if (_x4[j - 1] > xvalid)
                         continue;
-                    xvalid = x4[j - 1];
+                    xvalid = _x4[j - 1];
                 }
                 if (jknt > 0)
                 {
@@ -879,37 +883,36 @@ public partial class Biasing : Temperature,
             con.Ds.C = -ModelParameters.MosfetType * (con.Ds.C - con.Ds.G * (-vds) - Gm * vgd - Gmbs * vbd);
         }
 
-        _elements.Add(
-            // Y-matrix
-            Properties.DrainConductance,
-            con.Gd.G + con.Gs.G + con.Gb.G,
-            Properties.SourceConductance,
-            con.Bd.G + con.Bs.G + con.Gb.G,
-            Properties.DrainConductance + con.Ds.G + con.Bd.G + xrev * (Gm + Gmbs) + con.Gd.G,
-            Properties.SourceConductance + con.Ds.G + con.Bs.G + xnrm * (Gm + Gmbs) + con.Gs.G,
-            -Properties.DrainConductance,
-            -con.Gb.G,
-            -con.Gd.G,
-            -con.Gs.G,
-            -Properties.SourceConductance,
-            -con.Gb.G,
-            -con.Bd.G,
-            -con.Bs.G,
-            -Properties.DrainConductance,
-            (xnrm - xrev) * Gm - con.Gd.G,
-            -con.Bd.G + (xnrm - xrev) * Gmbs,
-            -con.Ds.G - xnrm * (Gm + Gmbs),
-            -(xnrm - xrev) * Gm - con.Gs.G,
-            -Properties.SourceConductance,
-            -con.Bs.G - (xnrm - xrev) * Gmbs,
-            -con.Ds.G - xrev * (Gm + Gmbs),
+        // Y-matrix
+        _values[0] = Properties.DrainConductance;
+        _values[1] = con.Gd.G + con.Gs.G + con.Gb.G;
+        _values[2] = Properties.SourceConductance;
+        _values[3] = con.Bd.G + con.Bs.G + con.Gb.G;
+        _values[4] = Properties.DrainConductance + con.Ds.G + con.Bd.G + xrev * (Gm + Gmbs) + con.Gd.G;
+        _values[5] = Properties.SourceConductance + con.Ds.G + con.Bs.G + xnrm * (Gm + Gmbs) + con.Gs.G;
+        _values[6] = -Properties.DrainConductance;
+        _values[7] = -con.Gb.G;
+        _values[8] = -con.Gd.G;
+        _values[9] = -con.Gs.G;
+        _values[10] = -Properties.SourceConductance;
+        _values[11] = -con.Gb.G;
+        _values[12] = -con.Bd.G;
+        _values[13] = -con.Bs.G;
+        _values[14] = -Properties.DrainConductance;
+        _values[15] = (xnrm - xrev) * Gm - con.Gd.G;
+        _values[16] = -con.Bd.G + (xnrm - xrev) * Gmbs;
+        _values[17] = -con.Ds.G - xnrm * (Gm + Gmbs);
+        _values[18] = -(xnrm - xrev) * Gm - con.Gs.G;
+        _values[19] = -Properties.SourceConductance;
+        _values[20] = -con.Bs.G - (xnrm - xrev) * Gmbs;
+        _values[21] = -con.Ds.G - xrev * (Gm + Gmbs);
 
-            // Right hand side vector
-            -ModelParameters.MosfetType * (con.Gs.C + con.Gb.C + con.Gd.C),
-            -(con.Bs.C + con.Bd.C - ModelParameters.MosfetType * con.Gb.C),
-            con.Bd.C - con.Ds.C + ModelParameters.MosfetType * con.Gd.C,
-            con.Ds.C + con.Bs.C + ModelParameters.MosfetType * con.Gs.C
-            );
+        // Right hand side vector
+        _values[22] = -ModelParameters.MosfetType * (con.Gs.C + con.Gb.C + con.Gd.C);
+        _values[23] = -(con.Bs.C + con.Bd.C - ModelParameters.MosfetType * con.Gb.C);
+        _values[24] = con.Bd.C - con.Ds.C + ModelParameters.MosfetType * con.Gd.C;
+        _values[25] = con.Ds.C + con.Bs.C + ModelParameters.MosfetType * con.Gs.C;
+        _elements.Add(_values);
     }
 
     /// <include file='../common/docs.xml' path='docs/methods/Initialize/*'/>

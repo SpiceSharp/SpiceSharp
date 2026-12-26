@@ -10,7 +10,7 @@ namespace SpiceSharpTest.Simulations;
 
 /// <summary>
 /// End to end checks that a simulation configured to use the KLU solver produces the same
-/// answers as the same simulation using the default sparse solver.
+/// answers as the same simulation using the sparse solver.
 /// </summary>
 [TestFixture]
 public class KluSolverSimulationTests
