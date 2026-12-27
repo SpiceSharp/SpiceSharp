@@ -34,27 +34,22 @@ public partial class Trapezoidal
                 var parameters = _method.Parameters;
                 double tol, diff, tmp;
                 double timetemp = double.PositiveInfinity;
-                int index;
-                var state = _method.State;
+                var solution = _method.State.Solution;
                 var prediction = _method.Prediction;
 
                 // In my opinion, the original Spice method is kind of bugged and can be much better...
                 switch (_method.Order)
                 {
                     case 1:
-                        foreach (var node in state.Map)
+                        foreach (int index in _method.GetVoltageIndices())
                         {
-                            if (node.Key.Unit != Units.Volt)
-                                continue;
-                            index = node.Value;
-
                             // Milne's estimate for the second-order derivative using a Forward Euler predictor and Backward Euler corrector
-                            diff = state.Solution[index] - prediction[index];
+                            diff = solution[index] - prediction[index];
 
                             // Avoid division by zero
                             if (!diff.Equals(0.0))
                             {
-                                tol = Math.Max(Math.Abs(state.Solution[index]), Math.Abs(prediction[index])) * parameters.LteRelTol + parameters.LteAbsTol;
+                                tol = Math.Max(Math.Abs(solution[index]), Math.Abs(prediction[index])) * parameters.LteRelTol + parameters.LteAbsTol;
                                 tmp = _method.States.Value.Delta * Math.Sqrt(Math.Abs(2.0 * parameters.TrTol * tol / diff));
                                 timetemp = Math.Min(timetemp, tmp);
                             }
@@ -62,21 +57,17 @@ public partial class Trapezoidal
                         break;
 
                     case 2:
-                        foreach (var node in state.Map)
+                        foreach (int index in _method.GetVoltageIndices())
                         {
-                            if (node.Key.Unit != Units.Volt)
-                                continue;
-                            index = node.Value;
-
                             // Milne's estimate for the third-order derivative using an Adams-Bashforth predictor and Trapezoidal corrector
-                            diff = state.Solution[index] - prediction[index];
+                            diff = solution[index] - prediction[index];
                             double deriv = _method.States.GetPreviousValue(1).Delta / _method.States.Value.Delta;
                             deriv = diff * 4.0 / (1 + deriv * deriv);
 
                             // Avoid division by zero
                             if (!deriv.Equals(0.0))
                             {
-                                tol = Math.Max(Math.Abs(state.Solution[index]), Math.Abs(prediction[index])) * parameters.LteRelTol + parameters.LteAbsTol;
+                                tol = Math.Max(Math.Abs(solution[index]), Math.Abs(prediction[index])) * parameters.LteRelTol + parameters.LteAbsTol;
                                 tmp = _method.States.Value.Delta * Math.Pow(Math.Abs(12.0 * parameters.TrTol * tol / deriv), 1.0 / 3.0);
                                 timetemp = Math.Min(timetemp, tmp);
                             }

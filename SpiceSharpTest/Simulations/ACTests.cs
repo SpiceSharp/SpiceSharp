@@ -102,14 +102,15 @@ public class ACTests
             new Resistor("R1", "in", "out", 1e3),
             new Capacitor("C1", "out", "0", 1e-6));
 
-        // The load time should keep accumulating over the frequency points
+        // The load time should keep accumulating over the frequency points, but a single load can be too
+        // short to measure
         var ac = new AC("ac 1", new DecadeSweep(1, 1e4, 5));
         var loadTime = ac.Statistics.ComplexLoadTime;
         long last = 0;
         foreach (int _ in ac.Run(ckt, AC.ExportSmallSignal))
         {
             Assert.That(loadTime.IsRunning, Is.False);
-            Assert.That(loadTime.ElapsedTicks, Is.GreaterThan(last));
+            Assert.That(loadTime.ElapsedTicks, Is.GreaterThanOrEqualTo(last));
             last = loadTime.ElapsedTicks;
         }
         Assert.That(last, Is.GreaterThan(0));

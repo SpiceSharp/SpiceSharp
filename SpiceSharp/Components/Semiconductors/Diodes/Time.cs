@@ -1,6 +1,7 @@
 ﻿using SpiceSharp.Attributes;
 using SpiceSharp.Behaviors;
 using SpiceSharp.Simulations;
+using SpiceSharp.Simulations.IntegrationMethods;
 using System;
 
 namespace SpiceSharp.Components.Diodes;
@@ -43,6 +44,11 @@ public partial class Time : Dynamic,
         _time = context.GetState<ITimeSimulationState>();
         var method = context.GetState<IIntegrationMethod>();
         _capCharge = method.CreateDerivative();
+
+        // Voltages are limited with respect to the last ones, so they have to go back together with the solution
+        method.RegisterState(new RestorableState<double>(
+            () => LocalVoltage,
+            voltage => LocalVoltage = voltage));
     }
 
     /// <inheritdoc/>

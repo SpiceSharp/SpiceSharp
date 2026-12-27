@@ -2,6 +2,7 @@
 using SpiceSharp.Attributes;
 using SpiceSharp.Behaviors;
 using SpiceSharp.Simulations;
+using SpiceSharp.Simulations.IntegrationMethods;
 using System;
 
 namespace SpiceSharp.Components.JFETs;
@@ -57,6 +58,11 @@ public class Time : Biasing,
         var method = context.GetState<IIntegrationMethod>();
         _qgs = method.CreateDerivative();
         _qgd = method.CreateDerivative();
+
+        // Voltages are limited with respect to the last ones, so they have to go back together with the solution
+        method.RegisterState(new RestorableState<(double Gs, double Gd)>(
+            () => (Vgs, Vgd),
+            voltages => (Vgs, Vgd) = voltages));
 
         _gateNode = BiasingState.Map[BiasingState.GetSharedVariable(context.Nodes[1])];
         _drainPrimeNode = BiasingState.Map[DrainPrime];

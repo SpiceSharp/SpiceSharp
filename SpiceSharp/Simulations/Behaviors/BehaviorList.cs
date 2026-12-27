@@ -50,7 +50,52 @@ public class BehaviorList<T> : IEnumerable<T> where T : IBehavior
     /// <returns>
     /// An enumerator that can be used to iterate through the collection.
     /// </returns>
-    public IEnumerator<T> GetEnumerator() => ((IEnumerable<T>)_behaviors).GetEnumerator();
+    public Enumerator GetEnumerator() => new(this);
+
+    IEnumerator<T> IEnumerable<T>.GetEnumerator() => ((IEnumerable<T>)_behaviors).GetEnumerator();
 
     IEnumerator IEnumerable.GetEnumerator() => _behaviors.GetEnumerator();
+
+    /// <summary>
+    /// An enumerator for a <see cref="BehaviorList{T}"/>. It is a structure to avoid allocating memory for each loop.
+    /// </summary>
+    /// <seealso cref="IEnumerator{T}"/>
+    public struct Enumerator : IEnumerator<T>
+    {
+        private readonly T[] _behaviors;
+        private int _index;
+
+        /// <inheritdoc/>
+        public readonly T Current => _behaviors[_index];
+
+        readonly object IEnumerator.Current => Current;
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="Enumerator"/> struct.
+        /// </summary>
+        /// <param name="list">The list of behaviors.</param>
+        /// <exception cref="ArgumentNullException">Thrown if <paramref name="list"/> is <c>null</c>.</exception>
+        public Enumerator(BehaviorList<T> list)
+        {
+            list.ThrowIfNull(nameof(list));
+            _behaviors = list._behaviors;
+            _index = -1;
+        }
+
+        /// <inheritdoc/>
+        public bool MoveNext()
+        {
+            if (_index < _behaviors.Length)
+                _index++;
+            return _index < _behaviors.Length;
+        }
+
+        /// <inheritdoc/>
+        public void Reset() => _index = -1;
+
+        /// <inheritdoc/>
+        public readonly void Dispose()
+        {
+        }
+    }
 }

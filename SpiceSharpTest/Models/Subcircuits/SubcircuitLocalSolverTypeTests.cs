@@ -1,6 +1,7 @@
 using NUnit.Framework;
 using SpiceSharp;
 using SpiceSharp.Algebra;
+using SpiceSharp.Algebra.Solve;
 using SpiceSharp.Behaviors;
 using SpiceSharp.Components;
 using SpiceSharp.Entities;
@@ -143,8 +144,12 @@ public class SubcircuitLocalSolverTypeTests
         }
         else
         {
-            Assert.That(tracker.Solver, Is.InstanceOf<SparseRealSolver>());
-            var parameters = ((SparseRealSolver)tracker.Solver).Parameters;
+            // The circuit is too small to choose the KLU solver automatically
+            var solver = tracker.Solver;
+            if ((localType ?? biasingType) == SolverTypes.Automatic)
+                solver = ((AutomaticSolver<double>)solver).Solver;
+            Assert.That(solver, Is.InstanceOf<SparseRealSolver>());
+            var parameters = ((SparseRealSolver)solver).Parameters;
             Assert.That(parameters.RelativePivotThreshold, Is.EqualTo(0.25));
             Assert.That(parameters.AbsolutePivotThreshold, Is.EqualTo(1e-10));
         }
@@ -158,8 +163,12 @@ public class SubcircuitLocalSolverTypeTests
         }
         else
         {
-            Assert.That(tracker.ComplexSolver, Is.InstanceOf<SparseComplexSolver>());
-            var parameters = ((SparseComplexSolver)tracker.ComplexSolver).Parameters;
+            // The circuit is too small to choose the KLU solver automatically
+            var solver = tracker.ComplexSolver;
+            if ((localType ?? frequencyType) == SolverTypes.Automatic)
+                solver = ((AutomaticSolver<Complex>)solver).Solver;
+            Assert.That(solver, Is.InstanceOf<SparseComplexSolver>());
+            var parameters = ((SparseComplexSolver)solver).Parameters;
             Assert.That(parameters.RelativePivotThreshold, Is.EqualTo(0.5));
             Assert.That(parameters.AbsolutePivotThreshold, Is.EqualTo(1e-9));
         }
@@ -176,9 +185,9 @@ public class SubcircuitLocalSolverTypeTests
 
         var ac = new AC("ac", new[] { 1.0 });
         ac.RunToEnd(ckt);
-        Assert.That(tracker.Solver, Is.InstanceOf<SparseRealSolver>());
+        Assert.That(tracker.Solver, Is.InstanceOf<AutomaticSolver<double>>());
         Assert.That(tracker.Solver, Is.SameAs(parentTracker.Solver));
-        Assert.That(tracker.ComplexSolver, Is.InstanceOf<SparseComplexSolver>());
+        Assert.That(tracker.ComplexSolver, Is.InstanceOf<AutomaticSolver<Complex>>());
         Assert.That(tracker.ComplexSolver, Is.SameAs(parentTracker.ComplexSolver));
     }
 

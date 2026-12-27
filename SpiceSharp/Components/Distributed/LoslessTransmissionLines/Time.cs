@@ -21,6 +21,17 @@ public class Time : Biasing,
     private readonly ITimeSimulationState _time;
     private readonly ElementSet<double> _elements;
 
+    // The admittances are filled in when loading
+    private readonly double[] _dcValues = [
+        0, 0, 0, 0, 1, 0, -1, -1,
+        0, 0, 0, 0, 1, 0, -1, 0,
+        1, -1, 1, 1, 1
+    ];
+    private readonly double[] _timeValues = [
+        0, 0, 0, 0, 1, 1, -1, -1,
+        0, 0, 0, 0, 1, 1, -1, -1
+    ];
+
     /// <summary>
     /// Gets the delayed signals.
     /// </summary>
@@ -81,21 +92,11 @@ public class Time : Biasing,
         Signals.SetProbedValues(input1, input2);
 
         // Apply contributions to the Y-matrix and right-hand side vector
-        if (_time.UseDc)
-        {
-            BiasingElements.Add(
-                y, -y, -y, y, 1, 0, -1, -1,
-                y, -y, -y, y, 1, 0, -1, 0,
-                1, -1, 1, 1, 1
-                );
-        }
-        else
-        {
-            BiasingElements.Add(
-                y, -y, -y, y, 1, 1, -1, -1,
-                y, -y, -y, y, 1, 1, -1, -1
-                );
-        }
+        double[] values = _time.UseDc ? _dcValues : _timeValues;
+        values[0] = values[3] = values[8] = values[11] = y;
+        values[1] = values[2] = values[9] = values[10] = -y;
+        BiasingElements.Add(values);
+
         double c = Signals.InputDerivative;
         double d = -c * z;
         _elements.Add(

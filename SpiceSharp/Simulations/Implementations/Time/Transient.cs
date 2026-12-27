@@ -406,6 +406,12 @@ public partial class Transient : BiasingSimulation,
                 if (iterno > maxIterations)
                     return false;
 
+                if (BiasingParameters.ForceLinear)
+                {
+                    AcceptLinearSolution();
+                    return true;
+                }
+
                 if (Iteration.IsConvergent && iterno != 1)
                     Iteration.IsConvergent = IsConvergent();
                 else

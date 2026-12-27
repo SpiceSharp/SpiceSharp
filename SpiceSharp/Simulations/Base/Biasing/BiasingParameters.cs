@@ -1,4 +1,5 @@
 using SpiceSharp.Algebra;
+using SpiceSharp.Algebra.Solve;
 using SpiceSharp.ParameterSets;
 using System;
 using System.Collections.Generic;
@@ -23,6 +24,27 @@ public partial class BiasingParameters : ParameterSet, ICloneable<BiasingParamet
     public bool NoOperatingPointIterate { get; set; } = false;
 
     /// <summary>
+    /// Gets or sets a value indicating whether the simulation should treat the circuit as if it is linear. The equations
+    /// are then only solved once to find a solution, without checking for convergence.
+    /// </summary>
+    /// <value>
+    ///   <c>true</c> if the circuit should be treated as linear; otherwise, <c>false</c>. The default is <c>false</c>.
+    /// </value>
+    /// <remarks>
+    /// <para>
+    /// Only use this if the circuit does not have any nonlinear components, such as diodes, transistors or switches. The
+    /// simulation does not check this, and it gives wrong results without a warning if there are any. The same is true for event
+    /// handlers for <see cref="BiasingSimulation.BeforeLoad"/> and <see cref="BiasingSimulation.AfterLoad"/> that add
+    /// contributions that depend on the solution.
+    /// </para>
+    /// <para>
+    /// Nodesets are ignored, because they only help to converge to a solution.
+    /// </para>
+    /// </remarks>
+    [ParameterName("forcelinear"), ParameterInfo("Treat the circuit as linear, and only solve the equations once.")]
+    public bool ForceLinear { get; set; } = false;
+
+    /// <summary>
     /// Gets or sets the minimum conductance.
     /// </summary>
     /// <value>
@@ -43,6 +65,9 @@ public partial class BiasingParameters : ParameterSet, ICloneable<BiasingParamet
     /// <value>
     /// The number of steps used for gmin stepping.
     /// </value>
+    /// <remarks>
+    /// Each step changes the conductance by a factor of 10. Fewer steps are used if the conductance would otherwise start out larger than 1e-2 S.
+    /// </remarks>
     [ParameterName("gminsteps"), ParameterInfo("The number of steps used for gmin stepping.")]
     [GreaterThanOrEquals(0)]
     private int _gminSteps = 10;
@@ -144,10 +169,10 @@ public partial class BiasingParameters : ParameterSet, ICloneable<BiasingParamet
     /// Gets or sets the kind of solver used for the linear system.
     /// </summary>
     /// <value>
-    /// The solver type.
+    /// The solver type. The default is <see cref="SolverTypes.Automatic"/>.
     /// </value>
     [ParameterName("solver"), ParameterInfo("The kind of solver used for the linear system")]
-    public SolverTypes Solver { get; set; } = SolverTypes.Sparse;
+    public SolverTypes Solver { get; set; } = SolverTypes.Automatic;
 
     /// <summary>
     /// Creates solver used to solve equations.
@@ -165,6 +190,11 @@ public partial class BiasingParameters : ParameterSet, ICloneable<BiasingParamet
     {
         switch (type)
         {
+            case SolverTypes.Automatic:
+                var small = (SparseRealSolver)CreateSolver(SolverTypes.Sparse);
+                return new AutomaticSolver<double>(small)
+                    .AddLevel(KluParameters.AutomaticThreshold, () => new KluRealSolver(small));
+
             case SolverTypes.Klu:
                 var klu = new KluRealSolver();
                 klu.Parameters.AbsolutePivotThreshold = AbsolutePivotThreshold;

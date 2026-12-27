@@ -11,12 +11,12 @@ namespace SpiceSharp.Algebra;
 public class Element<T>
 {
     /// <summary>
-    /// Generic addition.
+    /// Generic addition. If <c>null</c>, the default addition for the type is used.
     /// </summary>
     public static Func<T, T, T> Addition { get; set; }
 
     /// <summary>
-    /// Generic subtraction.
+    /// Generic subtraction. If <c>null</c>, the default subtraction for the type is used.
     /// </summary>
     public static Func<T, T, T> Subtraction { get; set; }
 
@@ -39,7 +39,21 @@ public class Element<T>
     /// <param name="value">The value.</param>
     public void Add(T value)
     {
-        Addition ??= CompileDefaultAddition();
+        // The JIT compiler only keeps the branch that matches the type, so this doesn't box
+        if (Addition == null)
+        {
+            if (typeof(T) == typeof(double))
+            {
+                Value = (T)(object)((double)(object)Value + (double)(object)value);
+                return;
+            }
+            if (typeof(T) == typeof(Complex))
+            {
+                Value = (T)(object)((Complex)(object)Value + (Complex)(object)value);
+                return;
+            }
+            Addition = CompileDefaultAddition();
+        }
         Value = Addition(Value, value);
     }
 
@@ -49,7 +63,21 @@ public class Element<T>
     /// <param name="value">The value.</param>
     public void Subtract(T value)
     {
-        Subtraction ??= CompileDefaultSubtraction();
+        // The JIT compiler only keeps the branch that matches the type, so this doesn't box
+        if (Subtraction == null)
+        {
+            if (typeof(T) == typeof(double))
+            {
+                Value = (T)(object)((double)(object)Value - (double)(object)value);
+                return;
+            }
+            if (typeof(T) == typeof(Complex))
+            {
+                Value = (T)(object)((Complex)(object)Value - (Complex)(object)value);
+                return;
+            }
+            Subtraction = CompileDefaultSubtraction();
+        }
         Value = Subtraction(Value, value);
     }
 
@@ -59,23 +87,9 @@ public class Element<T>
     /// <returns>The function that describes the addition.</returns>
     private static Func<T, T, T> CompileDefaultAddition()
     {
-        Func<T, T, T> result = null;
-        if (typeof(T) == typeof(double))
-        {
-            Element<double>.Addition = (a, b) => a + b;
-            result = Addition;
-        }
-        if (typeof(T) == typeof(Complex))
-        {
-            Element<Complex>.Addition = (a, b) => a + b;
-            result = Addition;
-        }
-        if (result == null)
-        {
-            var a = Expression.Parameter(typeof(T));
-            var b = Expression.Parameter(typeof(T));
-            result = Expression.Lambda<Func<T, T, T>>(Expression.Add(a, b), a, b).Compile();
-        }
+        var a = Expression.Parameter(typeof(T));
+        var b = Expression.Parameter(typeof(T));
+        var result = Expression.Lambda<Func<T, T, T>>(Expression.Add(a, b), a, b).Compile();
 
         // If we failed after all this, let's throw an exception
         if (result == null)
@@ -89,23 +103,9 @@ public class Element<T>
     /// <returns>The function that describes subtraction.</returns>
     private static Func<T, T, T> CompileDefaultSubtraction()
     {
-        Func<T, T, T> result = null;
-        if (typeof(T) == typeof(double))
-        {
-            Element<double>.Subtraction = (a, b) => a - b;
-            result = Subtraction;
-        }
-        if (typeof(T) == typeof(Complex))
-        {
-            Element<Complex>.Subtraction = (a, b) => a - b;
-            result = Subtraction;
-        }
-        if (result == null)
-        {
-            var a = Expression.Parameter(typeof(T));
-            var b = Expression.Parameter(typeof(T));
-            result = Expression.Lambda<Func<T, T, T>>(Expression.Subtract(a, b), a, b).Compile();
-        }
+        var a = Expression.Parameter(typeof(T));
+        var b = Expression.Parameter(typeof(T));
+        var result = Expression.Lambda<Func<T, T, T>>(Expression.Subtract(a, b), a, b).Compile();
 
         // If we failed after all this, let's throw an exception
         if (result == null)

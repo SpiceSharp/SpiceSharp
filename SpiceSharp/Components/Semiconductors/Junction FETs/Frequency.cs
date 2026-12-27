@@ -18,6 +18,7 @@ public partial class Frequency : Biasing,
     IFrequencyBehavior
 {
     private readonly int _drainNode, _gateNode, _sourceNode, _drainPrimeNode, _sourcePrimeNode;
+    private readonly Complex[] _values = new Complex[15];
 
     /// <summary>
     /// Gets the gate-source capacitance.
@@ -159,21 +160,21 @@ public partial class Frequency : Biasing,
         double xgd = LocalCapGd * omega;
 
         double m = Parameters.ParallelMultiplier;
-        ComplexElements.Add(
-            gdpr * m,
-            new Complex(ggd + ggs, xgd + xgs) * m,
-            gspr * m,
-            new Complex(gdpr + gds + ggd, xgd) * m,
-            new Complex(gspr + gds + gm + ggs, xgs) * m,
-            -gdpr * m,
-            -new Complex(ggd, xgd) * m,
-            -new Complex(ggs, xgs) * m,
-            -gspr * m,
-            -gdpr * m,
-            new Complex(-ggd + gm, -xgd) * m,
-            (-gds - gm) * m,
-            -new Complex(ggs + gm, xgs) * m,
-            -gspr * m,
-            -gds * m);
+        _values[0] = gdpr * m;
+        _values[1] = new Complex(ggd + ggs, xgd + xgs) * m;
+        _values[2] = gspr * m;
+        _values[3] = new Complex(gdpr + gds + ggd, xgd) * m;
+        _values[4] = new Complex(gspr + gds + gm + ggs, xgs) * m;
+        _values[5] = -gdpr * m;
+        _values[6] = -new Complex(ggd, xgd) * m;
+        _values[7] = -new Complex(ggs, xgs) * m;
+        _values[8] = -gspr * m;
+        _values[9] = -gdpr * m;
+        _values[10] = new Complex(-ggd + gm, -xgd) * m;
+        _values[11] = (-gds - gm) * m;
+        _values[12] = -new Complex(ggs + gm, xgs) * m;
+        _values[13] = -gspr * m;
+        _values[14] = -gds * m;
+        ComplexElements.Add(_values);
     }
 }

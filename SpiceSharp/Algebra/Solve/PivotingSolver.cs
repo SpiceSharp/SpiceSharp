@@ -71,7 +71,7 @@ public abstract partial class PivotingSolver<M, V, T> : ParameterSetCollection,
     /// <value>
     /// The row translation.
     /// </value>
-    protected Translation Row { get; } = new Translation();
+    protected Translation Row { get; }
 
     /// <summary>
     /// Gets the column translation.
@@ -79,7 +79,7 @@ public abstract partial class PivotingSolver<M, V, T> : ParameterSetCollection,
     /// <value>
     /// The column translation.
     /// </value>
-    protected Translation Column { get; } = new Translation();
+    protected Translation Column { get; }
 
     /// <summary>
     /// Gets the reordered equation matrix.
@@ -104,6 +104,27 @@ public abstract partial class PivotingSolver<M, V, T> : ParameterSetCollection,
     {
         Matrix = matrix;
         Vector = vector;
+        Row = new Translation();
+        Column = new Translation();
+        NeedsReordering = true;
+        IsFactored = false;
+    }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="PivotingSolver{M, V, T}"/> class that takes over
+    /// the equations of another solver.
+    /// </summary>
+    /// <param name="source">The other solver. It shares its equations, so it can't be used anymore.</param>
+    /// <exception cref="ArgumentNullException">Thrown if <paramref name="source"/> is <c>null</c>.</exception>
+    protected PivotingSolver(PivotingSolver<M, V, T> source)
+    {
+        source.ThrowIfNull(nameof(source));
+        Matrix = source.Matrix;
+        Vector = source.Vector;
+        Row = source.Row;
+        Column = source.Column;
+        Degeneracy = source.Degeneracy;
+        PivotSearchReduction = source.PivotSearchReduction;
         NeedsReordering = true;
         IsFactored = false;
     }

@@ -20,6 +20,7 @@ public partial class Subcircuit : Entity, IParameterized<Parameters>,
     IRuleSubject
 {
     private string[] _connections;
+    private ReadOnlyCollection<string> _nodes;
 
     /// <inheritdoc/>
     public Parameters Parameters { get; private set; } = new Parameters();
@@ -28,7 +29,7 @@ public partial class Subcircuit : Entity, IParameterized<Parameters>,
     public string Model { get; set; }
 
     /// <inheritdoc/>
-    public IReadOnlyList<string> Nodes => new ReadOnlyCollection<string>(_connections);
+    public IReadOnlyList<string> Nodes => _nodes ??= new ReadOnlyCollection<string>(_connections);
 
     /// <summary>
     /// Gets the node map.
@@ -116,8 +117,9 @@ public partial class Subcircuit : Entity, IParameterized<Parameters>,
     {
         nodes.ThrowIfNull(nameof(nodes));
         _connections = new string[nodes.Length];
+        _nodes = null; // Still wraps the previous connections
         for (int i = 0; i < nodes.Length; i++)
-            _connections[i] = nodes[i].ThrowIfNull("node {0}".FormatString(i + 1));
+            _connections[i] = nodes[i] ?? throw new ArgumentNullException("node {0}".FormatString(i + 1));
         return this;
     }
 

@@ -69,7 +69,7 @@ public class OPTests
 
     [TestCase(0.0, 1e-2)]
     [TestCase(1e-12, 1e-2)]
-    [TestCase(1e-9, 10.0)]
+    [TestCase(1e-9, 1e-2)]
     public void When_DiagonalGminStepping_Expect_InitialConductance(double gmin, double expectedConductance)
     {
         var ckt = new Circuit(
@@ -98,10 +98,50 @@ public class OPTests
         Assert.That(op.Success, Is.True);
     }
 
-    [TestCase(false, false)]
-    [TestCase(true, false)]
-    [TestCase(true, true)]
-    public void When_SolutionNotANumber_Expect_Fallback(bool localSolver, bool parallel)
+    [Test]
+    public void When_DiagonalGminStepping_Expect_BranchEquationsUnchanged(
+        [Values(SolverTypes.Automatic, SolverTypes.Klu)] SolverTypes solver)
+    {
+        var ckt = new Circuit(
+            new VoltageSource("V1", "a", "0", 10.0),
+            new VoltageSource("V2", "0", "b", 5.0),
+            new VoltageSource("V3", "c", "b", 2.0),
+            new Resistor("R1", "a", "d", 1e3),
+            new Inductor("L1", "d", "e", 1e-3),
+            new Resistor("R2", "e", "c", 1e3),
+            new Resistor("R3", "e", "0", 1e3));
+
+        var op = new DiagonalGminOP("op 1");
+        op.BiasingParameters.Solver = solver;
+        var a = new RealVoltageExport(op, "a");
+        var b = new RealVoltageExport(op, "b");
+        var cb = new RealVoltageExport(op, "c", "b");
+        var de = new RealVoltageExport(op, "d", "e");
+
+        // The conductances should only change the currents, not the voltages that are imposed
+        int solutions = 0;
+        op.BeforeLoad += (sender, args) =>
+        {
+            // Nothing has been solved yet the first time
+            if (solutions++ == 0)
+                return;
+            Assert.That(a.Value, Is.EqualTo(10.0).Within(1e-9));
+            Assert.That(b.Value, Is.EqualTo(-5.0).Within(1e-9));
+            Assert.That(cb.Value, Is.EqualTo(2.0).Within(1e-9));
+            Assert.That(de.Value, Is.EqualTo(0.0).Within(1e-9));
+        };
+        op.RunToEnd(ckt);
+        Assert.That(op.Success, Is.True);
+        Assert.That(solutions, Is.GreaterThan(10));
+    }
+
+    [TestCase(false, false, SolverTypes.Automatic)]
+    [TestCase(true, false, SolverTypes.Automatic)]
+    [TestCase(true, true, SolverTypes.Automatic)]
+    [TestCase(false, false, SolverTypes.Klu)]
+    [TestCase(true, false, SolverTypes.Klu)]
+    [TestCase(true, true, SolverTypes.Klu)]
+    public void When_SolutionNotANumber_Expect_Fallback(bool localSolver, bool parallel, SolverTypes solver)
     {
         // Normal iterations and gmin stepping overshoot to a voltage where the current is not a
         // number, only source stepping finds the solution
@@ -136,6 +176,7 @@ public class OPTests
         }
 
         var op = new OP("op 1");
+        op.BiasingParameters.Solver = solver;
         Reference reference = parallel ? new[] { "P1", "X1", "x" } : localSolver ? new[] { "X1", "x" } : "x";
         var export = new RealVoltageExport(op, reference);
 

@@ -1,4 +1,5 @@
 ﻿using SpiceSharp.Algebra;
+using SpiceSharp.Algebra.Solve;
 using SpiceSharp.ParameterSets;
 using System;
 using System.Collections.Generic;
@@ -65,10 +66,10 @@ public partial class FrequencyParameters : ParameterSet, ICloneable<FrequencyPar
     /// Gets or sets the kind of solver used for the linear system.
     /// </summary>
     /// <value>
-    /// The solver type.
+    /// The solver type. The default is <see cref="SolverTypes.Automatic"/>.
     /// </value>
     [ParameterName("frequency.solver"), ParameterInfo("The kind of solver used for the linear system")]
-    public SolverTypes Solver { get; set; } = SolverTypes.Sparse;
+    public SolverTypes Solver { get; set; } = SolverTypes.Automatic;
 
     /// <summary>
     /// Creates solver used to solve equations.
@@ -86,6 +87,11 @@ public partial class FrequencyParameters : ParameterSet, ICloneable<FrequencyPar
     {
         switch (type)
         {
+            case SolverTypes.Automatic:
+                var small = (SparseComplexSolver)CreateSolver(SolverTypes.Sparse);
+                return new AutomaticSolver<Complex>(small)
+                    .AddLevel(KluParameters.AutomaticThreshold, () => new KluComplexSolver(small));
+
             case SolverTypes.Klu:
                 var klu = new KluComplexSolver();
                 klu.Parameters.AbsolutePivotThreshold = AbsolutePivotThreshold;

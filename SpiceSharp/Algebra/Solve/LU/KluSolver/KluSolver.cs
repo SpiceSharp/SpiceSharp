@@ -117,6 +117,29 @@ public abstract partial class KluSolver<T> : SparsePivotingSolver<T>,
     /// </value>
     protected ISparseMatrixElement<T>[] PatternElements => _patternElements;
 
+    /// <summary>
+    /// Initializes a new instance of the <see cref="KluSolver{T}"/> class.
+    /// </summary>
+    protected KluSolver()
+    {
+    }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="KluSolver{T}"/> class that takes over the
+    /// equations and the pivot thresholds of a sparse solver.
+    /// </summary>
+    /// <param name="source">
+    /// The sparse solver, which should not have factored its equations yet. It can't be used anymore.
+    /// </param>
+    /// <exception cref="ArgumentNullException">Thrown if <paramref name="source"/> is <c>null</c>.</exception>
+    protected KluSolver(SparseLUSolver<T> source)
+        : base(source)
+    {
+        // The sparse solver also allows relative thresholds above 1
+        Parameters.RelativePivotThreshold = Math.Min(source.Parameters.RelativePivotThreshold, 1.0);
+        Parameters.AbsolutePivotThreshold = source.Parameters.AbsolutePivotThreshold;
+    }
+
     /// <inheritdoc/>
     protected override Element<T> GetInternalElement(MatrixLocation location)
     {

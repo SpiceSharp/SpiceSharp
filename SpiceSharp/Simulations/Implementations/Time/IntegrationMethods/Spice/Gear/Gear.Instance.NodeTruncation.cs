@@ -33,7 +33,7 @@ public partial class Gear
             {
                 var parameters = _method.Parameters;
                 double timetmp = double.PositiveInfinity;
-                var state = _method.State;
+                var solution = _method.State.Solution;
                 var prediction = _method.Prediction;
                 var states = _method.States;
 
@@ -41,14 +41,11 @@ public partial class Gear
                 for (int i = 0; i <= _method.Order; i++)
                     delsum += states.GetPreviousValue(i).Delta;
 
-                foreach (var v in state.Map)
+                // The tolerances only apply to voltages
+                foreach (int index in _method.GetVoltageIndices())
                 {
-                    // The tolerances only apply to voltages
-                    if (v.Key.Unit != Units.Volt)
-                        continue;
-                    int index = v.Value;
-                    double tol = Math.Max(Math.Abs(state.Solution[index]), Math.Abs(prediction[index])) * parameters.LteRelTol + parameters.LteAbsTol;
-                    double diff = state.Solution[index] - prediction[index];
+                    double tol = Math.Max(Math.Abs(solution[index]), Math.Abs(prediction[index])) * parameters.LteRelTol + parameters.LteAbsTol;
+                    double diff = solution[index] - prediction[index];
 
                     if (!diff.Equals(0.0))
                     {

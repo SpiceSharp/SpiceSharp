@@ -21,6 +21,7 @@ public partial class Biasing : Temperature,
 {
     private readonly int _collectorNode, _baseNode, _emitterNode, _collectorPrimeNode, _basePrimeNode, _emitterPrimeNode;
     private readonly ElementSet<double> _elements;
+    private readonly double[] _values = new double[21];
 
     /// <summary>
     /// Gets the base configuration of the simulation.
@@ -34,7 +35,7 @@ public partial class Biasing : Temperature,
     /// The base-emitter voltage.
     /// </value>
     [ParameterName("vbe"), ParameterInfo("B-E voltage")]
-    public double VoltageBe { get; private set; }
+    public double VoltageBe { get; protected set; }
 
     /// <summary>
     /// Gets the base-collector voltage.
@@ -43,7 +44,7 @@ public partial class Biasing : Temperature,
     /// The base-collector voltage.
     /// </value>
     [ParameterName("vbc"), ParameterInfo("B-C voltage")]
-    public double VoltageBc { get; private set; }
+    public double VoltageBc { get; protected set; }
 
     /// <summary>
     /// Gets the collector current.
@@ -371,13 +372,32 @@ public partial class Biasing : Temperature,
         double ceqbc = ModelParameters.BipolarType * (-cc + vbe * (gm + go) - vbc * (gmu + go));
 
         double m = Parameters.ParallelMultiplier;
-        _elements.Add(
-            // Y-matrix
-            gcpr * m, gx * m, gepr * m, (gmu + go + gcpr) * m, (gx + gpi + gmu) * m, (gpi + gepr + gm + go) * m,
-            -gcpr * m, -gx * m, -gepr * m, -gcpr * m, (-gmu + gm) * m, (-gm - go) * m, -gx * m, -gmu * m, -gpi * m,
-            -gepr * m, -go * m, (-gpi - gm) * m,
-            // RHS vector
-            ceqbc * m, (-ceqbe - ceqbc) * m, ceqbe * m);
+
+        // Y-matrix
+        _values[0] = gcpr * m;
+        _values[1] = gx * m;
+        _values[2] = gepr * m;
+        _values[3] = (gmu + go + gcpr) * m;
+        _values[4] = (gx + gpi + gmu) * m;
+        _values[5] = (gpi + gepr + gm + go) * m;
+        _values[6] = -gcpr * m;
+        _values[7] = -gx * m;
+        _values[8] = -gepr * m;
+        _values[9] = -gcpr * m;
+        _values[10] = (-gmu + gm) * m;
+        _values[11] = (-gm - go) * m;
+        _values[12] = -gx * m;
+        _values[13] = -gmu * m;
+        _values[14] = -gpi * m;
+        _values[15] = -gepr * m;
+        _values[16] = -go * m;
+        _values[17] = (-gpi - gm) * m;
+
+        // RHS vector
+        _values[18] = ceqbc * m;
+        _values[19] = (-ceqbe - ceqbc) * m;
+        _values[20] = ceqbe * m;
+        _elements.Add(_values);
     }
 
     /// <inheritdoc/>
@@ -420,8 +440,8 @@ public partial class Biasing : Temperature,
         if (vbe > -5 * vtn)
         {
             double evbe = Math.Exp(vbe / vtn);
-            CurrentBe = csat * (evbe - 1) + BaseConfiguration.Gmin * vbe;
-            CondBe = csat * evbe / vtn + BaseConfiguration.Gmin;
+            CurrentBe = csat * (evbe - 1) + Iteration.Gmin * vbe;
+            CondBe = csat * evbe / vtn + Iteration.Gmin;
             if (c2.Equals(0)) // Avoid Exp()
             {
                 cben = 0;
@@ -436,7 +456,7 @@ public partial class Biasing : Temperature,
         }
         else
         {
-            CondBe = -csat / vbe + BaseConfiguration.Gmin;
+            CondBe = -csat / vbe + Iteration.Gmin;
             CurrentBe = CondBe * vbe;
             gben = -c2 / vbe;
             cben = gben * vbe;
@@ -446,8 +466,8 @@ public partial class Biasing : Temperature,
         if (vbc > -5 * vtn)
         {
             double evbc = Math.Exp(vbc / vtn);
-            CurrentBc = csat * (evbc - 1) + BaseConfiguration.Gmin * vbc;
-            CondBc = csat * evbc / vtn + BaseConfiguration.Gmin;
+            CurrentBc = csat * (evbc - 1) + Iteration.Gmin * vbc;
+            CondBc = csat * evbc / vtn + Iteration.Gmin;
             if (c4.Equals(0)) // Avoid Exp()
             {
                 cbcn = 0;
@@ -462,7 +482,7 @@ public partial class Biasing : Temperature,
         }
         else
         {
-            CondBc = -csat / vbc + BaseConfiguration.Gmin;
+            CondBc = -csat / vbc + Iteration.Gmin;
             CurrentBc = CondBc * vbc;
             gbcn = -c4 / vbc;
             cbcn = gbcn * vbc;

@@ -22,6 +22,13 @@ public partial class Biasing : Behavior,
 {
     private readonly int _pos1, _neg1, _pos2, _neg2, _int1, _int2, _br1, _br2;
 
+    // The admittances are filled in when loading
+    private readonly double[] _values = [
+        0, 0, 0, 0, 1, 0, -1, -1,
+        0, 0, 0, 0, 1, 0, -1, 0,
+        1, -1, 1, 1, 1
+    ];
+
     /// <summary>
     /// Gets the biasing elements.
     /// </summary>
@@ -187,11 +194,9 @@ public partial class Biasing : Behavior,
     {
         double m = Parameters.ParallelMultiplier;
         double y = Parameters.Admittance * m;
-        
-        BiasingElements.Add(
-            y, -y, -y, y, 1, 0, -1, -1,
-            y, -y, -y, y, 1, 0, -1, 0,
-            1, -1, 1, 1, 1
-            );
+
+        _values[0] = _values[3] = _values[8] = _values[11] = y;
+        _values[1] = _values[2] = _values[9] = _values[10] = -y;
+        BiasingElements.Add(_values);
     }
 }

@@ -22,6 +22,7 @@ public partial class Frequency : Behavior,
     IFrequencyBehavior
 {
     private readonly ElementSet<Complex> _elements;
+    private readonly Complex[] _values = new Complex[22];
     private readonly IComplexSimulationState _complex;
     private readonly Charges _charges = new();
 
@@ -106,34 +107,28 @@ public partial class Frequency : Behavior,
         double xbs = _charges.Cbs * _complex.Laplace.Imaginary;
 
         // Load Y-matrix
-        _elements.Add(
-            Behavior.Properties.DrainConductance,
-            new Complex(0.0, xgd + xgs + xgb),
-            Behavior.Properties.SourceConductance,
-            new Complex(Behavior.Gbd + Behavior.Gbs, xgb + xbd + xbs),
-            new Complex(Behavior.Properties.DrainConductance + Behavior.Gds + Behavior.Gbd + xrev * (Behavior.Gm + Behavior.Gmbs), xgd + xbd),
-            new Complex(Behavior.Properties.SourceConductance + Behavior.Gds + Behavior.Gbs + xnrm * (Behavior.Gm + Behavior.Gmbs), xgs + xbs),
-
-            -Behavior.Properties.DrainConductance,
-
-            -new Complex(0.0, xgb),
-            -new Complex(0.0, xgd),
-            -new Complex(0.0, xgs),
-
-            -Behavior.Properties.SourceConductance,
-
-            -new Complex(0.0, xgb),
-            -new Complex(Behavior.Gbd, xbd),
-            -new Complex(Behavior.Gbs, xbs),
-
-            -Behavior.Properties.DrainConductance,
-            new Complex((xnrm - xrev) * Behavior.Gm, -xgd),
-            new Complex(-Behavior.Gbd + (xnrm - xrev) * Behavior.Gmbs, -xbd),
-            -Behavior.Gds - xnrm * (Behavior.Gm + Behavior.Gmbs),
-
-            -new Complex((xnrm - xrev) * Behavior.Gm, xgs),
-            -Behavior.Properties.SourceConductance,
-            -new Complex(Behavior.Gbs + (xnrm - xrev) * Behavior.Gmbs, xbs),
-            -Behavior.Gds - xrev * (Behavior.Gm + Behavior.Gmbs));
+        _values[0] = Behavior.Properties.DrainConductance;
+        _values[1] = new Complex(0.0, xgd + xgs + xgb);
+        _values[2] = Behavior.Properties.SourceConductance;
+        _values[3] = new Complex(Behavior.Gbd + Behavior.Gbs, xgb + xbd + xbs);
+        _values[4] = new Complex(Behavior.Properties.DrainConductance + Behavior.Gds + Behavior.Gbd + xrev * (Behavior.Gm + Behavior.Gmbs), xgd + xbd);
+        _values[5] = new Complex(Behavior.Properties.SourceConductance + Behavior.Gds + Behavior.Gbs + xnrm * (Behavior.Gm + Behavior.Gmbs), xgs + xbs);
+        _values[6] = -Behavior.Properties.DrainConductance;
+        _values[7] = -new Complex(0.0, xgb);
+        _values[8] = -new Complex(0.0, xgd);
+        _values[9] = -new Complex(0.0, xgs);
+        _values[10] = -Behavior.Properties.SourceConductance;
+        _values[11] = -new Complex(0.0, xgb);
+        _values[12] = -new Complex(Behavior.Gbd, xbd);
+        _values[13] = -new Complex(Behavior.Gbs, xbs);
+        _values[14] = -Behavior.Properties.DrainConductance;
+        _values[15] = new Complex((xnrm - xrev) * Behavior.Gm, -xgd);
+        _values[16] = new Complex(-Behavior.Gbd + (xnrm - xrev) * Behavior.Gmbs, -xbd);
+        _values[17] = -Behavior.Gds - xnrm * (Behavior.Gm + Behavior.Gmbs);
+        _values[18] = -new Complex((xnrm - xrev) * Behavior.Gm, xgs);
+        _values[19] = -Behavior.Properties.SourceConductance;
+        _values[20] = -new Complex(Behavior.Gbs + (xnrm - xrev) * Behavior.Gmbs, xbs);
+        _values[21] = -Behavior.Gds - xrev * (Behavior.Gm + Behavior.Gmbs);
+        _elements.Add(_values);
     }
 }

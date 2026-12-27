@@ -25,6 +25,7 @@ public partial class Biasing : Temperature,
     private readonly IIterationSimulationState _iteration;
     private readonly ITimeSimulationState _time;
     private readonly ElementSet<double> _elements;
+    private readonly double[] _values = new double[18];
 
     /// <summary>
     /// Gets the biasing parameters.
@@ -57,7 +58,7 @@ public partial class Biasing : Temperature,
     /// The gate-source voltage.
     /// </value>
     [ParameterName("vgs"), ParameterInfo("Voltage G-S")]
-    public double Vgs { get; private set; }
+    public double Vgs { get; protected set; }
 
     /// <summary>
     /// Gets the gate-drain voltage.
@@ -66,7 +67,7 @@ public partial class Biasing : Temperature,
     /// The gate-drain voltage.
     /// </value>
     [ParameterName("vgd"), ParameterInfo("Voltage G-D")]
-    public double Vgd { get; private set; }
+    public double Vgd { get; protected set; }
 
     /// <summary>
     /// Gets the gate current.
@@ -234,26 +235,26 @@ public partial class Biasing : Temperature,
         // Determine dc current and derivatives 
         if (vgs <= -5 * Parameters.Temperature * Constants.KOverQ)
         {
-            ggs = -csat / vgs + BiasingParameters.Gmin;
+            ggs = -csat / vgs + _iteration.Gmin;
             cg = ggs * vgs;
         }
         else
         {
             double evgs = Math.Exp(vgs / (Parameters.Temperature * Constants.KOverQ));
-            ggs = csat * evgs / (Parameters.Temperature * Constants.KOverQ) + BiasingParameters.Gmin;
-            cg = csat * (evgs - 1) + BiasingParameters.Gmin * vgs;
+            ggs = csat * evgs / (Parameters.Temperature * Constants.KOverQ) + _iteration.Gmin;
+            cg = csat * (evgs - 1) + _iteration.Gmin * vgs;
         }
 
         if (vgd <= -5 * (Parameters.Temperature * Constants.KOverQ))
         {
-            ggd = -csat / vgd + BiasingParameters.Gmin;
+            ggd = -csat / vgd + _iteration.Gmin;
             cgd = ggd * vgd;
         }
         else
         {
             double evgd = Math.Exp(vgd / (Parameters.Temperature * Constants.KOverQ));
-            ggd = csat * evgd / (Parameters.Temperature * Constants.KOverQ) + BiasingParameters.Gmin;
-            cgd = csat * (evgd - 1) + BiasingParameters.Gmin * vgd;
+            ggd = csat * evgd / (Parameters.Temperature * Constants.KOverQ) + _iteration.Gmin;
+            cgd = csat * (evgd - 1) + _iteration.Gmin * vgd;
         }
 
         cg += cgd;
@@ -361,28 +362,29 @@ public partial class Biasing : Temperature,
         double cdreq = ModelParameters.JFETType * (cd + cgd - gds * vds - gm * vgs);
 
         double m = Parameters.ParallelMultiplier;
-        _elements.Add(
-            // Y-matrix
-            -gdpr * m,
-            -ggd * m,
-            -ggs * m,
-            -gspr * m,
-            -gdpr * m,
-            (gm - ggd) * m,
-            (-gds - gm) * m,
-            (-ggs - gm) * m,
-            -gspr * m,
-            -gds * m,
-            gdpr * m,
-            (ggd + ggs) * m,
-            gspr * m,
-            (gdpr + gds + ggd) * m,
-            (gspr + gds + gm + ggs) * m,
-            // RHS
-            (-ceqgs - ceqgd) * m,
-            (-cdreq + ceqgd) * m,
-            (cdreq + ceqgs) * m
-            );
+
+        // Y-matrix
+        _values[0] = -gdpr * m;
+        _values[1] = -ggd * m;
+        _values[2] = -ggs * m;
+        _values[3] = -gspr * m;
+        _values[4] = -gdpr * m;
+        _values[5] = (gm - ggd) * m;
+        _values[6] = (-gds - gm) * m;
+        _values[7] = (-ggs - gm) * m;
+        _values[8] = -gspr * m;
+        _values[9] = -gds * m;
+        _values[10] = gdpr * m;
+        _values[11] = (ggd + ggs) * m;
+        _values[12] = gspr * m;
+        _values[13] = (gdpr + gds + ggd) * m;
+        _values[14] = (gspr + gds + gm + ggs) * m;
+
+        // RHS
+        _values[15] = (-ceqgs - ceqgd) * m;
+        _values[16] = (-cdreq + ceqgd) * m;
+        _values[17] = (cdreq + ceqgs) * m;
+        _elements.Add(_values);
     }
 
     /// <summary>

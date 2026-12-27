@@ -91,36 +91,6 @@ public static class ModifiedNodalAnalysisHelper<T>
     }
 
     /// <summary>
-    /// Apply an additional conductance to the diagonal elements of a matrix that is typically constructed using Modified Nodal Analysis (MNA).
-    /// </summary>
-    /// <param name="matrix">The matrix.</param>
-    /// <param name="gmin">The conductance to be added to the diagonal.</param>
-    public static void ApplyDiagonalGmin(IMatrix<double> matrix, double gmin)
-    {
-        matrix.ThrowIfNull(nameof(matrix));
-
-        // Skip if not necessary
-        if (gmin <= 0.0)
-            return;
-
-        if (matrix is ISparseMatrix<double> m)
-        {
-            // Add to the diagonal
-            for (int i = 1; i <= matrix.Size; i++)
-            {
-                var diagonal = m.FindDiagonalElement(i);
-                if (diagonal != null)
-                    diagonal.Value += gmin;
-            }
-        }
-        else
-        {
-            for (int i = 1; i <= matrix.Size; i++)
-                matrix[i, i] += gmin;
-        }
-    }
-
-    /// <summary>
     /// Count the number of twins in a matrix that is typically constructed using Modified Nodal Analysis (MNA).
     /// </summary>
     /// <remarks>

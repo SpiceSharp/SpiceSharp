@@ -61,6 +61,13 @@ public class VoltageLoopRule : IAppliedVoltageRule
         {
             if (groupA == groupB)
                 _violations.Add(new VoltageLoopRuleViolation(this, subject, a, b));
+            else if (groupA.Count < groupB.Count)
+            {
+                // Move the smallest group
+                foreach (var variable in groupA)
+                    _groups[variable] = groupB;
+                groupB.Join(groupA);
+            }
             else
             {
                 foreach (var variable in groupB)
