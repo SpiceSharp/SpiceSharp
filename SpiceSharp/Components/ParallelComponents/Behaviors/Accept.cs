@@ -6,13 +6,17 @@ namespace SpiceSharp.Components.ParallelComponents;
 /// <summary>
 /// An <see cref="IAcceptBehavior"/> for a <see cref="Parallel"/>.
 /// </summary>
+/// <remarks>
+/// A work distributor for this behavior is only used for probing timepoints. Accepting a timepoint can change the
+/// breakpoints of the integration method, which are shared, so that is always done in order.
+/// </remarks>
 /// <seealso cref="Behavior" />
 /// <seealso cref="IAcceptBehavior" />
 public class Accept : Behavior,
     IParallelBehavior,
     IAcceptBehavior
 {
-    private readonly Workload _probeWorkload, _acceptWorkload;
+    private readonly Workload _probeWorkload;
     private BehaviorList<IAcceptBehavior> _acceptBehaviors;
 
     /// <summary>
@@ -24,22 +28,14 @@ public class Accept : Behavior,
         : base(context)
     {
         var parameters = context.GetParameterSet<Parameters>();
-        if (parameters.WorkDistributors.TryGetValue(typeof(IAcceptBehavior), out var dist))
-        {
+        if (parameters.WorkDistributors.TryGetValue(typeof(IAcceptBehavior), out var dist) && dist != null)
             _probeWorkload = new Workload(dist, parameters.Entities.Count);
-            _acceptWorkload = new Workload(dist, parameters.Entities.Count);
-        }
     }
 
     /// <inheritdoc/>
     public virtual void FetchBehaviors(ParallelBindingContext context)
     {
         _acceptBehaviors = context.GetBehaviors<IAcceptBehavior>();
-        if (_acceptWorkload != null)
-        {
-            foreach (var behavior in _acceptBehaviors)
-                _acceptWorkload.Actions.Add(behavior.Accept);
-        }
         if (_probeWorkload != null)
         {
             foreach (var behavior in _acceptBehaviors)
@@ -62,12 +58,7 @@ public class Accept : Behavior,
     /// <inheritdoc/>
     void IAcceptBehavior.Accept()
     {
-        if (_acceptWorkload != null)
-            _acceptWorkload.Execute();
-        else
-        {
-            foreach (var behavior in _acceptBehaviors)
-                behavior.Accept();
-        }
+        foreach (var behavior in _acceptBehaviors)
+            behavior.Accept();
     }
 }

@@ -124,6 +124,89 @@ public class SimpleParallelTests : Framework
         DestroyExports(exports);
     }
 
+    [Test]
+    public void When_ParallelAcceptTransient_Expect_AcceptInOrder()
+    {
+        // Accepting a timepoint can change the breakpoints of the integration method, which is shared by all behaviors.
+        // This can only go wrong sometimes, so check that the work distributor isn't used instead.
+        var distributor = new TrackingWorkDistributor();
+        var entities = new List<AcceptRecorder>();
+        var accepted = new List<string>();
+        for (int i = 0; i < 4; i++)
+            entities.Add(new AcceptRecorder($"A{i}", distributor, accepted));
+        var parallel = new Parallel("PC1", entities);
+        parallel.Parameters.WorkDistributors[typeof(IAcceptBehavior)] = distributor;
+        var ckt = new Circuit(
+            new VoltageSource("V1", "in", "0", 1.0),
+            new Resistor("R1", "in", "0", 1e3),
+            parallel);
+
+        var tran = new Transient("tran", 1e-7, 1e-6);
+        foreach (int _ in tran.Run(ckt))
+        { }
+
+        Assert.That(accepted, Is.Not.Empty);
+        for (int i = 0; i < accepted.Count; i++)
+            Assert.That(accepted[i], Is.EqualTo($"A{i % entities.Count}"));
+        foreach (var entity in entities)
+        {
+            Assert.That(entity.DistributedAccepts, Is.Zero);
+            Assert.That(entity.DistributedProbes, Is.GreaterThan(0));
+        }
+    }
+
+    /// <summary>
+    /// A work distributor that keeps track of whether it is executing methods.
+    /// </summary>
+    private class TrackingWorkDistributor : IWorkDistributor
+    {
+        public bool IsExecuting { get; private set; }
+
+        public void Execute(IReadOnlyList<Action> methods)
+        {
+            IsExecuting = true;
+            foreach (var method in methods)
+                method();
+            IsExecuting = false;
+        }
+
+        public R Execute<R>(IReadOnlyList<Func<R>> methods) => throw new NotSupportedException();
+    }
+
+    /// <summary>
+    /// An entity that counts how many times its timepoints are probed and accepted by a work distributor.
+    /// </summary>
+    private class AcceptRecorder(string name, TrackingWorkDistributor distributor, List<string> accepted) : Entity(name)
+    {
+        private class AcceptBehavior(AcceptRecorder parent) : Behavior(parent.Name), IAcceptBehavior
+        {
+            void IAcceptBehavior.Probe()
+            {
+                if (parent._distributor.IsExecuting)
+                    parent.DistributedProbes++;
+            }
+
+            void IAcceptBehavior.Accept()
+            {
+                parent._accepted.Add(Name);
+                if (parent._distributor.IsExecuting)
+                    parent.DistributedAccepts++;
+            }
+        }
+
+        private readonly TrackingWorkDistributor _distributor = distributor;
+        private readonly List<string> _accepted = accepted;
+
+        public int DistributedProbes { get; private set; }
+
+        public int DistributedAccepts { get; private set; }
+
+        public override void CreateBehaviors(ISimulation simulation)
+            => simulation.EntityBehaviors.Add(new BehaviorContainer(Name) { new AcceptBehavior(this) });
+
+        public override IEntity Clone() => new AcceptRecorder(Name, _distributor, _accepted);
+    }
+
     [TestCaseSource(typeof(SimpleParallelTests), nameof(WithoutEntities))]
     public void When_ParallelWithoutEntities_Expect_Reference(Func<Parallel> factory)
     {

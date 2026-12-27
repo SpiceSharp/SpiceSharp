@@ -44,6 +44,8 @@ Local solvers are most useful for a big circuit that is split into a few large s
 
 If only the first one is registered, then the second half of solving and the convergence checks still run one partition at a time. The convergence checks return a result, so they need a [TPLBooleanAndWorkDistributor](xref:SpiceSharp.Components.ParallelComponents.TPLBooleanAndWorkDistributor).
 
+A work distributor for `IAcceptBehavior` is only used for probing new timepoints. Accepting a timepoint can change the breakpoints of the integration method, so that always runs one behavior at a time.
+
 ```csharp
 var parallel = new Parallel("PC1", subcircuits);
 var distributor = new TPLWorkDistributor();
