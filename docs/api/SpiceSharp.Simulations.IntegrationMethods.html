@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <!--[if IE]><![endif]-->
 <html>
 
@@ -17,7 +17,7 @@
     <link href="https://fonts.googleapis.com/css?family=Roboto" rel="stylesheet"> 
     <meta property="docfx:navrel" content="../toc.html">
     <meta property="docfx:tocrel" content="toc.html">
-    <script type="text/javascript" async="" src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+    <script type="text/javascript" async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
   
   
   
@@ -122,6 +122,10 @@ Reducing the timestep will improve the truncation errors, but can worsen numeric
       <h4><a class="xref" href="SpiceSharp.Simulations.IntegrationMethods.Gear.Instance.NodeTruncation.html">Gear.Instance.NodeTruncation</a></h4>
       <section><p>An <a class="xref" href="SpiceSharp.Simulations.IntegrationMethods.ITruncatable.html">ITruncatable</a> that looks at simulation variables.</p>
 </section>
+      <h4><a class="xref" href="SpiceSharp.Simulations.IntegrationMethods.RestorableState-1.html">RestorableState&lt;T&gt;</a></h4>
+      <section><p>An integration state that remembers a value that is stored somewhere else, and that puts it back
+when the integration method goes back to the last accepted timepoint.</p>
+</section>
       <h4><a class="xref" href="SpiceSharp.Simulations.IntegrationMethods.SpiceIntegrationState.html">SpiceIntegrationState</a></h4>
       <section><p>Represents the state of an integration method at a certain time point.</p>
 </section>
@@ -159,6 +163,9 @@ Interfaces
       <h4><a class="xref" href="SpiceSharp.Simulations.IntegrationMethods.IBreakpointMethod.html">IBreakpointMethod</a></h4>
       <section><p>Interface of an integration method that supports breakpoints. The
 integration method makes sure the breakpoint timepoints are hit.</p>
+</section>
+      <h4><a class="xref" href="SpiceSharp.Simulations.IntegrationMethods.IRestorable.html">IRestorable</a></h4>
+      <section><p>This interface indicates that the class is capable of going back to the last accepted timepoint.</p>
 </section>
       <h4><a class="xref" href="SpiceSharp.Simulations.IntegrationMethods.ITruncatable.html">ITruncatable</a></h4>
       <section><p>This interface indicates that the class is capable of truncating a timestep in some way.</p>

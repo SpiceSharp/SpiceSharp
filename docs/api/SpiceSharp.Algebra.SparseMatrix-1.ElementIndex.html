@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<!--[if IE]><![endif]-->
+<html>
+
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <title>Class SparseMatrix&lt;T&gt;.ElementIndex </title>
+    <meta name="viewport" content="width=device-width">
+    <meta name="title" content="Class SparseMatrix&lt;T&gt;.ElementIndex ">
+    <meta name="generator" content="docfx ">
+  
+    <link rel="shortcut icon" href="../api/images/favicon.ico">
+    <link rel="stylesheet" href="../styles/docfx.vendor.css">
+    <link rel="stylesheet" href="../styles/docfx.css">
+    <link rel="stylesheet" href="../styles/main.css">
+    <link href="https://fonts.googleapis.com/css?family=Roboto" rel="stylesheet"> 
+    <meta property="docfx:navrel" content="../toc.html">
+    <meta property="docfx:tocrel" content="toc.html">
+    <script type="text/javascript" async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+  
+  
+  
+  </head>  <body data-spy="scroll" data-target="#affix" data-offset="120">
+    <div id="wrapper">
+      <header>
+
+        <nav id="autocollapse" class="navbar navbar-inverse ng-scope" role="navigation">
+          <div class="container">
+            <div class="navbar-header">
+              <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#navbar">
+                <span class="sr-only">Toggle navigation</span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+              </button>
+
+              <a class="navbar-brand" href="../index.html">
+                <img id="logo" class="svg" src="../api/images/favicon.svg" alt="">
+              </a>
+            </div>
+            <div class="collapse navbar-collapse" id="navbar">
+              <form class="navbar-form navbar-right" role="search" id="search">
+                <div class="form-group">
+                  <input type="text" class="form-control" id="search-query" placeholder="Search" autocomplete="off">
+                </div>
+              </form>
+            </div>
+          </div>
+        </nav>
+
+        <div class="subnav navbar navbar-default">
+          <div class="container hide-when-search" id="breadcrumb">
+            <ul class="breadcrumb">
+              <li></li>
+            </ul>
+          </div>
+        </div>
+      </header>
+      <div role="main" class="container body-content hide-when-search">
+
+        <div class="sidenav hide-when-search">
+          <a class="btn toc-toggle collapse" data-toggle="collapse" href="#sidetoggle" aria-expanded="false" aria-controls="sidetoggle">Show / Hide Table of Contents</a>
+          <div class="sidetoggle collapse" id="sidetoggle">
+            <div id="sidetoc"></div>
+          </div>
+        </div>
+        <div class="article row grid-right">
+          <div class="col-md-10">
+            <article class="content wrap" id="_content" data-uid="SpiceSharp.Algebra.SparseMatrix`1.ElementIndex">
+
+
+
+  <h1 id="SpiceSharp_Algebra_SparseMatrix_1_ElementIndex" data-uid="SpiceSharp.Algebra.SparseMatrix`1.ElementIndex" class="text-break">Class SparseMatrix&lt;T&gt;.ElementIndex</h1>
+  <div class="markdown level0 summary"><p>A sorted array of the elements in a long row or column, which is used to find elements faster.</p>
+</div>
+  <div class="markdown level0 conceptual"></div>
+  <div class="inheritance">
+    <h5>Inheritance</h5>
+    <div class="level0"><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object">object</a></div>
+    <div class="level1"><span class="xref">SparseMatrix&lt;T&gt;.ElementIndex</span></div>
+  </div>
+  <div class="inheritedMembers">
+    <h5>Inherited Members</h5>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.equals#system-object-equals(system-object)">object.Equals(object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.equals#system-object-equals(system-object-system-object)">object.Equals(object, object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.gethashcode">object.GetHashCode()</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.gettype">object.GetType()</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.memberwiseclone">object.MemberwiseClone()</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.referenceequals">object.ReferenceEquals(object, object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.tostring">object.ToString()</a>
+    </div>
+  </div>
+  <h6><strong>Namespace</strong>: <a class="xref" href="SpiceSharp.html">SpiceSharp</a>.<a class="xref" href="SpiceSharp.Algebra.html">Algebra</a></h6>
+  <h6><strong>Assembly</strong>: SpiceSharp.dll</h6>
+  <h5 id="SpiceSharp_Algebra_SparseMatrix_1_ElementIndex_syntax">Syntax</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">protected class SparseMatrix&lt;T&gt;.ElementIndex</code></pre>
+  </div>
+  <h3 id="constructors">Constructors
+</h3>
+  <a id="SpiceSharp_Algebra_SparseMatrix_1_ElementIndex__ctor_" data-uid="SpiceSharp.Algebra.SparseMatrix`1.ElementIndex.#ctor*"></a>
+  <h4 id="SpiceSharp_Algebra_SparseMatrix_1_ElementIndex__ctor_SpiceSharp_Algebra_SparseMatrix__0__Element_System_Boolean_" data-uid="SpiceSharp.Algebra.SparseMatrix`1.ElementIndex.#ctor(SpiceSharp.Algebra.SparseMatrix{`0}.Element,System.Boolean)">ElementIndex(Element, bool)</h4>
+  <div class="markdown level1 summary"><p>Initializes a new instance of the <a class="xref" href="SpiceSharp.Algebra.SparseMatrix-1.ElementIndex.html">SparseMatrix&lt;T&gt;.ElementIndex</a> class.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public ElementIndex(SparseMatrix&lt;T&gt;.Element first, bool isRow)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="SpiceSharp.Algebra.SparseMatrix-1.html">SparseMatrix</a>&lt;T&gt;.<a class="xref" href="SpiceSharp.Algebra.SparseMatrix-1.Element.html">Element</a></td>
+        <td><span class="parametername">first</span></td>
+        <td><p>The first element in the row or column.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></td>
+        <td><span class="parametername">isRow</span></td>
+        <td><p>If <code>true</code>, the elements are those of a row; otherwise, those of a column.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h3 id="fields">Fields
+</h3>
+  <h4 id="SpiceSharp_Algebra_SparseMatrix_1_ElementIndex_Threshold" data-uid="SpiceSharp.Algebra.SparseMatrix`1.ElementIndex.Threshold">Threshold</h4>
+  <div class="markdown level1 summary"><p>The number of elements in a row or column above which an index is used.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public const int Threshold = 128</code></pre>
+  </div>
+  <h5 class="fieldValue">Field Value</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></td>
+        <td></td>
+      </tr>
+    </tbody>
+  </table>
+  <h3 id="properties">Properties
+</h3>
+  <a id="SpiceSharp_Algebra_SparseMatrix_1_ElementIndex_Count_" data-uid="SpiceSharp.Algebra.SparseMatrix`1.ElementIndex.Count*"></a>
+  <h4 id="SpiceSharp_Algebra_SparseMatrix_1_ElementIndex_Count" data-uid="SpiceSharp.Algebra.SparseMatrix`1.ElementIndex.Count">Count</h4>
+  <div class="markdown level1 summary"><p>Gets the number of elements in the index.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public int Count { get; }</code></pre>
+  </div>
+  <h5 class="propertyValue">Property Value</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></td>
+        <td><p>The number of elements.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="SpiceSharp_Algebra_SparseMatrix_1_ElementIndex_Item_" data-uid="SpiceSharp.Algebra.SparseMatrix`1.ElementIndex.Item*"></a>
+  <h4 id="SpiceSharp_Algebra_SparseMatrix_1_ElementIndex_Item_System_Int32_" data-uid="SpiceSharp.Algebra.SparseMatrix`1.ElementIndex.Item(System.Int32)">this[int]</h4>
+  <div class="markdown level1 summary"><p>Gets the element at the specified position.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public SparseMatrix&lt;T&gt;.Element this[int position] { get; }</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></td>
+        <td><span class="parametername">position</span></td>
+        <td><p>The position in the index.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="propertyValue">Property Value</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="SpiceSharp.Algebra.SparseMatrix-1.html">SparseMatrix</a>&lt;T&gt;.<a class="xref" href="SpiceSharp.Algebra.SparseMatrix-1.Element.html">Element</a></td>
+        <td><p>The matrix element, or <code>null</code> if the position is past the last element.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h3 id="methods">Methods
+</h3>
+  <a id="SpiceSharp_Algebra_SparseMatrix_1_ElementIndex_Insert_" data-uid="SpiceSharp.Algebra.SparseMatrix`1.ElementIndex.Insert*"></a>
+  <h4 id="SpiceSharp_Algebra_SparseMatrix_1_ElementIndex_Insert_System_Int32_SpiceSharp_Algebra_SparseMatrix__0__Element_" data-uid="SpiceSharp.Algebra.SparseMatrix`1.ElementIndex.Insert(System.Int32,SpiceSharp.Algebra.SparseMatrix{`0}.Element)">Insert(int, Element)</h4>
+  <div class="markdown level1 summary"><p>Inserts an element.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public void Insert(int position, SparseMatrix&lt;T&gt;.Element element)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></td>
+        <td><span class="parametername">position</span></td>
+        <td><p>The position of the element.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="SpiceSharp.Algebra.SparseMatrix-1.html">SparseMatrix</a>&lt;T&gt;.<a class="xref" href="SpiceSharp.Algebra.SparseMatrix-1.Element.html">Element</a></td>
+        <td><span class="parametername">element</span></td>
+        <td><p>The element.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="SpiceSharp_Algebra_SparseMatrix_1_ElementIndex_RemoveAt_" data-uid="SpiceSharp.Algebra.SparseMatrix`1.ElementIndex.RemoveAt*"></a>
+  <h4 id="SpiceSharp_Algebra_SparseMatrix_1_ElementIndex_RemoveAt_System_Int32_" data-uid="SpiceSharp.Algebra.SparseMatrix`1.ElementIndex.RemoveAt(System.Int32)">RemoveAt(int)</h4>
+  <div class="markdown level1 summary"><p>Removes the element at the specified position.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public void RemoveAt(int position)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></td>
+        <td><span class="parametername">position</span></td>
+        <td><p>The position of the element.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="SpiceSharp_Algebra_SparseMatrix_1_ElementIndex_Search_" data-uid="SpiceSharp.Algebra.SparseMatrix`1.ElementIndex.Search*"></a>
+  <h4 id="SpiceSharp_Algebra_SparseMatrix_1_ElementIndex_Search_System_Int32_" data-uid="SpiceSharp.Algebra.SparseMatrix`1.ElementIndex.Search(System.Int32)">Search(int)</h4>
+  <div class="markdown level1 summary"><p>Finds the position of the first element that does not come before the specified row or column.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public int Search(int key)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></td>
+        <td><span class="parametername">key</span></td>
+        <td><p>The column if the index is for a row; otherwise, the row.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="returns">Returns</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></td>
+        <td><p>The position, which is equal to <a class="xref" href="SpiceSharp.Algebra.SparseMatrix-1.ElementIndex.html#SpiceSharp_Algebra_SparseMatrix_1_ElementIndex_Count">Count</a> if all elements come before it.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="SpiceSharp_Algebra_SparseMatrix_1_ElementIndex_Swap_" data-uid="SpiceSharp.Algebra.SparseMatrix`1.ElementIndex.Swap*"></a>
+  <h4 id="SpiceSharp_Algebra_SparseMatrix_1_ElementIndex_Swap_System_Int32_System_Int32_" data-uid="SpiceSharp.Algebra.SparseMatrix`1.ElementIndex.Swap(System.Int32,System.Int32)">Swap(int, int)</h4>
+  <div class="markdown level1 summary"><p>Swaps the elements at the specified positions.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public void Swap(int position1, int position2)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></td>
+        <td><span class="parametername">position1</span></td>
+        <td><p>The first position.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></td>
+        <td><span class="parametername">position2</span></td>
+        <td><p>The second position.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h3 id="extensionmethods">Extension Methods</h3>
+  <div>
+      <a class="xref" href="SpiceSharp.Utility.html#SpiceSharp_Utility_ThrowIfNull__1___0_System_String_">Utility.ThrowIfNull&lt;T&gt;(T, string)</a>
+  </div>
+
+</article>
+          </div>
+
+          <div class="hidden-sm col-md-2" role="complementary">
+            <div class="sideaffix">
+              <nav class="bs-docs-sidebar hidden-print hidden-xs hidden-sm affix" id="affix">
+                <h5>In this article</h5>
+                <div></div>
+              </nav>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer>
+        <div class="grad-bottom"></div>
+        <div class="footer">
+          <div class="container">
+            <span class="pull-right">
+              <a href="#top">Back to top</a>
+            </span>
+      
+      <span>Generated by <strong>DocFX</strong></span>
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <script type="text/javascript" src="../styles/docfx.vendor.min.js"></script>
+    <script type="text/javascript" src="../styles/docfx.js"></script>
+    <script type="text/javascript" src="../styles/main.js"></script>
+  </body>
+</html>

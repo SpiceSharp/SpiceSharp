@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <!--[if IE]><![endif]-->
 <html>
 
@@ -17,7 +17,7 @@
     <link href="https://fonts.googleapis.com/css?family=Roboto" rel="stylesheet"> 
     <meta property="docfx:navrel" content="../toc.html">
     <meta property="docfx:tocrel" content="toc.html">
-    <script type="text/javascript" async="" src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+    <script type="text/javascript" async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
   
   
   
@@ -83,6 +83,7 @@
     <div class="level3"><a class="xref" href="SpiceSharp.Simulations.Simulation.html">Simulation</a></div>
     <div class="level4"><a class="xref" href="SpiceSharp.Simulations.BiasingSimulation.html">BiasingSimulation</a></div>
     <div class="level5"><span class="xref">Transient</span></div>
+      <div class="level6"><a class="xref" href="SpiceSharp.Simulations.NoiseTransient.html">NoiseTransient</a></div>
   </div>
   <div class="implements">
     <h5>Implements</h5>
@@ -113,6 +114,9 @@
   </div>
   <div class="inheritedMembers">
     <h5>Inherited Members</h5>
+    <div>
+      <a class="xref" href="SpiceSharp.Simulations.BiasingSimulation.html#SpiceSharp_Simulations_BiasingSimulation_BeforeTemperature">BiasingSimulation.BeforeTemperature</a>
+    </div>
     <div>
       <a class="xref" href="SpiceSharp.Simulations.BiasingSimulation.html#SpiceSharp_Simulations_BiasingSimulation_AfterTemperature">BiasingSimulation.AfterTemperature</a>
     </div>
@@ -153,6 +157,12 @@
       <a class="xref" href="SpiceSharp.Simulations.BiasingSimulation.html#SpiceSharp_Simulations_BiasingSimulation_StoreSolution">BiasingSimulation.StoreSolution()</a>
     </div>
     <div>
+      <a class="xref" href="SpiceSharp.Simulations.BiasingSimulation.html#SpiceSharp_Simulations_BiasingSimulation_UpdateBehaviors">BiasingSimulation.UpdateBehaviors()</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Simulations.BiasingSimulation.html#SpiceSharp_Simulations_BiasingSimulation_AcceptLinearSolution">BiasingSimulation.AcceptLinearSolution()</a>
+    </div>
+    <div>
       <a class="xref" href="SpiceSharp.Simulations.BiasingSimulation.html#SpiceSharp_Simulations_BiasingSimulation_Load">BiasingSimulation.Load()</a>
     </div>
     <div>
@@ -174,7 +184,13 @@
       <a class="xref" href="SpiceSharp.Simulations.Simulation.html#SpiceSharp_Simulations_Simulation_Actions">Simulation.Actions</a>
     </div>
     <div>
+      <a class="xref" href="SpiceSharp.Simulations.Simulation.html#SpiceSharp_Simulations_Simulation_BeforeSetup">Simulation.BeforeSetup</a>
+    </div>
+    <div>
       <a class="xref" href="SpiceSharp.Simulations.Simulation.html#SpiceSharp_Simulations_Simulation_AfterSetup">Simulation.AfterSetup</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Simulations.Simulation.html#SpiceSharp_Simulations_Simulation_BeforeValidation">Simulation.BeforeValidation</a>
     </div>
     <div>
       <a class="xref" href="SpiceSharp.Simulations.Simulation.html#SpiceSharp_Simulations_Simulation_AfterValidation">Simulation.AfterValidation</a>
@@ -184,6 +200,12 @@
     </div>
     <div>
       <a class="xref" href="SpiceSharp.Simulations.Simulation.html#SpiceSharp_Simulations_Simulation_AfterExecute">Simulation.AfterExecute</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Simulations.Simulation.html#SpiceSharp_Simulations_Simulation_BeforeUnsetup">Simulation.BeforeUnsetup</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Simulations.Simulation.html#SpiceSharp_Simulations_Simulation_AfterUnsetup">Simulation.AfterUnsetup</a>
     </div>
     <div>
       <a class="xref" href="SpiceSharp.Simulations.Simulation.html#SpiceSharp_Simulations_Simulation_Status">Simulation.Status</a>
@@ -564,7 +586,7 @@
   <div class="markdown level1 conceptual"></div>
   <h5 class="declaration">Declaration</h5>
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">protected void Accept()</code></pre>
+    <pre><code class="lang-csharp hljs">protected virtual void Accept()</code></pre>
   </div>
   <a id="SpiceSharp_Simulations_Transient_CreateBehaviors_" data-uid="SpiceSharp.Simulations.Transient.CreateBehaviors*"></a>
   <h4 id="SpiceSharp_Simulations_Transient_CreateBehaviors_SpiceSharp_Entities_IEntityCollection_" data-uid="SpiceSharp.Simulations.Transient.CreateBehaviors(SpiceSharp.Entities.IEntityCollection)">CreateBehaviors(IEntityCollection)</h4>
@@ -731,7 +753,7 @@
   <div class="markdown level1 conceptual"></div>
   <h5 class="declaration">Declaration</h5>
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">protected void Probe()</code></pre>
+    <pre><code class="lang-csharp hljs">protected virtual void Probe()</code></pre>
   </div>
   <a id="SpiceSharp_Simulations_Transient_TimeIterate_" data-uid="SpiceSharp.Simulations.Transient.TimeIterate*"></a>
   <h4 id="SpiceSharp_Simulations_Transient_TimeIterate_System_Int32_" data-uid="SpiceSharp.Simulations.Transient.TimeIterate(System.Int32)">TimeIterate(int)</h4>

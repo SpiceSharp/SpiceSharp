@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <!--[if IE]><![endif]-->
 <html>
 
@@ -17,7 +17,7 @@
     <link href="https://fonts.googleapis.com/css?family=Roboto" rel="stylesheet"> 
     <meta property="docfx:navrel" content="../toc.html">
     <meta property="docfx:tocrel" content="toc.html">
-    <script type="text/javascript" async="" src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+    <script type="text/javascript" async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
   
   
   
@@ -181,7 +181,7 @@ public class SingularException : AlgebraException, ISerializable</code></pre>
       <tr>
         <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></td>
         <td><span class="parametername">index</span></td>
-        <td><p>The row/column index where the exception occurred.</p>
+        <td><p>The index of the equation that could not be eliminated.</p>
 </td>
       </tr>
     </tbody>
@@ -283,7 +283,7 @@ public class SingularException : AlgebraException, ISerializable</code></pre>
 </h3>
   <a id="SpiceSharp_Algebra_SingularException_Index_" data-uid="SpiceSharp.Algebra.SingularException.Index*"></a>
   <h4 id="SpiceSharp_Algebra_SingularException_Index" data-uid="SpiceSharp.Algebra.SingularException.Index">Index</h4>
-  <div class="markdown level1 summary"><p>Gets the index where the first zero-diagonal element was found.</p>
+  <div class="markdown level1 summary"><p>Gets the index of the equation that could not be eliminated, or -1 if it is not known.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
   <h5 class="declaration">Declaration</h5>

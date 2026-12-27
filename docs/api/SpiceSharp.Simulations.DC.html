@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <!--[if IE]><![endif]-->
 <html>
 
@@ -17,7 +17,7 @@
     <link href="https://fonts.googleapis.com/css?family=Roboto" rel="stylesheet"> 
     <meta property="docfx:navrel" content="../toc.html">
     <meta property="docfx:tocrel" content="toc.html">
-    <script type="text/javascript" async="" src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+    <script type="text/javascript" async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
   
   
   
@@ -99,14 +99,19 @@
     <div><a class="xref" href="SpiceSharp.Simulations.IStateful-1.html">IStateful</a>&lt;<a class="xref" href="SpiceSharp.Simulations.IBiasingSimulationState.html">IBiasingSimulationState</a>&gt;</div>
     <div><a class="xref" href="SpiceSharp.Simulations.IStateful-1.html">IStateful</a>&lt;<a class="xref" href="SpiceSharp.Simulations.Biasing.TemperatureSimulationState.html">TemperatureSimulationState</a>&gt;</div>
     <div><a class="xref" href="SpiceSharp.Simulations.IStateful-1.html">IStateful</a>&lt;<a class="xref" href="SpiceSharp.Simulations.IIterationSimulationState.html">IIterationSimulationState</a>&gt;</div>
-    <div><a class="xref" href="SpiceSharp.Simulations.IStateful.html">IStateful</a></div>
     <div><a class="xref" href="SpiceSharp.Simulations.IBehavioral-1.html">IBehavioral</a>&lt;<a class="xref" href="SpiceSharp.Behaviors.IBiasingUpdateBehavior.html">IBiasingUpdateBehavior</a>&gt;</div>
-    <div><a class="xref" href="SpiceSharp.Simulations.IBehavioral.html">IBehavioral</a></div>
     <div><a class="xref" href="SpiceSharp.ParameterSets.IParameterized-1.html">IParameterized</a>&lt;<a class="xref" href="SpiceSharp.Simulations.BiasingParameters.html">BiasingParameters</a>&gt;</div>
     <div><a class="xref" href="SpiceSharp.ParameterSets.IParameterized-1.html">IParameterized</a>&lt;<a class="xref" href="SpiceSharp.Simulations.DCParameters.html">DCParameters</a>&gt;</div>
+    <div><a class="xref" href="SpiceSharp.Simulations.IStateful-1.html">IStateful</a>&lt;<a class="xref" href="SpiceSharp.Simulations.IComplexSimulationState.html">IComplexSimulationState</a>&gt;</div>
+    <div><a class="xref" href="SpiceSharp.Simulations.IStateful.html">IStateful</a></div>
+    <div><a class="xref" href="SpiceSharp.Simulations.IBehavioral-1.html">IBehavioral</a>&lt;<a class="xref" href="SpiceSharp.Behaviors.IFrequencyBehavior.html">IFrequencyBehavior</a>&gt;</div>
+    <div><a class="xref" href="SpiceSharp.Simulations.IBehavioral.html">IBehavioral</a></div>
   </div>
   <div class="inheritedMembers">
     <h5>Inherited Members</h5>
+    <div>
+      <a class="xref" href="SpiceSharp.Simulations.BiasingSimulation.html#SpiceSharp_Simulations_BiasingSimulation_BeforeTemperature">BiasingSimulation.BeforeTemperature</a>
+    </div>
     <div>
       <a class="xref" href="SpiceSharp.Simulations.BiasingSimulation.html#SpiceSharp_Simulations_BiasingSimulation_AfterTemperature">BiasingSimulation.AfterTemperature</a>
     </div>
@@ -127,12 +132,6 @@
     </div>
     <div>
       <a class="xref" href="SpiceSharp.Simulations.BiasingSimulation.html#SpiceSharp_Simulations_BiasingSimulation_Statistics">BiasingSimulation.Statistics</a>
-    </div>
-    <div>
-      <a class="xref" href="SpiceSharp.Simulations.BiasingSimulation.html#SpiceSharp_Simulations_BiasingSimulation_CreateStates">BiasingSimulation.CreateStates()</a>
-    </div>
-    <div>
-      <a class="xref" href="SpiceSharp.Simulations.BiasingSimulation.html#SpiceSharp_Simulations_BiasingSimulation_CreateBehaviors_SpiceSharp_Entities_IEntityCollection_">BiasingSimulation.CreateBehaviors(IEntityCollection)</a>
     </div>
     <div>
       <a class="xref" href="SpiceSharp.Simulations.BiasingSimulation.html#SpiceSharp_Simulations_BiasingSimulation_Validate_SpiceSharp_Entities_IEntityCollection_">BiasingSimulation.Validate(IEntityCollection)</a>
@@ -159,6 +158,12 @@
       <a class="xref" href="SpiceSharp.Simulations.BiasingSimulation.html#SpiceSharp_Simulations_BiasingSimulation_StoreSolution">BiasingSimulation.StoreSolution()</a>
     </div>
     <div>
+      <a class="xref" href="SpiceSharp.Simulations.BiasingSimulation.html#SpiceSharp_Simulations_BiasingSimulation_UpdateBehaviors">BiasingSimulation.UpdateBehaviors()</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Simulations.BiasingSimulation.html#SpiceSharp_Simulations_BiasingSimulation_AcceptLinearSolution">BiasingSimulation.AcceptLinearSolution()</a>
+    </div>
+    <div>
       <a class="xref" href="SpiceSharp.Simulations.BiasingSimulation.html#SpiceSharp_Simulations_BiasingSimulation_Load">BiasingSimulation.Load()</a>
     </div>
     <div>
@@ -180,7 +185,13 @@
       <a class="xref" href="SpiceSharp.Simulations.Simulation.html#SpiceSharp_Simulations_Simulation_Actions">Simulation.Actions</a>
     </div>
     <div>
+      <a class="xref" href="SpiceSharp.Simulations.Simulation.html#SpiceSharp_Simulations_Simulation_BeforeSetup">Simulation.BeforeSetup</a>
+    </div>
+    <div>
       <a class="xref" href="SpiceSharp.Simulations.Simulation.html#SpiceSharp_Simulations_Simulation_AfterSetup">Simulation.AfterSetup</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Simulations.Simulation.html#SpiceSharp_Simulations_Simulation_BeforeValidation">Simulation.BeforeValidation</a>
     </div>
     <div>
       <a class="xref" href="SpiceSharp.Simulations.Simulation.html#SpiceSharp_Simulations_Simulation_AfterValidation">Simulation.AfterValidation</a>
@@ -190,6 +201,12 @@
     </div>
     <div>
       <a class="xref" href="SpiceSharp.Simulations.Simulation.html#SpiceSharp_Simulations_Simulation_AfterExecute">Simulation.AfterExecute</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Simulations.Simulation.html#SpiceSharp_Simulations_Simulation_BeforeUnsetup">Simulation.BeforeUnsetup</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Simulations.Simulation.html#SpiceSharp_Simulations_Simulation_AfterUnsetup">Simulation.AfterUnsetup</a>
     </div>
     <div>
       <a class="xref" href="SpiceSharp.Simulations.Simulation.html#SpiceSharp_Simulations_Simulation_Status">Simulation.Status</a>
@@ -220,9 +237,6 @@
     </div>
     <div>
       <a class="xref" href="SpiceSharp.Simulations.Simulation.html#SpiceSharp_Simulations_Simulation_Validate_SpiceSharp_Validation_IRules_SpiceSharp_Entities_IEntityCollection_">Simulation.Validate(IRules, IEntityCollection)</a>
-    </div>
-    <div>
-      <a class="xref" href="SpiceSharp.Simulations.Simulation.html#SpiceSharp_Simulations_Simulation_UsesBehaviors__1">Simulation.UsesBehaviors&lt;B&gt;()</a>
     </div>
     <div>
       <a class="xref" href="SpiceSharp.Simulations.Simulation.html#SpiceSharp_Simulations_Simulation_UsesBehavior_System_Type_">Simulation.UsesBehavior(Type)</a>
@@ -289,7 +303,7 @@
   <h6><strong>Assembly</strong>: SpiceSharp.dll</h6>
   <h5 id="SpiceSharp_Simulations_DC_syntax">Syntax</h5>
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public class DC : BiasingSimulation, IBiasingSimulation, ISimulation&lt;IVariable&lt;double&gt;&gt;, ITemperatureSimulation, ISimulation, IParameterSetCollection, IParameterSet, IStateful&lt;ITemperatureSimulationState&gt;, IBehavioral&lt;ITemperatureBehavior&gt;, IBehavioral&lt;IBiasingBehavior&gt;, IBehavioral&lt;IConvergenceBehavior&gt;, IStateful&lt;IBiasingSimulationState&gt;, IStateful&lt;TemperatureSimulationState&gt;, IStateful&lt;IIterationSimulationState&gt;, IStateful, IBehavioral&lt;IBiasingUpdateBehavior&gt;, IBehavioral, IParameterized&lt;BiasingParameters&gt;, IParameterized&lt;DCParameters&gt;</code></pre>
+    <pre><code class="lang-csharp hljs">public class DC : BiasingSimulation, IBiasingSimulation, ISimulation&lt;IVariable&lt;double&gt;&gt;, ITemperatureSimulation, ISimulation, IParameterSetCollection, IParameterSet, IStateful&lt;ITemperatureSimulationState&gt;, IBehavioral&lt;ITemperatureBehavior&gt;, IBehavioral&lt;IBiasingBehavior&gt;, IBehavioral&lt;IConvergenceBehavior&gt;, IStateful&lt;IBiasingSimulationState&gt;, IStateful&lt;TemperatureSimulationState&gt;, IStateful&lt;IIterationSimulationState&gt;, IBehavioral&lt;IBiasingUpdateBehavior&gt;, IParameterized&lt;BiasingParameters&gt;, IParameterized&lt;DCParameters&gt;, IStateful&lt;IComplexSimulationState&gt;, IStateful, IBehavioral&lt;IFrequencyBehavior&gt;, IBehavioral</code></pre>
   </div>
   <h3 id="constructors">Constructors
 </h3>
@@ -506,6 +520,62 @@
   </table>
   <h3 id="methods">Methods
 </h3>
+  <a id="SpiceSharp_Simulations_DC_CreateBehaviors_" data-uid="SpiceSharp.Simulations.DC.CreateBehaviors*"></a>
+  <h4 id="SpiceSharp_Simulations_DC_CreateBehaviors_SpiceSharp_Entities_IEntityCollection_" data-uid="SpiceSharp.Simulations.DC.CreateBehaviors(SpiceSharp.Entities.IEntityCollection)">CreateBehaviors(IEntityCollection)</h4>
+  <div class="markdown level1 summary"><p>Creates all behaviors for the simulation.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">protected override void CreateBehaviors(IEntityCollection entities)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="SpiceSharp.Entities.IEntityCollection.html">IEntityCollection</a></td>
+        <td><span class="parametername">entities</span></td>
+        <td><p>The entities.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="overrides">Overrides</h5>
+  <div><a class="xref" href="SpiceSharp.Simulations.BiasingSimulation.html#SpiceSharp_Simulations_BiasingSimulation_CreateBehaviors_SpiceSharp_Entities_IEntityCollection_">BiasingSimulation.CreateBehaviors(IEntityCollection)</a></div>
+  <h5 class="exceptions">Exceptions</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Condition</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></td>
+        <td><p>Thrown if <code class="paramref">entities</code> is <code>null</code>.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="SpiceSharp_Simulations_DC_CreateStates_" data-uid="SpiceSharp.Simulations.DC.CreateStates*"></a>
+  <h4 id="SpiceSharp_Simulations_DC_CreateStates" data-uid="SpiceSharp.Simulations.DC.CreateStates">CreateStates()</h4>
+  <div class="markdown level1 summary"><p>Creates all the simulation states for the simulation.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">protected override void CreateStates()</code></pre>
+  </div>
+  <h5 class="overrides">Overrides</h5>
+  <div><a class="xref" href="SpiceSharp.Simulations.BiasingSimulation.html#SpiceSharp_Simulations_BiasingSimulation_CreateStates">BiasingSimulation.CreateStates()</a></div>
   <a id="SpiceSharp_Simulations_DC_Execute_" data-uid="SpiceSharp.Simulations.DC.Execute*"></a>
   <h4 id="SpiceSharp_Simulations_DC_Execute_System_Int32_" data-uid="SpiceSharp.Simulations.DC.Execute(System.Int32)">Execute(int)</h4>
   <div class="markdown level1 summary"><p>Executes the simulation.</p>
@@ -592,6 +662,49 @@ The last element indicates the inner-most sweep value.</p>
       </tr>
     </tbody>
   </table>
+  <a id="SpiceSharp_Simulations_DC_UsesBehaviors_" data-uid="SpiceSharp.Simulations.DC.UsesBehaviors*"></a>
+  <h4 id="SpiceSharp_Simulations_DC_UsesBehaviors__1" data-uid="SpiceSharp.Simulations.DC.UsesBehaviors``1">UsesBehaviors&lt;B&gt;()</h4>
+  <div class="markdown level1 summary"><p>Checks if the class uses the specified behaviors.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public override bool UsesBehaviors&lt;B&gt;() where B : IBehavior</code></pre>
+  </div>
+  <h5 class="returns">Returns</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></td>
+        <td><p><code>true</code> if the class uses the behavior; otherwise <code>false</code>.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="typeParameters">Type Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="parametername">B</span></td>
+        <td><p>The behavior type.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="overrides">Overrides</h5>
+  <div><a class="xref" href="SpiceSharp.Simulations.Simulation.html#SpiceSharp_Simulations_Simulation_UsesBehaviors__1">Simulation.UsesBehaviors&lt;B&gt;()</a></div>
   <h3 id="events">Events
 </h3>
   <h4 id="SpiceSharp_Simulations_DC_IterationFailed" data-uid="SpiceSharp.Simulations.DC.IterationFailed">IterationFailed</h4>
@@ -658,6 +771,18 @@ The last element indicates the inner-most sweep value.</p>
       <a class="xref" href="SpiceSharp.Simulations.IStateful-1.html">IStateful&lt;S&gt;</a>
   </div>
   <div>
+      <a class="xref" href="SpiceSharp.Simulations.IBehavioral-1.html">IBehavioral&lt;B&gt;</a>
+  </div>
+  <div>
+      <a class="xref" href="SpiceSharp.ParameterSets.IParameterized-1.html">IParameterized&lt;P&gt;</a>
+  </div>
+  <div>
+      <a class="xref" href="SpiceSharp.ParameterSets.IParameterized-1.html">IParameterized&lt;P&gt;</a>
+  </div>
+  <div>
+      <a class="xref" href="SpiceSharp.Simulations.IStateful-1.html">IStateful&lt;S&gt;</a>
+  </div>
+  <div>
       <a class="xref" href="SpiceSharp.Simulations.IStateful.html">IStateful</a>
   </div>
   <div>
@@ -665,12 +790,6 @@ The last element indicates the inner-most sweep value.</p>
   </div>
   <div>
       <a class="xref" href="SpiceSharp.Simulations.IBehavioral.html">IBehavioral</a>
-  </div>
-  <div>
-      <a class="xref" href="SpiceSharp.ParameterSets.IParameterized-1.html">IParameterized&lt;P&gt;</a>
-  </div>
-  <div>
-      <a class="xref" href="SpiceSharp.ParameterSets.IParameterized-1.html">IParameterized&lt;P&gt;</a>
   </div>
   <h3 id="extensionmethods">Extension Methods</h3>
   <div>

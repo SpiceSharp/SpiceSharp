@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <!--[if IE]><![endif]-->
 <html>
 
@@ -17,7 +17,7 @@
     <link href="https://fonts.googleapis.com/css?family=Roboto" rel="stylesheet"> 
     <meta property="docfx:navrel" content="../toc.html">
     <meta property="docfx:tocrel" content="toc.html">
-    <script type="text/javascript" async="" src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+    <script type="text/javascript" async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
   
   
   
@@ -94,6 +94,12 @@ Classes
       <h4><a class="xref" href="SpiceSharp.Behaviors.BehaviorsNotFoundEventArgs.html">BehaviorsNotFoundEventArgs</a></h4>
       <section><p>Event arguments</p>
 </section>
+    <h3 id="structs">
+Structs
+</h3>
+      <h4><a class="xref" href="SpiceSharp.Behaviors.BehaviorList-1.Enumerator.html">BehaviorList&lt;T&gt;.Enumerator</a></h4>
+      <section><p>An enumerator for a <a class="xref" href="SpiceSharp.Behaviors.BehaviorList-1.html">BehaviorList&lt;T&gt;</a>. It is a structure to avoid allocating memory for each loop.</p>
+</section>
     <h3 id="interfaces">
 Interfaces
 </h3>
@@ -128,6 +134,9 @@ This behavior is responsible for calculating the DC equivalent behavior of an en
       <h4><a class="xref" href="SpiceSharp.Behaviors.IFrequencyUpdateBehavior.html">IFrequencyUpdateBehavior</a></h4>
       <section><p>An <a class="xref" href="SpiceSharp.Behaviors.IFrequencyBehavior.html">IFrequencyBehavior</a> that can update after solving an iteration of a <a class="xref" href="SpiceSharp.Simulations.FrequencySimulation.html">FrequencySimulation</a>.</p>
 </section>
+      <h4><a class="xref" href="SpiceSharp.Behaviors.INodeConvergenceBehavior.html">INodeConvergenceBehavior</a></h4>
+      <section><p>Interface for a behavior that checks convergence of nodes that it solves by itself, for example with a local solver.</p>
+</section>
       <h4><a class="xref" href="SpiceSharp.Behaviors.INoiseBehavior.html">INoiseBehavior</a></h4>
       <section><p>A behavior that is used by <a class="xref" href="SpiceSharp.Simulations.Noise.html">Noise</a>.</p>
 </section>
@@ -136,6 +145,9 @@ This behavior is responsible for calculating the DC equivalent behavior of an en
 </section>
       <h4><a class="xref" href="SpiceSharp.Behaviors.ITimeBehavior.html">ITimeBehavior</a></h4>
       <section><p>An interface for time-dependent behaviors.</p>
+</section>
+      <h4><a class="xref" href="SpiceSharp.Behaviors.ITimeNoiseBehavior.html">ITimeNoiseBehavior</a></h4>
+      <section><p>A behavior that is used by <a class="xref" href="SpiceSharp.Simulations.NoiseTransient.html">NoiseTransient</a>.</p>
 </section>
       <h4><a class="xref" href="SpiceSharp.Behaviors.ITruncatingBehavior.html">ITruncatingBehavior</a></h4>
       <section><p>Describes a class that is capable of truncating a timestep.</p>

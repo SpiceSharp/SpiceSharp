@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <!--[if IE]><![endif]-->
 <html>
 
@@ -17,7 +17,7 @@
     <link href="https://fonts.googleapis.com/css?family=Roboto" rel="stylesheet"> 
     <meta property="docfx:navrel" content="../toc.html">
     <meta property="docfx:tocrel" content="toc.html">
-    <script type="text/javascript" async="" src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+    <script type="text/javascript" async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
   
   
   
@@ -357,6 +357,10 @@
       </tr>
     </tbody>
   </table>
+  <h5 id="SpiceSharp_Simulations_IntegrationMethods_SpiceMethod_SpiceInstance_Prediction_remarks">Remarks</h5>
+  <div class="markdown level1 remarks"><p><a class="xref" href="SpiceSharp.Simulations.IntegrationMethods.Gear.html">Gear</a> and <a class="xref" href="SpiceSharp.Simulations.IntegrationMethods.Trapezoidal.html">Trapezoidal</a> only compute the prediction if
+<a class="xref" href="SpiceSharp.Simulations.IntegrationMethods.SpiceMethod.html#SpiceSharp_Simulations_IntegrationMethods_SpiceMethod_TruncateNodes">TruncateNodes</a> was set when the simulation started.</p>
+</div>
   <a id="SpiceSharp_Simulations_IntegrationMethods_SpiceMethod_SpiceInstance_RegisteredStates_" data-uid="SpiceSharp.Simulations.IntegrationMethods.SpiceMethod.SpiceInstance.RegisteredStates*"></a>
   <h4 id="SpiceSharp_Simulations_IntegrationMethods_SpiceMethod_SpiceInstance_RegisteredStates" data-uid="SpiceSharp.Simulations.IntegrationMethods.SpiceMethod.SpiceInstance.RegisteredStates">RegisteredStates</h4>
   <div class="markdown level1 summary"><p>Gets the registered states.</p>
@@ -378,6 +382,31 @@
       <tr>
         <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.list-1">List</a>&lt;<a class="xref" href="SpiceSharp.Simulations.IIntegrationState.html">IIntegrationState</a>&gt;</td>
         <td><p>The registered states.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="SpiceSharp_Simulations_IntegrationMethods_SpiceMethod_SpiceInstance_RestorableStates_" data-uid="SpiceSharp.Simulations.IntegrationMethods.SpiceMethod.SpiceInstance.RestorableStates*"></a>
+  <h4 id="SpiceSharp_Simulations_IntegrationMethods_SpiceMethod_SpiceInstance_RestorableStates" data-uid="SpiceSharp.Simulations.IntegrationMethods.SpiceMethod.SpiceInstance.RestorableStates">RestorableStates</h4>
+  <div class="markdown level1 summary"><p>Gets the restorable states.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">protected List&lt;IRestorable&gt; RestorableStates { get; }</code></pre>
+  </div>
+  <h5 class="propertyValue">Property Value</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.list-1">List</a>&lt;<a class="xref" href="SpiceSharp.Simulations.IntegrationMethods.IRestorable.html">IRestorable</a>&gt;</td>
+        <td><p>The restorable states.</p>
 </td>
       </tr>
     </tbody>
@@ -678,6 +707,50 @@ the analysis should roll back and try again.</p>
       </tr>
     </tbody>
   </table>
+  <a id="SpiceSharp_Simulations_IntegrationMethods_SpiceMethod_SpiceInstance_GetDividedDifference_" data-uid="SpiceSharp.Simulations.IntegrationMethods.SpiceMethod.SpiceInstance.GetDividedDifference*"></a>
+  <h4 id="SpiceSharp_Simulations_IntegrationMethods_SpiceMethod_SpiceInstance_GetDividedDifference_System_Int32_" data-uid="SpiceSharp.Simulations.IntegrationMethods.SpiceMethod.SpiceInstance.GetDividedDifference(System.Int32)">GetDividedDifference(int)</h4>
+  <div class="markdown level1 summary"><p>Computes the divided difference of a state value that is needed to estimate the
+truncation error for the current integration order.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">protected double GetDividedDifference(int index)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></td>
+        <td><span class="parametername">index</span></td>
+        <td><p>The index of the state value.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="returns">Returns</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.double">double</a></td>
+        <td><p>The divided difference of order <a class="xref" href="SpiceSharp.Simulations.IntegrationMethods.SpiceMethod.SpiceInstance.html#SpiceSharp_Simulations_IntegrationMethods_SpiceMethod_SpiceInstance_Order">Order</a> + 1.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
   <a id="SpiceSharp_Simulations_IntegrationMethods_SpiceMethod_SpiceInstance_GetPreviousSolution_" data-uid="SpiceSharp.Simulations.IntegrationMethods.SpiceMethod.SpiceInstance.GetPreviousSolution*"></a>
   <h4 id="SpiceSharp_Simulations_IntegrationMethods_SpiceMethod_SpiceInstance_GetPreviousSolution_System_Int32_" data-uid="SpiceSharp.Simulations.IntegrationMethods.SpiceMethod.SpiceInstance.GetPreviousSolution(System.Int32)">GetPreviousSolution(int)</h4>
   <div class="markdown level1 summary"><p>Gets a previous solution used by the integration method. An index of 0 indicates the last accepted solution.</p>
@@ -760,6 +833,31 @@ the analysis should roll back and try again.</p>
       <tr>
         <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.double">double</a></td>
         <td><p>The previous timestep.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="SpiceSharp_Simulations_IntegrationMethods_SpiceMethod_SpiceInstance_GetVoltageIndices_" data-uid="SpiceSharp.Simulations.IntegrationMethods.SpiceMethod.SpiceInstance.GetVoltageIndices*"></a>
+  <h4 id="SpiceSharp_Simulations_IntegrationMethods_SpiceMethod_SpiceInstance_GetVoltageIndices" data-uid="SpiceSharp.Simulations.IntegrationMethods.SpiceMethod.SpiceInstance.GetVoltageIndices">GetVoltageIndices()</h4>
+  <div class="markdown level1 summary"><p>Gets the indices of all variables in the solution that are voltages.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">protected int[] GetVoltageIndices()</code></pre>
+  </div>
+  <h5 class="returns">Returns</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a>[]</td>
+        <td><p>The indices, which should not be modified.</p>
 </td>
       </tr>
     </tbody>

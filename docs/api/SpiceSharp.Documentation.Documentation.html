@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <!--[if IE]><![endif]-->
 <html>
 
@@ -17,7 +17,7 @@
     <link href="https://fonts.googleapis.com/css?family=Roboto" rel="stylesheet"> 
     <meta property="docfx:navrel" content="../toc.html">
     <meta property="docfx:tocrel" content="toc.html">
-    <script type="text/javascript" async="" src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+    <script type="text/javascript" async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
   
   
   
@@ -246,6 +246,108 @@
       </tr>
     </tbody>
   </table>
+  <a id="SpiceSharp_Documentation_Documentation_Parameters_" data-uid="SpiceSharp.Documentation.Documentation.Parameters*"></a>
+  <h4 id="SpiceSharp_Documentation_Documentation_Parameters_SpiceSharp_ParameterSets_IParameterSet_" data-uid="SpiceSharp.Documentation.Documentation.Parameters(SpiceSharp.ParameterSets.IParameterSet)">Parameters(IParameterSet)</h4>
+  <div class="markdown level1 summary"><p>Enumerates all the named parameters and properties of an <a class="xref" href="SpiceSharp.ParameterSets.IParameterSet.html">IParameterSet</a>.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static IEnumerable&lt;MemberDocumentation&gt; Parameters(this IParameterSet parameters)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="SpiceSharp.ParameterSets.IParameterSet.html">IParameterSet</a></td>
+        <td><span class="parametername">parameters</span></td>
+        <td><p>The parameter set.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="returns">Returns</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1">IEnumerable</a>&lt;<a class="xref" href="SpiceSharp.Documentation.MemberDocumentation.html">MemberDocumentation</a>&gt;</td>
+        <td><p>All the named parameters.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="exceptions">Exceptions</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Condition</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></td>
+        <td><p>Thrown if <code class="paramref">parameters</code> is <code>null</code>.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="SpiceSharp_Documentation_Documentation_Parameters_" data-uid="SpiceSharp.Documentation.Documentation.Parameters*"></a>
+  <h4 id="SpiceSharp_Documentation_Documentation_Parameters_SpiceSharp_ParameterSets_IParameterSetCollection_" data-uid="SpiceSharp.Documentation.Documentation.Parameters(SpiceSharp.ParameterSets.IParameterSetCollection)">Parameters(IParameterSetCollection)</h4>
+  <div class="markdown level1 summary"><p>Enumerates all the named members.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static IEnumerable&lt;MemberDocumentation&gt; Parameters(this IParameterSetCollection parameterized)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="SpiceSharp.ParameterSets.IParameterSetCollection.html">IParameterSetCollection</a></td>
+        <td><span class="parametername">parameterized</span></td>
+        <td><p>The parameterized object.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="returns">Returns</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1">IEnumerable</a>&lt;<a class="xref" href="SpiceSharp.Documentation.MemberDocumentation.html">MemberDocumentation</a>&gt;</td>
+        <td><p>The named parameters.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
   <a id="SpiceSharp_Documentation_Documentation_ParameterValues_" data-uid="SpiceSharp.Documentation.Documentation.ParameterValues*"></a>
   <h4 id="SpiceSharp_Documentation_Documentation_ParameterValues__1_SpiceSharp_ParameterSets_IParameterSet_System_Boolean_" data-uid="SpiceSharp.Documentation.Documentation.ParameterValues``1(SpiceSharp.ParameterSets.IParameterSet,System.Boolean)">ParameterValues&lt;T&gt;(IParameterSet, bool)</h4>
   <div class="markdown level1 summary"><p>Creates a dictionary of all properties and their values on a parameter set.</p>
@@ -388,108 +490,6 @@
       <tr>
         <td><span class="parametername">T</span></td>
         <td><p>The parameter value type.</p>
-</td>
-      </tr>
-    </tbody>
-  </table>
-  <a id="SpiceSharp_Documentation_Documentation_Parameters_" data-uid="SpiceSharp.Documentation.Documentation.Parameters*"></a>
-  <h4 id="SpiceSharp_Documentation_Documentation_Parameters_SpiceSharp_ParameterSets_IParameterSet_" data-uid="SpiceSharp.Documentation.Documentation.Parameters(SpiceSharp.ParameterSets.IParameterSet)">Parameters(IParameterSet)</h4>
-  <div class="markdown level1 summary"><p>Enumerates all the named parameters and properties of an <a class="xref" href="SpiceSharp.ParameterSets.IParameterSet.html">IParameterSet</a>.</p>
-</div>
-  <div class="markdown level1 conceptual"></div>
-  <h5 class="declaration">Declaration</h5>
-  <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static IEnumerable&lt;MemberDocumentation&gt; Parameters(this IParameterSet parameters)</code></pre>
-  </div>
-  <h5 class="parameters">Parameters</h5>
-  <table class="table table-bordered table-condensed">
-    <thead>
-      <tr>
-        <th>Type</th>
-        <th>Name</th>
-        <th>Description</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td><a class="xref" href="SpiceSharp.ParameterSets.IParameterSet.html">IParameterSet</a></td>
-        <td><span class="parametername">parameters</span></td>
-        <td><p>The parameter set.</p>
-</td>
-      </tr>
-    </tbody>
-  </table>
-  <h5 class="returns">Returns</h5>
-  <table class="table table-bordered table-condensed">
-    <thead>
-      <tr>
-        <th>Type</th>
-        <th>Description</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1">IEnumerable</a>&lt;<a class="xref" href="SpiceSharp.Documentation.MemberDocumentation.html">MemberDocumentation</a>&gt;</td>
-        <td><p>All the named parameters.</p>
-</td>
-      </tr>
-    </tbody>
-  </table>
-  <h5 class="exceptions">Exceptions</h5>
-  <table class="table table-bordered table-condensed">
-    <thead>
-      <tr>
-        <th>Type</th>
-        <th>Condition</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></td>
-        <td><p>Thrown if <code class="paramref">parameters</code> is <code>null</code>.</p>
-</td>
-      </tr>
-    </tbody>
-  </table>
-  <a id="SpiceSharp_Documentation_Documentation_Parameters_" data-uid="SpiceSharp.Documentation.Documentation.Parameters*"></a>
-  <h4 id="SpiceSharp_Documentation_Documentation_Parameters_SpiceSharp_ParameterSets_IParameterSetCollection_" data-uid="SpiceSharp.Documentation.Documentation.Parameters(SpiceSharp.ParameterSets.IParameterSetCollection)">Parameters(IParameterSetCollection)</h4>
-  <div class="markdown level1 summary"><p>Enumerates all the named members.</p>
-</div>
-  <div class="markdown level1 conceptual"></div>
-  <h5 class="declaration">Declaration</h5>
-  <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static IEnumerable&lt;MemberDocumentation&gt; Parameters(this IParameterSetCollection parameterized)</code></pre>
-  </div>
-  <h5 class="parameters">Parameters</h5>
-  <table class="table table-bordered table-condensed">
-    <thead>
-      <tr>
-        <th>Type</th>
-        <th>Name</th>
-        <th>Description</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td><a class="xref" href="SpiceSharp.ParameterSets.IParameterSetCollection.html">IParameterSetCollection</a></td>
-        <td><span class="parametername">parameterized</span></td>
-        <td><p>The parameterized object.</p>
-</td>
-      </tr>
-    </tbody>
-  </table>
-  <h5 class="returns">Returns</h5>
-  <table class="table table-bordered table-condensed">
-    <thead>
-      <tr>
-        <th>Type</th>
-        <th>Description</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1">IEnumerable</a>&lt;<a class="xref" href="SpiceSharp.Documentation.MemberDocumentation.html">MemberDocumentation</a>&gt;</td>
-        <td><p>The named parameters.</p>
 </td>
       </tr>
     </tbody>

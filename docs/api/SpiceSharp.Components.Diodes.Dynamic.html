@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <!--[if IE]><![endif]-->
 <html>
 
@@ -17,7 +17,7 @@
     <link href="https://fonts.googleapis.com/css?family=Roboto" rel="stylesheet"> 
     <meta property="docfx:navrel" content="../toc.html">
     <meta property="docfx:tocrel" content="toc.html">
-    <script type="text/javascript" async="" src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+    <script type="text/javascript" async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
   
   
   
@@ -129,6 +129,9 @@
     </div>
     <div>
       <a class="xref" href="SpiceSharp.Components.Diodes.Biasing.html#SpiceSharp_Components_Diodes_Biasing_Load">Biasing.Load()</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Components.Diodes.Biasing.html#SpiceSharp_Components_Diodes_Biasing_ResetBias">Biasing.ResetBias()</a>
     </div>
     <div>
       <a class="xref" href="SpiceSharp.Components.Diodes.Biasing.html#SpiceSharp_Components_Diodes_Biasing_Initialize_System_Double__System_Boolean__">Biasing.Initialize(out double, out bool)</a>
@@ -277,29 +280,6 @@
   </table>
   <h3 id="fields">Fields
 </h3>
-  <h4 id="SpiceSharp_Components_Diodes_Dynamic_LocalCapCharge" data-uid="SpiceSharp.Components.Diodes.Dynamic.LocalCapCharge">LocalCapCharge</h4>
-  <div class="markdown level1 summary"><p>The charge on the junction capacitance of a single diode (not including parallel or series multipliers).</p>
-</div>
-  <div class="markdown level1 conceptual"></div>
-  <h5 class="declaration">Declaration</h5>
-  <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">protected double LocalCapCharge</code></pre>
-  </div>
-  <h5 class="fieldValue">Field Value</h5>
-  <table class="table table-bordered table-condensed">
-    <thead>
-      <tr>
-        <th>Type</th>
-        <th>Description</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.double">double</a></td>
-        <td></td>
-      </tr>
-    </tbody>
-  </table>
   <h4 id="SpiceSharp_Components_Diodes_Dynamic_LocalCapacitance" data-uid="SpiceSharp.Components.Diodes.Dynamic.LocalCapacitance">LocalCapacitance</h4>
   <div class="markdown level1 summary"><p>The junction capacitance of a single diode (not including parallel or series multipliers).</p>
 </div>
@@ -323,20 +303,15 @@
       </tr>
     </tbody>
   </table>
-  <h3 id="properties">Properties
-</h3>
-  <a id="SpiceSharp_Components_Diodes_Dynamic_CapCharge_" data-uid="SpiceSharp.Components.Diodes.Dynamic.CapCharge*"></a>
-  <h4 id="SpiceSharp_Components_Diodes_Dynamic_CapCharge" data-uid="SpiceSharp.Components.Diodes.Dynamic.CapCharge">CapCharge</h4>
-  <div class="markdown level1 summary"><p>Gets or sets the capacitor charge.</p>
+  <h4 id="SpiceSharp_Components_Diodes_Dynamic_LocalCapCharge" data-uid="SpiceSharp.Components.Diodes.Dynamic.LocalCapCharge">LocalCapCharge</h4>
+  <div class="markdown level1 summary"><p>The charge on the junction capacitance of a single diode (not including parallel or series multipliers).</p>
 </div>
   <div class="markdown level1 conceptual"></div>
   <h5 class="declaration">Declaration</h5>
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">[ParameterName(&quot;charge&quot;)]
-[ParameterInfo(&quot;Diode capacitor charge&quot;)]
-public double CapCharge { get; }</code></pre>
+    <pre><code class="lang-csharp hljs">protected double LocalCapCharge</code></pre>
   </div>
-  <h5 class="propertyValue">Property Value</h5>
+  <h5 class="fieldValue">Field Value</h5>
   <table class="table table-bordered table-condensed">
     <thead>
       <tr>
@@ -347,11 +322,12 @@ public double CapCharge { get; }</code></pre>
     <tbody>
       <tr>
         <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.double">double</a></td>
-        <td><p>The capacitor charge.</p>
-</td>
+        <td></td>
       </tr>
     </tbody>
   </table>
+  <h3 id="properties">Properties
+</h3>
   <a id="SpiceSharp_Components_Diodes_Dynamic_Capacitance_" data-uid="SpiceSharp.Components.Diodes.Dynamic.Capacitance*"></a>
   <h4 id="SpiceSharp_Components_Diodes_Dynamic_Capacitance" data-uid="SpiceSharp.Components.Diodes.Dynamic.Capacitance">Capacitance</h4>
   <div class="markdown level1 summary"><p>Diode capacitance</p>
@@ -375,6 +351,33 @@ public double Capacitance { get; }</code></pre>
       <tr>
         <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.double">double</a></td>
         <td><p>The capacitance.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="SpiceSharp_Components_Diodes_Dynamic_CapCharge_" data-uid="SpiceSharp.Components.Diodes.Dynamic.CapCharge*"></a>
+  <h4 id="SpiceSharp_Components_Diodes_Dynamic_CapCharge" data-uid="SpiceSharp.Components.Diodes.Dynamic.CapCharge">CapCharge</h4>
+  <div class="markdown level1 summary"><p>Gets or sets the capacitor charge.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">[ParameterName(&quot;charge&quot;)]
+[ParameterInfo(&quot;Diode capacitor charge&quot;)]
+public double CapCharge { get; }</code></pre>
+  </div>
+  <h5 class="propertyValue">Property Value</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.double">double</a></td>
+        <td><p>The capacitor charge.</p>
 </td>
       </tr>
     </tbody>

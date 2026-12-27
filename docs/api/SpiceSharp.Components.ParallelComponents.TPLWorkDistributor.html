@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <!--[if IE]><![endif]-->
 <html>
 
@@ -17,7 +17,7 @@
     <link href="https://fonts.googleapis.com/css?family=Roboto" rel="stylesheet"> 
     <meta property="docfx:navrel" content="../toc.html">
     <meta property="docfx:tocrel" content="toc.html">
-    <script type="text/javascript" async="" src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+    <script type="text/javascript" async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
   
   
   
@@ -72,7 +72,7 @@
 
 
   <h1 id="SpiceSharp_Components_ParallelComponents_TPLWorkDistributor" data-uid="SpiceSharp.Components.ParallelComponents.TPLWorkDistributor" class="text-break">Class TPLWorkDistributor</h1>
-  <div class="markdown level0 summary"><p>An <a class="xref" href="SpiceSharp.Components.IWorkDistributor.html">IWorkDistributor</a> that simply gives each method its own task using the Task Parallel Library.</p>
+  <div class="markdown level0 summary"><p>An <a class="xref" href="SpiceSharp.Components.IWorkDistributor.html">IWorkDistributor</a> that divides the methods over multiple threads using the Task Parallel Library.</p>
 </div>
   <div class="markdown level0 conceptual"></div>
   <div class="inheritance">
@@ -115,8 +115,67 @@
   <div class="codewrapper">
     <pre><code class="lang-csharp hljs">public class TPLWorkDistributor : IWorkDistributor</code></pre>
   </div>
+  <h5 id="SpiceSharp_Components_ParallelComponents_TPLWorkDistributor_remarks"><strong>Remarks</strong></h5>
+  <div class="markdown level0 remarks"><p>The calling thread also executes methods. Other threads only join while there are methods left, so very little
+time is lost if there isn't much work.</p>
+</div>
   <h3 id="methods">Methods
 </h3>
+  <a id="SpiceSharp_Components_ParallelComponents_TPLWorkDistributor_Distribute_" data-uid="SpiceSharp.Components.ParallelComponents.TPLWorkDistributor.Distribute*"></a>
+  <h4 id="SpiceSharp_Components_ParallelComponents_TPLWorkDistributor_Distribute_System_Int32_System_Action_System_Int32__" data-uid="SpiceSharp.Components.ParallelComponents.TPLWorkDistributor.Distribute(System.Int32,System.Action{System.Int32})">Distribute(int, Action&lt;int&gt;)</h4>
+  <div class="markdown level1 summary"><p>Calls a method for each index, divided over multiple threads. All indices are handled, even if some of them
+throw an exception.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">protected static void Distribute(int count, Action&lt;int&gt; method)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></td>
+        <td><span class="parametername">count</span></td>
+        <td><p>The number of indices.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.action-1">Action</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a>&gt;</td>
+        <td><span class="parametername">method</span></td>
+        <td><p>The method that is called with each index from 0 to <code class="paramref">count</code> - 1.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="exceptions">Exceptions</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Condition</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></td>
+        <td><p>Thrown if <code class="paramref">method</code> is <code>null</code>.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.aggregateexception">AggregateException</a></td>
+        <td><p>Thrown if <code class="paramref">method</code> throws any exceptions.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
   <a id="SpiceSharp_Components_ParallelComponents_TPLWorkDistributor_Execute_" data-uid="SpiceSharp.Components.ParallelComponents.TPLWorkDistributor.Execute*"></a>
   <h4 id="SpiceSharp_Components_ParallelComponents_TPLWorkDistributor_Execute_System_Collections_Generic_IReadOnlyList_System_Action__" data-uid="SpiceSharp.Components.ParallelComponents.TPLWorkDistributor.Execute(System.Collections.Generic.IReadOnlyList{System.Action})">Execute(IReadOnlyList&lt;Action&gt;)</h4>
   <div class="markdown level1 summary"><p>Executes the specified methods.</p>
@@ -156,6 +215,11 @@
       <tr>
         <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></td>
         <td><p>Thrown if <code class="paramref">methods</code> is <code>null</code>.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.aggregateexception">AggregateException</a></td>
+        <td><p>Thrown if any of the methods throws an exception.</p>
 </td>
       </tr>
     </tbody>

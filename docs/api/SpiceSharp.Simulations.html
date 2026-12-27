@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <!--[if IE]><![endif]-->
 <html>
 
@@ -17,7 +17,7 @@
     <link href="https://fonts.googleapis.com/css?family=Roboto" rel="stylesheet"> 
     <meta property="docfx:navrel" content="../toc.html">
     <meta property="docfx:tocrel" content="toc.html">
-    <script type="text/javascript" async="" src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+    <script type="text/javascript" async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
   
   
   
@@ -103,6 +103,10 @@ Classes
       <h4><a class="xref" href="SpiceSharp.Simulations.DC.html">DC</a></h4>
       <section><p>Class that implements a DC sweep analysis.</p>
 </section>
+      <h4><a class="xref" href="SpiceSharp.Simulations.DC.ComplexSimulationState.html">DC.ComplexSimulationState</a></h4>
+      <section><p>A <a class="xref" href="SpiceSharp.Simulations.IComplexSimulationState.html">IComplexSimulationState</a> that throws away most functionality and
+memory allocation to be used for DC simulations.</p>
+</section>
       <h4><a class="xref" href="SpiceSharp.Simulations.DCParameters.html">DCParameters</a></h4>
       <section><p>A configuration for a <a class="xref" href="SpiceSharp.Simulations.DC.html">DC</a> simulation.</p>
 </section>
@@ -111,6 +115,11 @@ Classes
 </section>
       <h4><a class="xref" href="SpiceSharp.Simulations.Export-1.html">Export&lt;T&gt;</a></h4>
       <section><p>A template for exporting data for a simulation.</p>
+</section>
+      <h4><a class="xref" href="SpiceSharp.Simulations.FlickerWeights.html">FlickerWeights</a></h4>
+      <section><p>The per-section amplitude weights that make the ladder of a
+<a class="xref" href="SpiceSharp.Simulations.ITimeNoiseSimulationState.html#SpiceSharp_Simulations_ITimeNoiseSimulationState_FlickerLadder">FlickerLadder</a> realize a <code>1/f^beta</code> power spectral
+density. The weights can remain constant for a full simulation run.</p>
 </section>
       <h4><a class="xref" href="SpiceSharp.Simulations.FrequencyParameters.html">FrequencyParameters</a></h4>
       <section><p>A configuration for a <a class="xref" href="SpiceSharp.Simulations.FrequencySimulation.html">FrequencySimulation</a>.</p>
@@ -136,6 +145,9 @@ Classes
       <h4><a class="xref" href="SpiceSharp.Simulations.ModifiedNodalAnalysisHelper-1.html">ModifiedNodalAnalysisHelper&lt;T&gt;</a></h4>
       <section><p>A helper class that is specific to Modified Nodal Analysis.</p>
 </section>
+      <h4><a class="xref" href="SpiceSharp.Simulations.NodeConvergence.html">NodeConvergence</a></h4>
+      <section><p>Checks whether the nodes of a biasing simulation state converged to a solution.</p>
+</section>
       <h4><a class="xref" href="SpiceSharp.Simulations.Noise.html">Noise</a></h4>
       <section><p>A class that implements a noise analysis.</p>
 </section>
@@ -145,14 +157,28 @@ Classes
       <h4><a class="xref" href="SpiceSharp.Simulations.NoiseParameters.html">NoiseParameters</a></h4>
       <section><p>A configuration for a <a class="xref" href="SpiceSharp.Simulations.Noise.html">Noise</a> analysis.</p>
 </section>
+      <h4><a class="xref" href="SpiceSharp.Simulations.NoiseRandomStream.html">NoiseRandomStream</a></h4>
+      <section><p>A reproducible stream of standard normal variates for a single transient noise source.</p>
+</section>
       <h4><a class="xref" href="SpiceSharp.Simulations.NoiseSource.html">NoiseSource</a></h4>
       <section><p>A basic implementation of a <a class="xref" href="SpiceSharp.Simulations.INoiseSource.html">INoiseSource</a>.</p>
 </section>
-      <h4><a class="xref" href="SpiceSharp.Simulations.OP.html">OP</a></h4>
-      <section><p>Class that implements the operating point analysis.</p>
+      <h4><a class="xref" href="SpiceSharp.Simulations.NoiseTransient.html">NoiseTransient</a></h4>
+      <section><p>A class that implements a transient noise analysis: a regular time-domain analysis in which every
+device also injects a stochastic current derived from its own noise density at its running
+operating point.</p>
+</section>
+      <h4><a class="xref" href="SpiceSharp.Simulations.NoiseTransient.TimeNoiseSimulationState.html">NoiseTransient.TimeNoiseSimulationState</a></h4>
+      <section><p>A class that represents the state of a <a class="xref" href="SpiceSharp.Simulations.NoiseTransient.html">NoiseTransient</a> analysis.</p>
+</section>
+      <h4><a class="xref" href="SpiceSharp.Simulations.NoiseTransientParameters.html">NoiseTransientParameters</a></h4>
+      <section><p>A configuration for a <a class="xref" href="SpiceSharp.Simulations.NoiseTransient.html">NoiseTransient</a> analysis.</p>
 </section>
       <h4><a class="xref" href="SpiceSharp.Simulations.OctaveSweep.html">OctaveSweep</a></h4>
       <section><p>This class implements a sweep with a number of points per decade.</p>
+</section>
+      <h4><a class="xref" href="SpiceSharp.Simulations.OP.html">OP</a></h4>
+      <section><p>Class that implements the operating point analysis.</p>
 </section>
       <h4><a class="xref" href="SpiceSharp.Simulations.OutputNoiseDensityExport.html">OutputNoiseDensityExport</a></h4>
       <section><p>This class can export the output-referred noise density.</p>
@@ -169,10 +195,6 @@ Classes
       <h4><a class="xref" href="SpiceSharp.Simulations.RealVoltageExport.html">RealVoltageExport</a></h4>
       <section><p>This class can export real voltages.</p>
 </section>
-      <h4><a class="xref" href="SpiceSharp.Simulations.SIUnitDefinition.html">SIUnitDefinition</a></h4>
-      <section><p>The most straight-forward implementation of a unit: one that is directly
-derived from SI units.</p>
-</section>
       <h4><a class="xref" href="SpiceSharp.Simulations.Simulation.html">Simulation</a></h4>
       <section><p>A template for any simulation.</p>
 </section>
@@ -182,11 +204,23 @@ derived from SI units.</p>
       <h4><a class="xref" href="SpiceSharp.Simulations.SimulationStatistics.html">SimulationStatistics</a></h4>
       <section><p>Statistics for a <a class="xref" href="SpiceSharp.Simulations.Simulation.html">Simulation</a>.</p>
 </section>
+      <h4><a class="xref" href="SpiceSharp.Simulations.SIUnitDefinition.html">SIUnitDefinition</a></h4>
+      <section><p>The most straight-forward implementation of a unit: one that is directly
+derived from SI units.</p>
+</section>
       <h4><a class="xref" href="SpiceSharp.Simulations.SolverVariable-1.html">SolverVariable&lt;T&gt;</a></h4>
       <section><p>An <a class="xref" href="SpiceSharp.Simulations.IVariable-1.html">IVariable&lt;T&gt;</a> that takes its value from an <a class="xref" href="SpiceSharp.Simulations.ISolverSimulationState-1.html">ISolverSimulationState&lt;T&gt;</a>.</p>
 </section>
+      <h4><a class="xref" href="SpiceSharp.Simulations.SplitMix64.html">SplitMix64</a></h4>
+      <section><p>The splitmix64 pseudo-random number generator.</p>
+</section>
       <h4><a class="xref" href="SpiceSharp.Simulations.TemperatureStateEventArgs.html">TemperatureStateEventArgs</a></h4>
       <section><p>Event arguments that are used when a state is loaded.</p>
+</section>
+      <h4><a class="xref" href="SpiceSharp.Simulations.TimeNoiseSource.html">TimeNoiseSource</a></h4>
+      <section><p>A basic implementation of a <a class="xref" href="SpiceSharp.Simulations.ITimeNoiseSource.html">ITimeNoiseSource</a>. It owns the shaping state and the
+random stream of one noise source, and leaves it to the deriving class to decide how the
+realization reaches the circuit. The state is kept at unit variance.</p>
 </section>
       <h4><a class="xref" href="SpiceSharp.Simulations.TimeParameters.html">TimeParameters</a></h4>
       <section><p>A configuration for a <a class="xref" href="SpiceSharp.Simulations.ITimeSimulation.html">ITimeSimulation</a> with all the necessary parameters to do a transient analysis.</p>
@@ -209,6 +243,9 @@ derived from SI units.</p>
       <h4><a class="xref" href="SpiceSharp.Simulations.VariableMap.html">VariableMap</a></h4>
       <section><p>A default implementation for a variable map.</p>
 </section>
+      <h4><a class="xref" href="SpiceSharp.Simulations.Xoshiro256StarStar.html">Xoshiro256StarStar</a></h4>
+      <section><p>The xoshiro256** pseudo-random number generator.</p>
+</section>
     <h3 id="structs">
 Structs
 </h3>
@@ -217,6 +254,9 @@ Structs
 </section>
       <h4><a class="xref" href="SpiceSharp.Simulations.NoisePoint.html">NoisePoint</a></h4>
       <section><p>A system description at a data point in a <a class="xref" href="SpiceSharp.Simulations.Noise.html">Noise</a> simulation.</p>
+</section>
+      <h4><a class="xref" href="SpiceSharp.Simulations.TimeNoisePoint.html">TimeNoisePoint</a></h4>
+      <section><p>The band-limit shaping coefficients for a single probed timestep of a transient noise analysis.</p>
 </section>
     <h3 id="interfaces">
 Interfaces
@@ -275,11 +315,11 @@ This state is used to help iterating to a solution using some tricks specific to
       <h4><a class="xref" href="SpiceSharp.Simulations.ISimulation.html">ISimulation</a></h4>
       <section><p>Interface that describes a simulation.</p>
 </section>
-      <h4><a class="xref" href="SpiceSharp.Simulations.ISimulationState.html">ISimulationState</a></h4>
-      <section><p>The state of a simulation.</p>
-</section>
       <h4><a class="xref" href="SpiceSharp.Simulations.ISimulation-1.html">ISimulation&lt;V&gt;</a></h4>
       <section><p>Interface that describes a simulation that outputs its solved variables.</p>
+</section>
+      <h4><a class="xref" href="SpiceSharp.Simulations.ISimulationState.html">ISimulationState</a></h4>
+      <section><p>The state of a simulation.</p>
 </section>
       <h4><a class="xref" href="SpiceSharp.Simulations.ISolverSimulationState-1.html">ISolverSimulationState&lt;T&gt;</a></h4>
       <section><p>An <a class="xref" href="SpiceSharp.Simulations.ISimulationState.html">ISimulationState</a> that describes a simulation state that uses a solver for modified nodal analysis.</p>
@@ -299,6 +339,12 @@ This state is used to help iterating to a solution using some tricks specific to
       <h4><a class="xref" href="SpiceSharp.Simulations.ITemperatureSimulationState.html">ITemperatureSimulationState</a></h4>
       <section><p>An <a class="xref" href="SpiceSharp.Simulations.ISimulationState.html">ISimulationState</a> for tracking temperature.</p>
 </section>
+      <h4><a class="xref" href="SpiceSharp.Simulations.ITimeNoiseSimulationState.html">ITimeNoiseSimulationState</a></h4>
+      <section><p>A simulation state for a <a class="xref" href="SpiceSharp.Simulations.NoiseTransient.html">NoiseTransient</a> analysis.</p>
+</section>
+      <h4><a class="xref" href="SpiceSharp.Simulations.ITimeNoiseSource.html">ITimeNoiseSource</a></h4>
+      <section><p>Describes a noise source of a <a class="xref" href="SpiceSharp.Simulations.NoiseTransient.html">NoiseTransient</a> analysis.</p>
+</section>
       <h4><a class="xref" href="SpiceSharp.Simulations.ITimeSimulation.html">ITimeSimulation</a></h4>
       <section><p>An interface that describes a class that can do transient analysis.</p>
 </section>
@@ -307,6 +353,9 @@ This state is used to help iterating to a solution using some tricks specific to
 </section>
       <h4><a class="xref" href="SpiceSharp.Simulations.IVariable.html">IVariable</a></h4>
       <section><p>Describes an unknown variable that will be solved by a simulation.</p>
+</section>
+      <h4><a class="xref" href="SpiceSharp.Simulations.IVariable-1.html">IVariable&lt;T&gt;</a></h4>
+      <section><p>Describes an <a class="xref" href="SpiceSharp.Simulations.IVariable.html">IVariable</a> that also returns its value.</p>
 </section>
       <h4><a class="xref" href="SpiceSharp.Simulations.IVariableDictionary-1.html">IVariableDictionary&lt;V&gt;</a></h4>
       <section><p>A template for a dictionary of strongly typed variables.</p>
@@ -317,9 +366,6 @@ This state is used to help iterating to a solution using some tricks specific to
       <h4><a class="xref" href="SpiceSharp.Simulations.IVariableMap.html">IVariableMap</a></h4>
       <section><p>A template for mapping a variable to indices.</p>
 </section>
-      <h4><a class="xref" href="SpiceSharp.Simulations.IVariable-1.html">IVariable&lt;T&gt;</a></h4>
-      <section><p>Describes an <a class="xref" href="SpiceSharp.Simulations.IVariable.html">IVariable</a> that also returns its value.</p>
-</section>
     <h3 id="enums">
 Enums
 </h3>
@@ -328,6 +374,10 @@ Enums
 </section>
       <h4><a class="xref" href="SpiceSharp.Simulations.SimulationStatus.html">SimulationStatus</a></h4>
       <section><p>Possible statuses for a simulation.</p>
+</section>
+      <h4><a class="xref" href="SpiceSharp.Simulations.SolverTypes.html">SolverTypes</a></h4>
+      <section><p>The kind of solver a simulation uses for the linear system it has to solve at every
+iteration.</p>
 </section>
 
 

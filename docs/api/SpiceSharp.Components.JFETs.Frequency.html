@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <!--[if IE]><![endif]-->
 <html>
 
@@ -17,7 +17,7 @@
     <link href="https://fonts.googleapis.com/css?family=Roboto" rel="stylesheet"> 
     <meta property="docfx:navrel" content="../toc.html">
     <meta property="docfx:tocrel" content="toc.html">
-    <script type="text/javascript" async="" src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+    <script type="text/javascript" async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
   
   
   
@@ -89,6 +89,7 @@
     <h5>Implements</h5>
     <div><a class="xref" href="SpiceSharp.ParameterSets.IParameterized-1.html">IParameterized</a>&lt;<a class="xref" href="SpiceSharp.Components.JFETs.Parameters.html">Parameters</a>&gt;</div>
     <div><a class="xref" href="SpiceSharp.Behaviors.ITemperatureBehavior.html">ITemperatureBehavior</a></div>
+    <div><a class="xref" href="SpiceSharp.Behaviors.IConvergenceBehavior.html">IConvergenceBehavior</a></div>
     <div><a class="xref" href="SpiceSharp.Behaviors.IBiasingBehavior.html">IBiasingBehavior</a></div>
     <div><a class="xref" href="SpiceSharp.Behaviors.IFrequencyBehavior.html">IFrequencyBehavior</a></div>
     <div><a class="xref" href="SpiceSharp.Behaviors.IBehavior.html">IBehavior</a></div>
@@ -111,25 +112,49 @@
       <a class="xref" href="SpiceSharp.Components.JFETs.Biasing.html#SpiceSharp_Components_JFETs_Biasing_Cg">Biasing.Cg</a>
     </div>
     <div>
+      <a class="xref" href="SpiceSharp.Components.JFETs.Biasing.html#SpiceSharp_Components_JFETs_Biasing_LocalCg">Biasing.LocalCg</a>
+    </div>
+    <div>
       <a class="xref" href="SpiceSharp.Components.JFETs.Biasing.html#SpiceSharp_Components_JFETs_Biasing_Cd">Biasing.Cd</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Components.JFETs.Biasing.html#SpiceSharp_Components_JFETs_Biasing_LocalCd">Biasing.LocalCd</a>
     </div>
     <div>
       <a class="xref" href="SpiceSharp.Components.JFETs.Biasing.html#SpiceSharp_Components_JFETs_Biasing_Cgd">Biasing.Cgd</a>
     </div>
     <div>
+      <a class="xref" href="SpiceSharp.Components.JFETs.Biasing.html#SpiceSharp_Components_JFETs_Biasing_LocalCgd">Biasing.LocalCgd</a>
+    </div>
+    <div>
       <a class="xref" href="SpiceSharp.Components.JFETs.Biasing.html#SpiceSharp_Components_JFETs_Biasing_Gm">Biasing.Gm</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Components.JFETs.Biasing.html#SpiceSharp_Components_JFETs_Biasing_LocalGm">Biasing.LocalGm</a>
     </div>
     <div>
       <a class="xref" href="SpiceSharp.Components.JFETs.Biasing.html#SpiceSharp_Components_JFETs_Biasing_Gds">Biasing.Gds</a>
     </div>
     <div>
+      <a class="xref" href="SpiceSharp.Components.JFETs.Biasing.html#SpiceSharp_Components_JFETs_Biasing_LocalGds">Biasing.LocalGds</a>
+    </div>
+    <div>
       <a class="xref" href="SpiceSharp.Components.JFETs.Biasing.html#SpiceSharp_Components_JFETs_Biasing_Ggs">Biasing.Ggs</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Components.JFETs.Biasing.html#SpiceSharp_Components_JFETs_Biasing_LocalGgs">Biasing.LocalGgs</a>
     </div>
     <div>
       <a class="xref" href="SpiceSharp.Components.JFETs.Biasing.html#SpiceSharp_Components_JFETs_Biasing_Ggd">Biasing.Ggd</a>
     </div>
     <div>
+      <a class="xref" href="SpiceSharp.Components.JFETs.Biasing.html#SpiceSharp_Components_JFETs_Biasing_LocalGgd">Biasing.LocalGgd</a>
+    </div>
+    <div>
       <a class="xref" href="SpiceSharp.Components.JFETs.Biasing.html#SpiceSharp_Components_JFETs_Biasing_Load">Biasing.Load()</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Components.JFETs.Biasing.html#SpiceSharp_Components_JFETs_Biasing_ResetBias">Biasing.ResetBias()</a>
     </div>
     <div>
       <a class="xref" href="SpiceSharp.Components.JFETs.Biasing.html#SpiceSharp_Components_JFETs_Biasing_Initialize_System_Double__System_Double__System_Boolean__">Biasing.Initialize(out double, out double, out bool)</a>
@@ -225,7 +250,7 @@
   <div class="codewrapper">
     <pre><code class="lang-csharp hljs">[BehaviorFor(typeof(JFET))]
 [AddBehaviorIfNo(typeof(IFrequencyBehavior))]
-public class Frequency : Biasing, IParameterized&lt;Parameters&gt;, ITemperatureBehavior, IBiasingBehavior, IFrequencyBehavior, IBehavior, IParameterSetCollection, IExportPropertySet&lt;double&gt;, IParameterSet</code></pre>
+public class Frequency : Biasing, IParameterized&lt;Parameters&gt;, ITemperatureBehavior, IConvergenceBehavior, IBiasingBehavior, IFrequencyBehavior, IBehavior, IParameterSetCollection, IExportPropertySet&lt;double&gt;, IParameterSet</code></pre>
   </div>
   <h3 id="constructors">Constructors
 </h3>
@@ -401,6 +426,54 @@ public double CapGs { get; }</code></pre>
       </tr>
     </tbody>
   </table>
+  <a id="SpiceSharp_Components_JFETs_Frequency_LocalCapGd_" data-uid="SpiceSharp.Components.JFETs.Frequency.LocalCapGd*"></a>
+  <h4 id="SpiceSharp_Components_JFETs_Frequency_LocalCapGd" data-uid="SpiceSharp.Components.JFETs.Frequency.LocalCapGd">LocalCapGd</h4>
+  <div class="markdown level1 summary"><p>The gate-drain capacitance of a single transistor (not including the parallel multiplier).</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">protected double LocalCapGd { get; }</code></pre>
+  </div>
+  <h5 class="propertyValue">Property Value</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.double">double</a></td>
+        <td></td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="SpiceSharp_Components_JFETs_Frequency_LocalCapGs_" data-uid="SpiceSharp.Components.JFETs.Frequency.LocalCapGs*"></a>
+  <h4 id="SpiceSharp_Components_JFETs_Frequency_LocalCapGs" data-uid="SpiceSharp.Components.JFETs.Frequency.LocalCapGs">LocalCapGs</h4>
+  <div class="markdown level1 summary"><p>The gate-source capacitance of a single transistor (not including the parallel multiplier).</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">protected double LocalCapGs { get; }</code></pre>
+  </div>
+  <h5 class="propertyValue">Property Value</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.double">double</a></td>
+        <td></td>
+      </tr>
+    </tbody>
+  </table>
   <a id="SpiceSharp_Components_JFETs_Frequency_SourcePrime_" data-uid="SpiceSharp.Components.JFETs.Frequency.SourcePrime*"></a>
   <h4 id="SpiceSharp_Components_JFETs_Frequency_SourcePrime" data-uid="SpiceSharp.Components.JFETs.Frequency.SourcePrime">SourcePrime</h4>
   <div class="markdown level1 summary"><p>Gets the internal source node.</p>
@@ -432,6 +505,9 @@ public double CapGs { get; }</code></pre>
   </div>
   <div>
       <a class="xref" href="SpiceSharp.Behaviors.ITemperatureBehavior.html">ITemperatureBehavior</a>
+  </div>
+  <div>
+      <a class="xref" href="SpiceSharp.Behaviors.IConvergenceBehavior.html">IConvergenceBehavior</a>
   </div>
   <div>
       <a class="xref" href="SpiceSharp.Behaviors.IBiasingBehavior.html">IBiasingBehavior</a>

@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<!--[if IE]><![endif]-->
+<html>
+
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <title>Class TimeNoiseFlicker </title>
+    <meta name="viewport" content="width=device-width">
+    <meta name="title" content="Class TimeNoiseFlicker ">
+    <meta name="generator" content="docfx ">
+  
+    <link rel="shortcut icon" href="../api/images/favicon.ico">
+    <link rel="stylesheet" href="../styles/docfx.vendor.css">
+    <link rel="stylesheet" href="../styles/docfx.css">
+    <link rel="stylesheet" href="../styles/main.css">
+    <link href="https://fonts.googleapis.com/css?family=Roboto" rel="stylesheet"> 
+    <meta property="docfx:navrel" content="../toc.html">
+    <meta property="docfx:tocrel" content="toc.html">
+    <script type="text/javascript" async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+  
+  
+  
+  </head>  <body data-spy="scroll" data-target="#affix" data-offset="120">
+    <div id="wrapper">
+      <header>
+
+        <nav id="autocollapse" class="navbar navbar-inverse ng-scope" role="navigation">
+          <div class="container">
+            <div class="navbar-header">
+              <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#navbar">
+                <span class="sr-only">Toggle navigation</span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+              </button>
+
+              <a class="navbar-brand" href="../index.html">
+                <img id="logo" class="svg" src="../api/images/favicon.svg" alt="">
+              </a>
+            </div>
+            <div class="collapse navbar-collapse" id="navbar">
+              <form class="navbar-form navbar-right" role="search" id="search">
+                <div class="form-group">
+                  <input type="text" class="form-control" id="search-query" placeholder="Search" autocomplete="off">
+                </div>
+              </form>
+            </div>
+          </div>
+        </nav>
+
+        <div class="subnav navbar navbar-default">
+          <div class="container hide-when-search" id="breadcrumb">
+            <ul class="breadcrumb">
+              <li></li>
+            </ul>
+          </div>
+        </div>
+      </header>
+      <div role="main" class="container body-content hide-when-search">
+
+        <div class="sidenav hide-when-search">
+          <a class="btn toc-toggle collapse" data-toggle="collapse" href="#sidetoggle" aria-expanded="false" aria-controls="sidetoggle">Show / Hide Table of Contents</a>
+          <div class="sidetoggle collapse" id="sidetoggle">
+            <div id="sidetoc"></div>
+          </div>
+        </div>
+        <div class="article row grid-right">
+          <div class="col-md-10">
+            <article class="content wrap" id="_content" data-uid="SpiceSharp.Components.NoiseSources.TimeNoiseFlicker">
+
+
+
+  <h1 id="SpiceSharp_Components_NoiseSources_TimeNoiseFlicker" data-uid="SpiceSharp.Components.NoiseSources.TimeNoiseFlicker" class="text-break">Class TimeNoiseFlicker</h1>
+  <div class="markdown level0 summary"><p>A time-domain noise source that can be described using 1/f^a noise.</p>
+</div>
+  <div class="markdown level0 conceptual"></div>
+  <div class="inheritance">
+    <h5>Inheritance</h5>
+    <div class="level0"><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object">object</a></div>
+    <div class="level1"><a class="xref" href="SpiceSharp.Simulations.TimeNoiseSource.html">TimeNoiseSource</a></div>
+    <div class="level2"><span class="xref">TimeNoiseFlicker</span></div>
+  </div>
+  <div class="implements">
+    <h5>Implements</h5>
+    <div><a class="xref" href="SpiceSharp.Simulations.ITimeNoiseSource.html">ITimeNoiseSource</a></div>
+    <div><a class="xref" href="SpiceSharp.Simulations.IIntegrationState.html">IIntegrationState</a></div>
+  </div>
+  <div class="inheritedMembers">
+    <h5>Inherited Members</h5>
+    <div>
+      <a class="xref" href="SpiceSharp.Simulations.TimeNoiseSource.html#SpiceSharp_Simulations_TimeNoiseSource_Name">TimeNoiseSource.Name</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Simulations.TimeNoiseSource.html#SpiceSharp_Simulations_TimeNoiseSource_NoiseDensity">TimeNoiseSource.NoiseDensity</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Simulations.TimeNoiseSource.html#SpiceSharp_Simulations_TimeNoiseSource_Current">TimeNoiseSource.Current</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Simulations.TimeNoiseSource.html#SpiceSharp_Simulations_TimeNoiseSource_State">TimeNoiseSource.State</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Simulations.TimeNoiseSource.html#SpiceSharp_Simulations_TimeNoiseSource_Sections">TimeNoiseSource.Sections</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Simulations.TimeNoiseSource.html#SpiceSharp_Simulations_TimeNoiseSource_Amplitude">TimeNoiseSource.Amplitude</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Simulations.TimeNoiseSource.html#SpiceSharp_Simulations_TimeNoiseSource_SetNoiseDensity_System_Double_">TimeNoiseSource.SetNoiseDensity(double)</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Simulations.TimeNoiseSource.html#SpiceSharp_Simulations_TimeNoiseSource_Initialize_System_UInt64_">TimeNoiseSource.Initialize(ulong)</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Simulations.TimeNoiseSource.html#SpiceSharp_Simulations_TimeNoiseSource_ProbeNoise">TimeNoiseSource.ProbeNoise()</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Simulations.TimeNoiseSource.html#SpiceSharp_Simulations_TimeNoiseSource_Propagate_System_Int32_SpiceSharp_Simulations_TimeNoisePoint__">TimeNoiseSource.Propagate(int, in TimeNoisePoint)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.equals#system-object-equals(system-object)">object.Equals(object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.equals#system-object-equals(system-object-system-object)">object.Equals(object, object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.gethashcode">object.GetHashCode()</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.gettype">object.GetType()</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.memberwiseclone">object.MemberwiseClone()</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.referenceequals">object.ReferenceEquals(object, object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.tostring">object.ToString()</a>
+    </div>
+  </div>
+  <h6><strong>Namespace</strong>: <a class="xref" href="SpiceSharp.html">SpiceSharp</a>.<a class="xref" href="SpiceSharp.Components.html">Components</a>.<a class="xref" href="SpiceSharp.Components.NoiseSources.html">NoiseSources</a></h6>
+  <h6><strong>Assembly</strong>: SpiceSharp.dll</h6>
+  <h5 id="SpiceSharp_Components_NoiseSources_TimeNoiseFlicker_syntax">Syntax</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public class TimeNoiseFlicker : TimeNoiseSource, ITimeNoiseSource, IIntegrationState</code></pre>
+  </div>
+  <h5 id="SpiceSharp_Components_NoiseSources_TimeNoiseFlicker_remarks"><strong>Remarks</strong></h5>
+  <div class="markdown level0 remarks"><p>This is done by adding multiple band-limited noise sources
+together that have the same approximate noise spectral density
+as the 1/f^a noise.</p>
+</div>
+  <h3 id="constructors">Constructors
+</h3>
+  <a id="SpiceSharp_Components_NoiseSources_TimeNoiseFlicker__ctor_" data-uid="SpiceSharp.Components.NoiseSources.TimeNoiseFlicker.#ctor*"></a>
+  <h4 id="SpiceSharp_Components_NoiseSources_TimeNoiseFlicker__ctor_System_String_SpiceSharp_Simulations_ITimeNoiseSimulationState_SpiceSharp_Simulations_IBiasingSimulationState_SpiceSharp_Simulations_IVariable_System_Double__SpiceSharp_Simulations_IVariable_System_Double__" data-uid="SpiceSharp.Components.NoiseSources.TimeNoiseFlicker.#ctor(System.String,SpiceSharp.Simulations.ITimeNoiseSimulationState,SpiceSharp.Simulations.IBiasingSimulationState,SpiceSharp.Simulations.IVariable{System.Double},SpiceSharp.Simulations.IVariable{System.Double})">TimeNoiseFlicker(string, ITimeNoiseSimulationState, IBiasingSimulationState, IVariable&lt;double&gt;, IVariable&lt;double&gt;)</h4>
+  <div class="markdown level1 summary"><p>Initializes a new instance of the <a class="xref" href="SpiceSharp.Components.NoiseSources.TimeNoiseFlicker.html">TimeNoiseFlicker</a> class.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public TimeNoiseFlicker(string name, ITimeNoiseSimulationState noise, IBiasingSimulationState biasing, IVariable&lt;double&gt; pos, IVariable&lt;double&gt; neg)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></td>
+        <td><span class="parametername">name</span></td>
+        <td><p>The name of the noise source. It has to be unique within the circuit.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="SpiceSharp.Simulations.ITimeNoiseSimulationState.html">ITimeNoiseSimulationState</a></td>
+        <td><span class="parametername">noise</span></td>
+        <td><p>The time-noise simulation state.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="SpiceSharp.Simulations.IBiasingSimulationState.html">IBiasingSimulationState</a></td>
+        <td><span class="parametername">biasing</span></td>
+        <td><p>The biasing simulation state.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="SpiceSharp.Simulations.IVariable-1.html">IVariable</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.double">double</a>&gt;</td>
+        <td><span class="parametername">pos</span></td>
+        <td><p>The positive node.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="SpiceSharp.Simulations.IVariable-1.html">IVariable</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.double">double</a>&gt;</td>
+        <td><span class="parametername">neg</span></td>
+        <td><p>The negative node.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="exceptions">Exceptions</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Condition</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></td>
+        <td><p>Thrown if any of the arguments are <code>null</code>.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="SpiceSharp_Components_NoiseSources_TimeNoiseFlicker__ctor_" data-uid="SpiceSharp.Components.NoiseSources.TimeNoiseFlicker.#ctor*"></a>
+  <h4 id="SpiceSharp_Components_NoiseSources_TimeNoiseFlicker__ctor_System_String_SpiceSharp_Simulations_ITimeNoiseSimulationState_SpiceSharp_Simulations_IBiasingSimulationState_SpiceSharp_Simulations_IVariable_System_Double__SpiceSharp_Simulations_IVariable_System_Double__System_Double_" data-uid="SpiceSharp.Components.NoiseSources.TimeNoiseFlicker.#ctor(System.String,SpiceSharp.Simulations.ITimeNoiseSimulationState,SpiceSharp.Simulations.IBiasingSimulationState,SpiceSharp.Simulations.IVariable{System.Double},SpiceSharp.Simulations.IVariable{System.Double},System.Double)">TimeNoiseFlicker(string, ITimeNoiseSimulationState, IBiasingSimulationState, IVariable&lt;double&gt;, IVariable&lt;double&gt;, double)</h4>
+  <div class="markdown level1 summary"><p>Initializes a new instance of the <a class="xref" href="SpiceSharp.Components.NoiseSources.TimeNoiseFlicker.html">TimeNoiseFlicker</a> class.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public TimeNoiseFlicker(string name, ITimeNoiseSimulationState noise, IBiasingSimulationState biasing, IVariable&lt;double&gt; pos, IVariable&lt;double&gt; neg, double exponent)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></td>
+        <td><span class="parametername">name</span></td>
+        <td><p>The name of the noise source. It has to be unique within the circuit.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="SpiceSharp.Simulations.ITimeNoiseSimulationState.html">ITimeNoiseSimulationState</a></td>
+        <td><span class="parametername">noise</span></td>
+        <td><p>The transient noise simulation state.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="SpiceSharp.Simulations.IBiasingSimulationState.html">IBiasingSimulationState</a></td>
+        <td><span class="parametername">biasing</span></td>
+        <td><p>The biasing simulation state.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="SpiceSharp.Simulations.IVariable-1.html">IVariable</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.double">double</a>&gt;</td>
+        <td><span class="parametername">pos</span></td>
+        <td><p>The positive node.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="SpiceSharp.Simulations.IVariable-1.html">IVariable</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.double">double</a>&gt;</td>
+        <td><span class="parametername">neg</span></td>
+        <td><p>The negative node.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.double">double</a></td>
+        <td><span class="parametername">exponent</span></td>
+        <td><p>The roll-off exponent <code>beta</code> of <code>1/f^beta</code>. It has to lie
+strictly between <a class="xref" href="SpiceSharp.Simulations.FlickerWeights.html#SpiceSharp_Simulations_FlickerWeights_MinimumExponent">MinimumExponent</a> and
+<a class="xref" href="SpiceSharp.Simulations.FlickerWeights.html#SpiceSharp_Simulations_FlickerWeights_MaximumExponent">MaximumExponent</a>.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="exceptions">Exceptions</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Condition</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></td>
+        <td><p>Thrown if any of the arguments is <code>null</code>.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentoutofrangeexception">ArgumentOutOfRangeException</a></td>
+        <td><p>Thrown if <code class="paramref">exponent</code> is out of
+range.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h3 id="properties">Properties
+</h3>
+  <a id="SpiceSharp_Components_NoiseSources_TimeNoiseFlicker_Exponent_" data-uid="SpiceSharp.Components.NoiseSources.TimeNoiseFlicker.Exponent*"></a>
+  <h4 id="SpiceSharp_Components_NoiseSources_TimeNoiseFlicker_Exponent" data-uid="SpiceSharp.Components.NoiseSources.TimeNoiseFlicker.Exponent">Exponent</h4>
+  <div class="markdown level1 summary"><p>Gets the roll-off exponent of the density, <code>beta</code> in <code>1/f^beta</code>.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public double Exponent { get; }</code></pre>
+  </div>
+  <h5 class="propertyValue">Property Value</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.double">double</a></td>
+        <td><p>The roll-off exponent.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h3 id="methods">Methods
+</h3>
+  <a id="SpiceSharp_Components_NoiseSources_TimeNoiseFlicker_Compute_" data-uid="SpiceSharp.Components.NoiseSources.TimeNoiseFlicker.Compute*"></a>
+  <h4 id="SpiceSharp_Components_NoiseSources_TimeNoiseFlicker_Compute_System_Double_System_Double_System_Double_" data-uid="SpiceSharp.Components.NoiseSources.TimeNoiseFlicker.Compute(System.Double,System.Double,System.Double)">Compute(double, double, double)</h4>
+  <div class="markdown level1 summary"><p>Computes the flicker noise density coefficient.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public void Compute(double coefficient, double currentExponent, double magnitude)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.double">double</a></td>
+        <td><span class="parametername">coefficient</span></td>
+        <td><p>The flicker noise coefficient.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.double">double</a></td>
+        <td><span class="parametername">currentExponent</span></td>
+        <td><p>The flicker noise exponent.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.double">double</a></td>
+        <td><span class="parametername">magnitude</span></td>
+        <td><p>The current magnitude.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="SpiceSharp_Components_NoiseSources_TimeNoiseFlicker_InjectNoise_" data-uid="SpiceSharp.Components.NoiseSources.TimeNoiseFlicker.InjectNoise*"></a>
+  <h4 id="SpiceSharp_Components_NoiseSources_TimeNoiseFlicker_InjectNoise" data-uid="SpiceSharp.Components.NoiseSources.TimeNoiseFlicker.InjectNoise">InjectNoise()</h4>
+  <div class="markdown level1 summary"><p>Stamps the frozen noise realization into the circuit.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public override void InjectNoise()</code></pre>
+  </div>
+  <h5 class="overrides">Overrides</h5>
+  <div><a class="xref" href="SpiceSharp.Simulations.TimeNoiseSource.html#SpiceSharp_Simulations_TimeNoiseSource_InjectNoise">TimeNoiseSource.InjectNoise()</a></div>
+  <a id="SpiceSharp_Components_NoiseSources_TimeNoiseFlicker_Shape_" data-uid="SpiceSharp.Components.NoiseSources.TimeNoiseFlicker.Shape*"></a>
+  <h4 id="SpiceSharp_Components_NoiseSources_TimeNoiseFlicker_Shape_System_Boolean_" data-uid="SpiceSharp.Components.NoiseSources.TimeNoiseFlicker.Shape(System.Boolean)">Shape(bool)</h4>
+  <div class="markdown level1 summary"><p>Draws the next unit-variance output of the shaping filter of this source.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">protected override double Shape(bool initialize)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></td>
+        <td><span class="parametername">initialize</span></td>
+        <td><p>If <code>true</code>, every section is drawn from its stationary
+distribution instead of being propagated over the probed timestep.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="returns">Returns</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.double">double</a></td>
+        <td><p>The unit-variance output of the shaping filter.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="overrides">Overrides</h5>
+  <div><a class="xref" href="SpiceSharp.Simulations.TimeNoiseSource.html#SpiceSharp_Simulations_TimeNoiseSource_Shape_System_Boolean_">TimeNoiseSource.Shape(bool)</a></div>
+  <h5 id="SpiceSharp_Components_NoiseSources_TimeNoiseFlicker_Shape_System_Boolean__remarks">Remarks</h5>
+  <div class="markdown level1 remarks"><p>Walks the shared ladder instead of the single band-limit point. The amplitude of a section is
+the square root of its weight, and the density coefficient is applied once to the sum.</p>
+</div>
+  <h3 id="implements">Implements</h3>
+  <div>
+      <a class="xref" href="SpiceSharp.Simulations.ITimeNoiseSource.html">ITimeNoiseSource</a>
+  </div>
+  <div>
+      <a class="xref" href="SpiceSharp.Simulations.IIntegrationState.html">IIntegrationState</a>
+  </div>
+  <h3 id="extensionmethods">Extension Methods</h3>
+  <div>
+      <a class="xref" href="SpiceSharp.Utility.html#SpiceSharp_Utility_ThrowIfNull__1___0_System_String_">Utility.ThrowIfNull&lt;T&gt;(T, string)</a>
+  </div>
+  <h3 id="seealso">See Also</h3>
+  <div class="seealso">
+      <div><a class="xref" href="SpiceSharp.Simulations.TimeNoiseSource.html">TimeNoiseSource</a></div>
+  </div>
+
+</article>
+          </div>
+
+          <div class="hidden-sm col-md-2" role="complementary">
+            <div class="sideaffix">
+              <nav class="bs-docs-sidebar hidden-print hidden-xs hidden-sm affix" id="affix">
+                <h5>In this article</h5>
+                <div></div>
+              </nav>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer>
+        <div class="grad-bottom"></div>
+        <div class="footer">
+          <div class="container">
+            <span class="pull-right">
+              <a href="#top">Back to top</a>
+            </span>
+      
+      <span>Generated by <strong>DocFX</strong></span>
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <script type="text/javascript" src="../styles/docfx.vendor.min.js"></script>
+    <script type="text/javascript" src="../styles/docfx.js"></script>
+    <script type="text/javascript" src="../styles/main.js"></script>
+  </body>
+</html>

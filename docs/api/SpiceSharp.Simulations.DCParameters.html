@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <!--[if IE]><![endif]-->
 <html>
 
@@ -17,7 +17,7 @@
     <link href="https://fonts.googleapis.com/css?family=Roboto" rel="stylesheet"> 
     <meta property="docfx:navrel" content="../toc.html">
     <meta property="docfx:tocrel" content="toc.html">
-    <script type="text/javascript" async="" src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+    <script type="text/javascript" async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
   
   
   
@@ -85,6 +85,8 @@
     <h5>Implements</h5>
     <div><a class="xref" href="SpiceSharp.ICloneable-1.html">ICloneable</a>&lt;<a class="xref" href="SpiceSharp.Simulations.DCParameters.html">DCParameters</a>&gt;</div>
     <div><a class="xref" href="SpiceSharp.ParameterSets.IExportPropertySet-1.html">IExportPropertySet</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.icollection-1">ICollection</a>&lt;<a class="xref" href="SpiceSharp.Simulations.ISweep.html">ISweep</a>&gt;&gt;</div>
+    <div><a class="xref" href="SpiceSharp.ParameterSets.IImportParameterSet-1.html">IImportParameterSet</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a>&gt;</div>
+    <div><a class="xref" href="SpiceSharp.ParameterSets.IExportPropertySet-1.html">IExportPropertySet</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a>&gt;</div>
     <div><a class="xref" href="SpiceSharp.ParameterSets.IParameterSet.html">IParameterSet</a></div>
   </div>
   <div class="inheritedMembers">
@@ -133,10 +135,36 @@
   <h6><strong>Assembly</strong>: SpiceSharp.dll</h6>
   <h5 id="SpiceSharp_Simulations_DCParameters_syntax">Syntax</h5>
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public class DCParameters : ParameterSet, ICloneable&lt;DCParameters&gt;, IExportPropertySet&lt;ICollection&lt;ISweep&gt;&gt;, IParameterSet</code></pre>
+    <pre><code class="lang-csharp hljs">public class DCParameters : ParameterSet, ICloneable&lt;DCParameters&gt;, IExportPropertySet&lt;ICollection&lt;ISweep&gt;&gt;, IImportParameterSet&lt;bool&gt;, IExportPropertySet&lt;bool&gt;, IParameterSet</code></pre>
   </div>
   <h3 id="properties">Properties
 </h3>
+  <a id="SpiceSharp_Simulations_DCParameters_FrequencyBehaviors_" data-uid="SpiceSharp.Simulations.DCParameters.FrequencyBehaviors*"></a>
+  <h4 id="SpiceSharp_Simulations_DCParameters_FrequencyBehaviors" data-uid="SpiceSharp.Simulations.DCParameters.FrequencyBehaviors">FrequencyBehaviors</h4>
+  <div class="markdown level1 summary"><p>If <code>true</code>, frequency behaviors are loaded and called on to calculate small-signal parameters.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">[ParameterName(&quot;dccap&quot;)]
+[ParameterInfo(&quot;If true, frequency behaviors loaded and called on to calculate small-signal parameters.&quot;)]
+public bool FrequencyBehaviors { get; set; }</code></pre>
+  </div>
+  <h5 class="propertyValue">Property Value</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></td>
+        <td></td>
+      </tr>
+    </tbody>
+  </table>
   <a id="SpiceSharp_Simulations_DCParameters_SweepMaxIterations_" data-uid="SpiceSharp.Simulations.DCParameters.SweepMaxIterations*"></a>
   <h4 id="SpiceSharp_Simulations_DCParameters_SweepMaxIterations" data-uid="SpiceSharp.Simulations.DCParameters.SweepMaxIterations">SweepMaxIterations</h4>
   <div class="markdown level1 summary"><p>Gets the maximum number of iterations allowed for DC sweeps.</p>
@@ -217,6 +245,12 @@ public ICollection&lt;ISweep&gt; Sweeps { get; }</code></pre>
   <h3 id="implements">Implements</h3>
   <div>
       <a class="xref" href="SpiceSharp.ICloneable-1.html">ICloneable&lt;T&gt;</a>
+  </div>
+  <div>
+      <a class="xref" href="SpiceSharp.ParameterSets.IExportPropertySet-1.html">IExportPropertySet&lt;P&gt;</a>
+  </div>
+  <div>
+      <a class="xref" href="SpiceSharp.ParameterSets.IImportParameterSet-1.html">IImportParameterSet&lt;P&gt;</a>
   </div>
   <div>
       <a class="xref" href="SpiceSharp.ParameterSets.IExportPropertySet-1.html">IExportPropertySet&lt;P&gt;</a>

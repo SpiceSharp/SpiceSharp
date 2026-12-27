@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <!--[if IE]><![endif]-->
 <html>
 
@@ -17,7 +17,7 @@
     <link href="https://fonts.googleapis.com/css?family=Roboto" rel="stylesheet"> 
     <meta property="docfx:navrel" content="../toc.html">
     <meta property="docfx:tocrel" content="toc.html">
-    <script type="text/javascript" async="" src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+    <script type="text/javascript" async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
   
   
   
@@ -268,8 +268,8 @@
 </h3>
   <a id="SpiceSharp_Simulations_NoiseSource_Initialize_" data-uid="SpiceSharp.Simulations.NoiseSource.Initialize*"></a>
   <h4 id="SpiceSharp_Simulations_NoiseSource_Initialize" data-uid="SpiceSharp.Simulations.NoiseSource.Initialize">Initialize()</h4>
-  <div class="markdown level1 summary"><p>Resets all the integrated noise, and uses the
-output noise density as the initial point.</p>
+  <div class="markdown level1 summary"><p>Resets all the integrated noise. The next call to <a class="xref" href="SpiceSharp.Simulations.NoiseSource.html#SpiceSharp_Simulations_NoiseSource_Integrate_SpiceSharp_Simulations_INoiseSimulationState_">Integrate(INoiseSimulationState)</a>
+will be the initial point of the integration.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
   <h5 class="declaration">Declaration</h5>
@@ -305,6 +305,10 @@ automatically tracks the noise density from one point to the next.</p>
       </tr>
     </tbody>
   </table>
+  <h5 id="SpiceSharp_Simulations_NoiseSource_Integrate_SpiceSharp_Simulations_INoiseSimulationState__remarks">Remarks</h5>
+  <div class="markdown level1 remarks"><p>This method should be called once for each frequency point, after computing the
+output noise density. The first point after <a class="xref" href="SpiceSharp.Simulations.NoiseSource.html#SpiceSharp_Simulations_NoiseSource_Initialize">Initialize()</a> is only stored.</p>
+</div>
   <h5 class="exceptions">Exceptions</h5>
   <table class="table table-bordered table-condensed">
     <thead>

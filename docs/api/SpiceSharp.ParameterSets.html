@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <!--[if IE]><![endif]-->
 <html>
 
@@ -17,7 +17,7 @@
     <link href="https://fonts.googleapis.com/css?family=Roboto" rel="stylesheet"> 
     <meta property="docfx:navrel" content="../toc.html">
     <meta property="docfx:tocrel" content="toc.html">
-    <script type="text/javascript" async="" src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+    <script type="text/javascript" async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
   
   
   
@@ -83,13 +83,13 @@ Classes
       <section><p>The default implementation for a <a class="xref" href="SpiceSharp.ParameterSets.IParameterSet.html">IParameterSet</a>. It uses reflection as a
 last line of defense.</p>
 </section>
-      <h4><a class="xref" href="SpiceSharp.ParameterSets.ParameterSetCollection.html">ParameterSetCollection</a></h4>
-      <section><p>The default implementation of an <a class="xref" href="SpiceSharp.ParameterSets.IParameterSetCollection.html">IParameterSetCollection</a>. This implementation
-also makes the collection itself an <a class="xref" href="SpiceSharp.ParameterSets.IParameterSet.html">IParameterSet</a>.</p>
-</section>
       <h4><a class="xref" href="SpiceSharp.ParameterSets.ParameterSet-1.html">ParameterSet&lt;P&gt;</a></h4>
       <section><p>The default implementation for a <a class="xref" href="SpiceSharp.ParameterSets.IParameterSet.html">IParameterSet</a>, but which is cloneable
 just by copying its members.</p>
+</section>
+      <h4><a class="xref" href="SpiceSharp.ParameterSets.ParameterSetCollection.html">ParameterSetCollection</a></h4>
+      <section><p>The default implementation of an <a class="xref" href="SpiceSharp.ParameterSets.IParameterSetCollection.html">IParameterSetCollection</a>. This implementation
+also makes the collection itself an <a class="xref" href="SpiceSharp.ParameterSets.IParameterSet.html">IParameterSet</a>.</p>
 </section>
     <h3 id="interfaces">
 Interfaces
@@ -102,6 +102,10 @@ name of the property. All properties are of the same type.</p>
       <section><p>An <a class="xref" href="SpiceSharp.ParameterSets.IParameterSet.html">IParameterSet</a> that supports importing or setting parameters by specifying the
 name of the parameter. All parameters are of the same type.</p>
 </section>
+      <h4><a class="xref" href="SpiceSharp.ParameterSets.IParameterized-1.html">IParameterized&lt;P&gt;</a></h4>
+      <section><p>An interface that describes a class or struct that defines a parameter set
+of the specified type.</p>
+</section>
       <h4><a class="xref" href="SpiceSharp.ParameterSets.IParameterSet.html">IParameterSet</a></h4>
       <section><p>Interface that indicates that a class contains parameters and/or properties
 that are named.</p>
@@ -109,10 +113,6 @@ that are named.</p>
       <h4><a class="xref" href="SpiceSharp.ParameterSets.IParameterSetCollection.html">IParameterSetCollection</a></h4>
       <section><p>Describes a class or struct that contains multiple parameter sets. These parameter sets can then
 be retrieved by their type.</p>
-</section>
-      <h4><a class="xref" href="SpiceSharp.ParameterSets.IParameterized-1.html">IParameterized&lt;P&gt;</a></h4>
-      <section><p>An interface that describes a class or struct that defines a parameter set
-of the specified type.</p>
 </section>
 
 

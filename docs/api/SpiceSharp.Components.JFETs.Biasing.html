@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <!--[if IE]><![endif]-->
 <html>
 
@@ -17,7 +17,7 @@
     <link href="https://fonts.googleapis.com/css?family=Roboto" rel="stylesheet"> 
     <meta property="docfx:navrel" content="../toc.html">
     <meta property="docfx:tocrel" content="toc.html">
-    <script type="text/javascript" async="" src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+    <script type="text/javascript" async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
   
   
   
@@ -90,6 +90,7 @@
     <h5>Implements</h5>
     <div><a class="xref" href="SpiceSharp.ParameterSets.IParameterized-1.html">IParameterized</a>&lt;<a class="xref" href="SpiceSharp.Components.JFETs.Parameters.html">Parameters</a>&gt;</div>
     <div><a class="xref" href="SpiceSharp.Behaviors.ITemperatureBehavior.html">ITemperatureBehavior</a></div>
+    <div><a class="xref" href="SpiceSharp.Behaviors.IConvergenceBehavior.html">IConvergenceBehavior</a></div>
     <div><a class="xref" href="SpiceSharp.Behaviors.IBiasingBehavior.html">IBiasingBehavior</a></div>
     <div><a class="xref" href="SpiceSharp.Behaviors.IBehavior.html">IBehavior</a></div>
     <div><a class="xref" href="SpiceSharp.ParameterSets.IParameterSetCollection.html">IParameterSetCollection</a></div>
@@ -189,7 +190,7 @@
   <div class="codewrapper">
     <pre><code class="lang-csharp hljs">[BehaviorFor(typeof(JFET))]
 [AddBehaviorIfNo(typeof(IBiasingBehavior))]
-public class Biasing : Temperature, IParameterized&lt;Parameters&gt;, ITemperatureBehavior, IBiasingBehavior, IBehavior, IParameterSetCollection, IExportPropertySet&lt;double&gt;, IParameterSet</code></pre>
+public class Biasing : Temperature, IParameterized&lt;Parameters&gt;, ITemperatureBehavior, IConvergenceBehavior, IBiasingBehavior, IBehavior, IParameterSetCollection, IExportPropertySet&lt;double&gt;, IParameterSet</code></pre>
   </div>
   <h3 id="constructors">Constructors
 </h3>
@@ -433,7 +434,7 @@ public double Ggd { get; }</code></pre>
   <h5 class="declaration">Declaration</h5>
   <div class="codewrapper">
     <pre><code class="lang-csharp hljs">[ParameterName(&quot;ggs&quot;)]
-[ParameterName(&quot;Conductance G-S&quot;)]
+[ParameterInfo(&quot;Conductance G-S&quot;)]
 public double Ggs { get; }</code></pre>
   </div>
   <h5 class="propertyValue">Property Value</h5>
@@ -479,6 +480,174 @@ public double Gm { get; }</code></pre>
       </tr>
     </tbody>
   </table>
+  <a id="SpiceSharp_Components_JFETs_Biasing_LocalCd_" data-uid="SpiceSharp.Components.JFETs.Biasing.LocalCd*"></a>
+  <h4 id="SpiceSharp_Components_JFETs_Biasing_LocalCd" data-uid="SpiceSharp.Components.JFETs.Biasing.LocalCd">LocalCd</h4>
+  <div class="markdown level1 summary"><p>The drain current of a single transistor (not including the parallel multiplier).</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">protected double LocalCd { get; }</code></pre>
+  </div>
+  <h5 class="propertyValue">Property Value</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.double">double</a></td>
+        <td></td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="SpiceSharp_Components_JFETs_Biasing_LocalCg_" data-uid="SpiceSharp.Components.JFETs.Biasing.LocalCg*"></a>
+  <h4 id="SpiceSharp_Components_JFETs_Biasing_LocalCg" data-uid="SpiceSharp.Components.JFETs.Biasing.LocalCg">LocalCg</h4>
+  <div class="markdown level1 summary"><p>The gate current of a single transistor (not including the parallel multiplier).</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">protected double LocalCg { get; }</code></pre>
+  </div>
+  <h5 class="propertyValue">Property Value</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.double">double</a></td>
+        <td></td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="SpiceSharp_Components_JFETs_Biasing_LocalCgd_" data-uid="SpiceSharp.Components.JFETs.Biasing.LocalCgd*"></a>
+  <h4 id="SpiceSharp_Components_JFETs_Biasing_LocalCgd" data-uid="SpiceSharp.Components.JFETs.Biasing.LocalCgd">LocalCgd</h4>
+  <div class="markdown level1 summary"><p>The gate-drain current of a single transistor (not including the parallel multiplier).</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">protected double LocalCgd { get; }</code></pre>
+  </div>
+  <h5 class="propertyValue">Property Value</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.double">double</a></td>
+        <td></td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="SpiceSharp_Components_JFETs_Biasing_LocalGds_" data-uid="SpiceSharp.Components.JFETs.Biasing.LocalGds*"></a>
+  <h4 id="SpiceSharp_Components_JFETs_Biasing_LocalGds" data-uid="SpiceSharp.Components.JFETs.Biasing.LocalGds">LocalGds</h4>
+  <div class="markdown level1 summary"><p>The small-signal drain-source conductance of a single transistor (not including the parallel multiplier).</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">protected double LocalGds { get; }</code></pre>
+  </div>
+  <h5 class="propertyValue">Property Value</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.double">double</a></td>
+        <td></td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="SpiceSharp_Components_JFETs_Biasing_LocalGgd_" data-uid="SpiceSharp.Components.JFETs.Biasing.LocalGgd*"></a>
+  <h4 id="SpiceSharp_Components_JFETs_Biasing_LocalGgd" data-uid="SpiceSharp.Components.JFETs.Biasing.LocalGgd">LocalGgd</h4>
+  <div class="markdown level1 summary"><p>The small-signal gate-drain conductance of a single transistor (not including the parallel multiplier).</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">protected double LocalGgd { get; }</code></pre>
+  </div>
+  <h5 class="propertyValue">Property Value</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.double">double</a></td>
+        <td></td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="SpiceSharp_Components_JFETs_Biasing_LocalGgs_" data-uid="SpiceSharp.Components.JFETs.Biasing.LocalGgs*"></a>
+  <h4 id="SpiceSharp_Components_JFETs_Biasing_LocalGgs" data-uid="SpiceSharp.Components.JFETs.Biasing.LocalGgs">LocalGgs</h4>
+  <div class="markdown level1 summary"><p>The small-signal gate-source conductance of a single transistor (not including the parallel multiplier).</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">protected double LocalGgs { get; }</code></pre>
+  </div>
+  <h5 class="propertyValue">Property Value</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.double">double</a></td>
+        <td></td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="SpiceSharp_Components_JFETs_Biasing_LocalGm_" data-uid="SpiceSharp.Components.JFETs.Biasing.LocalGm*"></a>
+  <h4 id="SpiceSharp_Components_JFETs_Biasing_LocalGm" data-uid="SpiceSharp.Components.JFETs.Biasing.LocalGm">LocalGm</h4>
+  <div class="markdown level1 summary"><p>The small-signal transconductance of a single transistor (not including the parallel multiplier).</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">protected double LocalGm { get; }</code></pre>
+  </div>
+  <h5 class="propertyValue">Property Value</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.double">double</a></td>
+        <td></td>
+      </tr>
+    </tbody>
+  </table>
   <a id="SpiceSharp_Components_JFETs_Biasing_SourcePrime_" data-uid="SpiceSharp.Components.JFETs.Biasing.SourcePrime*"></a>
   <h4 id="SpiceSharp_Components_JFETs_Biasing_SourcePrime" data-uid="SpiceSharp.Components.JFETs.Biasing.SourcePrime">SourcePrime</h4>
   <div class="markdown level1 summary"><p>Gets the internal source node.</p>
@@ -513,7 +682,7 @@ public double Gm { get; }</code></pre>
   <div class="codewrapper">
     <pre><code class="lang-csharp hljs">[ParameterName(&quot;vgd&quot;)]
 [ParameterInfo(&quot;Voltage G-D&quot;)]
-public double Vgd { get; }</code></pre>
+public double Vgd { get; protected set; }</code></pre>
   </div>
   <h5 class="propertyValue">Property Value</h5>
   <table class="table table-bordered table-condensed">
@@ -540,7 +709,7 @@ public double Vgd { get; }</code></pre>
   <div class="codewrapper">
     <pre><code class="lang-csharp hljs">[ParameterName(&quot;vgs&quot;)]
 [ParameterInfo(&quot;Voltage G-S&quot;)]
-public double Vgs { get; }</code></pre>
+public double Vgs { get; protected set; }</code></pre>
   </div>
   <h5 class="propertyValue">Property Value</h5>
   <table class="table table-bordered table-condensed">
@@ -607,12 +776,24 @@ public double Vgs { get; }</code></pre>
   <div class="codewrapper">
     <pre><code class="lang-csharp hljs">protected virtual void Load()</code></pre>
   </div>
+  <a id="SpiceSharp_Components_JFETs_Biasing_ResetBias_" data-uid="SpiceSharp.Components.JFETs.Biasing.ResetBias*"></a>
+  <h4 id="SpiceSharp_Components_JFETs_Biasing_ResetBias" data-uid="SpiceSharp.Components.JFETs.Biasing.ResetBias">ResetBias()</h4>
+  <div class="markdown level1 summary"><p>Resets the bias point, as if nothing has been calculated yet.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">protected void ResetBias()</code></pre>
+  </div>
   <h3 id="implements">Implements</h3>
   <div>
       <a class="xref" href="SpiceSharp.ParameterSets.IParameterized-1.html">IParameterized&lt;P&gt;</a>
   </div>
   <div>
       <a class="xref" href="SpiceSharp.Behaviors.ITemperatureBehavior.html">ITemperatureBehavior</a>
+  </div>
+  <div>
+      <a class="xref" href="SpiceSharp.Behaviors.IConvergenceBehavior.html">IConvergenceBehavior</a>
   </div>
   <div>
       <a class="xref" href="SpiceSharp.Behaviors.IBiasingBehavior.html">IBiasingBehavior</a>
@@ -649,6 +830,7 @@ public double Vgs { get; }</code></pre>
   <div class="seealso">
       <div><a class="xref" href="SpiceSharp.Components.JFETs.Temperature.html">Temperature</a></div>
       <div><a class="xref" href="SpiceSharp.Behaviors.IBiasingBehavior.html">IBiasingBehavior</a></div>
+      <div><a class="xref" href="SpiceSharp.Behaviors.IConvergenceBehavior.html">IConvergenceBehavior</a></div>
   </div>
 
 </article>

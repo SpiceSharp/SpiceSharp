@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <!--[if IE]><![endif]-->
 <html>
 
@@ -17,7 +17,7 @@
     <link href="https://fonts.googleapis.com/css?family=Roboto" rel="stylesheet"> 
     <meta property="docfx:navrel" content="../toc.html">
     <meta property="docfx:tocrel" content="toc.html">
-    <script type="text/javascript" async="" src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+    <script type="text/javascript" async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
   
   
   
@@ -72,7 +72,7 @@
 
 
   <h1 id="SpiceSharp_Components_ParallelComponents_Convergence" data-uid="SpiceSharp.Components.ParallelComponents.Convergence" class="text-break">Class Convergence</h1>
-  <div class="markdown level0 summary"><p>An <a class="xref" href="SpiceSharp.Behaviors.IConvergenceBehavior.html">IConvergenceBehavior</a> for a <a class="xref" href="SpiceSharp.Components.Parallel.html">Parallel</a>.</p>
+  <div class="markdown level0 summary"><p>An <a class="xref" href="SpiceSharp.Behaviors.IConvergenceBehavior.html">IConvergenceBehavior</a> and <a class="xref" href="SpiceSharp.Behaviors.INodeConvergenceBehavior.html">INodeConvergenceBehavior</a> for a <a class="xref" href="SpiceSharp.Components.Parallel.html">Parallel</a>.</p>
 </div>
   <div class="markdown level0 conceptual"></div>
   <div class="inheritance">
@@ -83,12 +83,14 @@
     <div class="level3"><a class="xref" href="SpiceSharp.Behaviors.Behavior.html">Behavior</a></div>
     <div class="level4"><a class="xref" href="SpiceSharp.Components.ParallelComponents.Biasing.html">Biasing</a></div>
     <div class="level5"><span class="xref">Convergence</span></div>
+      <div class="level6"><a class="xref" href="SpiceSharp.Components.ParallelComponents.TimeNoise.html">TimeNoise</a></div>
   </div>
   <div class="implements">
     <h5>Implements</h5>
     <div><a class="xref" href="SpiceSharp.Components.ParallelComponents.IParallelBehavior.html">IParallelBehavior</a></div>
     <div><a class="xref" href="SpiceSharp.Behaviors.IConvergenceBehavior.html">IConvergenceBehavior</a></div>
     <div><a class="xref" href="SpiceSharp.Behaviors.IBiasingBehavior.html">IBiasingBehavior</a></div>
+    <div><a class="xref" href="SpiceSharp.Behaviors.INodeConvergenceBehavior.html">INodeConvergenceBehavior</a></div>
     <div><a class="xref" href="SpiceSharp.Behaviors.IBehavior.html">IBehavior</a></div>
     <div><a class="xref" href="SpiceSharp.ParameterSets.IParameterSetCollection.html">IParameterSetCollection</a></div>
     <div><a class="xref" href="SpiceSharp.ParameterSets.IParameterSet.html">IParameterSet</a></div>
@@ -152,7 +154,7 @@
   <h5 id="SpiceSharp_Components_ParallelComponents_Convergence_syntax">Syntax</h5>
   <div class="codewrapper">
     <pre><code class="lang-csharp hljs">[BehaviorFor(typeof(Parallel))]
-public class Convergence : Biasing, IParallelBehavior, IConvergenceBehavior, IBiasingBehavior, IBehavior, IParameterSetCollection, IParameterSet</code></pre>
+public class Convergence : Biasing, IParallelBehavior, IConvergenceBehavior, IBiasingBehavior, INodeConvergenceBehavior, IBehavior, IParameterSetCollection, IParameterSet</code></pre>
   </div>
   <h3 id="constructors">Constructors
 </h3>
@@ -241,6 +243,9 @@ public class Convergence : Biasing, IParallelBehavior, IConvergenceBehavior, IBi
       <a class="xref" href="SpiceSharp.Behaviors.IBiasingBehavior.html">IBiasingBehavior</a>
   </div>
   <div>
+      <a class="xref" href="SpiceSharp.Behaviors.INodeConvergenceBehavior.html">INodeConvergenceBehavior</a>
+  </div>
+  <div>
       <a class="xref" href="SpiceSharp.Behaviors.IBehavior.html">IBehavior</a>
   </div>
   <div>
@@ -269,6 +274,7 @@ public class Convergence : Biasing, IParallelBehavior, IConvergenceBehavior, IBi
   <div class="seealso">
       <div><a class="xref" href="SpiceSharp.Components.ParallelComponents.Biasing.html">Biasing</a></div>
       <div><a class="xref" href="SpiceSharp.Behaviors.IConvergenceBehavior.html">IConvergenceBehavior</a></div>
+      <div><a class="xref" href="SpiceSharp.Behaviors.INodeConvergenceBehavior.html">INodeConvergenceBehavior</a></div>
   </div>
 
 </article>

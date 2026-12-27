@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <!--[if IE]><![endif]-->
 <html>
 
@@ -17,7 +17,7 @@
     <link href="https://fonts.googleapis.com/css?family=Roboto" rel="stylesheet"> 
     <meta property="docfx:navrel" content="../toc.html">
     <meta property="docfx:tocrel" content="toc.html">
-    <script type="text/javascript" async="" src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+    <script type="text/javascript" async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
   
   
   
@@ -94,10 +94,10 @@
   <div class="inheritedMembers">
     <h5>Inherited Members</h5>
     <div>
-      <a class="xref" href="SpiceSharp.Components.Switches.ModelParameters.html#SpiceSharp_Components_Switches_ModelParameters_OffResistance">ModelParameters.OffResistance</a>
+      <a class="xref" href="SpiceSharp.Components.Switches.ModelParameters.html#SpiceSharp_Components_Switches_ModelParameters_OnResistance">ModelParameters.OnResistance</a>
     </div>
     <div>
-      <a class="xref" href="SpiceSharp.Components.Switches.ModelParameters.html#SpiceSharp_Components_Switches_ModelParameters_OnResistance">ModelParameters.OnResistance</a>
+      <a class="xref" href="SpiceSharp.Components.Switches.ModelParameters.html#SpiceSharp_Components_Switches_ModelParameters_OffResistance">ModelParameters.OffResistance</a>
     </div>
     <div>
       <a class="xref" href="SpiceSharp.ParameterSets.ParameterSet-1.html#SpiceSharp_ParameterSets_ParameterSet_1_Clone">ParameterSet&lt;ModelParameters&gt;.Clone()</a>
@@ -152,13 +152,13 @@
 </h3>
   <a id="SpiceSharp_Components_Switches_VoltageModelParameters_Hysteresis_" data-uid="SpiceSharp.Components.Switches.VoltageModelParameters.Hysteresis*"></a>
   <h4 id="SpiceSharp_Components_Switches_VoltageModelParameters_Hysteresis" data-uid="SpiceSharp.Components.Switches.VoltageModelParameters.Hysteresis">Hysteresis</h4>
-  <div class="markdown level1 summary"><p>Gets the hysteresis current.</p>
+  <div class="markdown level1 summary"><p>Gets the hysteresis voltage.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
   <h5 class="declaration">Declaration</h5>
   <div class="codewrapper">
     <pre><code class="lang-csharp hljs">[ParameterName(&quot;vh&quot;)]
-[ParameterInfo(&quot;Hysteresis current&quot;)]
+[ParameterInfo(&quot;Hysteresis voltage&quot;)]
 [Finite]
 public override double Hysteresis { get; set; }</code></pre>
   </div>
@@ -181,13 +181,13 @@ public override double Hysteresis { get; set; }</code></pre>
   <div><a class="xref" href="SpiceSharp.Components.Switches.ModelParameters.html#SpiceSharp_Components_Switches_ModelParameters_Hysteresis">ModelParameters.Hysteresis</a></div>
   <a id="SpiceSharp_Components_Switches_VoltageModelParameters_Threshold_" data-uid="SpiceSharp.Components.Switches.VoltageModelParameters.Threshold*"></a>
   <h4 id="SpiceSharp_Components_Switches_VoltageModelParameters_Threshold" data-uid="SpiceSharp.Components.Switches.VoltageModelParameters.Threshold">Threshold</h4>
-  <div class="markdown level1 summary"><p>Gets the threshold current.</p>
+  <div class="markdown level1 summary"><p>Gets the threshold voltage.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
   <h5 class="declaration">Declaration</h5>
   <div class="codewrapper">
     <pre><code class="lang-csharp hljs">[ParameterName(&quot;vt&quot;)]
-[ParameterInfo(&quot;Threshold current&quot;)]
+[ParameterInfo(&quot;Threshold voltage&quot;)]
 [Finite]
 public override double Threshold { get; set; }</code></pre>
   </div>

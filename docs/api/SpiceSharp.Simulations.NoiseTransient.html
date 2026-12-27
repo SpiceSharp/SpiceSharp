@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<!--[if IE]><![endif]-->
+<html>
+
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <title>Class NoiseTransient </title>
+    <meta name="viewport" content="width=device-width">
+    <meta name="title" content="Class NoiseTransient ">
+    <meta name="generator" content="docfx ">
+  
+    <link rel="shortcut icon" href="../api/images/favicon.ico">
+    <link rel="stylesheet" href="../styles/docfx.vendor.css">
+    <link rel="stylesheet" href="../styles/docfx.css">
+    <link rel="stylesheet" href="../styles/main.css">
+    <link href="https://fonts.googleapis.com/css?family=Roboto" rel="stylesheet"> 
+    <meta property="docfx:navrel" content="../toc.html">
+    <meta property="docfx:tocrel" content="toc.html">
+    <script type="text/javascript" async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+  
+  
+  
+  </head>  <body data-spy="scroll" data-target="#affix" data-offset="120">
+    <div id="wrapper">
+      <header>
+
+        <nav id="autocollapse" class="navbar navbar-inverse ng-scope" role="navigation">
+          <div class="container">
+            <div class="navbar-header">
+              <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#navbar">
+                <span class="sr-only">Toggle navigation</span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+              </button>
+
+              <a class="navbar-brand" href="../index.html">
+                <img id="logo" class="svg" src="../api/images/favicon.svg" alt="">
+              </a>
+            </div>
+            <div class="collapse navbar-collapse" id="navbar">
+              <form class="navbar-form navbar-right" role="search" id="search">
+                <div class="form-group">
+                  <input type="text" class="form-control" id="search-query" placeholder="Search" autocomplete="off">
+                </div>
+              </form>
+            </div>
+          </div>
+        </nav>
+
+        <div class="subnav navbar navbar-default">
+          <div class="container hide-when-search" id="breadcrumb">
+            <ul class="breadcrumb">
+              <li></li>
+            </ul>
+          </div>
+        </div>
+      </header>
+      <div role="main" class="container body-content hide-when-search">
+
+        <div class="sidenav hide-when-search">
+          <a class="btn toc-toggle collapse" data-toggle="collapse" href="#sidetoggle" aria-expanded="false" aria-controls="sidetoggle">Show / Hide Table of Contents</a>
+          <div class="sidetoggle collapse" id="sidetoggle">
+            <div id="sidetoc"></div>
+          </div>
+        </div>
+        <div class="article row grid-right">
+          <div class="col-md-10">
+            <article class="content wrap" id="_content" data-uid="SpiceSharp.Simulations.NoiseTransient">
+
+
+
+  <h1 id="SpiceSharp_Simulations_NoiseTransient" data-uid="SpiceSharp.Simulations.NoiseTransient" class="text-break">Class NoiseTransient</h1>
+  <div class="markdown level0 summary"><p>A class that implements a transient noise analysis: a regular time-domain analysis in which every
+device also injects a stochastic current derived from its own noise density at its running
+operating point.</p>
+</div>
+  <div class="markdown level0 conceptual"></div>
+  <div class="inheritance">
+    <h5>Inheritance</h5>
+    <div class="level0"><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object">object</a></div>
+    <div class="level1"><a class="xref" href="SpiceSharp.ParameterSets.ParameterSet.html">ParameterSet</a></div>
+    <div class="level2"><a class="xref" href="SpiceSharp.ParameterSets.ParameterSetCollection.html">ParameterSetCollection</a></div>
+    <div class="level3"><a class="xref" href="SpiceSharp.Simulations.Simulation.html">Simulation</a></div>
+    <div class="level4"><a class="xref" href="SpiceSharp.Simulations.BiasingSimulation.html">BiasingSimulation</a></div>
+    <div class="level5"><a class="xref" href="SpiceSharp.Simulations.Transient.html">Transient</a></div>
+    <div class="level6"><span class="xref">NoiseTransient</span></div>
+  </div>
+  <div class="implements">
+    <h5>Implements</h5>
+    <div><a class="xref" href="SpiceSharp.Simulations.IStateful-1.html">IStateful</a>&lt;<a class="xref" href="SpiceSharp.Simulations.Biasing.TemperatureSimulationState.html">TemperatureSimulationState</a>&gt;</div>
+    <div><a class="xref" href="SpiceSharp.Simulations.IStateful-1.html">IStateful</a>&lt;<a class="xref" href="SpiceSharp.Simulations.IIterationSimulationState.html">IIterationSimulationState</a>&gt;</div>
+    <div><a class="xref" href="SpiceSharp.Simulations.IBehavioral-1.html">IBehavioral</a>&lt;<a class="xref" href="SpiceSharp.Behaviors.IBiasingUpdateBehavior.html">IBiasingUpdateBehavior</a>&gt;</div>
+    <div><a class="xref" href="SpiceSharp.ParameterSets.IParameterized-1.html">IParameterized</a>&lt;<a class="xref" href="SpiceSharp.Simulations.BiasingParameters.html">BiasingParameters</a>&gt;</div>
+    <div><a class="xref" href="SpiceSharp.Simulations.ITimeSimulation.html">ITimeSimulation</a></div>
+    <div><a class="xref" href="SpiceSharp.Simulations.IBiasingSimulation.html">IBiasingSimulation</a></div>
+    <div><a class="xref" href="SpiceSharp.Simulations.ISimulation-1.html">ISimulation</a>&lt;<a class="xref" href="SpiceSharp.Simulations.IVariable-1.html">IVariable</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.double">double</a>&gt;&gt;</div>
+    <div><a class="xref" href="SpiceSharp.Simulations.ITemperatureSimulation.html">ITemperatureSimulation</a></div>
+    <div><a class="xref" href="SpiceSharp.Simulations.ISimulation.html">ISimulation</a></div>
+    <div><a class="xref" href="SpiceSharp.ParameterSets.IParameterSetCollection.html">IParameterSetCollection</a></div>
+    <div><a class="xref" href="SpiceSharp.ParameterSets.IParameterSet.html">IParameterSet</a></div>
+    <div><a class="xref" href="SpiceSharp.Simulations.IStateful-1.html">IStateful</a>&lt;<a class="xref" href="SpiceSharp.Simulations.ITemperatureSimulationState.html">ITemperatureSimulationState</a>&gt;</div>
+    <div><a class="xref" href="SpiceSharp.Simulations.IBehavioral-1.html">IBehavioral</a>&lt;<a class="xref" href="SpiceSharp.Behaviors.ITemperatureBehavior.html">ITemperatureBehavior</a>&gt;</div>
+    <div><a class="xref" href="SpiceSharp.Simulations.IBehavioral-1.html">IBehavioral</a>&lt;<a class="xref" href="SpiceSharp.Behaviors.IBiasingBehavior.html">IBiasingBehavior</a>&gt;</div>
+    <div><a class="xref" href="SpiceSharp.Simulations.IBehavioral-1.html">IBehavioral</a>&lt;<a class="xref" href="SpiceSharp.Behaviors.IConvergenceBehavior.html">IConvergenceBehavior</a>&gt;</div>
+    <div><a class="xref" href="SpiceSharp.Simulations.IStateful-1.html">IStateful</a>&lt;<a class="xref" href="SpiceSharp.Simulations.IBiasingSimulationState.html">IBiasingSimulationState</a>&gt;</div>
+    <div><a class="xref" href="SpiceSharp.Simulations.IBehavioral-1.html">IBehavioral</a>&lt;<a class="xref" href="SpiceSharp.Behaviors.ITimeBehavior.html">ITimeBehavior</a>&gt;</div>
+    <div><a class="xref" href="SpiceSharp.Simulations.IStateful-1.html">IStateful</a>&lt;<a class="xref" href="SpiceSharp.Simulations.IIntegrationMethod.html">IIntegrationMethod</a>&gt;</div>
+    <div><a class="xref" href="SpiceSharp.Simulations.IStateful-1.html">IStateful</a>&lt;<a class="xref" href="SpiceSharp.Simulations.ITimeSimulationState.html">ITimeSimulationState</a>&gt;</div>
+    <div><a class="xref" href="SpiceSharp.Simulations.IBehavioral-1.html">IBehavioral</a>&lt;<a class="xref" href="SpiceSharp.Behaviors.IAcceptBehavior.html">IAcceptBehavior</a>&gt;</div>
+    <div><a class="xref" href="SpiceSharp.Simulations.IBehavioral-1.html">IBehavioral</a>&lt;<a class="xref" href="SpiceSharp.Behaviors.ITruncatingBehavior.html">ITruncatingBehavior</a>&gt;</div>
+    <div><a class="xref" href="SpiceSharp.ParameterSets.IParameterized-1.html">IParameterized</a>&lt;<a class="xref" href="SpiceSharp.Simulations.TimeParameters.html">TimeParameters</a>&gt;</div>
+    <div><a class="xref" href="SpiceSharp.Simulations.IBehavioral-1.html">IBehavioral</a>&lt;<a class="xref" href="SpiceSharp.Behaviors.ITimeNoiseBehavior.html">ITimeNoiseBehavior</a>&gt;</div>
+    <div><a class="xref" href="SpiceSharp.Simulations.IBehavioral.html">IBehavioral</a></div>
+    <div><a class="xref" href="SpiceSharp.Simulations.IStateful-1.html">IStateful</a>&lt;<a class="xref" href="SpiceSharp.Simulations.ITimeNoiseSimulationState.html">ITimeNoiseSimulationState</a>&gt;</div>
+    <div><a class="xref" href="SpiceSharp.Simulations.IStateful.html">IStateful</a></div>
+    <div><a class="xref" href="SpiceSharp.ParameterSets.IParameterized-1.html">IParameterized</a>&lt;<a class="xref" href="SpiceSharp.Simulations.NoiseTransientParameters.html">NoiseTransientParameters</a>&gt;</div>
+  </div>
+  <div class="inheritedMembers">
+    <h5>Inherited Members</h5>
+    <div>
+      <a class="xref" href="SpiceSharp.Simulations.Transient.html#SpiceSharp_Simulations_Transient_ExportOperatingPoint">Transient.ExportOperatingPoint</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Simulations.Transient.html#SpiceSharp_Simulations_Transient_ExportTransient">Transient.ExportTransient</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Simulations.Transient.html#SpiceSharp_Simulations_Transient_TimeParameters">Transient.TimeParameters</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Simulations.Transient.html#SpiceSharp_Simulations_Transient_Statistics">Transient.Statistics</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Simulations.Transient.html#SpiceSharp_Simulations_Transient_Time">Transient.Time</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Simulations.Transient.html#SpiceSharp_Simulations_Transient_Validate_SpiceSharp_Entities_IEntityCollection_">Transient.Validate(IEntityCollection)</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Simulations.Transient.html#SpiceSharp_Simulations_Transient_Execute_System_Int32_">Transient.Execute(int)</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Simulations.Transient.html#SpiceSharp_Simulations_Transient_TimeIterate_System_Int32_">Transient.TimeIterate(int)</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Simulations.Transient.html#SpiceSharp_Simulations_Transient_LoadInitialConditions_System_Object_SpiceSharp_Simulations_LoadStateEventArgs_">Transient.LoadInitialConditions(object, LoadStateEventArgs)</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Simulations.Transient.html#SpiceSharp_Simulations_Transient_Accept">Transient.Accept()</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Simulations.BiasingSimulation.html#SpiceSharp_Simulations_BiasingSimulation_BeforeTemperature">BiasingSimulation.BeforeTemperature</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Simulations.BiasingSimulation.html#SpiceSharp_Simulations_BiasingSimulation_AfterTemperature">BiasingSimulation.AfterTemperature</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Simulations.BiasingSimulation.html#SpiceSharp_Simulations_BiasingSimulation_ProblemVariable">BiasingSimulation.ProblemVariable</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Simulations.BiasingSimulation.html#SpiceSharp_Simulations_BiasingSimulation_BiasingParameters">BiasingSimulation.BiasingParameters</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Simulations.BiasingSimulation.html#SpiceSharp_Simulations_BiasingSimulation_Iteration">BiasingSimulation.Iteration</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Simulations.BiasingSimulation.html#SpiceSharp_Simulations_BiasingSimulation_BeforeLoad">BiasingSimulation.BeforeLoad</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Simulations.BiasingSimulation.html#SpiceSharp_Simulations_BiasingSimulation_AfterLoad">BiasingSimulation.AfterLoad</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Simulations.BiasingSimulation.html#SpiceSharp_Simulations_BiasingSimulation_Finish">BiasingSimulation.Finish()</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Simulations.BiasingSimulation.html#SpiceSharp_Simulations_BiasingSimulation_Op_System_Int32_">BiasingSimulation.Op(int)</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Simulations.BiasingSimulation.html#SpiceSharp_Simulations_BiasingSimulation_IterateGminStepping_System_Int32_System_Int32_">BiasingSimulation.IterateGminStepping(int, int)</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Simulations.BiasingSimulation.html#SpiceSharp_Simulations_BiasingSimulation_IterateDiagonalGminStepping_System_Int32_System_Int32_">BiasingSimulation.IterateDiagonalGminStepping(int, int)</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Simulations.BiasingSimulation.html#SpiceSharp_Simulations_BiasingSimulation_IterateSourceStepping_System_Int32_System_Int32_">BiasingSimulation.IterateSourceStepping(int, int)</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Simulations.BiasingSimulation.html#SpiceSharp_Simulations_BiasingSimulation_Iterate_System_Int32_">BiasingSimulation.Iterate(int)</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Simulations.BiasingSimulation.html#SpiceSharp_Simulations_BiasingSimulation_StoreSolution">BiasingSimulation.StoreSolution()</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Simulations.BiasingSimulation.html#SpiceSharp_Simulations_BiasingSimulation_UpdateBehaviors">BiasingSimulation.UpdateBehaviors()</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Simulations.BiasingSimulation.html#SpiceSharp_Simulations_BiasingSimulation_AcceptLinearSolution">BiasingSimulation.AcceptLinearSolution()</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Simulations.BiasingSimulation.html#SpiceSharp_Simulations_BiasingSimulation_Load">BiasingSimulation.Load()</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Simulations.BiasingSimulation.html#SpiceSharp_Simulations_BiasingSimulation_LoadNodeSets_System_Object_SpiceSharp_Simulations_LoadStateEventArgs_">BiasingSimulation.LoadNodeSets(object, LoadStateEventArgs)</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Simulations.BiasingSimulation.html#SpiceSharp_Simulations_BiasingSimulation_IsConvergent">BiasingSimulation.IsConvergent()</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Simulations.BiasingSimulation.html#SpiceSharp_Simulations_BiasingSimulation_OnBeforeLoad_SpiceSharp_Simulations_LoadStateEventArgs_">BiasingSimulation.OnBeforeLoad(LoadStateEventArgs)</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Simulations.BiasingSimulation.html#SpiceSharp_Simulations_BiasingSimulation_OnAfterLoad_SpiceSharp_Simulations_LoadStateEventArgs_">BiasingSimulation.OnAfterLoad(LoadStateEventArgs)</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Simulations.Simulation.html#SpiceSharp_Simulations_Simulation_Exports">Simulation.Exports</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Simulations.Simulation.html#SpiceSharp_Simulations_Simulation_Actions">Simulation.Actions</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Simulations.Simulation.html#SpiceSharp_Simulations_Simulation_BeforeSetup">Simulation.BeforeSetup</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Simulations.Simulation.html#SpiceSharp_Simulations_Simulation_AfterSetup">Simulation.AfterSetup</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Simulations.Simulation.html#SpiceSharp_Simulations_Simulation_BeforeValidation">Simulation.BeforeValidation</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Simulations.Simulation.html#SpiceSharp_Simulations_Simulation_AfterValidation">Simulation.AfterValidation</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Simulations.Simulation.html#SpiceSharp_Simulations_Simulation_BeforeExecute">Simulation.BeforeExecute</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Simulations.Simulation.html#SpiceSharp_Simulations_Simulation_AfterExecute">Simulation.AfterExecute</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Simulations.Simulation.html#SpiceSharp_Simulations_Simulation_BeforeUnsetup">Simulation.BeforeUnsetup</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Simulations.Simulation.html#SpiceSharp_Simulations_Simulation_AfterUnsetup">Simulation.AfterUnsetup</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Simulations.Simulation.html#SpiceSharp_Simulations_Simulation_Status">Simulation.Status</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Simulations.Simulation.html#SpiceSharp_Simulations_Simulation_States">Simulation.States</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Simulations.Simulation.html#SpiceSharp_Simulations_Simulation_Behaviors">Simulation.Behaviors</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Simulations.Simulation.html#SpiceSharp_Simulations_Simulation_Name">Simulation.Name</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Simulations.Simulation.html#SpiceSharp_Simulations_Simulation_CurrentRun">Simulation.CurrentRun</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Simulations.Simulation.html#SpiceSharp_Simulations_Simulation_Repeat">Simulation.Repeat</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Simulations.Simulation.html#SpiceSharp_Simulations_Simulation_EntityBehaviors">Simulation.EntityBehaviors</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Simulations.Simulation.html#SpiceSharp_Simulations_Simulation_Run_SpiceSharp_Entities_IEntityCollection_System_Int32_">Simulation.Run(IEntityCollection, int)</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Simulations.Simulation.html#SpiceSharp_Simulations_Simulation_Rerun_System_Int32_">Simulation.Rerun(int)</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Simulations.Simulation.html#SpiceSharp_Simulations_Simulation_Validate_SpiceSharp_Validation_IRules_SpiceSharp_Entities_IEntityCollection_">Simulation.Validate(IRules, IEntityCollection)</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Simulations.Simulation.html#SpiceSharp_Simulations_Simulation_UsesBehaviors__1">Simulation.UsesBehaviors&lt;B&gt;()</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Simulations.Simulation.html#SpiceSharp_Simulations_Simulation_UsesBehavior_System_Type_">Simulation.UsesBehavior(Type)</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Simulations.Simulation.html#SpiceSharp_Simulations_Simulation_GetState__1">Simulation.GetState&lt;S&gt;()</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Simulations.Simulation.html#SpiceSharp_Simulations_Simulation_TryGetState__1___0__">Simulation.TryGetState&lt;S&gt;(out S)</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Simulations.Simulation.html#SpiceSharp_Simulations_Simulation_UsesState__1">Simulation.UsesState&lt;S&gt;()</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.ParameterSets.ParameterSetCollection.html#SpiceSharp_ParameterSets_ParameterSetCollection_GetParameterSet__1">ParameterSetCollection.GetParameterSet&lt;P&gt;()</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.ParameterSets.ParameterSetCollection.html#SpiceSharp_ParameterSets_ParameterSetCollection_TryGetParameterSet__1___0__">ParameterSetCollection.TryGetParameterSet&lt;P&gt;(out P)</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.ParameterSets.ParameterSetCollection.html#SpiceSharp_ParameterSets_ParameterSetCollection_ParameterSets">ParameterSetCollection.ParameterSets</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.ParameterSets.ParameterSetCollection.html#SpiceSharp_ParameterSets_ParameterSetCollection_SetParameter__1_System_String___0_">ParameterSetCollection.SetParameter&lt;P&gt;(string, P)</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.ParameterSets.ParameterSetCollection.html#SpiceSharp_ParameterSets_ParameterSetCollection_TrySetParameter__1_System_String___0_">ParameterSetCollection.TrySetParameter&lt;P&gt;(string, P)</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.ParameterSets.ParameterSetCollection.html#SpiceSharp_ParameterSets_ParameterSetCollection_GetProperty__1_System_String_">ParameterSetCollection.GetProperty&lt;P&gt;(string)</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.ParameterSets.ParameterSetCollection.html#SpiceSharp_ParameterSets_ParameterSetCollection_TryGetProperty__1_System_String___0__">ParameterSetCollection.TryGetProperty&lt;P&gt;(string, out P)</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.ParameterSets.ParameterSetCollection.html#SpiceSharp_ParameterSets_ParameterSetCollection_CreateParameterSetter__1_System_String_">ParameterSetCollection.CreateParameterSetter&lt;P&gt;(string)</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.ParameterSets.ParameterSetCollection.html#SpiceSharp_ParameterSets_ParameterSetCollection_CreatePropertyGetter__1_System_String_">ParameterSetCollection.CreatePropertyGetter&lt;P&gt;(string)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.equals#system-object-equals(system-object)">object.Equals(object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.equals#system-object-equals(system-object-system-object)">object.Equals(object, object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.gethashcode">object.GetHashCode()</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.gettype">object.GetType()</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.memberwiseclone">object.MemberwiseClone()</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.referenceequals">object.ReferenceEquals(object, object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.tostring">object.ToString()</a>
+    </div>
+  </div>
+  <h6><strong>Namespace</strong>: <a class="xref" href="SpiceSharp.html">SpiceSharp</a>.<a class="xref" href="SpiceSharp.Simulations.html">Simulations</a></h6>
+  <h6><strong>Assembly</strong>: SpiceSharp.dll</h6>
+  <h5 id="SpiceSharp_Simulations_NoiseTransient_syntax">Syntax</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public class NoiseTransient : Transient, IStateful&lt;TemperatureSimulationState&gt;, IStateful&lt;IIterationSimulationState&gt;, IBehavioral&lt;IBiasingUpdateBehavior&gt;, IParameterized&lt;BiasingParameters&gt;, ITimeSimulation, IBiasingSimulation, ISimulation&lt;IVariable&lt;double&gt;&gt;, ITemperatureSimulation, ISimulation, IParameterSetCollection, IParameterSet, IStateful&lt;ITemperatureSimulationState&gt;, IBehavioral&lt;ITemperatureBehavior&gt;, IBehavioral&lt;IBiasingBehavior&gt;, IBehavioral&lt;IConvergenceBehavior&gt;, IStateful&lt;IBiasingSimulationState&gt;, IBehavioral&lt;ITimeBehavior&gt;, IStateful&lt;IIntegrationMethod&gt;, IStateful&lt;ITimeSimulationState&gt;, IBehavioral&lt;IAcceptBehavior&gt;, IBehavioral&lt;ITruncatingBehavior&gt;, IParameterized&lt;TimeParameters&gt;, IBehavioral&lt;ITimeNoiseBehavior&gt;, IBehavioral, IStateful&lt;ITimeNoiseSimulationState&gt;, IStateful, IParameterized&lt;NoiseTransientParameters&gt;</code></pre>
+  </div>
+  <h3 id="constructors">Constructors
+</h3>
+  <a id="SpiceSharp_Simulations_NoiseTransient__ctor_" data-uid="SpiceSharp.Simulations.NoiseTransient.#ctor*"></a>
+  <h4 id="SpiceSharp_Simulations_NoiseTransient__ctor_System_String_" data-uid="SpiceSharp.Simulations.NoiseTransient.#ctor(System.String)">NoiseTransient(string)</h4>
+  <div class="markdown level1 summary"><p>Initializes a new instance of the <a class="xref" href="SpiceSharp.Simulations.NoiseTransient.html">NoiseTransient</a> class.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public NoiseTransient(string name)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></td>
+        <td><span class="parametername">name</span></td>
+        <td><p>The name of the simulation.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="exceptions">Exceptions</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Condition</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></td>
+        <td><p>Thrown if <code class="paramref">name</code> is <code>null</code>.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="SpiceSharp_Simulations_NoiseTransient__ctor_" data-uid="SpiceSharp.Simulations.NoiseTransient.#ctor*"></a>
+  <h4 id="SpiceSharp_Simulations_NoiseTransient__ctor_System_String_SpiceSharp_Simulations_TimeParameters_" data-uid="SpiceSharp.Simulations.NoiseTransient.#ctor(System.String,SpiceSharp.Simulations.TimeParameters)">NoiseTransient(string, TimeParameters)</h4>
+  <div class="markdown level1 summary"><p>Initializes a new instance of the <a class="xref" href="SpiceSharp.Simulations.NoiseTransient.html">NoiseTransient</a> class.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public NoiseTransient(string name, TimeParameters parameters)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></td>
+        <td><span class="parametername">name</span></td>
+        <td><p>The name of the simulation.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="SpiceSharp.Simulations.TimeParameters.html">TimeParameters</a></td>
+        <td><span class="parametername">parameters</span></td>
+        <td><p>The time parameters.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="exceptions">Exceptions</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Condition</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></td>
+        <td><p>Thrown if <code class="paramref">name</code> or
+<code class="paramref">parameters</code> is <code>null</code>.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="SpiceSharp_Simulations_NoiseTransient__ctor_" data-uid="SpiceSharp.Simulations.NoiseTransient.#ctor*"></a>
+  <h4 id="SpiceSharp_Simulations_NoiseTransient__ctor_System_String_System_Double_System_Double_System_Double_" data-uid="SpiceSharp.Simulations.NoiseTransient.#ctor(System.String,System.Double,System.Double,System.Double)">NoiseTransient(string, double, double, double)</h4>
+  <div class="markdown level1 summary"><p>Initializes a new instance of the <a class="xref" href="SpiceSharp.Simulations.NoiseTransient.html">NoiseTransient</a> class.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public NoiseTransient(string name, double step, double final, double maximumNoiseFrequency)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></td>
+        <td><span class="parametername">name</span></td>
+        <td><p>The name of the simulation.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.double">double</a></td>
+        <td><span class="parametername">step</span></td>
+        <td><p>The step size.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.double">double</a></td>
+        <td><span class="parametername">final</span></td>
+        <td><p>The final time.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.double">double</a></td>
+        <td><span class="parametername">maximumNoiseFrequency</span></td>
+        <td><p>The maximum noise frequency.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="exceptions">Exceptions</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Condition</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></td>
+        <td><p>Thrown if <code class="paramref">name</code> is <code>null</code>.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentoutofrangeexception">ArgumentOutOfRangeException</a></td>
+        <td><p>Thrown if <code class="paramref">maximumNoiseFrequency</code>
+is not positive.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h3 id="properties">Properties
+</h3>
+  <a id="SpiceSharp_Simulations_NoiseTransient_NoiseParameters_" data-uid="SpiceSharp.Simulations.NoiseTransient.NoiseParameters*"></a>
+  <h4 id="SpiceSharp_Simulations_NoiseTransient_NoiseParameters" data-uid="SpiceSharp.Simulations.NoiseTransient.NoiseParameters">NoiseParameters</h4>
+  <div class="markdown level1 summary"><p>Gets the transient noise parameters.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public NoiseTransientParameters NoiseParameters { get; }</code></pre>
+  </div>
+  <h5 class="propertyValue">Property Value</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="SpiceSharp.Simulations.NoiseTransientParameters.html">NoiseTransientParameters</a></td>
+        <td><p>The transient noise parameters.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h3 id="methods">Methods
+</h3>
+  <a id="SpiceSharp_Simulations_NoiseTransient_CreateBehaviors_" data-uid="SpiceSharp.Simulations.NoiseTransient.CreateBehaviors*"></a>
+  <h4 id="SpiceSharp_Simulations_NoiseTransient_CreateBehaviors_SpiceSharp_Entities_IEntityCollection_" data-uid="SpiceSharp.Simulations.NoiseTransient.CreateBehaviors(SpiceSharp.Entities.IEntityCollection)">CreateBehaviors(IEntityCollection)</h4>
+  <div class="markdown level1 summary"><p>Creates all behaviors for the simulation.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">protected override void CreateBehaviors(IEntityCollection entities)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="SpiceSharp.Entities.IEntityCollection.html">IEntityCollection</a></td>
+        <td><span class="parametername">entities</span></td>
+        <td><p>The entities.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="overrides">Overrides</h5>
+  <div><a class="xref" href="SpiceSharp.Simulations.Transient.html#SpiceSharp_Simulations_Transient_CreateBehaviors_SpiceSharp_Entities_IEntityCollection_">Transient.CreateBehaviors(IEntityCollection)</a></div>
+  <h5 class="exceptions">Exceptions</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Condition</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></td>
+        <td><p>Thrown if <code class="paramref">entities</code> is <code>null</code>.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="SpiceSharp_Simulations_NoiseTransient_CreateStates_" data-uid="SpiceSharp.Simulations.NoiseTransient.CreateStates*"></a>
+  <h4 id="SpiceSharp_Simulations_NoiseTransient_CreateStates" data-uid="SpiceSharp.Simulations.NoiseTransient.CreateStates">CreateStates()</h4>
+  <div class="markdown level1 summary"><p>Creates all the simulation states for the simulation.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">protected override void CreateStates()</code></pre>
+  </div>
+  <h5 class="overrides">Overrides</h5>
+  <div><a class="xref" href="SpiceSharp.Simulations.Transient.html#SpiceSharp_Simulations_Transient_CreateStates">Transient.CreateStates()</a></div>
+  <h5 class="exceptions">Exceptions</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Condition</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="SpiceSharp.SpiceSharpException.html">SpiceSharpException</a></td>
+        <td><p>Thrown if no maximum noise frequency was specified.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="SpiceSharp_Simulations_NoiseTransient_InitializeStates_" data-uid="SpiceSharp.Simulations.NoiseTransient.InitializeStates*"></a>
+  <h4 id="SpiceSharp_Simulations_NoiseTransient_InitializeStates" data-uid="SpiceSharp.Simulations.NoiseTransient.InitializeStates">InitializeStates()</h4>
+  <div class="markdown level1 summary"><p>Initializes all transient behaviors to assume that the current solution is the DC solution.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">protected override void InitializeStates()</code></pre>
+  </div>
+  <h5 class="overrides">Overrides</h5>
+  <div><a class="xref" href="SpiceSharp.Simulations.Transient.html#SpiceSharp_Simulations_Transient_InitializeStates">Transient.InitializeStates()</a></div>
+  <a id="SpiceSharp_Simulations_NoiseTransient_Probe_" data-uid="SpiceSharp.Simulations.NoiseTransient.Probe*"></a>
+  <h4 id="SpiceSharp_Simulations_NoiseTransient_Probe" data-uid="SpiceSharp.Simulations.NoiseTransient.Probe">Probe()</h4>
+  <div class="markdown level1 summary"><p>Probe for a new time point.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">protected override void Probe()</code></pre>
+  </div>
+  <h5 class="overrides">Overrides</h5>
+  <div><a class="xref" href="SpiceSharp.Simulations.Transient.html#SpiceSharp_Simulations_Transient_Probe">Transient.Probe()</a></div>
+  <h3 id="implements">Implements</h3>
+  <div>
+      <a class="xref" href="SpiceSharp.Simulations.IStateful-1.html">IStateful&lt;S&gt;</a>
+  </div>
+  <div>
+      <a class="xref" href="SpiceSharp.Simulations.IStateful-1.html">IStateful&lt;S&gt;</a>
+  </div>
+  <div>
+      <a class="xref" href="SpiceSharp.Simulations.IBehavioral-1.html">IBehavioral&lt;B&gt;</a>
+  </div>
+  <div>
+      <a class="xref" href="SpiceSharp.ParameterSets.IParameterized-1.html">IParameterized&lt;P&gt;</a>
+  </div>
+  <div>
+      <a class="xref" href="SpiceSharp.Simulations.ITimeSimulation.html">ITimeSimulation</a>
+  </div>
+  <div>
+      <a class="xref" href="SpiceSharp.Simulations.IBiasingSimulation.html">IBiasingSimulation</a>
+  </div>
+  <div>
+      <a class="xref" href="SpiceSharp.Simulations.ISimulation-1.html">ISimulation&lt;V&gt;</a>
+  </div>
+  <div>
+      <a class="xref" href="SpiceSharp.Simulations.ITemperatureSimulation.html">ITemperatureSimulation</a>
+  </div>
+  <div>
+      <a class="xref" href="SpiceSharp.Simulations.ISimulation.html">ISimulation</a>
+  </div>
+  <div>
+      <a class="xref" href="SpiceSharp.ParameterSets.IParameterSetCollection.html">IParameterSetCollection</a>
+  </div>
+  <div>
+      <a class="xref" href="SpiceSharp.ParameterSets.IParameterSet.html">IParameterSet</a>
+  </div>
+  <div>
+      <a class="xref" href="SpiceSharp.Simulations.IStateful-1.html">IStateful&lt;S&gt;</a>
+  </div>
+  <div>
+      <a class="xref" href="SpiceSharp.Simulations.IBehavioral-1.html">IBehavioral&lt;B&gt;</a>
+  </div>
+  <div>
+      <a class="xref" href="SpiceSharp.Simulations.IBehavioral-1.html">IBehavioral&lt;B&gt;</a>
+  </div>
+  <div>
+      <a class="xref" href="SpiceSharp.Simulations.IBehavioral-1.html">IBehavioral&lt;B&gt;</a>
+  </div>
+  <div>
+      <a class="xref" href="SpiceSharp.Simulations.IStateful-1.html">IStateful&lt;S&gt;</a>
+  </div>
+  <div>
+      <a class="xref" href="SpiceSharp.Simulations.IBehavioral-1.html">IBehavioral&lt;B&gt;</a>
+  </div>
+  <div>
+      <a class="xref" href="SpiceSharp.Simulations.IStateful-1.html">IStateful&lt;S&gt;</a>
+  </div>
+  <div>
+      <a class="xref" href="SpiceSharp.Simulations.IStateful-1.html">IStateful&lt;S&gt;</a>
+  </div>
+  <div>
+      <a class="xref" href="SpiceSharp.Simulations.IBehavioral-1.html">IBehavioral&lt;B&gt;</a>
+  </div>
+  <div>
+      <a class="xref" href="SpiceSharp.Simulations.IBehavioral-1.html">IBehavioral&lt;B&gt;</a>
+  </div>
+  <div>
+      <a class="xref" href="SpiceSharp.ParameterSets.IParameterized-1.html">IParameterized&lt;P&gt;</a>
+  </div>
+  <div>
+      <a class="xref" href="SpiceSharp.Simulations.IBehavioral-1.html">IBehavioral&lt;B&gt;</a>
+  </div>
+  <div>
+      <a class="xref" href="SpiceSharp.Simulations.IBehavioral.html">IBehavioral</a>
+  </div>
+  <div>
+      <a class="xref" href="SpiceSharp.Simulations.IStateful-1.html">IStateful&lt;S&gt;</a>
+  </div>
+  <div>
+      <a class="xref" href="SpiceSharp.Simulations.IStateful.html">IStateful</a>
+  </div>
+  <div>
+      <a class="xref" href="SpiceSharp.ParameterSets.IParameterized-1.html">IParameterized&lt;P&gt;</a>
+  </div>
+  <h3 id="extensionmethods">Extension Methods</h3>
+  <div>
+      <a class="xref" href="SpiceSharp.Documentation.Documentation.html#SpiceSharp_Documentation_Documentation_ParameterValues__1_SpiceSharp_ParameterSets_IParameterSet_System_Boolean_">Documentation.ParameterValues&lt;T&gt;(IParameterSet, bool)</a>
+  </div>
+  <div>
+      <a class="xref" href="SpiceSharp.Documentation.Documentation.html#SpiceSharp_Documentation_Documentation_Parameters_SpiceSharp_ParameterSets_IParameterSet_">Documentation.Parameters(IParameterSet)</a>
+  </div>
+  <div>
+      <a class="xref" href="SpiceSharp.Documentation.Documentation.html#SpiceSharp_Documentation_Documentation_ParameterValues__1_SpiceSharp_ParameterSets_IParameterSetCollection_System_Boolean_">Documentation.ParameterValues&lt;T&gt;(IParameterSetCollection, bool)</a>
+  </div>
+  <div>
+      <a class="xref" href="SpiceSharp.Documentation.Documentation.html#SpiceSharp_Documentation_Documentation_Parameters_SpiceSharp_ParameterSets_IParameterSetCollection_">Documentation.Parameters(IParameterSetCollection)</a>
+  </div>
+  <div>
+      <a class="xref" href="SpiceSharp.Simulations.SimulationHelper.html#SpiceSharp_Simulations_SimulationHelper_GetComplexCurrent_SpiceSharp_Simulations_ISimulation_SpiceSharp_Simulations_Base_Reference_">SimulationHelper.GetComplexCurrent(ISimulation, Reference)</a>
+  </div>
+  <div>
+      <a class="xref" href="SpiceSharp.Simulations.SimulationHelper.html#SpiceSharp_Simulations_SimulationHelper_GetComplexProperty_SpiceSharp_Simulations_ISimulation_SpiceSharp_Simulations_Base_Reference_System_String_">SimulationHelper.GetComplexProperty(ISimulation, Reference, string)</a>
+  </div>
+  <div>
+      <a class="xref" href="SpiceSharp.Simulations.SimulationHelper.html#SpiceSharp_Simulations_SimulationHelper_GetComplexVoltage_SpiceSharp_Simulations_ISimulation_SpiceSharp_Simulations_Base_Reference_">SimulationHelper.GetComplexVoltage(ISimulation, Reference)</a>
+  </div>
+  <div>
+      <a class="xref" href="SpiceSharp.Simulations.SimulationHelper.html#SpiceSharp_Simulations_SimulationHelper_GetComplexVoltage_SpiceSharp_Simulations_ISimulation_SpiceSharp_Simulations_Base_Reference_SpiceSharp_Simulations_Base_Reference_">SimulationHelper.GetComplexVoltage(ISimulation, Reference, Reference)</a>
+  </div>
+  <div>
+      <a class="xref" href="SpiceSharp.Simulations.SimulationHelper.html#SpiceSharp_Simulations_SimulationHelper_GetCurrent_SpiceSharp_Simulations_ISimulation_SpiceSharp_Simulations_Base_Reference_">SimulationHelper.GetCurrent(ISimulation, Reference)</a>
+  </div>
+  <div>
+      <a class="xref" href="SpiceSharp.Simulations.SimulationHelper.html#SpiceSharp_Simulations_SimulationHelper_GetProperty_SpiceSharp_Simulations_ISimulation_SpiceSharp_Simulations_Base_Reference_System_String_">SimulationHelper.GetProperty(ISimulation, Reference, string)</a>
+  </div>
+  <div>
+      <a class="xref" href="SpiceSharp.Simulations.SimulationHelper.html#SpiceSharp_Simulations_SimulationHelper_GetVoltage_SpiceSharp_Simulations_ISimulation_SpiceSharp_Simulations_Base_Reference_">SimulationHelper.GetVoltage(ISimulation, Reference)</a>
+  </div>
+  <div>
+      <a class="xref" href="SpiceSharp.Simulations.SimulationHelper.html#SpiceSharp_Simulations_SimulationHelper_GetVoltage_SpiceSharp_Simulations_ISimulation_SpiceSharp_Simulations_Base_Reference_SpiceSharp_Simulations_Base_Reference_">SimulationHelper.GetVoltage(ISimulation, Reference, Reference)</a>
+  </div>
+  <div>
+      <a class="xref" href="SpiceSharp.Simulations.SimulationHelper.html#SpiceSharp_Simulations_SimulationHelper_RunToEnd_SpiceSharp_Simulations_ISimulation_SpiceSharp_Entities_IEntityCollection_System_Collections_Generic_IDictionary_System_Int32_System_Action__">SimulationHelper.RunToEnd(ISimulation, IEntityCollection, IDictionary&lt;int, Action&gt;)</a>
+  </div>
+  <div>
+      <a class="xref" href="SpiceSharp.Simulations.SimulationHelper.html#SpiceSharp_Simulations_SimulationHelper_TryGetComplexCurrent_SpiceSharp_Simulations_ISimulation_SpiceSharp_Simulations_Base_Reference_System_Numerics_Complex__">SimulationHelper.TryGetComplexCurrent(ISimulation, Reference, out Complex)</a>
+  </div>
+  <div>
+      <a class="xref" href="SpiceSharp.Simulations.SimulationHelper.html#SpiceSharp_Simulations_SimulationHelper_TryGetComplexProperty_SpiceSharp_Simulations_ISimulation_SpiceSharp_Simulations_Base_Reference_System_String_System_Numerics_Complex__">SimulationHelper.TryGetComplexProperty(ISimulation, Reference, string, out Complex)</a>
+  </div>
+  <div>
+      <a class="xref" href="SpiceSharp.Simulations.SimulationHelper.html#SpiceSharp_Simulations_SimulationHelper_TryGetComplexVoltage_SpiceSharp_Simulations_ISimulation_SpiceSharp_Simulations_Base_Reference_SpiceSharp_Simulations_Base_Reference_System_Numerics_Complex__">SimulationHelper.TryGetComplexVoltage(ISimulation, Reference, Reference, out Complex)</a>
+  </div>
+  <div>
+      <a class="xref" href="SpiceSharp.Simulations.SimulationHelper.html#SpiceSharp_Simulations_SimulationHelper_TryGetComplexVoltage_SpiceSharp_Simulations_ISimulation_SpiceSharp_Simulations_Base_Reference_System_Numerics_Complex__">SimulationHelper.TryGetComplexVoltage(ISimulation, Reference, out Complex)</a>
+  </div>
+  <div>
+      <a class="xref" href="SpiceSharp.Simulations.SimulationHelper.html#SpiceSharp_Simulations_SimulationHelper_TryGetCurrent_SpiceSharp_Simulations_ISimulation_SpiceSharp_Simulations_Base_Reference_System_Double__">SimulationHelper.TryGetCurrent(ISimulation, Reference, out double)</a>
+  </div>
+  <div>
+      <a class="xref" href="SpiceSharp.Simulations.SimulationHelper.html#SpiceSharp_Simulations_SimulationHelper_TryGetProperty_SpiceSharp_Simulations_ISimulation_SpiceSharp_Simulations_Base_Reference_System_String_System_Double__">SimulationHelper.TryGetProperty(ISimulation, Reference, string, out double)</a>
+  </div>
+  <div>
+      <a class="xref" href="SpiceSharp.Simulations.SimulationHelper.html#SpiceSharp_Simulations_SimulationHelper_TryGetVoltage_SpiceSharp_Simulations_ISimulation_SpiceSharp_Simulations_Base_Reference_SpiceSharp_Simulations_Base_Reference_System_Double__">SimulationHelper.TryGetVoltage(ISimulation, Reference, Reference, out double)</a>
+  </div>
+  <div>
+      <a class="xref" href="SpiceSharp.Simulations.SimulationHelper.html#SpiceSharp_Simulations_SimulationHelper_TryGetVoltage_SpiceSharp_Simulations_ISimulation_SpiceSharp_Simulations_Base_Reference_System_Double__">SimulationHelper.TryGetVoltage(ISimulation, Reference, out double)</a>
+  </div>
+  <div>
+      <a class="xref" href="SpiceSharp.Utility.html#SpiceSharp_Utility_ThrowIfNull__1___0_System_String_">Utility.ThrowIfNull&lt;T&gt;(T, string)</a>
+  </div>
+  <h3 id="seealso">See Also</h3>
+  <div class="seealso">
+      <div><a class="xref" href="SpiceSharp.Simulations.Transient.html">Transient</a></div>
+  </div>
+
+</article>
+          </div>
+
+          <div class="hidden-sm col-md-2" role="complementary">
+            <div class="sideaffix">
+              <nav class="bs-docs-sidebar hidden-print hidden-xs hidden-sm affix" id="affix">
+                <h5>In this article</h5>
+                <div></div>
+              </nav>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer>
+        <div class="grad-bottom"></div>
+        <div class="footer">
+          <div class="container">
+            <span class="pull-right">
+              <a href="#top">Back to top</a>
+            </span>
+      
+      <span>Generated by <strong>DocFX</strong></span>
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <script type="text/javascript" src="../styles/docfx.vendor.min.js"></script>
+    <script type="text/javascript" src="../styles/docfx.js"></script>
+    <script type="text/javascript" src="../styles/main.js"></script>
+  </body>
+</html>

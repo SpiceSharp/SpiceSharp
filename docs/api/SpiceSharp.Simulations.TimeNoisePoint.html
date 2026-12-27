@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<!--[if IE]><![endif]-->
+<html>
+
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <title>Struct TimeNoisePoint </title>
+    <meta name="viewport" content="width=device-width">
+    <meta name="title" content="Struct TimeNoisePoint ">
+    <meta name="generator" content="docfx ">
+  
+    <link rel="shortcut icon" href="../api/images/favicon.ico">
+    <link rel="stylesheet" href="../styles/docfx.vendor.css">
+    <link rel="stylesheet" href="../styles/docfx.css">
+    <link rel="stylesheet" href="../styles/main.css">
+    <link href="https://fonts.googleapis.com/css?family=Roboto" rel="stylesheet"> 
+    <meta property="docfx:navrel" content="../toc.html">
+    <meta property="docfx:tocrel" content="toc.html">
+    <script type="text/javascript" async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+  
+  
+  
+  </head>  <body data-spy="scroll" data-target="#affix" data-offset="120">
+    <div id="wrapper">
+      <header>
+
+        <nav id="autocollapse" class="navbar navbar-inverse ng-scope" role="navigation">
+          <div class="container">
+            <div class="navbar-header">
+              <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#navbar">
+                <span class="sr-only">Toggle navigation</span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+              </button>
+
+              <a class="navbar-brand" href="../index.html">
+                <img id="logo" class="svg" src="../api/images/favicon.svg" alt="">
+              </a>
+            </div>
+            <div class="collapse navbar-collapse" id="navbar">
+              <form class="navbar-form navbar-right" role="search" id="search">
+                <div class="form-group">
+                  <input type="text" class="form-control" id="search-query" placeholder="Search" autocomplete="off">
+                </div>
+              </form>
+            </div>
+          </div>
+        </nav>
+
+        <div class="subnav navbar navbar-default">
+          <div class="container hide-when-search" id="breadcrumb">
+            <ul class="breadcrumb">
+              <li></li>
+            </ul>
+          </div>
+        </div>
+      </header>
+      <div role="main" class="container body-content hide-when-search">
+
+        <div class="sidenav hide-when-search">
+          <a class="btn toc-toggle collapse" data-toggle="collapse" href="#sidetoggle" aria-expanded="false" aria-controls="sidetoggle">Show / Hide Table of Contents</a>
+          <div class="sidetoggle collapse" id="sidetoggle">
+            <div id="sidetoc"></div>
+          </div>
+        </div>
+        <div class="article row grid-right">
+          <div class="col-md-10">
+            <article class="content wrap" id="_content" data-uid="SpiceSharp.Simulations.TimeNoisePoint">
+
+
+
+  <h1 id="SpiceSharp_Simulations_TimeNoisePoint" data-uid="SpiceSharp.Simulations.TimeNoisePoint" class="text-break">Struct TimeNoisePoint</h1>
+  <div class="markdown level0 summary"><p>The band-limit shaping coefficients for a single probed timestep of a transient noise analysis.</p>
+</div>
+  <div class="markdown level0 conceptual"></div>
+  <div class="implements">
+    <h5>Implements</h5>
+    <div><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.iequatable-1">IEquatable</a>&lt;<a class="xref" href="SpiceSharp.Simulations.TimeNoisePoint.html">TimeNoisePoint</a>&gt;</div>
+  </div>
+  <div class="inheritedMembers">
+    <h5>Inherited Members</h5>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.valuetype.tostring">ValueType.ToString()</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.equals#system-object-equals(system-object-system-object)">object.Equals(object, object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.gettype">object.GetType()</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.referenceequals">object.ReferenceEquals(object, object)</a>
+    </div>
+  </div>
+  <h6><strong>Namespace</strong>: <a class="xref" href="SpiceSharp.html">SpiceSharp</a>.<a class="xref" href="SpiceSharp.Simulations.html">Simulations</a></h6>
+  <h6><strong>Assembly</strong>: SpiceSharp.dll</h6>
+  <h5 id="SpiceSharp_Simulations_TimeNoisePoint_syntax">Syntax</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public readonly struct TimeNoisePoint : IEquatable&lt;TimeNoisePoint&gt;</code></pre>
+  </div>
+  <h5 id="SpiceSharp_Simulations_TimeNoisePoint_remarks"><strong>Remarks</strong></h5>
+  <div class="markdown level0 remarks"><p>Contains pre-computed shared values that are used for noise transient simulations.</p>
+</div>
+  <h3 id="constructors">Constructors
+</h3>
+  <a id="SpiceSharp_Simulations_TimeNoisePoint__ctor_" data-uid="SpiceSharp.Simulations.TimeNoisePoint.#ctor*"></a>
+  <h4 id="SpiceSharp_Simulations_TimeNoisePoint__ctor_System_Double_System_Int32_" data-uid="SpiceSharp.Simulations.TimeNoisePoint.#ctor(System.Double,System.Int32)">TimeNoisePoint(double, int)</h4>
+  <div class="markdown level1 summary"><p>Initializes a new instance of the <a class="xref" href="SpiceSharp.Simulations.TimeNoisePoint.html">TimeNoisePoint</a> struct.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public TimeNoisePoint(double z, int order)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.double">double</a></td>
+        <td><span class="parametername">z</span></td>
+        <td><p>The normalized timestep <code>2<em>pi</em>fmax*dt</code>. May be infinite, which describes
+the stationary distribution of the shaping filter.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></td>
+        <td><span class="parametername">order</span></td>
+        <td><p>The number of shaping poles.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="exceptions">Exceptions</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Condition</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentexception">ArgumentException</a></td>
+        <td><p>Thrown if <code class="paramref">z</code> is negative or not a number.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentoutofrangeexception">ArgumentOutOfRangeException</a></td>
+        <td><p>Thrown if <code class="paramref">order</code> is not between
+1 and <a class="xref" href="SpiceSharp.Simulations.TimeNoisePoint.html#SpiceSharp_Simulations_TimeNoisePoint_MaximumOrder">MaximumOrder</a>.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h3 id="fields">Fields
+</h3>
+  <h4 id="SpiceSharp_Simulations_TimeNoisePoint_MaximumOrder" data-uid="SpiceSharp.Simulations.TimeNoisePoint.MaximumOrder">MaximumOrder</h4>
+  <div class="markdown level1 summary"><p>The maximum number of shaping poles that is supported.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public const int MaximumOrder = 2</code></pre>
+  </div>
+  <h5 class="fieldValue">Field Value</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></td>
+        <td></td>
+      </tr>
+    </tbody>
+  </table>
+  <h4 id="SpiceSharp_Simulations_TimeNoisePoint_SeriesLimit" data-uid="SpiceSharp.Simulations.TimeNoisePoint.SeriesLimit">SeriesLimit</h4>
+  <div class="markdown level1 summary"><p>The value of <a class="xref" href="SpiceSharp.Simulations.TimeNoisePoint.html#SpiceSharp_Simulations_TimeNoisePoint_Z">Z</a> below which the conditional covariance is evaluated from a
+series expansion instead of from its closed form.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public const double SeriesLimit = 0.01</code></pre>
+  </div>
+  <h5 class="fieldValue">Field Value</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.double">double</a></td>
+        <td></td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 id="SpiceSharp_Simulations_TimeNoisePoint_SeriesLimit_remarks">Remarks</h5>
+  <div class="markdown level1 remarks"><p>The closed form is a difference of nearly equal quantities for small steps. Both branches are
+accurate to better than 1e-9 relative at this crossover.</p>
+</div>
+  <h3 id="properties">Properties
+</h3>
+  <a id="SpiceSharp_Simulations_TimeNoisePoint_Coupling_" data-uid="SpiceSharp.Simulations.TimeNoisePoint.Coupling*"></a>
+  <h4 id="SpiceSharp_Simulations_TimeNoisePoint_Coupling" data-uid="SpiceSharp.Simulations.TimeNoisePoint.Coupling">Coupling</h4>
+  <div class="markdown level1 summary"><p>Gets the off-diagonal element of the propagator, <code>z*exp(-z)</code>. It is 0 at order 1.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public double Coupling { get; }</code></pre>
+  </div>
+  <h5 class="propertyValue">Property Value</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.double">double</a></td>
+        <td><p>The coupling from the first shaping state to the second one.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="SpiceSharp_Simulations_TimeNoisePoint_Decay_" data-uid="SpiceSharp.Simulations.TimeNoisePoint.Decay*"></a>
+  <h4 id="SpiceSharp_Simulations_TimeNoisePoint_Decay" data-uid="SpiceSharp.Simulations.TimeNoisePoint.Decay">Decay</h4>
+  <div class="markdown level1 summary"><p>Gets the decay of the shaping filter over the timestep, <code>exp(-z)</code>.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public double Decay { get; }</code></pre>
+  </div>
+  <h5 class="propertyValue">Property Value</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.double">double</a></td>
+        <td><p>The decay.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="SpiceSharp_Simulations_TimeNoisePoint_L11_" data-uid="SpiceSharp.Simulations.TimeNoisePoint.L11*"></a>
+  <h4 id="SpiceSharp_Simulations_TimeNoisePoint_L11" data-uid="SpiceSharp.Simulations.TimeNoisePoint.L11">L11</h4>
+  <div class="markdown level1 summary"><p>Gets the first diagonal element of the Cholesky factor of the conditional covariance.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public double L11 { get; }</code></pre>
+  </div>
+  <h5 class="propertyValue">Property Value</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.double">double</a></td>
+        <td><p>The Cholesky factor element (1,1).</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="SpiceSharp_Simulations_TimeNoisePoint_L21_" data-uid="SpiceSharp.Simulations.TimeNoisePoint.L21*"></a>
+  <h4 id="SpiceSharp_Simulations_TimeNoisePoint_L21" data-uid="SpiceSharp.Simulations.TimeNoisePoint.L21">L21</h4>
+  <div class="markdown level1 summary"><p>Gets the off-diagonal element of the Cholesky factor of the conditional covariance. It is 0
+at order 1.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public double L21 { get; }</code></pre>
+  </div>
+  <h5 class="propertyValue">Property Value</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.double">double</a></td>
+        <td><p>The Cholesky factor element (2,1).</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="SpiceSharp_Simulations_TimeNoisePoint_L22_" data-uid="SpiceSharp.Simulations.TimeNoisePoint.L22*"></a>
+  <h4 id="SpiceSharp_Simulations_TimeNoisePoint_L22" data-uid="SpiceSharp.Simulations.TimeNoisePoint.L22">L22</h4>
+  <div class="markdown level1 summary"><p>Gets the second diagonal element of the Cholesky factor of the conditional covariance. It is
+0 at order 1.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public double L22 { get; }</code></pre>
+  </div>
+  <h5 class="propertyValue">Property Value</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.double">double</a></td>
+        <td><p>The Cholesky factor element (2,2).</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="SpiceSharp_Simulations_TimeNoisePoint_Order_" data-uid="SpiceSharp.Simulations.TimeNoisePoint.Order*"></a>
+  <h4 id="SpiceSharp_Simulations_TimeNoisePoint_Order" data-uid="SpiceSharp.Simulations.TimeNoisePoint.Order">Order</h4>
+  <div class="markdown level1 summary"><p>Gets the number of shaping poles.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public int Order { get; }</code></pre>
+  </div>
+  <h5 class="propertyValue">Property Value</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></td>
+        <td><p>The number of shaping poles.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="SpiceSharp_Simulations_TimeNoisePoint_Z_" data-uid="SpiceSharp.Simulations.TimeNoisePoint.Z*"></a>
+  <h4 id="SpiceSharp_Simulations_TimeNoisePoint_Z" data-uid="SpiceSharp.Simulations.TimeNoisePoint.Z">Z</h4>
+  <div class="markdown level1 summary"><p>Gets the normalized timestep <code>z = 2<em>pi</em>fmax*dt</code>.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public double Z { get; }</code></pre>
+  </div>
+  <h5 class="propertyValue">Property Value</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.double">double</a></td>
+        <td><p>The normalized timestep.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h3 id="methods">Methods
+</h3>
+  <a id="SpiceSharp_Simulations_TimeNoisePoint_Equals_" data-uid="SpiceSharp.Simulations.TimeNoisePoint.Equals*"></a>
+  <h4 id="SpiceSharp_Simulations_TimeNoisePoint_Equals_SpiceSharp_Simulations_TimeNoisePoint_" data-uid="SpiceSharp.Simulations.TimeNoisePoint.Equals(SpiceSharp.Simulations.TimeNoisePoint)">Equals(TimeNoisePoint)</h4>
+  <div class="markdown level1 summary"><p>Indicates whether the current object is equal to another object of the same type.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public bool Equals(TimeNoisePoint other)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="SpiceSharp.Simulations.TimeNoisePoint.html">TimeNoisePoint</a></td>
+        <td><span class="parametername">other</span></td>
+        <td><p>An object to compare with this object.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="returns">Returns</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></td>
+        <td><p>true if the current object is equal to the <code class="paramref">other</code> parameter; otherwise, false.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="SpiceSharp_Simulations_TimeNoisePoint_Equals_" data-uid="SpiceSharp.Simulations.TimeNoisePoint.Equals*"></a>
+  <h4 id="SpiceSharp_Simulations_TimeNoisePoint_Equals_System_Object_" data-uid="SpiceSharp.Simulations.TimeNoisePoint.Equals(System.Object)">Equals(object)</h4>
+  <div class="markdown level1 summary"><p>Determines whether the specified <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object">object</a>, is equal to this instance.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public override bool Equals(object obj)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object">object</a></td>
+        <td><span class="parametername">obj</span></td>
+        <td><p>The <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object">object</a> to compare with this instance.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="returns">Returns</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></td>
+        <td><p><code>true</code> if the specified <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object">object</a> is equal to this instance; otherwise, <code>false</code>.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="overrides">Overrides</h5>
+  <div><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.valuetype.equals">ValueType.Equals(object)</a></div>
+  <a id="SpiceSharp_Simulations_TimeNoisePoint_GetHashCode_" data-uid="SpiceSharp.Simulations.TimeNoisePoint.GetHashCode*"></a>
+  <h4 id="SpiceSharp_Simulations_TimeNoisePoint_GetHashCode" data-uid="SpiceSharp.Simulations.TimeNoisePoint.GetHashCode">GetHashCode()</h4>
+  <div class="markdown level1 summary"><p>Returns a hash code for this instance.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public override int GetHashCode()</code></pre>
+  </div>
+  <h5 class="returns">Returns</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></td>
+        <td><p>A hash code for this instance, suitable for use in hashing algorithms and data structures like a hash table.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="overrides">Overrides</h5>
+  <div><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.valuetype.gethashcode">ValueType.GetHashCode()</a></div>
+  <a id="SpiceSharp_Simulations_TimeNoisePoint_Propagate_" data-uid="SpiceSharp.Simulations.TimeNoisePoint.Propagate*"></a>
+  <h4 id="SpiceSharp_Simulations_TimeNoisePoint_Propagate_System_Double__System_Double__System_Double_System_Double_" data-uid="SpiceSharp.Simulations.TimeNoisePoint.Propagate(System.Double@,System.Double@,System.Double,System.Double)">Propagate(ref double, ref double, double, double)</h4>
+  <div class="markdown level1 summary"><p>Advances a shaping state over the timestep described by this point, and returns the
+unit-variance output of the shaping filter.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public double Propagate(ref double state1, ref double state2, double normal1, double normal2)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.double">double</a></td>
+        <td><span class="parametername">state1</span></td>
+        <td><p>The first shaping state.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.double">double</a></td>
+        <td><span class="parametername">state2</span></td>
+        <td><p>The second shaping state. It is left untouched at order 1.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.double">double</a></td>
+        <td><span class="parametername">normal1</span></td>
+        <td><p>The first standard normal variate.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.double">double</a></td>
+        <td><span class="parametername">normal2</span></td>
+        <td><p>The second standard normal variate. It is unused at order 1.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="returns">Returns</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.double">double</a></td>
+        <td><p>The unit-variance output of the shaping filter. Multiply by the stationary standard deviation
+of a noise source to obtain its current.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 id="SpiceSharp_Simulations_TimeNoisePoint_Propagate_System_Double__System_Double__System_Double_System_Double__remarks">Remarks</h5>
+  <div class="markdown level1 remarks"><p>The update is exact rather than a discretization of a stochastic differential equation, so an
+irregular or arbitrarily varying timestep costs nothing in accuracy.</p>
+</div>
+  <a id="SpiceSharp_Simulations_TimeNoisePoint_Stationary_" data-uid="SpiceSharp.Simulations.TimeNoisePoint.Stationary*"></a>
+  <h4 id="SpiceSharp_Simulations_TimeNoisePoint_Stationary_System_Int32_" data-uid="SpiceSharp.Simulations.TimeNoisePoint.Stationary(System.Int32)">Stationary(int)</h4>
+  <div class="markdown level1 summary"><p>Creates a point that describes the stationary distribution of the shaping filter. Propagating
+a zero state through it initializes that state without a startup transient.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static TimeNoisePoint Stationary(int order)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></td>
+        <td><span class="parametername">order</span></td>
+        <td><p>The number of shaping poles.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="returns">Returns</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="SpiceSharp.Simulations.TimeNoisePoint.html">TimeNoisePoint</a></td>
+        <td><p>The stationary point.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h3 id="operators">Operators
+</h3>
+  <a id="SpiceSharp_Simulations_TimeNoisePoint_op_Equality_" data-uid="SpiceSharp.Simulations.TimeNoisePoint.op_Equality*"></a>
+  <h4 id="SpiceSharp_Simulations_TimeNoisePoint_op_Equality_SpiceSharp_Simulations_TimeNoisePoint_SpiceSharp_Simulations_TimeNoisePoint_" data-uid="SpiceSharp.Simulations.TimeNoisePoint.op_Equality(SpiceSharp.Simulations.TimeNoisePoint,SpiceSharp.Simulations.TimeNoisePoint)">operator ==(TimeNoisePoint, TimeNoisePoint)</h4>
+  <div class="markdown level1 summary"><p>Implements the operator ==.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static bool operator ==(TimeNoisePoint left, TimeNoisePoint right)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="SpiceSharp.Simulations.TimeNoisePoint.html">TimeNoisePoint</a></td>
+        <td><span class="parametername">left</span></td>
+        <td><p>The left.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="SpiceSharp.Simulations.TimeNoisePoint.html">TimeNoisePoint</a></td>
+        <td><span class="parametername">right</span></td>
+        <td><p>The right.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="returns">Returns</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></td>
+        <td><p>The result of the operator.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="SpiceSharp_Simulations_TimeNoisePoint_op_Inequality_" data-uid="SpiceSharp.Simulations.TimeNoisePoint.op_Inequality*"></a>
+  <h4 id="SpiceSharp_Simulations_TimeNoisePoint_op_Inequality_SpiceSharp_Simulations_TimeNoisePoint_SpiceSharp_Simulations_TimeNoisePoint_" data-uid="SpiceSharp.Simulations.TimeNoisePoint.op_Inequality(SpiceSharp.Simulations.TimeNoisePoint,SpiceSharp.Simulations.TimeNoisePoint)">operator !=(TimeNoisePoint, TimeNoisePoint)</h4>
+  <div class="markdown level1 summary"><p>Implements the operator !=.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static bool operator !=(TimeNoisePoint left, TimeNoisePoint right)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="SpiceSharp.Simulations.TimeNoisePoint.html">TimeNoisePoint</a></td>
+        <td><span class="parametername">left</span></td>
+        <td><p>The left.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="SpiceSharp.Simulations.TimeNoisePoint.html">TimeNoisePoint</a></td>
+        <td><span class="parametername">right</span></td>
+        <td><p>The right.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="returns">Returns</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></td>
+        <td><p>The result of the operator.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h3 id="implements">Implements</h3>
+  <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.iequatable-1">IEquatable&lt;T&gt;</a>
+  </div>
+  <h3 id="extensionmethods">Extension Methods</h3>
+  <div>
+      <a class="xref" href="SpiceSharp.Utility.html#SpiceSharp_Utility_ThrowIfNull__1___0_System_String_">Utility.ThrowIfNull&lt;T&gt;(T, string)</a>
+  </div>
+  <h3 id="seealso">See Also</h3>
+  <div class="seealso">
+      <div><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.iequatable-1">IEquatable</a>&lt;T&gt;</div>
+  </div>
+
+</article>
+          </div>
+
+          <div class="hidden-sm col-md-2" role="complementary">
+            <div class="sideaffix">
+              <nav class="bs-docs-sidebar hidden-print hidden-xs hidden-sm affix" id="affix">
+                <h5>In this article</h5>
+                <div></div>
+              </nav>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer>
+        <div class="grad-bottom"></div>
+        <div class="footer">
+          <div class="container">
+            <span class="pull-right">
+              <a href="#top">Back to top</a>
+            </span>
+      
+      <span>Generated by <strong>DocFX</strong></span>
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <script type="text/javascript" src="../styles/docfx.vendor.min.js"></script>
+    <script type="text/javascript" src="../styles/docfx.js"></script>
+    <script type="text/javascript" src="../styles/main.js"></script>
+  </body>
+</html>

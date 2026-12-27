@@ -1,0 +1,1543 @@
+<!DOCTYPE html>
+<!--[if IE]><![endif]-->
+<html>
+
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <title>Class AutomaticSolver&lt;T&gt; </title>
+    <meta name="viewport" content="width=device-width">
+    <meta name="title" content="Class AutomaticSolver&lt;T&gt; ">
+    <meta name="generator" content="docfx ">
+  
+    <link rel="shortcut icon" href="../api/images/favicon.ico">
+    <link rel="stylesheet" href="../styles/docfx.vendor.css">
+    <link rel="stylesheet" href="../styles/docfx.css">
+    <link rel="stylesheet" href="../styles/main.css">
+    <link href="https://fonts.googleapis.com/css?family=Roboto" rel="stylesheet"> 
+    <meta property="docfx:navrel" content="../toc.html">
+    <meta property="docfx:tocrel" content="toc.html">
+    <script type="text/javascript" async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+  
+  
+  
+  </head>  <body data-spy="scroll" data-target="#affix" data-offset="120">
+    <div id="wrapper">
+      <header>
+
+        <nav id="autocollapse" class="navbar navbar-inverse ng-scope" role="navigation">
+          <div class="container">
+            <div class="navbar-header">
+              <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#navbar">
+                <span class="sr-only">Toggle navigation</span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+              </button>
+
+              <a class="navbar-brand" href="../index.html">
+                <img id="logo" class="svg" src="../api/images/favicon.svg" alt="">
+              </a>
+            </div>
+            <div class="collapse navbar-collapse" id="navbar">
+              <form class="navbar-form navbar-right" role="search" id="search">
+                <div class="form-group">
+                  <input type="text" class="form-control" id="search-query" placeholder="Search" autocomplete="off">
+                </div>
+              </form>
+            </div>
+          </div>
+        </nav>
+
+        <div class="subnav navbar navbar-default">
+          <div class="container hide-when-search" id="breadcrumb">
+            <ul class="breadcrumb">
+              <li></li>
+            </ul>
+          </div>
+        </div>
+      </header>
+      <div role="main" class="container body-content hide-when-search">
+
+        <div class="sidenav hide-when-search">
+          <a class="btn toc-toggle collapse" data-toggle="collapse" href="#sidetoggle" aria-expanded="false" aria-controls="sidetoggle">Show / Hide Table of Contents</a>
+          <div class="sidetoggle collapse" id="sidetoggle">
+            <div id="sidetoc"></div>
+          </div>
+        </div>
+        <div class="article row grid-right">
+          <div class="col-md-10">
+            <article class="content wrap" id="_content" data-uid="SpiceSharp.Algebra.Solve.AutomaticSolver`1">
+
+
+
+  <h1 id="SpiceSharp_Algebra_Solve_AutomaticSolver_1" data-uid="SpiceSharp.Algebra.Solve.AutomaticSolver`1" class="text-break">Class AutomaticSolver&lt;T&gt;</h1>
+  <div class="markdown level0 summary"><p>A solver that chooses between other solvers by looking at the number of equations. The
+choice is made when the equations are factored for the first time, because the size isn't
+known before that.</p>
+</div>
+  <div class="markdown level0 conceptual"></div>
+  <div class="inheritance">
+    <h5>Inheritance</h5>
+    <div class="level0"><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object">object</a></div>
+    <div class="level1"><a class="xref" href="SpiceSharp.ParameterSets.ParameterSet.html">ParameterSet</a></div>
+    <div class="level2"><a class="xref" href="SpiceSharp.ParameterSets.ParameterSetCollection.html">ParameterSetCollection</a></div>
+    <div class="level3"><span class="xref">AutomaticSolver&lt;T&gt;</span></div>
+  </div>
+  <div class="implements">
+    <h5>Implements</h5>
+    <div><a class="xref" href="SpiceSharp.Algebra.ISparsePivotingSolver-1.html">ISparsePivotingSolver</a>&lt;T&gt;</div>
+    <div><a class="xref" href="SpiceSharp.Algebra.ISparseSolver-1.html">ISparseSolver</a>&lt;T&gt;</div>
+    <div><a class="xref" href="SpiceSharp.Algebra.IPivotingSolver-3.html">IPivotingSolver</a>&lt;<a class="xref" href="SpiceSharp.Algebra.ISparseMatrix-1.html">ISparseMatrix</a>&lt;T&gt;, <a class="xref" href="SpiceSharp.Algebra.ISparseVector-1.html">ISparseVector</a>&lt;T&gt;, T&gt;</div>
+    <div><a class="xref" href="SpiceSharp.Algebra.ISolver-1.html">ISolver</a>&lt;T&gt;</div>
+    <div><a class="xref" href="SpiceSharp.ParameterSets.IParameterSetCollection.html">IParameterSetCollection</a></div>
+    <div><a class="xref" href="SpiceSharp.ParameterSets.IParameterSet.html">IParameterSet</a></div>
+  </div>
+  <div class="inheritedMembers">
+    <h5>Inherited Members</h5>
+    <div>
+      <a class="xref" href="SpiceSharp.ParameterSets.ParameterSetCollection.html#SpiceSharp_ParameterSets_ParameterSetCollection_GetParameterSet__1">ParameterSetCollection.GetParameterSet&lt;P&gt;()</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.ParameterSets.ParameterSetCollection.html#SpiceSharp_ParameterSets_ParameterSetCollection_TryGetParameterSet__1___0__">ParameterSetCollection.TryGetParameterSet&lt;P&gt;(out P)</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.ParameterSets.ParameterSetCollection.html#SpiceSharp_ParameterSets_ParameterSetCollection_SetParameter__1_System_String___0_">ParameterSetCollection.SetParameter&lt;P&gt;(string, P)</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.ParameterSets.ParameterSetCollection.html#SpiceSharp_ParameterSets_ParameterSetCollection_TrySetParameter__1_System_String___0_">ParameterSetCollection.TrySetParameter&lt;P&gt;(string, P)</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.ParameterSets.ParameterSetCollection.html#SpiceSharp_ParameterSets_ParameterSetCollection_GetProperty__1_System_String_">ParameterSetCollection.GetProperty&lt;P&gt;(string)</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.ParameterSets.ParameterSetCollection.html#SpiceSharp_ParameterSets_ParameterSetCollection_TryGetProperty__1_System_String___0__">ParameterSetCollection.TryGetProperty&lt;P&gt;(string, out P)</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.ParameterSets.ParameterSetCollection.html#SpiceSharp_ParameterSets_ParameterSetCollection_CreateParameterSetter__1_System_String_">ParameterSetCollection.CreateParameterSetter&lt;P&gt;(string)</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.ParameterSets.ParameterSetCollection.html#SpiceSharp_ParameterSets_ParameterSetCollection_CreatePropertyGetter__1_System_String_">ParameterSetCollection.CreatePropertyGetter&lt;P&gt;(string)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.equals#system-object-equals(system-object)">object.Equals(object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.equals#system-object-equals(system-object-system-object)">object.Equals(object, object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.gethashcode">object.GetHashCode()</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.gettype">object.GetType()</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.memberwiseclone">object.MemberwiseClone()</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.referenceequals">object.ReferenceEquals(object, object)</a>
+    </div>
+  </div>
+  <h6><strong>Namespace</strong>: <a class="xref" href="SpiceSharp.html">SpiceSharp</a>.<a class="xref" href="SpiceSharp.Algebra.html">Algebra</a>.<a class="xref" href="SpiceSharp.Algebra.Solve.html">Solve</a></h6>
+  <h6><strong>Assembly</strong>: SpiceSharp.dll</h6>
+  <h5 id="SpiceSharp_Algebra_Solve_AutomaticSolver_1_syntax">Syntax</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public class AutomaticSolver&lt;T&gt; : ParameterSetCollection, ISparsePivotingSolver&lt;T&gt;, ISparseSolver&lt;T&gt;, IPivotingSolver&lt;ISparseMatrix&lt;T&gt;, ISparseVector&lt;T&gt;, T&gt;, ISolver&lt;T&gt;, IParameterSetCollection, IParameterSet</code></pre>
+  </div>
+  <h5 class="typeParameters">Type Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="parametername">T</span></td>
+        <td><p>The base value type.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 id="SpiceSharp_Algebra_Solve_AutomaticSolver_1_remarks"><strong>Remarks</strong></h5>
+  <div class="markdown level0 remarks"><p>It starts with an initial solver, which is kept for small systems. Each level that is added with
+<a class="xref" href="SpiceSharp.Algebra.Solve.AutomaticSolver-1.html#SpiceSharp_Algebra_Solve_AutomaticSolver_1_AddLevel_System_Int32_System_Func_SpiceSharp_Algebra_Solve_SparsePivotingSolver__0___">AddLevel(int, Func&lt;SparsePivotingSolver&lt;T&gt;&gt;)</a> replaces it from a certain number of equations. Elements stay valid when the
+choice is made, because the new solver takes over the equations of the initial solver. The solver
+doesn't change anymore afterwards, unless it is cleared.</p>
+</div>
+  <h3 id="constructors">Constructors
+</h3>
+  <a id="SpiceSharp_Algebra_Solve_AutomaticSolver_1__ctor_" data-uid="SpiceSharp.Algebra.Solve.AutomaticSolver`1.#ctor*"></a>
+  <h4 id="SpiceSharp_Algebra_Solve_AutomaticSolver_1__ctor_SpiceSharp_Algebra_Solve_SparsePivotingSolver__0__" data-uid="SpiceSharp.Algebra.Solve.AutomaticSolver`1.#ctor(SpiceSharp.Algebra.Solve.SparsePivotingSolver{`0})">AutomaticSolver(SparsePivotingSolver&lt;T&gt;)</h4>
+  <div class="markdown level1 summary"><p>Initializes a new instance of the <a class="xref" href="SpiceSharp.Algebra.Solve.AutomaticSolver-1.html">AutomaticSolver&lt;T&gt;</a> class.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public AutomaticSolver(SparsePivotingSolver&lt;T&gt; initial)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="SpiceSharp.Algebra.Solve.SparsePivotingSolver-1.html">SparsePivotingSolver</a>&lt;T&gt;</td>
+        <td><span class="parametername">initial</span></td>
+        <td><p>The solver that collects the equations, and that solves them if they don't reach any level.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="exceptions">Exceptions</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Condition</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></td>
+        <td><p>Thrown if <code class="paramref">initial</code> is <code>null</code>.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h3 id="properties">Properties
+</h3>
+  <a id="SpiceSharp_Algebra_Solve_AutomaticSolver_1_Degeneracy_" data-uid="SpiceSharp.Algebra.Solve.AutomaticSolver`1.Degeneracy*"></a>
+  <h4 id="SpiceSharp_Algebra_Solve_AutomaticSolver_1_Degeneracy" data-uid="SpiceSharp.Algebra.Solve.AutomaticSolver`1.Degeneracy">Degeneracy</h4>
+  <div class="markdown level1 summary"><p>Gets or sets the degeneracy of the matrix. For example, specifying 1 will let the solver know that one equation is
+expected to be linearly dependent on the others.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public int Degeneracy { get; set; }</code></pre>
+  </div>
+  <h5 class="propertyValue">Property Value</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></td>
+        <td><p>The degeneracy.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="exceptions">Exceptions</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Condition</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentoutofrangeexception">ArgumentOutOfRangeException</a></td>
+        <td><p>Thrown if the value is negative.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="SpiceSharp_Algebra_Solve_AutomaticSolver_1_IsFactored_" data-uid="SpiceSharp.Algebra.Solve.AutomaticSolver`1.IsFactored*"></a>
+  <h4 id="SpiceSharp_Algebra_Solve_AutomaticSolver_1_IsFactored" data-uid="SpiceSharp.Algebra.Solve.AutomaticSolver`1.IsFactored">IsFactored</h4>
+  <div class="markdown level1 summary"><p>Gets a value indicating whether this solver has been factored.
+A solver needs to be factored becore it can solve for a solution.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public bool IsFactored { get; }</code></pre>
+  </div>
+  <h5 class="propertyValue">Property Value</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></td>
+        <td><p><code>true</code> if this solver is factored; otherwise, <code>false</code>.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="SpiceSharp_Algebra_Solve_AutomaticSolver_1_Item_" data-uid="SpiceSharp.Algebra.Solve.AutomaticSolver`1.Item*"></a>
+  <h4 id="SpiceSharp_Algebra_Solve_AutomaticSolver_1_Item_SpiceSharp_Algebra_MatrixLocation_" data-uid="SpiceSharp.Algebra.Solve.AutomaticSolver`1.Item(SpiceSharp.Algebra.MatrixLocation)">this[MatrixLocation]</h4>
+  <div class="markdown level1 summary"><p>Gets or sets the value of the matrix at the specified location.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public T this[MatrixLocation location] { get; set; }</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="SpiceSharp.Algebra.MatrixLocation.html">MatrixLocation</a></td>
+        <td><span class="parametername">location</span></td>
+        <td><p>The location.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="propertyValue">Property Value</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="xref">T</span></td>
+        <td><p>The value of the matrix element.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="SpiceSharp_Algebra_Solve_AutomaticSolver_1_Item_" data-uid="SpiceSharp.Algebra.Solve.AutomaticSolver`1.Item*"></a>
+  <h4 id="SpiceSharp_Algebra_Solve_AutomaticSolver_1_Item_System_Int32_" data-uid="SpiceSharp.Algebra.Solve.AutomaticSolver`1.Item(System.Int32)">this[int]</h4>
+  <div class="markdown level1 summary"><p>Gets or sets the value of the right hand side vector at the specified row.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public T this[int row] { get; set; }</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></td>
+        <td><span class="parametername">row</span></td>
+        <td><p>The row.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="propertyValue">Property Value</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="xref">T</span></td>
+        <td><p>The value of the right hand side vector.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="exceptions">Exceptions</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Condition</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentoutofrangeexception">ArgumentOutOfRangeException</a></td>
+        <td><p>Thrown if <code class="paramref">row</code> is negative.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="SpiceSharp_Algebra_Solve_AutomaticSolver_1_Item_" data-uid="SpiceSharp.Algebra.Solve.AutomaticSolver`1.Item*"></a>
+  <h4 id="SpiceSharp_Algebra_Solve_AutomaticSolver_1_Item_System_Int32_System_Int32_" data-uid="SpiceSharp.Algebra.Solve.AutomaticSolver`1.Item(System.Int32,System.Int32)">this[int, int]</h4>
+  <div class="markdown level1 summary"><p>Gets or sets the value of the matrix at the specified row and column.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public T this[int row, int column] { get; set; }</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></td>
+        <td><span class="parametername">row</span></td>
+        <td><p>The row.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></td>
+        <td><span class="parametername">column</span></td>
+        <td><p>The column.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="propertyValue">Property Value</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="xref">T</span></td>
+        <td><p>The value.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="exceptions">Exceptions</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Condition</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentoutofrangeexception">ArgumentOutOfRangeException</a></td>
+        <td><p>Thrown if <code class="paramref">row</code> or <code class="paramref">column</code> is negative.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="SpiceSharp_Algebra_Solve_AutomaticSolver_1_NeedsReordering_" data-uid="SpiceSharp.Algebra.Solve.AutomaticSolver`1.NeedsReordering*"></a>
+  <h4 id="SpiceSharp_Algebra_Solve_AutomaticSolver_1_NeedsReordering" data-uid="SpiceSharp.Algebra.Solve.AutomaticSolver`1.NeedsReordering">NeedsReordering</h4>
+  <div class="markdown level1 summary"><p>Gets or sets a value indicating whether the solver needs to be reordered all the way from the start.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public bool NeedsReordering { get; set; }</code></pre>
+  </div>
+  <h5 class="propertyValue">Property Value</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></td>
+        <td><p><code>true</code> if the solver needs reordering; otherwise, <code>false</code>.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 id="SpiceSharp_Algebra_Solve_AutomaticSolver_1_NeedsReordering_remarks">Remarks</h5>
+  <div class="markdown level1 remarks"><p>If this flag is false, the solver will still reorder when using <a class="xref" href="SpiceSharp.Algebra.IPivotingSolver-3.html#SpiceSharp_Algebra_IPivotingSolver_3_OrderAndFactor">OrderAndFactor()</a>, but
+it will try to stay away from reordering as long as possible. This flag will force the solver to
+immediately start reordering.</p>
+</div>
+  <a id="SpiceSharp_Algebra_Solve_AutomaticSolver_1_ParameterSets_" data-uid="SpiceSharp.Algebra.Solve.AutomaticSolver`1.ParameterSets*"></a>
+  <h4 id="SpiceSharp_Algebra_Solve_AutomaticSolver_1_ParameterSets" data-uid="SpiceSharp.Algebra.Solve.AutomaticSolver`1.ParameterSets">ParameterSets</h4>
+  <div class="markdown level1 summary"><p>Gets all the parameter sets of this instance.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public override IEnumerable&lt;IParameterSet&gt; ParameterSets { get; }</code></pre>
+  </div>
+  <h5 class="propertyValue">Property Value</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1">IEnumerable</a>&lt;<a class="xref" href="SpiceSharp.ParameterSets.IParameterSet.html">IParameterSet</a>&gt;</td>
+        <td><p>The parameter sets.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="overrides">Overrides</h5>
+  <div><a class="xref" href="SpiceSharp.ParameterSets.ParameterSetCollection.html#SpiceSharp_ParameterSets_ParameterSetCollection_ParameterSets">ParameterSetCollection.ParameterSets</a></div>
+  <a id="SpiceSharp_Algebra_Solve_AutomaticSolver_1_PivotSearchReduction_" data-uid="SpiceSharp.Algebra.Solve.AutomaticSolver`1.PivotSearchReduction*"></a>
+  <h4 id="SpiceSharp_Algebra_Solve_AutomaticSolver_1_PivotSearchReduction" data-uid="SpiceSharp.Algebra.Solve.AutomaticSolver`1.PivotSearchReduction">PivotSearchReduction</h4>
+  <div class="markdown level1 summary"><p>Gets or sets the pivot search reduction. This makes sure that pivots cannot
+be chosen from the last N rows. The default, 0, lets the pivot strategy to
+choose from the whole matrix.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public int PivotSearchReduction { get; set; }</code></pre>
+  </div>
+  <h5 class="propertyValue">Property Value</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></td>
+        <td><p>The pivot search reduction.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="exceptions">Exceptions</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Condition</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentoutofrangeexception">ArgumentOutOfRangeException</a></td>
+        <td><p>Thrown if the value is negative.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="SpiceSharp_Algebra_Solve_AutomaticSolver_1_SingularRow_" data-uid="SpiceSharp.Algebra.Solve.AutomaticSolver`1.SingularRow*"></a>
+  <h4 id="SpiceSharp_Algebra_Solve_AutomaticSolver_1_SingularRow" data-uid="SpiceSharp.Algebra.Solve.AutomaticSolver`1.SingularRow">SingularRow</h4>
+  <div class="markdown level1 summary"><p>Gets the external row index of the equation for which the last call to <a class="xref" href="SpiceSharp.Algebra.IPivotingSolver-3.html#SpiceSharp_Algebra_IPivotingSolver_3_OrderAndFactor">OrderAndFactor()</a>
+could not find a pivot, or 0 if it succeeded. If multiple equations are left without a pivot, then
+this is one of them.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public int SingularRow { get; }</code></pre>
+  </div>
+  <h5 class="propertyValue">Property Value</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></td>
+        <td><p>The external row index.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="SpiceSharp_Algebra_Solve_AutomaticSolver_1_Size_" data-uid="SpiceSharp.Algebra.Solve.AutomaticSolver`1.Size*"></a>
+  <h4 id="SpiceSharp_Algebra_Solve_AutomaticSolver_1_Size" data-uid="SpiceSharp.Algebra.Solve.AutomaticSolver`1.Size">Size</h4>
+  <div class="markdown level1 summary"><p>Gets the size of the solver. This is the total number of equations.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public int Size { get; }</code></pre>
+  </div>
+  <h5 class="propertyValue">Property Value</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></td>
+        <td><p>The size.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="SpiceSharp_Algebra_Solve_AutomaticSolver_1_Solver_" data-uid="SpiceSharp.Algebra.Solve.AutomaticSolver`1.Solver*"></a>
+  <h4 id="SpiceSharp_Algebra_Solve_AutomaticSolver_1_Solver" data-uid="SpiceSharp.Algebra.Solve.AutomaticSolver`1.Solver">Solver</h4>
+  <div class="markdown level1 summary"><p>Gets the solver that is being used. This is the initial solver until the equations are
+factored for the first time.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public SparsePivotingSolver&lt;T&gt; Solver { get; }</code></pre>
+  </div>
+  <h5 class="propertyValue">Property Value</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="SpiceSharp.Algebra.Solve.SparsePivotingSolver-1.html">SparsePivotingSolver</a>&lt;T&gt;</td>
+        <td><p>The solver.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h3 id="methods">Methods
+</h3>
+  <a id="SpiceSharp_Algebra_Solve_AutomaticSolver_1_AddLevel_" data-uid="SpiceSharp.Algebra.Solve.AutomaticSolver`1.AddLevel*"></a>
+  <h4 id="SpiceSharp_Algebra_Solve_AutomaticSolver_1_AddLevel_System_Int32_System_Func_SpiceSharp_Algebra_Solve_SparsePivotingSolver__0___" data-uid="SpiceSharp.Algebra.Solve.AutomaticSolver`1.AddLevel(System.Int32,System.Func{SpiceSharp.Algebra.Solve.SparsePivotingSolver{`0}})">AddLevel(int, Func&lt;SparsePivotingSolver&lt;T&gt;&gt;)</h4>
+  <div class="markdown level1 summary"><p>Adds a solver for bigger systems. The highest level that is reached is used, so the order in
+which levels are added doesn't matter.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public AutomaticSolver&lt;T&gt; AddLevel(int equations, Func&lt;SparsePivotingSolver&lt;T&gt;&gt; create)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></td>
+        <td><span class="parametername">equations</span></td>
+        <td><p>The number of equations to eliminate from which the solver is used.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.func-1">Func</a>&lt;<a class="xref" href="SpiceSharp.Algebra.Solve.SparsePivotingSolver-1.html">SparsePivotingSolver</a>&lt;T&gt;&gt;</td>
+        <td><span class="parametername">create</span></td>
+        <td><p>Creates the solver. It has to take over the equations of the initial solver, for example with
+<a class="xref" href="SpiceSharp.Algebra.KluRealSolver.html#SpiceSharp_Algebra_KluRealSolver__ctor_SpiceSharp_Algebra_Solve_SparseLUSolver_System_Double__">KluRealSolver(SparseLUSolver&lt;double&gt;)</a>.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="returns">Returns</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="SpiceSharp.Algebra.Solve.AutomaticSolver-1.html">AutomaticSolver</a>&lt;T&gt;</td>
+        <td><p>This solver, for chaining.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="exceptions">Exceptions</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Condition</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></td>
+        <td><p>Thrown if <code class="paramref">create</code> is <code>null</code>.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentoutofrangeexception">ArgumentOutOfRangeException</a></td>
+        <td><p>Thrown if <code class="paramref">equations</code> is negative.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentexception">ArgumentException</a></td>
+        <td><p>Thrown if there already is a level for the same number of equations.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="SpiceSharp_Algebra_Solve_AutomaticSolver_1_BackwardSubstitute_" data-uid="SpiceSharp.Algebra.Solve.AutomaticSolver`1.BackwardSubstitute*"></a>
+  <h4 id="SpiceSharp_Algebra_Solve_AutomaticSolver_1_BackwardSubstitute_SpiceSharp_Algebra_IVector__0__" data-uid="SpiceSharp.Algebra.Solve.AutomaticSolver`1.BackwardSubstitute(SpiceSharp.Algebra.IVector{`0})">BackwardSubstitute(IVector&lt;T&gt;)</h4>
+  <div class="markdown level1 summary"><p>Applies backward substitution on a factored matrix and the intermediate vector.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public void BackwardSubstitute(IVector&lt;T&gt; solution)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="SpiceSharp.Algebra.IVector-1.html">IVector</a>&lt;T&gt;</td>
+        <td><span class="parametername">solution</span></td>
+        <td><p>The solution vector.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="SpiceSharp_Algebra_Solve_AutomaticSolver_1_BackwardSubstituteTransposed_" data-uid="SpiceSharp.Algebra.Solve.AutomaticSolver`1.BackwardSubstituteTransposed*"></a>
+  <h4 id="SpiceSharp_Algebra_Solve_AutomaticSolver_1_BackwardSubstituteTransposed_SpiceSharp_Algebra_IVector__0__" data-uid="SpiceSharp.Algebra.Solve.AutomaticSolver`1.BackwardSubstituteTransposed(SpiceSharp.Algebra.IVector{`0})">BackwardSubstituteTransposed(IVector&lt;T&gt;)</h4>
+  <div class="markdown level1 summary"><p>Applies backward substitution on the adjoint matrix and the intermediate vector.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public void BackwardSubstituteTransposed(IVector&lt;T&gt; solution)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="SpiceSharp.Algebra.IVector-1.html">IVector</a>&lt;T&gt;</td>
+        <td><span class="parametername">solution</span></td>
+        <td><p>The solution vector.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="SpiceSharp_Algebra_Solve_AutomaticSolver_1_Clear_" data-uid="SpiceSharp.Algebra.Solve.AutomaticSolver`1.Clear*"></a>
+  <h4 id="SpiceSharp_Algebra_Solve_AutomaticSolver_1_Clear" data-uid="SpiceSharp.Algebra.Solve.AutomaticSolver`1.Clear">Clear()</h4>
+  <div class="markdown level1 summary"><p>Clears the solver of any elements. The size of the solver becomes 0.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public void Clear()</code></pre>
+  </div>
+  <h5 id="SpiceSharp_Algebra_Solve_AutomaticSolver_1_Clear_remarks">Remarks</h5>
+  <div class="markdown level1 remarks"><p>The method is only redefined here to avoid ambiguity issues between
+<a class="xref" href="SpiceSharp.Algebra.IMatrix-1.html">IMatrix&lt;T&gt;</a> and <a class="xref" href="SpiceSharp.Algebra.IVector-1.html">IVector&lt;T&gt;</a>.</p>
+</div>
+  <a id="SpiceSharp_Algebra_Solve_AutomaticSolver_1_ComputeDegenerateContribution_" data-uid="SpiceSharp.Algebra.Solve.AutomaticSolver`1.ComputeDegenerateContribution*"></a>
+  <h4 id="SpiceSharp_Algebra_Solve_AutomaticSolver_1_ComputeDegenerateContribution_System_Int32_" data-uid="SpiceSharp.Algebra.Solve.AutomaticSolver`1.ComputeDegenerateContribution(System.Int32)">ComputeDegenerateContribution(int)</h4>
+  <div class="markdown level1 summary"><p>Computes a contribution for degenerate solvers (<a class="xref" href="SpiceSharp.Algebra.ISolver-1.html#SpiceSharp_Algebra_ISolver_1_Degeneracy">Degeneracy</a> is larger than 0).
+Used when solving submatrices separately.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public T ComputeDegenerateContribution(int index)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></td>
+        <td><span class="parametername">index</span></td>
+        <td><p>The index.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="returns">Returns</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="xref">T</span></td>
+        <td><p>Returns the contribution.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="SpiceSharp_Algebra_Solve_AutomaticSolver_1_ComputeDegenerateContributionTransposed_" data-uid="SpiceSharp.Algebra.Solve.AutomaticSolver`1.ComputeDegenerateContributionTransposed*"></a>
+  <h4 id="SpiceSharp_Algebra_Solve_AutomaticSolver_1_ComputeDegenerateContributionTransposed_System_Int32_" data-uid="SpiceSharp.Algebra.Solve.AutomaticSolver`1.ComputeDegenerateContributionTransposed(System.Int32)">ComputeDegenerateContributionTransposed(int)</h4>
+  <div class="markdown level1 summary"><p>Computes a contribution of the transposed solving for degenerate solvers (<a class="xref" href="SpiceSharp.Algebra.ISolver-1.html#SpiceSharp_Algebra_ISolver_1_Degeneracy">Degeneracy</a> is larger than 0).
+Used when solving submatrices separately.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public T ComputeDegenerateContributionTransposed(int index)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></td>
+        <td><span class="parametername">index</span></td>
+        <td><p>The index.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="returns">Returns</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="xref">T</span></td>
+        <td><p>Returns the contribution.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="SpiceSharp_Algebra_Solve_AutomaticSolver_1_ExternalToInternal_" data-uid="SpiceSharp.Algebra.Solve.AutomaticSolver`1.ExternalToInternal*"></a>
+  <h4 id="SpiceSharp_Algebra_Solve_AutomaticSolver_1_ExternalToInternal_SpiceSharp_Algebra_MatrixLocation_" data-uid="SpiceSharp.Algebra.Solve.AutomaticSolver`1.ExternalToInternal(SpiceSharp.Algebra.MatrixLocation)">ExternalToInternal(MatrixLocation)</h4>
+  <div class="markdown level1 summary"><p>Maps an external matrix location to an internal one.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public MatrixLocation ExternalToInternal(MatrixLocation indices)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="SpiceSharp.Algebra.MatrixLocation.html">MatrixLocation</a></td>
+        <td><span class="parametername">indices</span></td>
+        <td><p>The external matrix location.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="returns">Returns</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="SpiceSharp.Algebra.MatrixLocation.html">MatrixLocation</a></td>
+        <td><p>The internal matrix location.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="SpiceSharp_Algebra_Solve_AutomaticSolver_1_Factor_" data-uid="SpiceSharp.Algebra.Solve.AutomaticSolver`1.Factor*"></a>
+  <h4 id="SpiceSharp_Algebra_Solve_AutomaticSolver_1_Factor" data-uid="SpiceSharp.Algebra.Solve.AutomaticSolver`1.Factor">Factor()</h4>
+  <div class="markdown level1 summary"><p>Factor the equation matrix and right hand side vector.
+This method can save time when factoring similar matrices in succession.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public bool Factor()</code></pre>
+  </div>
+  <h5 class="returns">Returns</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></td>
+        <td><p><code>true</code> if the factoring was successful; otherwise, <code>false</code>.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="SpiceSharp_Algebra_Solve_AutomaticSolver_1_FindElement_" data-uid="SpiceSharp.Algebra.Solve.AutomaticSolver`1.FindElement*"></a>
+  <h4 id="SpiceSharp_Algebra_Solve_AutomaticSolver_1_FindElement_SpiceSharp_Algebra_MatrixLocation_" data-uid="SpiceSharp.Algebra.Solve.AutomaticSolver`1.FindElement(SpiceSharp.Algebra.MatrixLocation)">FindElement(MatrixLocation)</h4>
+  <div class="markdown level1 summary"><p>Finds the element at the specified location in the matrix.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public Element&lt;T&gt; FindElement(MatrixLocation location)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="SpiceSharp.Algebra.MatrixLocation.html">MatrixLocation</a></td>
+        <td><span class="parametername">location</span></td>
+        <td><p>The location.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="returns">Returns</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="SpiceSharp.Algebra.Element-1.html">Element</a>&lt;T&gt;</td>
+        <td><p>The element if it exists; otherwise <code>null</code>.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="SpiceSharp_Algebra_Solve_AutomaticSolver_1_FindElement_" data-uid="SpiceSharp.Algebra.Solve.AutomaticSolver`1.FindElement*"></a>
+  <h4 id="SpiceSharp_Algebra_Solve_AutomaticSolver_1_FindElement_System_Int32_" data-uid="SpiceSharp.Algebra.Solve.AutomaticSolver`1.FindElement(System.Int32)">FindElement(int)</h4>
+  <div class="markdown level1 summary"><p>Finds the element at the specified position in the right-hand side vector.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public Element&lt;T&gt; FindElement(int row)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></td>
+        <td><span class="parametername">row</span></td>
+        <td><p>The row index.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="returns">Returns</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="SpiceSharp.Algebra.Element-1.html">Element</a>&lt;T&gt;</td>
+        <td><p>The element if it exists; otherwise <code>null</code>.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="exceptions">Exceptions</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Condition</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentoutofrangeexception">ArgumentOutOfRangeException</a></td>
+        <td><p>Thrown if <code class="paramref">row</code> is negative.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="SpiceSharp_Algebra_Solve_AutomaticSolver_1_ForwardSubstitute_" data-uid="SpiceSharp.Algebra.Solve.AutomaticSolver`1.ForwardSubstitute*"></a>
+  <h4 id="SpiceSharp_Algebra_Solve_AutomaticSolver_1_ForwardSubstitute_SpiceSharp_Algebra_IVector__0__" data-uid="SpiceSharp.Algebra.Solve.AutomaticSolver`1.ForwardSubstitute(SpiceSharp.Algebra.IVector{`0})">ForwardSubstitute(IVector&lt;T&gt;)</h4>
+  <div class="markdown level1 summary"><p>Applies forward substitution on a factored matrix and right-hand side vector.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public void ForwardSubstitute(IVector&lt;T&gt; solution)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="SpiceSharp.Algebra.IVector-1.html">IVector</a>&lt;T&gt;</td>
+        <td><span class="parametername">solution</span></td>
+        <td><p>The solution vector.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="exceptions">Exceptions</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Condition</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></td>
+        <td><p>Thrown if <code class="paramref">solution</code> is <code>null</code>.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="SpiceSharp.Algebra.AlgebraException.html">AlgebraException</a></td>
+        <td><p>Thrown if the solver is not factored yet.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentexception">ArgumentException</a></td>
+        <td><p>Thrown if <code class="paramref">solution</code> does not have <a class="xref" href="SpiceSharp.Algebra.ISolver-1.html#SpiceSharp_Algebra_ISolver_1_Size">Size</a> elements.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="SpiceSharp_Algebra_Solve_AutomaticSolver_1_ForwardSubstituteTransposed_" data-uid="SpiceSharp.Algebra.Solve.AutomaticSolver`1.ForwardSubstituteTransposed*"></a>
+  <h4 id="SpiceSharp_Algebra_Solve_AutomaticSolver_1_ForwardSubstituteTransposed_SpiceSharp_Algebra_IVector__0__" data-uid="SpiceSharp.Algebra.Solve.AutomaticSolver`1.ForwardSubstituteTransposed(SpiceSharp.Algebra.IVector{`0})">ForwardSubstituteTransposed(IVector&lt;T&gt;)</h4>
+  <div class="markdown level1 summary"><p>Applies forward substitution on the adjoint matrix and right-hand side vector.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public void ForwardSubstituteTransposed(IVector&lt;T&gt; solution)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="SpiceSharp.Algebra.IVector-1.html">IVector</a>&lt;T&gt;</td>
+        <td><span class="parametername">solution</span></td>
+        <td><p>The solution vector.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="exceptions">Exceptions</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Condition</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></td>
+        <td><p>Thrown if <code class="paramref">solution</code> is <code>null</code>.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="SpiceSharp.Algebra.AlgebraException.html">AlgebraException</a></td>
+        <td><p>Thrown if the solver is not factored yet.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentexception">ArgumentException</a></td>
+        <td><p>Thrown if <code class="paramref">solution</code> does not have <a class="xref" href="SpiceSharp.Algebra.ISolver-1.html#SpiceSharp_Algebra_ISolver_1_Size">Size</a> elements.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="SpiceSharp_Algebra_Solve_AutomaticSolver_1_GetElement_" data-uid="SpiceSharp.Algebra.Solve.AutomaticSolver`1.GetElement*"></a>
+  <h4 id="SpiceSharp_Algebra_Solve_AutomaticSolver_1_GetElement_SpiceSharp_Algebra_MatrixLocation_" data-uid="SpiceSharp.Algebra.Solve.AutomaticSolver`1.GetElement(SpiceSharp.Algebra.MatrixLocation)">GetElement(MatrixLocation)</h4>
+  <div class="markdown level1 summary"><p>Gets the element at the specified location in the matrix. A new element is
+created if it doesn't exist yet.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public Element&lt;T&gt; GetElement(MatrixLocation location)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="SpiceSharp.Algebra.MatrixLocation.html">MatrixLocation</a></td>
+        <td><span class="parametername">location</span></td>
+        <td><p>The location.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="returns">Returns</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="SpiceSharp.Algebra.Element-1.html">Element</a>&lt;T&gt;</td>
+        <td><p>The matrix element.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="SpiceSharp_Algebra_Solve_AutomaticSolver_1_GetElement_" data-uid="SpiceSharp.Algebra.Solve.AutomaticSolver`1.GetElement*"></a>
+  <h4 id="SpiceSharp_Algebra_Solve_AutomaticSolver_1_GetElement_System_Int32_" data-uid="SpiceSharp.Algebra.Solve.AutomaticSolver`1.GetElement(System.Int32)">GetElement(int)</h4>
+  <div class="markdown level1 summary"><p>Gets the element at the specified position in the right-hand side vector.
+A new element is created if it doesn't exist yet.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public Element&lt;T&gt; GetElement(int row)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></td>
+        <td><span class="parametername">row</span></td>
+        <td><p>The row.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="returns">Returns</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="SpiceSharp.Algebra.Element-1.html">Element</a>&lt;T&gt;</td>
+        <td><p>The vector element.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="exceptions">Exceptions</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Condition</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentoutofrangeexception">ArgumentOutOfRangeException</a></td>
+        <td><p>Thrown if <code class="paramref">row</code> is negative.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="SpiceSharp_Algebra_Solve_AutomaticSolver_1_InternalToExternal_" data-uid="SpiceSharp.Algebra.Solve.AutomaticSolver`1.InternalToExternal*"></a>
+  <h4 id="SpiceSharp_Algebra_Solve_AutomaticSolver_1_InternalToExternal_SpiceSharp_Algebra_MatrixLocation_" data-uid="SpiceSharp.Algebra.Solve.AutomaticSolver`1.InternalToExternal(SpiceSharp.Algebra.MatrixLocation)">InternalToExternal(MatrixLocation)</h4>
+  <div class="markdown level1 summary"><p>Maps an internal matrix location to an external one.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public MatrixLocation InternalToExternal(MatrixLocation indices)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="SpiceSharp.Algebra.MatrixLocation.html">MatrixLocation</a></td>
+        <td><span class="parametername">indices</span></td>
+        <td><p>The internal matrix location.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="returns">Returns</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="SpiceSharp.Algebra.MatrixLocation.html">MatrixLocation</a></td>
+        <td><p>The external matrix location.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="SpiceSharp_Algebra_Solve_AutomaticSolver_1_OrderAndFactor_" data-uid="SpiceSharp.Algebra.Solve.AutomaticSolver`1.OrderAndFactor*"></a>
+  <h4 id="SpiceSharp_Algebra_Solve_AutomaticSolver_1_OrderAndFactor" data-uid="SpiceSharp.Algebra.Solve.AutomaticSolver`1.OrderAndFactor">OrderAndFactor()</h4>
+  <div class="markdown level1 summary"><p>Order and factor the equation matrix and right hand side vector.
+This method will reorder the matrix as it sees fit.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public int OrderAndFactor()</code></pre>
+  </div>
+  <h5 class="returns">Returns</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></td>
+        <td><p>The number of rows that were successfully eliminated.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 id="SpiceSharp_Algebra_Solve_AutomaticSolver_1_OrderAndFactor_remarks">Remarks</h5>
+  <div class="markdown level1 remarks"><p>The rows are not necessarily eliminated in their original order. Use <a class="xref" href="SpiceSharp.Algebra.IPivotingSolver-3.html#SpiceSharp_Algebra_IPivotingSolver_3_SingularRow">SingularRow</a> to
+find the original equation if not all rows could be eliminated.</p>
+</div>
+  <a id="SpiceSharp_Algebra_Solve_AutomaticSolver_1_Precondition_" data-uid="SpiceSharp.Algebra.Solve.AutomaticSolver`1.Precondition*"></a>
+  <h4 id="SpiceSharp_Algebra_Solve_AutomaticSolver_1_Precondition_SpiceSharp_Algebra_PreconditioningMethod_SpiceSharp_Algebra_ISparseMatrix__0__SpiceSharp_Algebra_ISparseVector__0___0__" data-uid="SpiceSharp.Algebra.Solve.AutomaticSolver`1.Precondition(SpiceSharp.Algebra.PreconditioningMethod{SpiceSharp.Algebra.ISparseMatrix{`0},SpiceSharp.Algebra.ISparseVector{`0},`0})">Precondition(PreconditioningMethod&lt;ISparseMatrix&lt;T&gt;, ISparseVector&lt;T&gt;, T&gt;)</h4>
+  <div class="markdown level1 summary"><p>Preconditions the solver matrix and right hand side vector.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public void Precondition(PreconditioningMethod&lt;ISparseMatrix&lt;T&gt;, ISparseVector&lt;T&gt;, T&gt; method)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="SpiceSharp.Algebra.PreconditioningMethod-3.html">PreconditioningMethod</a>&lt;<a class="xref" href="SpiceSharp.Algebra.ISparseMatrix-1.html">ISparseMatrix</a>&lt;T&gt;, <a class="xref" href="SpiceSharp.Algebra.ISparseVector-1.html">ISparseVector</a>&lt;T&gt;, T&gt;</td>
+        <td><span class="parametername">method</span></td>
+        <td><p>The method.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="SpiceSharp_Algebra_Solve_AutomaticSolver_1_RemoveElement_" data-uid="SpiceSharp.Algebra.Solve.AutomaticSolver`1.RemoveElement*"></a>
+  <h4 id="SpiceSharp_Algebra_Solve_AutomaticSolver_1_RemoveElement_SpiceSharp_Algebra_MatrixLocation_" data-uid="SpiceSharp.Algebra.Solve.AutomaticSolver`1.RemoveElement(SpiceSharp.Algebra.MatrixLocation)">RemoveElement(MatrixLocation)</h4>
+  <div class="markdown level1 summary"><p>Removes a matrix element at the specified location.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public bool RemoveElement(MatrixLocation location)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="SpiceSharp.Algebra.MatrixLocation.html">MatrixLocation</a></td>
+        <td><span class="parametername">location</span></td>
+        <td><p>The location.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="returns">Returns</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></td>
+        <td><p><code>true</code> if the element was removed; otherwise, <code>false</code>.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="SpiceSharp_Algebra_Solve_AutomaticSolver_1_RemoveElement_" data-uid="SpiceSharp.Algebra.Solve.AutomaticSolver`1.RemoveElement*"></a>
+  <h4 id="SpiceSharp_Algebra_Solve_AutomaticSolver_1_RemoveElement_System_Int32_" data-uid="SpiceSharp.Algebra.Solve.AutomaticSolver`1.RemoveElement(System.Int32)">RemoveElement(int)</h4>
+  <div class="markdown level1 summary"><p>Removes a right-hand side vector element.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public bool RemoveElement(int row)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></td>
+        <td><span class="parametername">row</span></td>
+        <td><p>The row.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="returns">Returns</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></td>
+        <td><p><code>true</code> if the element was removed; otherwise, <code>false</code>.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="SpiceSharp_Algebra_Solve_AutomaticSolver_1_Reset_" data-uid="SpiceSharp.Algebra.Solve.AutomaticSolver`1.Reset*"></a>
+  <h4 id="SpiceSharp_Algebra_Solve_AutomaticSolver_1_Reset" data-uid="SpiceSharp.Algebra.Solve.AutomaticSolver`1.Reset">Reset()</h4>
+  <div class="markdown level1 summary"><p>Clears all matrix and vector elements.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public void Reset()</code></pre>
+  </div>
+  <h5 id="SpiceSharp_Algebra_Solve_AutomaticSolver_1_Reset_remarks">Remarks</h5>
+  <div class="markdown level1 remarks"><p>This method is only redefined here to avoid ambiguity
+issues between <a class="xref" href="SpiceSharp.Algebra.IMatrix-1.html">IMatrix&lt;T&gt;</a> and <a class="xref" href="SpiceSharp.Algebra.IVector-1.html">IVector&lt;T&gt;</a>.</p>
+</div>
+  <a id="SpiceSharp_Algebra_Solve_AutomaticSolver_1_ToString_" data-uid="SpiceSharp.Algebra.Solve.AutomaticSolver`1.ToString*"></a>
+  <h4 id="SpiceSharp_Algebra_Solve_AutomaticSolver_1_ToString" data-uid="SpiceSharp.Algebra.Solve.AutomaticSolver`1.ToString">ToString()</h4>
+  <div class="markdown level1 summary"><p>Returns a <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a> that represents this instance.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public override string ToString()</code></pre>
+  </div>
+  <h5 class="returns">Returns</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></td>
+        <td><p>A <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a> that represents this instance.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="overrides">Overrides</h5>
+  <div><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.tostring">object.ToString()</a></div>
+  <h3 id="implements">Implements</h3>
+  <div>
+      <a class="xref" href="SpiceSharp.Algebra.ISparsePivotingSolver-1.html">ISparsePivotingSolver&lt;T&gt;</a>
+  </div>
+  <div>
+      <a class="xref" href="SpiceSharp.Algebra.ISparseSolver-1.html">ISparseSolver&lt;T&gt;</a>
+  </div>
+  <div>
+      <a class="xref" href="SpiceSharp.Algebra.IPivotingSolver-3.html">IPivotingSolver&lt;M, V, T&gt;</a>
+  </div>
+  <div>
+      <a class="xref" href="SpiceSharp.Algebra.ISolver-1.html">ISolver&lt;T&gt;</a>
+  </div>
+  <div>
+      <a class="xref" href="SpiceSharp.ParameterSets.IParameterSetCollection.html">IParameterSetCollection</a>
+  </div>
+  <div>
+      <a class="xref" href="SpiceSharp.ParameterSets.IParameterSet.html">IParameterSet</a>
+  </div>
+  <h3 id="extensionmethods">Extension Methods</h3>
+  <div>
+      <a class="xref" href="SpiceSharp.Utility.html#SpiceSharp_Utility_ThrowIfNull__1___0_System_String_">Utility.ThrowIfNull&lt;T&gt;(T, string)</a>
+  </div>
+  <div>
+      <a class="xref" href="SpiceSharp.Documentation.Documentation.html#SpiceSharp_Documentation_Documentation_ParameterValues__1_SpiceSharp_ParameterSets_IParameterSet_System_Boolean_">Documentation.ParameterValues&lt;T&gt;(IParameterSet, bool)</a>
+  </div>
+  <div>
+      <a class="xref" href="SpiceSharp.Documentation.Documentation.html#SpiceSharp_Documentation_Documentation_Parameters_SpiceSharp_ParameterSets_IParameterSet_">Documentation.Parameters(IParameterSet)</a>
+  </div>
+  <div>
+      <a class="xref" href="SpiceSharp.Documentation.Documentation.html#SpiceSharp_Documentation_Documentation_ParameterValues__1_SpiceSharp_ParameterSets_IParameterSetCollection_System_Boolean_">Documentation.ParameterValues&lt;T&gt;(IParameterSetCollection, bool)</a>
+  </div>
+  <div>
+      <a class="xref" href="SpiceSharp.Documentation.Documentation.html#SpiceSharp_Documentation_Documentation_Parameters_SpiceSharp_ParameterSets_IParameterSetCollection_">Documentation.Parameters(IParameterSetCollection)</a>
+  </div>
+  <h3 id="seealso">See Also</h3>
+  <div class="seealso">
+      <div><a class="xref" href="SpiceSharp.Algebra.ISparsePivotingSolver-1.html">ISparsePivotingSolver</a>&lt;T&gt;</div>
+      <div><a class="xref" href="SpiceSharp.Algebra.Solve.SparsePivotingSolver-1.html">SparsePivotingSolver</a>&lt;T&gt;</div>
+  </div>
+
+</article>
+          </div>
+
+          <div class="hidden-sm col-md-2" role="complementary">
+            <div class="sideaffix">
+              <nav class="bs-docs-sidebar hidden-print hidden-xs hidden-sm affix" id="affix">
+                <h5>In this article</h5>
+                <div></div>
+              </nav>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer>
+        <div class="grad-bottom"></div>
+        <div class="footer">
+          <div class="container">
+            <span class="pull-right">
+              <a href="#top">Back to top</a>
+            </span>
+      
+      <span>Generated by <strong>DocFX</strong></span>
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <script type="text/javascript" src="../styles/docfx.vendor.min.js"></script>
+    <script type="text/javascript" src="../styles/docfx.js"></script>
+    <script type="text/javascript" src="../styles/main.js"></script>
+  </body>
+</html>

@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <!--[if IE]><![endif]-->
 <html>
 
@@ -17,7 +17,7 @@
     <link href="https://fonts.googleapis.com/css?family=Roboto" rel="stylesheet"> 
     <meta property="docfx:navrel" content="../toc.html">
     <meta property="docfx:tocrel" content="toc.html">
-    <script type="text/javascript" async="" src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+    <script type="text/javascript" async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
   
   
   
@@ -195,9 +195,12 @@
       </tr>
     </tbody>
   </table>
+  <h5 id="SpiceSharp_Components_Distributed_DelayedSignal_InputDerivative_remarks">Remarks</h5>
+  <div class="markdown level1 remarks"><p>This is only nonzero if the delayed timepoint falls after the last accepted timepoint.</p>
+</div>
   <a id="SpiceSharp_Components_Distributed_DelayedSignal_Item_" data-uid="SpiceSharp.Components.Distributed.DelayedSignal.Item*"></a>
   <h4 id="SpiceSharp_Components_Distributed_DelayedSignal_Item_System_Int32_" data-uid="SpiceSharp.Components.Distributed.DelayedSignal.Item(System.Int32)">this[int]</h4>
-  <div class="markdown level1 summary"><p>Gets the current value with the specified index.</p>
+  <div class="markdown level1 summary"><p>Gets the current value with the specified index. See <a class="xref" href="SpiceSharp.Components.Distributed.DelayedSignal.html#SpiceSharp_Components_Distributed_DelayedSignal_Values">Values</a>.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
   <h5 class="declaration">Declaration</h5>
@@ -264,7 +267,7 @@
   </table>
   <a id="SpiceSharp_Components_Distributed_DelayedSignal_Values_" data-uid="SpiceSharp.Components.Distributed.DelayedSignal.Values*"></a>
   <h4 id="SpiceSharp_Components_Distributed_DelayedSignal_Values" data-uid="SpiceSharp.Components.Distributed.DelayedSignal.Values">Values</h4>
-  <div class="markdown level1 summary"><p>Gets the values at the probed point.</p>
+  <div class="markdown level1 summary"><p>Gets the part of the delayed values that is determined by the accepted timepoints.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
   <h5 class="declaration">Declaration</h5>
@@ -286,6 +289,10 @@
       </tr>
     </tbody>
   </table>
+  <h5 id="SpiceSharp_Components_Distributed_DelayedSignal_Values_remarks">Remarks</h5>
+  <div class="markdown level1 remarks"><p>The input at the probed timepoint is still being solved, so its contribution is not included.
+The delayed value is the sum of this value and <a class="xref" href="SpiceSharp.Components.Distributed.DelayedSignal.html#SpiceSharp_Components_Distributed_DelayedSignal_InputDerivative">InputDerivative</a> times the input.</p>
+</div>
   <h3 id="methods">Methods
 </h3>
   <a id="SpiceSharp_Components_Distributed_DelayedSignal_AcceptProbedValues_" data-uid="SpiceSharp.Components.Distributed.DelayedSignal.AcceptProbedValues*"></a>
@@ -427,6 +434,98 @@
         <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></td>
         <td><span class="parametername">breakpoint</span></td>
         <td><p>If <code>true</code>, interpolation will be linear. Else cubic interpolation will be used if possible.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="SpiceSharp_Components_Distributed_DelayedSignal_SetProbedValues_" data-uid="SpiceSharp.Components.Distributed.DelayedSignal.SetProbedValues*"></a>
+  <h4 id="SpiceSharp_Components_Distributed_DelayedSignal_SetProbedValues_System_Double_" data-uid="SpiceSharp.Components.Distributed.DelayedSignal.SetProbedValues(System.Double)">SetProbedValues(double)</h4>
+  <div class="markdown level1 summary"><p>Sets the probed value of a delayed signal with one value.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public void SetProbedValues(double value)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.double">double</a></td>
+        <td><span class="parametername">value</span></td>
+        <td><p>The value.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="exceptions">Exceptions</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Condition</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentexception">ArgumentException</a></td>
+        <td><p>Thrown if <a class="xref" href="SpiceSharp.Components.Distributed.DelayedSignal.html#SpiceSharp_Components_Distributed_DelayedSignal_Size">Size</a> is not 1.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="SpiceSharp_Components_Distributed_DelayedSignal_SetProbedValues_" data-uid="SpiceSharp.Components.Distributed.DelayedSignal.SetProbedValues*"></a>
+  <h4 id="SpiceSharp_Components_Distributed_DelayedSignal_SetProbedValues_System_Double_System_Double_" data-uid="SpiceSharp.Components.Distributed.DelayedSignal.SetProbedValues(System.Double,System.Double)">SetProbedValues(double, double)</h4>
+  <div class="markdown level1 summary"><p>Sets the probed values of a delayed signal with two values.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public void SetProbedValues(double value1, double value2)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.double">double</a></td>
+        <td><span class="parametername">value1</span></td>
+        <td><p>The first value.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.double">double</a></td>
+        <td><span class="parametername">value2</span></td>
+        <td><p>The second value.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="exceptions">Exceptions</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Condition</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentexception">ArgumentException</a></td>
+        <td><p>Thrown if <a class="xref" href="SpiceSharp.Components.Distributed.DelayedSignal.html#SpiceSharp_Components_Distributed_DelayedSignal_Size">Size</a> is not 2.</p>
 </td>
       </tr>
     </tbody>

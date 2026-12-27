@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <!--[if IE]><![endif]-->
 <html>
 
@@ -17,7 +17,7 @@
     <link href="https://fonts.googleapis.com/css?family=Roboto" rel="stylesheet"> 
     <meta property="docfx:navrel" content="../toc.html">
     <meta property="docfx:tocrel" content="toc.html">
-    <script type="text/javascript" async="" src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+    <script type="text/javascript" async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
   
   
   
@@ -113,19 +113,37 @@
       <a class="xref" href="SpiceSharp.Components.Bipolars.Biasing.html#SpiceSharp_Components_Bipolars_Biasing_CollectorCurrent">Biasing.CollectorCurrent</a>
     </div>
     <div>
+      <a class="xref" href="SpiceSharp.Components.Bipolars.Biasing.html#SpiceSharp_Components_Bipolars_Biasing_LocalCollectorCurrent">Biasing.LocalCollectorCurrent</a>
+    </div>
+    <div>
       <a class="xref" href="SpiceSharp.Components.Bipolars.Biasing.html#SpiceSharp_Components_Bipolars_Biasing_BaseCurrent">Biasing.BaseCurrent</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Components.Bipolars.Biasing.html#SpiceSharp_Components_Bipolars_Biasing_LocalBaseCurrent">Biasing.LocalBaseCurrent</a>
     </div>
     <div>
       <a class="xref" href="SpiceSharp.Components.Bipolars.Biasing.html#SpiceSharp_Components_Bipolars_Biasing_ConductancePi">Biasing.ConductancePi</a>
     </div>
     <div>
+      <a class="xref" href="SpiceSharp.Components.Bipolars.Biasing.html#SpiceSharp_Components_Bipolars_Biasing_LocalConductancePi">Biasing.LocalConductancePi</a>
+    </div>
+    <div>
       <a class="xref" href="SpiceSharp.Components.Bipolars.Biasing.html#SpiceSharp_Components_Bipolars_Biasing_ConductanceMu">Biasing.ConductanceMu</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Components.Bipolars.Biasing.html#SpiceSharp_Components_Bipolars_Biasing_LocalConductanceMu">Biasing.LocalConductanceMu</a>
     </div>
     <div>
       <a class="xref" href="SpiceSharp.Components.Bipolars.Biasing.html#SpiceSharp_Components_Bipolars_Biasing_Transconductance">Biasing.Transconductance</a>
     </div>
     <div>
+      <a class="xref" href="SpiceSharp.Components.Bipolars.Biasing.html#SpiceSharp_Components_Bipolars_Biasing_LocalTransconductance">Biasing.LocalTransconductance</a>
+    </div>
+    <div>
       <a class="xref" href="SpiceSharp.Components.Bipolars.Biasing.html#SpiceSharp_Components_Bipolars_Biasing_OutputConductance">Biasing.OutputConductance</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Components.Bipolars.Biasing.html#SpiceSharp_Components_Bipolars_Biasing_LocalOutputConductance">Biasing.LocalOutputConductance</a>
     </div>
     <div>
       <a class="xref" href="SpiceSharp.Components.Bipolars.Biasing.html#SpiceSharp_Components_Bipolars_Biasing_ConductanceX">Biasing.ConductanceX</a>
@@ -168,6 +186,12 @@
     </div>
     <div>
       <a class="xref" href="SpiceSharp.Components.Bipolars.Biasing.html#SpiceSharp_Components_Bipolars_Biasing_Load">Biasing.Load()</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Components.Bipolars.Biasing.html#SpiceSharp_Components_Bipolars_Biasing_ResetBias">Biasing.ResetBias()</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Components.Bipolars.Biasing.html#SpiceSharp_Components_Bipolars_Biasing_CalculateCurrents_System_Double_System_Double_System_Double__System_Double__System_Double__System_Double__">Biasing.CalculateCurrents(double, double, out double, out double, out double, out double)</a>
     </div>
     <div>
       <a class="xref" href="SpiceSharp.Components.Bipolars.Biasing.html#SpiceSharp_Components_Bipolars_Biasing_ExcessPhaseCalculation_System_Double__System_Double__System_Double__">Biasing.ExcessPhaseCalculation(ref double, ref double, ref double)</a>
@@ -454,7 +478,7 @@ public double CapCs { get; }</code></pre>
   <div class="codewrapper">
     <pre><code class="lang-csharp hljs">[ParameterName(&quot;qbc&quot;)]
 [ParameterInfo(&quot;Charge storage B-C junction&quot;)]
-public virtual double ChargeBc { get; protected set; }</code></pre>
+public double ChargeBc { get; }</code></pre>
   </div>
   <h5 class="propertyValue">Property Value</h5>
   <table class="table table-bordered table-condensed">
@@ -481,7 +505,7 @@ public virtual double ChargeBc { get; protected set; }</code></pre>
   <div class="codewrapper">
     <pre><code class="lang-csharp hljs">[ParameterName(&quot;qbe&quot;)]
 [ParameterInfo(&quot;Charge storage B-E junction&quot;)]
-public virtual double ChargeBe { get; protected set; }</code></pre>
+public double ChargeBe { get; }</code></pre>
   </div>
   <h5 class="propertyValue">Property Value</h5>
   <table class="table table-bordered table-condensed">
@@ -508,7 +532,7 @@ public virtual double ChargeBe { get; protected set; }</code></pre>
   <div class="codewrapper">
     <pre><code class="lang-csharp hljs">[ParameterName(&quot;qbx&quot;)]
 [ParameterInfo(&quot;Charge storage B-X junction&quot;)]
-public virtual double ChargeBx { get; protected set; }</code></pre>
+public double ChargeBx { get; }</code></pre>
   </div>
   <h5 class="propertyValue">Property Value</h5>
   <table class="table table-bordered table-condensed">
@@ -535,7 +559,7 @@ public virtual double ChargeBx { get; protected set; }</code></pre>
   <div class="codewrapper">
     <pre><code class="lang-csharp hljs">[ParameterName(&quot;qcs&quot;)]
 [ParameterInfo(&quot;Charge storage C-S junction&quot;)]
-public virtual double ChargeCs { get; protected set; }</code></pre>
+public double ChargeCs { get; }</code></pre>
   </div>
   <h5 class="propertyValue">Property Value</h5>
   <table class="table table-bordered table-condensed">
@@ -575,6 +599,198 @@ public virtual double ChargeCs { get; protected set; }</code></pre>
         <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.double">double</a></td>
         <td><p>The small-signal equivalent collector-bulk conductance.</p>
 </td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="SpiceSharp_Components_Bipolars_Dynamic_LocalCapBc_" data-uid="SpiceSharp.Components.Bipolars.Dynamic.LocalCapBc*"></a>
+  <h4 id="SpiceSharp_Components_Bipolars_Dynamic_LocalCapBc" data-uid="SpiceSharp.Components.Bipolars.Dynamic.LocalCapBc">LocalCapBc</h4>
+  <div class="markdown level1 summary"><p>The internal base-collector capacitance of a single transistor (not including the parallel multiplier).</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">protected double LocalCapBc { get; }</code></pre>
+  </div>
+  <h5 class="propertyValue">Property Value</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.double">double</a></td>
+        <td></td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="SpiceSharp_Components_Bipolars_Dynamic_LocalCapBe_" data-uid="SpiceSharp.Components.Bipolars.Dynamic.LocalCapBe*"></a>
+  <h4 id="SpiceSharp_Components_Bipolars_Dynamic_LocalCapBe" data-uid="SpiceSharp.Components.Bipolars.Dynamic.LocalCapBe">LocalCapBe</h4>
+  <div class="markdown level1 summary"><p>The internal base-emitter capacitance of a single transistor (not including the parallel multiplier).</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">protected double LocalCapBe { get; }</code></pre>
+  </div>
+  <h5 class="propertyValue">Property Value</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.double">double</a></td>
+        <td></td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="SpiceSharp_Components_Bipolars_Dynamic_LocalCapBx_" data-uid="SpiceSharp.Components.Bipolars.Dynamic.LocalCapBx*"></a>
+  <h4 id="SpiceSharp_Components_Bipolars_Dynamic_LocalCapBx" data-uid="SpiceSharp.Components.Bipolars.Dynamic.LocalCapBx">LocalCapBx</h4>
+  <div class="markdown level1 summary"><p>The base-collector capacitance of a single transistor (not including the parallel multiplier).</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">protected double LocalCapBx { get; }</code></pre>
+  </div>
+  <h5 class="propertyValue">Property Value</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.double">double</a></td>
+        <td></td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="SpiceSharp_Components_Bipolars_Dynamic_LocalCapCs_" data-uid="SpiceSharp.Components.Bipolars.Dynamic.LocalCapCs*"></a>
+  <h4 id="SpiceSharp_Components_Bipolars_Dynamic_LocalCapCs" data-uid="SpiceSharp.Components.Bipolars.Dynamic.LocalCapCs">LocalCapCs</h4>
+  <div class="markdown level1 summary"><p>The collector-substrate capacitance of a single transistor (not including the parallel multiplier).</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">protected double LocalCapCs { get; }</code></pre>
+  </div>
+  <h5 class="propertyValue">Property Value</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.double">double</a></td>
+        <td></td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="SpiceSharp_Components_Bipolars_Dynamic_LocalChargeBc_" data-uid="SpiceSharp.Components.Bipolars.Dynamic.LocalChargeBc*"></a>
+  <h4 id="SpiceSharp_Components_Bipolars_Dynamic_LocalChargeBc" data-uid="SpiceSharp.Components.Bipolars.Dynamic.LocalChargeBc">LocalChargeBc</h4>
+  <div class="markdown level1 summary"><p>The base-collector charge storage of a single transistor (not including the parallel multiplier).</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">protected virtual double LocalChargeBc { get; set; }</code></pre>
+  </div>
+  <h5 class="propertyValue">Property Value</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.double">double</a></td>
+        <td></td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="SpiceSharp_Components_Bipolars_Dynamic_LocalChargeBe_" data-uid="SpiceSharp.Components.Bipolars.Dynamic.LocalChargeBe*"></a>
+  <h4 id="SpiceSharp_Components_Bipolars_Dynamic_LocalChargeBe" data-uid="SpiceSharp.Components.Bipolars.Dynamic.LocalChargeBe">LocalChargeBe</h4>
+  <div class="markdown level1 summary"><p>The base-emitter charge storage of a single transistor (not including the parallel multiplier).</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">protected virtual double LocalChargeBe { get; set; }</code></pre>
+  </div>
+  <h5 class="propertyValue">Property Value</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.double">double</a></td>
+        <td></td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="SpiceSharp_Components_Bipolars_Dynamic_LocalChargeBx_" data-uid="SpiceSharp.Components.Bipolars.Dynamic.LocalChargeBx*"></a>
+  <h4 id="SpiceSharp_Components_Bipolars_Dynamic_LocalChargeBx" data-uid="SpiceSharp.Components.Bipolars.Dynamic.LocalChargeBx">LocalChargeBx</h4>
+  <div class="markdown level1 summary"><p>The base-X charge storage of a single transistor (not including the parallel multiplier).</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">protected virtual double LocalChargeBx { get; set; }</code></pre>
+  </div>
+  <h5 class="propertyValue">Property Value</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.double">double</a></td>
+        <td></td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="SpiceSharp_Components_Bipolars_Dynamic_LocalChargeCs_" data-uid="SpiceSharp.Components.Bipolars.Dynamic.LocalChargeCs*"></a>
+  <h4 id="SpiceSharp_Components_Bipolars_Dynamic_LocalChargeCs" data-uid="SpiceSharp.Components.Bipolars.Dynamic.LocalChargeCs">LocalChargeCs</h4>
+  <div class="markdown level1 summary"><p>The collector-substrate charge storage of a single transistor (not including the parallel multiplier).</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">protected virtual double LocalChargeCs { get; set; }</code></pre>
+  </div>
+  <h5 class="propertyValue">Property Value</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.double">double</a></td>
+        <td></td>
       </tr>
     </tbody>
   </table>
