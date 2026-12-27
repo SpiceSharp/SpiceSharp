@@ -3,5 +3,5 @@
 - name: Tutorial
   href: articles/tutorials/gettingstarted.md
 - name: API
-  href: SpiceSharp/obj/api/
+  href: SpiceSharp/bin/api/
   topicHref: api/index.md
