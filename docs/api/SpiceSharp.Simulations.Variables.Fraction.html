@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <!--[if IE]><![endif]-->
 <html>
 
@@ -17,7 +17,7 @@
     <link href="https://fonts.googleapis.com/css?family=Roboto" rel="stylesheet"> 
     <meta property="docfx:navrel" content="../toc.html">
     <meta property="docfx:tocrel" content="toc.html">
-    <script type="text/javascript" async="" src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+    <script type="text/javascript" async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
   
   
   
@@ -134,6 +134,9 @@ the denominator can range from 1 to 8</p>
       </tr>
     </tbody>
   </table>
+  <h5 id="SpiceSharp_Simulations_Variables_Fraction__ctor_System_Int32_System_Int32__remarks">Remarks</h5>
+  <div class="markdown level1 remarks"><p>The fraction is simplified, and the sign of a negative denominator is moved to the numerator.</p>
+</div>
   <h5 class="exceptions">Exceptions</h5>
   <table class="table table-bordered table-condensed">
     <thead>
@@ -150,7 +153,7 @@ the denominator can range from 1 to 8</p>
       </tr>
       <tr>
         <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentexception">ArgumentException</a></td>
-        <td><p>Thrown if the numerator is not in the range -16 to +15, or if the denominator is not in the range 1 to 8.</p>
+        <td><p>Thrown if the simplified numerator is not in the range -16 to +15, or if the simplified denominator is not in the range 1 to 8.</p>
 </td>
       </tr>
     </tbody>

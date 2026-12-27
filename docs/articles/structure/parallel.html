@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <!--[if IE]><![endif]-->
 <html>
 
@@ -17,7 +17,7 @@
     <link href="https://fonts.googleapis.com/css?family=Roboto" rel="stylesheet"> 
     <meta property="docfx:navrel" content="../../toc.html">
     <meta property="docfx:tocrel" content="../toc.html">
-    <script type="text/javascript" async="" src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+    <script type="text/javascript" async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
   
   
   
@@ -73,10 +73,101 @@
 <p>Spice# supports a few options for solving circuits in a parallel way, but they are always centered around the <strong><a class="xref" href="../../api/SpiceSharp.Components.Parallel.html">Parallel</a></strong> entity. The parameters of this component contain a dictionary, <em><a class="xref" href="../../api/SpiceSharp.Components.ParallelComponents.Parameters.html#SpiceSharp_Components_ParallelComponents_Parameters_WorkDistributors">WorkDistributors</a></em>, whose contents will decide which behaviors are run in parallel and which ones won't. In order to run behaviors in parallel, you should register a work distributor for the given behavior interface type.</p>
 <p>There is some overhead associated with parallelization. The entity will avoid two behaviors accessing the same matrix and vector elements of a solver at the same time. There is inevitably some overhead associated with this, as well as distributing the work to different threads.</p>
 <p>Using the entity works best in conjunction with entities that are heavily CPU limited. For most &quot;simple&quot; components (e.g. resistors, capacitors, etc.), most of the time would be spent dealing with simultaneously accessing shared memory. However, if there are many <em>complex</em> models (e.g. some bipolar or mosfet model computations) then it is worth a shot.</p>
+<p>The <a class="xref" href="../../api/SpiceSharp.Components.ParallelComponents.TPLWorkDistributor.html">TPLWorkDistributor</a> only uses more threads while there is work left, which limits the overhead for small circuits. It is still faster not to register a work distributor if there are only simple components.</p>
 <p>If it is possible to group the circuit in rather large subcircuits, it may be useful to try <strong>local solvers</strong> instead, even if those subcircuits contain many &quot;simple&quot; components.</p>
 <h2 id="local-solvers">Local solvers</h2>
 <p>Subcircuits can be configured to use their own local solver with a Y-matrix and right-hand side vector. This causes the subcircuit to first compute a Norton equivalent circuit with respect to all of the ports of the subcircuit (provided that they can be computed). It then loads the global solver with the computed Norton equivalent contributions.</p>
 <p>In order to maximize the performance gain, you must make sure that there are many subcircuits that can be parallelized. Also, each of these subcircuits should contain many internal nodes, and preferably only a few ports in comparison. In worst case, if you use subcircuits with no internal nodes, then the global matrix will still be the same size, and all overhead needed for making local solvers work will only reduce the overall performance.</p>
+<p>A local solver is enabled for each subcircuit separately, using the parameter <code>localsolver</code>. The parameter <code>localsolver.type</code> chooses the kind of solver. If it is not given, then the subcircuit uses the same kind of solver as the simulation. By default this is <code>SolverTypes.Automatic</code>, which uses KLU for 100 equations or more and the sparse solver otherwise. Each local solver looks at its own size. The parameter does nothing if <code>localsolver</code> is not set.</p>
+<pre><code class="lang-csharp">var subckt = new Subcircuit(&quot;X1&quot;, definition, &quot;in&quot;, &quot;out&quot;)
+    .SetParameter(&quot;localsolver&quot;, true)
+    .SetParameter(&quot;localsolver.type&quot;, SolverTypes.Klu);
+</code></pre>
+<p>The type also applies to the complex solver that is used by frequency analyses. The global solver can be of a different type than the local solvers.</p>
+<h3 id="setting-up-partitions-for-multiple-threads">Setting up partitions for multiple threads</h3>
+<p>Local solvers are most useful for a big circuit that is split into a few large subcircuits. If these are placed inside a <strong><a class="xref" href="../../api/SpiceSharp.Components.Parallel.html">Parallel</a></strong> entity, then every subcircuit can load and solve its own part on a different thread.</p>
+<ul>
+<li>Use few pins. The global solver has to deal with all of them, and it only runs on one thread. A supply or clock that is shared between subcircuits also counts as a pin, but ground does not.</li>
+<li>Use partitions of similar size. Every iteration has to wait for the slowest partition, so using more threads doesn't help if one partition is much bigger than the others.</li>
+<li>Register a work distributor for each step that has to run in parallel:</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Behavior</th>
+<th>Work</th>
+<th>Needed for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>IBiasingBehavior</code></td>
+<td>Loading, factoring, and the first half of solving</td>
+<td>All analyses</td>
+</tr>
+<tr>
+<td><code>IBiasingUpdateBehavior</code></td>
+<td>The second half of solving</td>
+<td>All analyses</td>
+</tr>
+<tr>
+<td><code>IConvergenceBehavior</code></td>
+<td>Checking convergence</td>
+<td>All analyses</td>
+</tr>
+<tr>
+<td><code>IFrequencyBehavior</code></td>
+<td>Loading, factoring, and the first half of solving</td>
+<td>Frequency analyses</td>
+</tr>
+<tr>
+<td><code>IFrequencyUpdateBehavior</code></td>
+<td>The second half of solving</td>
+<td>Frequency analyses</td>
+</tr>
+</tbody>
+</table>
+<p>If only the first one is registered, then the second half of solving and the convergence checks still run one partition at a time. The convergence checks return a result, so they need a <a class="xref" href="../../api/SpiceSharp.Components.ParallelComponents.TPLBooleanAndWorkDistributor.html">TPLBooleanAndWorkDistributor</a>.</p>
+<pre><code class="lang-csharp">var parallel = new Parallel(&quot;PC1&quot;, subcircuits);
+var distributor = new TPLWorkDistributor();
+parallel.Parameters.WorkDistributors[typeof(IBiasingBehavior)] = distributor;
+parallel.Parameters.WorkDistributors[typeof(IBiasingUpdateBehavior)] = distributor;
+parallel.Parameters.WorkDistributors[typeof(IConvergenceBehavior)] = new TPLBooleanAndWorkDistributor();
+
+// Only needed for frequency analyses
+parallel.Parameters.WorkDistributors[typeof(IFrequencyBehavior)] = distributor;
+parallel.Parameters.WorkDistributors[typeof(IFrequencyUpdateBehavior)] = distributor;
+</code></pre>
+<h3 id="choosing-the-kind-of-local-solver">Choosing the kind of local solver</h3>
+<p>The default only looks at the number of equations. You can choose a kind yourself if you know more about the circuit.</p>
+<p>What matters most is how much <em>fill</em> the matrix has, which are the elements that only appear because of the LU decomposition. Circuits with many loops, such as meshes, have a lot of it. Long chains have almost none.</p>
+<table>
+<thead>
+<tr>
+<th>Subcircuit</th>
+<th>Advice</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Large with a lot of fill, like a mesh or a supply grid</td>
+<td>Use <code>SolverTypes.Klu</code>. Solving was about 5 to 10 times faster for meshes of 400 nodes and more.</td>
+</tr>
+<tr>
+<td>Large with little fill, like chains of logic gates</td>
+<td>Either one. Evaluating the devices takes most of the time.</td>
+</tr>
+<tr>
+<td>Small, up to a few tens of nodes</td>
+<td>Use <code>SolverTypes.Sparse</code>. It was up to 1.8 times faster, but these subcircuits rarely benefit from a local solver at all.</td>
+</tr>
+<tr>
+<td>Long chains with many pins, spread out over the chain</td>
+<td>Either one, as long as the KLU solver uses its default ordering. The other orderings don't take the pins into account, which can make it many times slower here.</td>
+</tr>
+</tbody>
+</table>
+<p>These numbers come from the benchmarks in <em>KluBenchmark.cs</em> and <em>LocalSolverBenchmark.cs</em> of the test project, and they depend on the circuit and the computer. It is always best to try it on your own circuit. Also compare with the KLU solver without any partitions, because for a circuit with a lot of fill that is much faster than partitions with sparse solvers.</p>
 <h3 id="how-does-it-work">How does it work?</h3>
 <p>If you are interested in how the math works out, this is your turn. Let us look at the <em>global</em> Y-matrix and right-hand side vector as follows:</p>
 <div class="math">

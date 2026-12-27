@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<!--[if IE]><![endif]-->
+<html>
+
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <title>Class KluSymbolic </title>
+    <meta name="viewport" content="width=device-width">
+    <meta name="title" content="Class KluSymbolic ">
+    <meta name="generator" content="docfx ">
+  
+    <link rel="shortcut icon" href="../api/images/favicon.ico">
+    <link rel="stylesheet" href="../styles/docfx.vendor.css">
+    <link rel="stylesheet" href="../styles/docfx.css">
+    <link rel="stylesheet" href="../styles/main.css">
+    <link href="https://fonts.googleapis.com/css?family=Roboto" rel="stylesheet"> 
+    <meta property="docfx:navrel" content="../toc.html">
+    <meta property="docfx:tocrel" content="toc.html">
+    <script type="text/javascript" async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+  
+  
+  
+  </head>  <body data-spy="scroll" data-target="#affix" data-offset="120">
+    <div id="wrapper">
+      <header>
+
+        <nav id="autocollapse" class="navbar navbar-inverse ng-scope" role="navigation">
+          <div class="container">
+            <div class="navbar-header">
+              <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#navbar">
+                <span class="sr-only">Toggle navigation</span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+              </button>
+
+              <a class="navbar-brand" href="../index.html">
+                <img id="logo" class="svg" src="../api/images/favicon.svg" alt="">
+              </a>
+            </div>
+            <div class="collapse navbar-collapse" id="navbar">
+              <form class="navbar-form navbar-right" role="search" id="search">
+                <div class="form-group">
+                  <input type="text" class="form-control" id="search-query" placeholder="Search" autocomplete="off">
+                </div>
+              </form>
+            </div>
+          </div>
+        </nav>
+
+        <div class="subnav navbar navbar-default">
+          <div class="container hide-when-search" id="breadcrumb">
+            <ul class="breadcrumb">
+              <li></li>
+            </ul>
+          </div>
+        </div>
+      </header>
+      <div role="main" class="container body-content hide-when-search">
+
+        <div class="sidenav hide-when-search">
+          <a class="btn toc-toggle collapse" data-toggle="collapse" href="#sidetoggle" aria-expanded="false" aria-controls="sidetoggle">Show / Hide Table of Contents</a>
+          <div class="sidetoggle collapse" id="sidetoggle">
+            <div id="sidetoc"></div>
+          </div>
+        </div>
+        <div class="article row grid-right">
+          <div class="col-md-10">
+            <article class="content wrap" id="_content" data-uid="SpiceSharp.Algebra.Solve.KluSymbolic">
+
+
+
+  <h1 id="SpiceSharp_Algebra_Solve_KluSymbolic" data-uid="SpiceSharp.Algebra.Solve.KluSymbolic" class="text-break">Class KluSymbolic</h1>
+  <div class="markdown level0 summary"><p>The result of analysing a sparsity pattern: how to permute the matrix so that it falls
+apart into diagonal blocks, and in what order to eliminate within each block. This
+depends only on which entries exist, not on their values, so it survives for as long as
+the pattern does and every subsequent factorization can reuse it.</p>
+</div>
+  <div class="markdown level0 conceptual"></div>
+  <div class="inheritance">
+    <h5>Inheritance</h5>
+    <div class="level0"><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object">object</a></div>
+    <div class="level1"><span class="xref">KluSymbolic</span></div>
+  </div>
+  <div class="inheritedMembers">
+    <h5>Inherited Members</h5>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.equals#system-object-equals(system-object)">object.Equals(object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.equals#system-object-equals(system-object-system-object)">object.Equals(object, object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.gethashcode">object.GetHashCode()</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.gettype">object.GetType()</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.referenceequals">object.ReferenceEquals(object, object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.tostring">object.ToString()</a>
+    </div>
+  </div>
+  <h6><strong>Namespace</strong>: <a class="xref" href="SpiceSharp.html">SpiceSharp</a>.<a class="xref" href="SpiceSharp.Algebra.html">Algebra</a>.<a class="xref" href="SpiceSharp.Algebra.Solve.html">Solve</a></h6>
+  <h6><strong>Assembly</strong>: SpiceSharp.dll</h6>
+  <h5 id="SpiceSharp_Algebra_Solve_KluSymbolic_syntax">Syntax</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public sealed class KluSymbolic</code></pre>
+  </div>
+  <h3 id="properties">Properties
+</h3>
+  <a id="SpiceSharp_Algebra_Solve_KluSymbolic_Blocks_" data-uid="SpiceSharp.Algebra.Solve.KluSymbolic.Blocks*"></a>
+  <h4 id="SpiceSharp_Algebra_Solve_KluSymbolic_Blocks" data-uid="SpiceSharp.Algebra.Solve.KluSymbolic.Blocks">Blocks</h4>
+  <div class="markdown level1 summary"><p>Gets the number of diagonal blocks that can be factored independently. There is at most
+one if some rows and columns are not eliminated.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public int Blocks { get; }</code></pre>
+  </div>
+  <h5 class="propertyValue">Property Value</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></td>
+        <td></td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="SpiceSharp_Algebra_Solve_KluSymbolic_BlockStarts_" data-uid="SpiceSharp.Algebra.Solve.KluSymbolic.BlockStarts*"></a>
+  <h4 id="SpiceSharp_Algebra_Solve_KluSymbolic_BlockStarts" data-uid="SpiceSharp.Algebra.Solve.KluSymbolic.BlockStarts">BlockStarts</h4>
+  <div class="markdown level1 summary"><p>Gets the diagonal position at which each block starts, terminated by
+<a class="xref" href="SpiceSharp.Algebra.Solve.KluSymbolic.html#SpiceSharp_Algebra_Solve_KluSymbolic_Eliminated">Eliminated</a>.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public int[] BlockStarts { get; }</code></pre>
+  </div>
+  <h5 class="propertyValue">Property Value</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a>[]</td>
+        <td></td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="SpiceSharp_Algebra_Solve_KluSymbolic_ColumnPermutation_" data-uid="SpiceSharp.Algebra.Solve.KluSymbolic.ColumnPermutation*"></a>
+  <h4 id="SpiceSharp_Algebra_Solve_KluSymbolic_ColumnPermutation" data-uid="SpiceSharp.Algebra.Solve.KluSymbolic.ColumnPermutation">ColumnPermutation</h4>
+  <div class="markdown level1 summary"><p>Gets the column that sits at each diagonal position. This one is final.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public int[] ColumnPermutation { get; }</code></pre>
+  </div>
+  <h5 class="propertyValue">Property Value</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a>[]</td>
+        <td></td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="SpiceSharp_Algebra_Solve_KluSymbolic_Eliminated_" data-uid="SpiceSharp.Algebra.Solve.KluSymbolic.Eliminated*"></a>
+  <h4 id="SpiceSharp_Algebra_Solve_KluSymbolic_Eliminated" data-uid="SpiceSharp.Algebra.Solve.KluSymbolic.Eliminated">Eliminated</h4>
+  <div class="markdown level1 summary"><p>Gets the number of rows and columns that are eliminated. The remaining ones stay at the
+end of the matrix.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public int Eliminated { get; }</code></pre>
+  </div>
+  <h5 class="propertyValue">Property Value</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></td>
+        <td></td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="SpiceSharp_Algebra_Solve_KluSymbolic_LargestBlock_" data-uid="SpiceSharp.Algebra.Solve.KluSymbolic.LargestBlock*"></a>
+  <h4 id="SpiceSharp_Algebra_Solve_KluSymbolic_LargestBlock" data-uid="SpiceSharp.Algebra.Solve.KluSymbolic.LargestBlock">LargestBlock</h4>
+  <div class="markdown level1 summary"><p>Gets the size of the largest diagonal block, which is what bounds the work a
+factorization has to do.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public int LargestBlock { get; }</code></pre>
+  </div>
+  <h5 class="propertyValue">Property Value</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></td>
+        <td></td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="SpiceSharp_Algebra_Solve_KluSymbolic_RowPermutation_" data-uid="SpiceSharp.Algebra.Solve.KluSymbolic.RowPermutation*"></a>
+  <h4 id="SpiceSharp_Algebra_Solve_KluSymbolic_RowPermutation" data-uid="SpiceSharp.Algebra.Solve.KluSymbolic.RowPermutation">RowPermutation</h4>
+  <div class="markdown level1 summary"><p>Gets the row that starts out at each diagonal position. Partial pivoting may still
+move rows around inside a block while factoring.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public int[] RowPermutation { get; }</code></pre>
+  </div>
+  <h5 class="propertyValue">Property Value</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a>[]</td>
+        <td></td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="SpiceSharp_Algebra_Solve_KluSymbolic_Size_" data-uid="SpiceSharp.Algebra.Solve.KluSymbolic.Size*"></a>
+  <h4 id="SpiceSharp_Algebra_Solve_KluSymbolic_Size" data-uid="SpiceSharp.Algebra.Solve.KluSymbolic.Size">Size</h4>
+  <div class="markdown level1 summary"><p>Gets the number of rows and columns.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public int Size { get; }</code></pre>
+  </div>
+  <h5 class="propertyValue">Property Value</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></td>
+        <td></td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="SpiceSharp_Algebra_Solve_KluSymbolic_StructurallySingular_" data-uid="SpiceSharp.Algebra.Solve.KluSymbolic.StructurallySingular*"></a>
+  <h4 id="SpiceSharp_Algebra_Solve_KluSymbolic_StructurallySingular" data-uid="SpiceSharp.Algebra.Solve.KluSymbolic.StructurallySingular">StructurallySingular</h4>
+  <div class="markdown level1 summary"><p>Gets a value indicating whether no nonzero diagonal could be found, which means the
+matrix is singular no matter what values it holds. This only considers the rows and
+columns that are eliminated.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public bool StructurallySingular { get; }</code></pre>
+  </div>
+  <h5 class="propertyValue">Property Value</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></td>
+        <td></td>
+      </tr>
+    </tbody>
+  </table>
+  <h3 id="methods">Methods
+</h3>
+  <a id="SpiceSharp_Algebra_Solve_KluSymbolic_Analyze_" data-uid="SpiceSharp.Algebra.Solve.KluSymbolic.Analyze*"></a>
+  <h4 id="SpiceSharp_Algebra_Solve_KluSymbolic_Analyze_System_Int32_System_Int32_System_Int32___System_Int32___SpiceSharp_Algebra_Solve_KluParameters_" data-uid="SpiceSharp.Algebra.Solve.KluSymbolic.Analyze(System.Int32,System.Int32,System.Int32[],System.Int32[],SpiceSharp.Algebra.Solve.KluParameters)">Analyze(int, int, int[], int[], KluParameters)</h4>
+  <div class="markdown level1 summary"><p>Analyses a sparsity pattern of which only the first rows and columns are eliminated.
+The remaining ones stay in place at the end.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static KluSymbolic Analyze(int size, int eliminated, int[] columns, int[] rows, KluParameters parameters)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></td>
+        <td><span class="parametername">size</span></td>
+        <td><p>The number of rows and columns.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></td>
+        <td><span class="parametername">eliminated</span></td>
+        <td><p>The number of rows and columns to eliminate.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a>[]</td>
+        <td><span class="parametername">columns</span></td>
+        <td><p>The column pointers, with <code class="paramref">size</code> + 1 elements.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a>[]</td>
+        <td><span class="parametername">rows</span></td>
+        <td><p>The row indices, ascending within each column.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="SpiceSharp.Algebra.Solve.KluParameters.html">KluParameters</a></td>
+        <td><span class="parametername">parameters</span></td>
+        <td><p>The parameters deciding which ordering to use.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="returns">Returns</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="SpiceSharp.Algebra.Solve.KluSymbolic.html">KluSymbolic</a></td>
+        <td><p>The analysis result.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 id="SpiceSharp_Algebra_Solve_KluSymbolic_Analyze_System_Int32_System_Int32_System_Int32___System_Int32___SpiceSharp_Algebra_Solve_KluParameters__remarks">Remarks</h5>
+  <div class="markdown level1 remarks"><p>Use <a class="xref" href="SpiceSharp.Algebra.Solve.KluOrdering.html#SpiceSharp_Algebra_Solve_KluOrdering_ApproximateMinimumDegree">ApproximateMinimumDegree</a> if some rows and columns are not
+eliminated. The other orderings don't take fill in these into account.</p>
+</div>
+  <h5 class="exceptions">Exceptions</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Condition</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></td>
+        <td><p>Thrown if any argument is <code>null</code>.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentoutofrangeexception">ArgumentOutOfRangeException</a></td>
+        <td><p>Thrown if <code class="paramref">eliminated</code> is negative or larger than <code class="paramref">size</code>.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="SpiceSharp_Algebra_Solve_KluSymbolic_Analyze_" data-uid="SpiceSharp.Algebra.Solve.KluSymbolic.Analyze*"></a>
+  <h4 id="SpiceSharp_Algebra_Solve_KluSymbolic_Analyze_System_Int32_System_Int32___System_Int32___SpiceSharp_Algebra_Solve_KluParameters_" data-uid="SpiceSharp.Algebra.Solve.KluSymbolic.Analyze(System.Int32,System.Int32[],System.Int32[],SpiceSharp.Algebra.Solve.KluParameters)">Analyze(int, int[], int[], KluParameters)</h4>
+  <div class="markdown level1 summary"><p>Analyses a sparsity pattern.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static KluSymbolic Analyze(int size, int[] columns, int[] rows, KluParameters parameters)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></td>
+        <td><span class="parametername">size</span></td>
+        <td><p>The number of rows and columns.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a>[]</td>
+        <td><span class="parametername">columns</span></td>
+        <td><p>The column pointers, with <code class="paramref">size</code> + 1 elements.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a>[]</td>
+        <td><span class="parametername">rows</span></td>
+        <td><p>The row indices, ascending within each column.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="SpiceSharp.Algebra.Solve.KluParameters.html">KluParameters</a></td>
+        <td><span class="parametername">parameters</span></td>
+        <td><p>The parameters deciding which ordering to use.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="returns">Returns</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="SpiceSharp.Algebra.Solve.KluSymbolic.html">KluSymbolic</a></td>
+        <td><p>The analysis result.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="exceptions">Exceptions</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Condition</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></td>
+        <td><p>Thrown if any argument is <code>null</code>.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h3 id="extensionmethods">Extension Methods</h3>
+  <div>
+      <a class="xref" href="SpiceSharp.Utility.html#SpiceSharp_Utility_ThrowIfNull__1___0_System_String_">Utility.ThrowIfNull&lt;T&gt;(T, string)</a>
+  </div>
+
+</article>
+          </div>
+
+          <div class="hidden-sm col-md-2" role="complementary">
+            <div class="sideaffix">
+              <nav class="bs-docs-sidebar hidden-print hidden-xs hidden-sm affix" id="affix">
+                <h5>In this article</h5>
+                <div></div>
+              </nav>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer>
+        <div class="grad-bottom"></div>
+        <div class="footer">
+          <div class="container">
+            <span class="pull-right">
+              <a href="#top">Back to top</a>
+            </span>
+      
+      <span>Generated by <strong>DocFX</strong></span>
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <script type="text/javascript" src="../styles/docfx.vendor.min.js"></script>
+    <script type="text/javascript" src="../styles/docfx.js"></script>
+    <script type="text/javascript" src="../styles/main.js"></script>
+  </body>
+</html>

@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <!--[if IE]><![endif]-->
 <html>
 
@@ -17,7 +17,7 @@
     <link href="https://fonts.googleapis.com/css?family=Roboto" rel="stylesheet"> 
     <meta property="docfx:navrel" content="../../../toc.html">
     <meta property="docfx:tocrel" content="../../toc.html">
-    <script type="text/javascript" async="" src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+    <script type="text/javascript" async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
   
   
   
@@ -97,67 +97,66 @@ using SpiceSharp.Components;
 using SpiceSharp.Simulations;
 using System;
 
-namespace SpiceSharpTest.DiodeBehaviors
+namespace SpiceSharpTest.DiodeBehaviors;
+
+/// &lt;summary&gt;
+/// Biasing behavior for a diode.
+/// &lt;/summary&gt;
+public class DiodeBiasing : DiodeTemperature, IBiasingBehavior
 {
+    private readonly IVariable&lt;double&gt; _variableA, _variableB;
+    private readonly ElementSet&lt;double&gt; _elements;
+
     /// &lt;summary&gt;
-    /// Biasing behavior for a diode.
+    /// Creates a new diode biasing behavior.
     /// &lt;/summary&gt;
-    public class DiodeBiasing : DiodeTemperature, IBiasingBehavior
+    /// &lt;param name=&quot;context&quot;&gt;&lt;/param&gt;
+    public DiodeBiasing(IComponentBindingContext context)
+        : base(context)
     {
-        private readonly IVariable&lt;double&gt; _variableA, _variableB;
-        private readonly ElementSet&lt;double&gt; _elements;
+        var biasingState = context.GetState&lt;IBiasingSimulationState&gt;();
 
-        /// &lt;summary&gt;
-        /// Creates a new diode biasing behavior.
-        /// &lt;/summary&gt;
-        /// &lt;param name=&quot;context&quot;&gt;&lt;/param&gt;
-        public DiodeBiasing(IComponentBindingContext context)
-            : base(context)
-        {
-            var biasingState = context.GetState&lt;IBiasingSimulationState&gt;();
+        // Get the variables that our diode is connected to
+        _variableA = biasingState.GetSharedVariable(context.Nodes[0]);
+        _variableB = biasingState.GetSharedVariable(context.Nodes[1]);
 
-            // Get the variables that our diode is connected to
-            _variableA = biasingState.GetSharedVariable(context.Nodes[0]);
-            _variableB = biasingState.GetSharedVariable(context.Nodes[1]);
+        // Get the rows in the solver that represent the KCL equations
+        int rowA = biasingState.Map[_variableA];
+        int rowB = biasingState.Map[_variableB];
+        _elements = new ElementSet&lt;double&gt;(biasingState.Solver,
+            [
+                // The Y-matrix elements
+                new(rowA, rowA),
+                new(rowA, rowB),
+                new(rowB, rowA),
+                new(rowB, rowB)
+            ],
+            [
+                // The right-hand side vector elements
+                rowA,
+                rowB
+            ]);
 
-            // Get the rows in the solver that represent the KCL equations
-            int rowA = biasingState.Map[_variableA];
-            int rowB = biasingState.Map[_variableB];
-            _elements = new ElementSet&lt;double&gt;(biasingState.Solver,
-                [
-                    // The Y-matrix elements
-                    new(rowA, rowA),
-                    new(rowA, rowB),
-                    new(rowB, rowA),
-                    new(rowB, rowB)
-                ],
-                [
-                    // The right-hand side vector elements
-                    rowA,
-                    rowB
-                ]);
+    }
 
-        }
+    /// &lt;summary&gt;
+    /// Loads the Y-matrix and right-hand side vector.
+    /// &lt;/summary&gt;
+    public void Load()
+    {
+        // Let us calculate the derivatives and the current
+        double voltage = _variableA.Value - _variableB.Value;
+        double current = Parameters.Iss * (Math.Exp(voltage / Vte) - 1.0);
+        double derivative = current / Vte;
 
-        /// &lt;summary&gt;
-        /// Loads the Y-matrix and right-hand side vector.
-        /// &lt;/summary&gt;
-        public void Load()
-        {
-            // Let us calculate the derivatives and the current
-            double voltage = _variableA.Value - _variableB.Value;
-            double current = Parameters.Iss * (Math.Exp(voltage / Vte) - 1.0);
-            double derivative = current / Vte;
-
-            // Load the Y-matrix and RHS vector
-            double rhs = current - voltage * derivative;
-            _elements.Add(
-                // Y-matrix contributions
-                derivative, -derivative,
-                -derivative, derivative,
-                // RHS vector contributions
-                -rhs, rhs);
-        }
+        // Load the Y-matrix and RHS vector
+        double rhs = current - voltage * derivative;
+        _elements.Add(
+            // Y-matrix contributions
+            derivative, -derivative,
+            -derivative, derivative,
+            // RHS vector contributions
+            -rhs, rhs);
     }
 }
 </code></pre>

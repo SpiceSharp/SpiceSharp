@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <!--[if IE]><![endif]-->
 <html>
 
@@ -17,7 +17,7 @@
     <link href="https://fonts.googleapis.com/css?family=Roboto" rel="stylesheet"> 
     <meta property="docfx:navrel" content="../toc.html">
     <meta property="docfx:tocrel" content="toc.html">
-    <script type="text/javascript" async="" src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+    <script type="text/javascript" async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
   
   
   
@@ -83,12 +83,14 @@
     <div class="level3"><a class="xref" href="SpiceSharp.Behaviors.Behavior.html">Behavior</a></div>
     <div class="level4"><a class="xref" href="SpiceSharp.Components.Mosfets.Level2.Temperature.html">Temperature</a></div>
     <div class="level5"><span class="xref">Biasing</span></div>
+      <div class="level6"><a class="xref" href="SpiceSharp.Components.Mosfets.Level2.TimeNoise.html">TimeNoise</a></div>
   </div>
   <div class="implements">
     <h5>Implements</h5>
     <div><a class="xref" href="SpiceSharp.Behaviors.ITemperatureBehavior.html">ITemperatureBehavior</a></div>
     <div><a class="xref" href="SpiceSharp.Components.Mosfets.IMosfetBiasingBehavior.html">IMosfetBiasingBehavior</a></div>
     <div><a class="xref" href="SpiceSharp.ParameterSets.IParameterized-1.html">IParameterized</a>&lt;<a class="xref" href="SpiceSharp.Components.Mosfets.Parameters.html">Parameters</a>&gt;</div>
+    <div><a class="xref" href="SpiceSharp.Components.Mosfets.IResettableBiasingBehavior.html">IResettableBiasingBehavior</a></div>
     <div><a class="xref" href="SpiceSharp.Behaviors.IConvergenceBehavior.html">IConvergenceBehavior</a></div>
     <div><a class="xref" href="SpiceSharp.Behaviors.IBiasingBehavior.html">IBiasingBehavior</a></div>
     <div><a class="xref" href="SpiceSharp.Behaviors.IBehavior.html">IBehavior</a></div>
@@ -186,7 +188,7 @@
   <div class="codewrapper">
     <pre><code class="lang-csharp hljs">[BehaviorFor(typeof(Mosfet2))]
 [AddBehaviorIfNo(typeof(IBiasingBehavior))]
-public class Biasing : Temperature, ITemperatureBehavior, IMosfetBiasingBehavior, IParameterized&lt;Parameters&gt;, IConvergenceBehavior, IBiasingBehavior, IBehavior, IParameterSetCollection, IExportPropertySet&lt;double&gt;, IParameterSet</code></pre>
+public class Biasing : Temperature, ITemperatureBehavior, IMosfetBiasingBehavior, IParameterized&lt;Parameters&gt;, IResettableBiasingBehavior, IConvergenceBehavior, IBiasingBehavior, IBehavior, IParameterSetCollection, IExportPropertySet&lt;double&gt;, IParameterSet</code></pre>
   </div>
   <h3 id="constructors">Constructors
 </h3>
@@ -277,6 +279,29 @@ public class Biasing : Temperature, ITemperatureBehavior, IMosfetBiasingBehavior
     <tbody>
       <tr>
         <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.double">double</a></td>
+        <td></td>
+      </tr>
+    </tbody>
+  </table>
+  <h4 id="SpiceSharp_Components_Mosfets_Level2_Biasing_Variables" data-uid="SpiceSharp.Components.Mosfets.Level2.Biasing.Variables">Variables</h4>
+  <div class="markdown level1 summary"><p>The variables used by the behavior.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">protected readonly MosfetVariables&lt;double&gt; Variables</code></pre>
+  </div>
+  <h5 class="fieldValue">Field Value</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="SpiceSharp.Components.Mosfets.MosfetVariables-1.html">MosfetVariables</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.double">double</a>&gt;</td>
         <td></td>
       </tr>
     </tbody>
@@ -737,6 +762,31 @@ a new iteration should be calculated.</p>
       </tr>
     </tbody>
   </table>
+  <a id="SpiceSharp_Components_Mosfets_Level2_Biasing_Load_" data-uid="SpiceSharp.Components.Mosfets.Level2.Biasing.Load*"></a>
+  <h4 id="SpiceSharp_Components_Mosfets_Level2_Biasing_Load" data-uid="SpiceSharp.Components.Mosfets.Level2.Biasing.Load">Load()</h4>
+  <div class="markdown level1 summary"><p>Loads the Y-matrix and right hand side vector.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public virtual void Load()</code></pre>
+  </div>
+  <h5 class="exceptions">Exceptions</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Condition</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="SpiceSharp.SpiceSharpException.html">SpiceSharpException</a></td>
+        <td><p>Thrown if the behavior can't load the matrix and/or right hand side vector.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
   <h3 id="events">Events
 </h3>
   <h4 id="SpiceSharp_Components_Mosfets_Level2_Biasing_UpdateContributions" data-uid="SpiceSharp.Components.Mosfets.Level2.Biasing.UpdateContributions">UpdateContributions</h4>
@@ -771,6 +821,9 @@ a new iteration should be calculated.</p>
   </div>
   <div>
       <a class="xref" href="SpiceSharp.ParameterSets.IParameterized-1.html">IParameterized&lt;P&gt;</a>
+  </div>
+  <div>
+      <a class="xref" href="SpiceSharp.Components.Mosfets.IResettableBiasingBehavior.html">IResettableBiasingBehavior</a>
   </div>
   <div>
       <a class="xref" href="SpiceSharp.Behaviors.IConvergenceBehavior.html">IConvergenceBehavior</a>

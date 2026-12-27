@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <!--[if IE]><![endif]-->
 <html>
 
@@ -17,7 +17,7 @@
     <link href="https://fonts.googleapis.com/css?family=Roboto" rel="stylesheet"> 
     <meta property="docfx:navrel" content="../toc.html">
     <meta property="docfx:tocrel" content="toc.html">
-    <script type="text/javascript" async="" src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+    <script type="text/javascript" async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
   
   
   
@@ -88,6 +88,8 @@
     <div><a class="xref" href="SpiceSharp.ParameterSets.IExportPropertySet-1.html">IExportPropertySet</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a>&gt;</div>
     <div><a class="xref" href="SpiceSharp.ParameterSets.IImportParameterSet-1.html">IImportParameterSet</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a>&gt;</div>
     <div><a class="xref" href="SpiceSharp.ParameterSets.IExportPropertySet-1.html">IExportPropertySet</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a>&gt;</div>
+    <div><a class="xref" href="SpiceSharp.ParameterSets.IImportParameterSet-1.html">IImportParameterSet</a>&lt;<a class="xref" href="SpiceSharp.Simulations.SolverTypes.html">SolverTypes</a>&gt;</div>
+    <div><a class="xref" href="SpiceSharp.ParameterSets.IExportPropertySet-1.html">IExportPropertySet</a>&lt;<a class="xref" href="SpiceSharp.Simulations.SolverTypes.html">SolverTypes</a>&gt;</div>
     <div><a class="xref" href="SpiceSharp.ParameterSets.IImportParameterSet-1.html">IImportParameterSet</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.double">double</a>&gt;</div>
     <div><a class="xref" href="SpiceSharp.ParameterSets.IExportPropertySet-1.html">IExportPropertySet</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.double">double</a>&gt;</div>
     <div><a class="xref" href="SpiceSharp.ParameterSets.IParameterSet.html">IParameterSet</a></div>
@@ -138,7 +140,7 @@
   <h6><strong>Assembly</strong>: SpiceSharp.dll</h6>
   <h5 id="SpiceSharp_Simulations_BiasingParameters_syntax">Syntax</h5>
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public class BiasingParameters : ParameterSet, ICloneable&lt;BiasingParameters&gt;, IImportParameterSet&lt;bool&gt;, IExportPropertySet&lt;bool&gt;, IImportParameterSet&lt;int&gt;, IExportPropertySet&lt;int&gt;, IImportParameterSet&lt;double&gt;, IExportPropertySet&lt;double&gt;, IParameterSet</code></pre>
+    <pre><code class="lang-csharp hljs">public class BiasingParameters : ParameterSet, ICloneable&lt;BiasingParameters&gt;, IImportParameterSet&lt;bool&gt;, IExportPropertySet&lt;bool&gt;, IImportParameterSet&lt;int&gt;, IExportPropertySet&lt;int&gt;, IImportParameterSet&lt;SolverTypes&gt;, IExportPropertySet&lt;SolverTypes&gt;, IImportParameterSet&lt;double&gt;, IExportPropertySet&lt;double&gt;, IParameterSet</code></pre>
   </div>
   <h3 id="properties">Properties
 </h3>
@@ -242,6 +244,45 @@ public int DcMaxIterations { get; set; }</code></pre>
       </tr>
     </tbody>
   </table>
+  <a id="SpiceSharp_Simulations_BiasingParameters_ForceLinear_" data-uid="SpiceSharp.Simulations.BiasingParameters.ForceLinear*"></a>
+  <h4 id="SpiceSharp_Simulations_BiasingParameters_ForceLinear" data-uid="SpiceSharp.Simulations.BiasingParameters.ForceLinear">ForceLinear</h4>
+  <div class="markdown level1 summary"><p>Gets or sets a value indicating whether the simulation should treat the circuit as if it is linear. The equations
+are then only solved once to find a solution, without checking for convergence.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">[ParameterName(&quot;forcelinear&quot;)]
+[ParameterInfo(&quot;Treat the circuit as linear, and only solve the equations once.&quot;)]
+public bool ForceLinear { get; set; }</code></pre>
+  </div>
+  <h5 class="propertyValue">Property Value</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></td>
+        <td><p><code>true</code> if the circuit should be treated as linear; otherwise, <code>false</code>. The default is <code>false</code>.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 id="SpiceSharp_Simulations_BiasingParameters_ForceLinear_remarks">Remarks</h5>
+  <div class="markdown level1 remarks"><p>
+Only use this if the circuit does not have any nonlinear components, such as diodes, transistors or switches. The
+simulation does not check this, and it gives wrong results without a warning if there are any. The same is true for event
+handlers for <a class="xref" href="SpiceSharp.Simulations.BiasingSimulation.html#SpiceSharp_Simulations_BiasingSimulation_BeforeLoad">BeforeLoad</a> and <a class="xref" href="SpiceSharp.Simulations.BiasingSimulation.html#SpiceSharp_Simulations_BiasingSimulation_AfterLoad">AfterLoad</a> that add
+contributions that depend on the solution.
+</p>
+<p>
+Nodesets are ignored, because they only help to converge to a solution.
+</p>
+</div>
   <a id="SpiceSharp_Simulations_BiasingParameters_Gmin_" data-uid="SpiceSharp.Simulations.BiasingParameters.Gmin*"></a>
   <h4 id="SpiceSharp_Simulations_BiasingParameters_Gmin" data-uid="SpiceSharp.Simulations.BiasingParameters.Gmin">Gmin</h4>
   <div class="markdown level1 summary"><p>Gets or sets the minimum conductance.</p>
@@ -303,33 +344,9 @@ public int GminSteps { get; set; }</code></pre>
       </tr>
     </tbody>
   </table>
-  <a id="SpiceSharp_Simulations_BiasingParameters_NoOperatingPointIterate_" data-uid="SpiceSharp.Simulations.BiasingParameters.NoOperatingPointIterate*"></a>
-  <h4 id="SpiceSharp_Simulations_BiasingParameters_NoOperatingPointIterate" data-uid="SpiceSharp.Simulations.BiasingParameters.NoOperatingPointIterate">NoOperatingPointIterate</h4>
-  <div class="markdown level1 summary"><p>Gets or sets a value indicating whether the simulation should go straight to gmin stepping.</p>
+  <h5 id="SpiceSharp_Simulations_BiasingParameters_GminSteps_remarks">Remarks</h5>
+  <div class="markdown level1 remarks"><p>Each step changes the conductance by a factor of 10. Fewer steps are used if the conductance would otherwise start out larger than 1e-2 S.</p>
 </div>
-  <div class="markdown level1 conceptual"></div>
-  <h5 class="declaration">Declaration</h5>
-  <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">[ParameterName(&quot;noopiter&quot;)]
-[ParameterInfo(&quot;Skip immediately to gmin stepping.&quot;)]
-public bool NoOperatingPointIterate { get; set; }</code></pre>
-  </div>
-  <h5 class="propertyValue">Property Value</h5>
-  <table class="table table-bordered table-condensed">
-    <thead>
-      <tr>
-        <th>Type</th>
-        <th>Description</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></td>
-        <td><p><code>true</code> if gmin steping should be skipped; otherwise, <code>false</code>.</p>
-</td>
-      </tr>
-    </tbody>
-  </table>
   <a id="SpiceSharp_Simulations_BiasingParameters_NodeComparer_" data-uid="SpiceSharp.Simulations.BiasingParameters.NodeComparer*"></a>
   <h4 id="SpiceSharp_Simulations_BiasingParameters_NodeComparer" data-uid="SpiceSharp.Simulations.BiasingParameters.NodeComparer">NodeComparer</h4>
   <div class="markdown level1 summary"><p>Gets or sets the comparer used for node names.</p>
@@ -440,6 +457,33 @@ public double NominalTemperatureCelsius { get; set; }</code></pre>
       </tr>
     </tbody>
   </table>
+  <a id="SpiceSharp_Simulations_BiasingParameters_NoOperatingPointIterate_" data-uid="SpiceSharp.Simulations.BiasingParameters.NoOperatingPointIterate*"></a>
+  <h4 id="SpiceSharp_Simulations_BiasingParameters_NoOperatingPointIterate" data-uid="SpiceSharp.Simulations.BiasingParameters.NoOperatingPointIterate">NoOperatingPointIterate</h4>
+  <div class="markdown level1 summary"><p>Gets or sets a value indicating whether the simulation should go straight to gmin stepping.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">[ParameterName(&quot;noopiter&quot;)]
+[ParameterInfo(&quot;Skip immediately to gmin stepping.&quot;)]
+public bool NoOperatingPointIterate { get; set; }</code></pre>
+  </div>
+  <h5 class="propertyValue">Property Value</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></td>
+        <td><p><code>true</code> if gmin steping should be skipped; otherwise, <code>false</code>.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
   <a id="SpiceSharp_Simulations_BiasingParameters_RelativePivotThreshold_" data-uid="SpiceSharp.Simulations.BiasingParameters.RelativePivotThreshold*"></a>
   <h4 id="SpiceSharp_Simulations_BiasingParameters_RelativePivotThreshold" data-uid="SpiceSharp.Simulations.BiasingParameters.RelativePivotThreshold">RelativePivotThreshold</h4>
   <div class="markdown level1 summary"><p>Gets or sets the relative threshold for choosing a pivot.</p>
@@ -508,6 +552,33 @@ public double RelativeTolerance { get; set; }</code></pre>
       <tr>
         <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.double">double</a></td>
         <td><p>The relative tolerance on solved quantities.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="SpiceSharp_Simulations_BiasingParameters_Solver_" data-uid="SpiceSharp.Simulations.BiasingParameters.Solver*"></a>
+  <h4 id="SpiceSharp_Simulations_BiasingParameters_Solver" data-uid="SpiceSharp.Simulations.BiasingParameters.Solver">Solver</h4>
+  <div class="markdown level1 summary"><p>Gets or sets the kind of solver used for the linear system.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">[ParameterName(&quot;solver&quot;)]
+[ParameterInfo(&quot;The kind of solver used for the linear system&quot;)]
+public SolverTypes Solver { get; set; }</code></pre>
+  </div>
+  <h5 class="propertyValue">Property Value</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="SpiceSharp.Simulations.SolverTypes.html">SolverTypes</a></td>
+        <td><p>The solver type. The default is <a class="xref" href="SpiceSharp.Simulations.SolverTypes.html#SpiceSharp_Simulations_SolverTypes_Automatic">Automatic</a>.</p>
 </td>
       </tr>
     </tbody>
@@ -707,9 +778,74 @@ public double VoltageTolerance { get; set; }</code></pre>
       </tr>
     </tbody>
   </table>
+  <a id="SpiceSharp_Simulations_BiasingParameters_CreateSolver_" data-uid="SpiceSharp.Simulations.BiasingParameters.CreateSolver*"></a>
+  <h4 id="SpiceSharp_Simulations_BiasingParameters_CreateSolver_SpiceSharp_Simulations_SolverTypes_" data-uid="SpiceSharp.Simulations.BiasingParameters.CreateSolver(SpiceSharp.Simulations.SolverTypes)">CreateSolver(SolverTypes)</h4>
+  <div class="markdown level1 summary"><p>Creates a solver of the given type, using the pivot thresholds of these parameters.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public ISparsePivotingSolver&lt;double&gt; CreateSolver(SolverTypes type)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="SpiceSharp.Simulations.SolverTypes.html">SolverTypes</a></td>
+        <td><span class="parametername">type</span></td>
+        <td><p>The kind of solver.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="returns">Returns</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="SpiceSharp.Algebra.ISparsePivotingSolver-1.html">ISparsePivotingSolver</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.double">double</a>&gt;</td>
+        <td><p>A solver that can be used to solve equations.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="exceptions">Exceptions</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Condition</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.notimplementedexception">NotImplementedException</a></td>
+        <td><p>Thrown if the solver type is not recognized.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
   <h3 id="implements">Implements</h3>
   <div>
       <a class="xref" href="SpiceSharp.ICloneable-1.html">ICloneable&lt;T&gt;</a>
+  </div>
+  <div>
+      <a class="xref" href="SpiceSharp.ParameterSets.IImportParameterSet-1.html">IImportParameterSet&lt;P&gt;</a>
+  </div>
+  <div>
+      <a class="xref" href="SpiceSharp.ParameterSets.IExportPropertySet-1.html">IExportPropertySet&lt;P&gt;</a>
   </div>
   <div>
       <a class="xref" href="SpiceSharp.ParameterSets.IImportParameterSet-1.html">IImportParameterSet&lt;P&gt;</a>

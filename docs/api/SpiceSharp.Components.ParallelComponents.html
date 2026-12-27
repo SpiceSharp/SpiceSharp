@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <!--[if IE]><![endif]-->
 <html>
 
@@ -17,7 +17,7 @@
     <link href="https://fonts.googleapis.com/css?family=Roboto" rel="stylesheet"> 
     <meta property="docfx:navrel" content="../toc.html">
     <meta property="docfx:tocrel" content="toc.html">
-    <script type="text/javascript" async="" src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+    <script type="text/javascript" async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
   
   
   
@@ -92,7 +92,7 @@ Classes
       <section><p>An <a class="xref" href="SpiceSharp.Behaviors.IBiasingUpdateBehavior.html">IBiasingUpdateBehavior</a> for a <a class="xref" href="SpiceSharp.Components.Parallel.html">Parallel</a>.</p>
 </section>
       <h4><a class="xref" href="SpiceSharp.Components.ParallelComponents.Convergence.html">Convergence</a></h4>
-      <section><p>An <a class="xref" href="SpiceSharp.Behaviors.IConvergenceBehavior.html">IConvergenceBehavior</a> for a <a class="xref" href="SpiceSharp.Components.Parallel.html">Parallel</a>.</p>
+      <section><p>An <a class="xref" href="SpiceSharp.Behaviors.IConvergenceBehavior.html">IConvergenceBehavior</a> and <a class="xref" href="SpiceSharp.Behaviors.INodeConvergenceBehavior.html">INodeConvergenceBehavior</a> for a <a class="xref" href="SpiceSharp.Components.Parallel.html">Parallel</a>.</p>
 </section>
       <h4><a class="xref" href="SpiceSharp.Components.ParallelComponents.EntitiesBehavior.html">EntitiesBehavior</a></h4>
       <section><p>A behavior that allows access to the entity behaviors inside the parallel component.</p>
@@ -118,10 +118,6 @@ Classes
       <h4><a class="xref" href="SpiceSharp.Components.ParallelComponents.ParallelSimulation.html">ParallelSimulation</a></h4>
       <section><p>A subcircuit simulation that captures created behaviors in a local container.</p>
 </section>
-      <h4><a class="xref" href="SpiceSharp.Components.ParallelComponents.ParallelSolverState-2.html">ParallelSolverState&lt;T, S&gt;</a></h4>
-      <section><p>An abstract class with a default implementation for parallel access to solvers
-in parallel components.</p>
-</section>
       <h4><a class="xref" href="SpiceSharp.Components.ParallelComponents.ParallelSolver-1.html">ParallelSolver&lt;T&gt;</a></h4>
       <section><p>An <a class="xref" href="SpiceSharp.Algebra.ISparseSolver-1.html">ISparseSolver&lt;T&gt;</a> that only allows direct access to an element once. All subsequent calls will be
 through a local element.</p>
@@ -129,20 +125,30 @@ through a local element.</p>
       <h4><a class="xref" href="SpiceSharp.Components.ParallelComponents.ParallelSolver-1.BridgeElement.html">ParallelSolver&lt;T&gt;.BridgeElement</a></h4>
       <section><p>A bridging element.</p>
 </section>
+      <h4><a class="xref" href="SpiceSharp.Components.ParallelComponents.ParallelSolverState-2.html">ParallelSolverState&lt;T, S&gt;</a></h4>
+      <section><p>An abstract class with a default implementation for parallel access to solvers
+in parallel components.</p>
+</section>
       <h4><a class="xref" href="SpiceSharp.Components.ParallelComponents.Parameters.html">Parameters</a></h4>
       <section><p>Base parameters for a <a class="xref" href="SpiceSharp.Components.ParallelComponents.html">SpiceSharp.Components.ParallelComponents</a>.</p>
-</section>
-      <h4><a class="xref" href="SpiceSharp.Components.ParallelComponents.TPLBooleanAndWorkDistributor.html">TPLBooleanAndWorkDistributor</a></h4>
-      <section><p>An <a class="xref" href="SpiceSharp.Components.IWorkDistributor-1.html">IWorkDistributor&lt;R&gt;</a> that combines the results using the boolean And operator.</p>
-</section>
-      <h4><a class="xref" href="SpiceSharp.Components.ParallelComponents.TPLWorkDistributor.html">TPLWorkDistributor</a></h4>
-      <section><p>An <a class="xref" href="SpiceSharp.Components.IWorkDistributor.html">IWorkDistributor</a> that simply gives each method its own task using the Task Parallel Library.</p>
 </section>
       <h4><a class="xref" href="SpiceSharp.Components.ParallelComponents.Temperature.html">Temperature</a></h4>
       <section><p>An <a class="xref" href="SpiceSharp.Behaviors.ITemperatureBehavior.html">ITemperatureBehavior</a> for a <a class="xref" href="SpiceSharp.Components.ParallelComponents.html">SpiceSharp.Components.ParallelComponents</a>.</p>
 </section>
       <h4><a class="xref" href="SpiceSharp.Components.ParallelComponents.Time.html">Time</a></h4>
       <section><p>An <a class="xref" href="SpiceSharp.Behaviors.ITimeBehavior.html">ITimeBehavior</a> for a <a class="xref" href="SpiceSharp.Components.Parallel.html">Parallel</a>.</p>
+</section>
+      <h4><a class="xref" href="SpiceSharp.Components.ParallelComponents.TimeNoise.html">TimeNoise</a></h4>
+      <section><p>An <a class="xref" href="SpiceSharp.Behaviors.ITimeNoiseBehavior.html">ITimeNoiseBehavior</a> for a <a class="xref" href="SpiceSharp.Components.Parallel.html">Parallel</a>.</p>
+</section>
+      <h4><a class="xref" href="SpiceSharp.Components.ParallelComponents.TPLBooleanAndWorkDistributor.html">TPLBooleanAndWorkDistributor</a></h4>
+      <section><p>An <a class="xref" href="SpiceSharp.Components.IWorkDistributor-1.html">IWorkDistributor&lt;R&gt;</a> that combines the results using the boolean And operator.</p>
+</section>
+      <h4><a class="xref" href="SpiceSharp.Components.ParallelComponents.TPLWorkDistributor.html">TPLWorkDistributor</a></h4>
+      <section><p>An <a class="xref" href="SpiceSharp.Components.IWorkDistributor.html">IWorkDistributor</a> that divides the methods over multiple threads using the Task Parallel Library.</p>
+</section>
+      <h4><a class="xref" href="SpiceSharp.Components.ParallelComponents.Truncating.html">Truncating</a></h4>
+      <section><p>An <a class="xref" href="SpiceSharp.Behaviors.ITruncatingBehavior.html">ITruncatingBehavior</a> for a <a class="xref" href="SpiceSharp.Components.Parallel.html">Parallel</a>.</p>
 </section>
       <h4><a class="xref" href="SpiceSharp.Components.ParallelComponents.Workload.html">Workload</a></h4>
       <section><p>A piece of work that can be executed.</p>

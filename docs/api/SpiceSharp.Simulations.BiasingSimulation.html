@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <!--[if IE]><![endif]-->
 <html>
 
@@ -17,7 +17,7 @@
     <link href="https://fonts.googleapis.com/css?family=Roboto" rel="stylesheet"> 
     <meta property="docfx:navrel" content="../toc.html">
     <meta property="docfx:tocrel" content="toc.html">
-    <script type="text/javascript" async="" src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+    <script type="text/javascript" async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
   
   
   
@@ -116,7 +116,13 @@
       <a class="xref" href="SpiceSharp.Simulations.Simulation.html#SpiceSharp_Simulations_Simulation_Actions">Simulation.Actions</a>
     </div>
     <div>
+      <a class="xref" href="SpiceSharp.Simulations.Simulation.html#SpiceSharp_Simulations_Simulation_BeforeSetup">Simulation.BeforeSetup</a>
+    </div>
+    <div>
       <a class="xref" href="SpiceSharp.Simulations.Simulation.html#SpiceSharp_Simulations_Simulation_AfterSetup">Simulation.AfterSetup</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Simulations.Simulation.html#SpiceSharp_Simulations_Simulation_BeforeValidation">Simulation.BeforeValidation</a>
     </div>
     <div>
       <a class="xref" href="SpiceSharp.Simulations.Simulation.html#SpiceSharp_Simulations_Simulation_AfterValidation">Simulation.AfterValidation</a>
@@ -126,6 +132,12 @@
     </div>
     <div>
       <a class="xref" href="SpiceSharp.Simulations.Simulation.html#SpiceSharp_Simulations_Simulation_AfterExecute">Simulation.AfterExecute</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Simulations.Simulation.html#SpiceSharp_Simulations_Simulation_BeforeUnsetup">Simulation.BeforeUnsetup</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Simulations.Simulation.html#SpiceSharp_Simulations_Simulation_AfterUnsetup">Simulation.AfterUnsetup</a>
     </div>
     <div>
       <a class="xref" href="SpiceSharp.Simulations.Simulation.html#SpiceSharp_Simulations_Simulation_Status">Simulation.Status</a>
@@ -280,7 +292,30 @@
   <div class="markdown level1 conceptual"></div>
   <h5 class="declaration">Declaration</h5>
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public const int AfterTemperature = 1048576</code></pre>
+    <pre><code class="lang-csharp hljs">public const int AfterTemperature = 33554432</code></pre>
+  </div>
+  <h5 class="fieldValue">Field Value</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></td>
+        <td></td>
+      </tr>
+    </tbody>
+  </table>
+  <h4 id="SpiceSharp_Simulations_BiasingSimulation_BeforeTemperature" data-uid="SpiceSharp.Simulations.BiasingSimulation.BeforeTemperature">BeforeTemperature</h4>
+  <div class="markdown level1 summary"><p>Represents the action before doing temperature-dependent calculations.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public const int BeforeTemperature = 16777216</code></pre>
   </div>
   <h5 class="fieldValue">Field Value</h5>
   <table class="table table-bordered table-condensed">
@@ -403,6 +438,40 @@
   </table>
   <h3 id="methods">Methods
 </h3>
+  <a id="SpiceSharp_Simulations_BiasingSimulation_AcceptLinearSolution_" data-uid="SpiceSharp.Simulations.BiasingSimulation.AcceptLinearSolution*"></a>
+  <h4 id="SpiceSharp_Simulations_BiasingSimulation_AcceptLinearSolution" data-uid="SpiceSharp.Simulations.BiasingSimulation.AcceptLinearSolution">AcceptLinearSolution()</h4>
+  <div class="markdown level1 summary"><p>Accepts the current solution without iterating any further. This is used if <a class="xref" href="SpiceSharp.Simulations.BiasingParameters.html#SpiceSharp_Simulations_BiasingParameters_ForceLinear">ForceLinear</a>
+is <code>true</code>.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">protected void AcceptLinearSolution()</code></pre>
+  </div>
+  <h5 id="SpiceSharp_Simulations_BiasingSimulation_AcceptLinearSolution_remarks">Remarks</h5>
+  <div class="markdown level1 remarks"><p>The solver is not factored anymore after this.</p>
+</div>
+  <h5 class="exceptions">Exceptions</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Condition</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="SpiceSharp.SpiceSharpException.html">SpiceSharpException</a></td>
+        <td><p>Thrown if any behavior cannot load the matrix or right hand side vector.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="SpiceSharp.SolutionNotANumberException.html">SolutionNotANumberException</a></td>
+        <td><p>Thrown if a solution is not a number (NaN).</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
   <a id="SpiceSharp_Simulations_BiasingSimulation_CreateBehaviors_" data-uid="SpiceSharp.Simulations.BiasingSimulation.CreateBehaviors*"></a>
   <h4 id="SpiceSharp_Simulations_BiasingSimulation_CreateBehaviors_SpiceSharp_Entities_IEntityCollection_" data-uid="SpiceSharp.Simulations.BiasingSimulation.CreateBehaviors(SpiceSharp.Entities.IEntityCollection)">CreateBehaviors(IEntityCollection)</h4>
   <div class="markdown level1 summary"><p>Creates all behaviors for the simulation.</p>
@@ -466,7 +535,7 @@
   <div class="markdown level1 conceptual"></div>
   <h5 class="declaration">Declaration</h5>
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">protected override IEnumerable&lt;int&gt; Execute(int mask = 65535)</code></pre>
+    <pre><code class="lang-csharp hljs">protected override IEnumerable&lt;int&gt; Execute(int mask)</code></pre>
   </div>
   <h5 class="parameters">Parameters</h5>
   <table class="table table-bordered table-condensed">
@@ -530,6 +599,9 @@
   </div>
   <h5 class="overrides">Overrides</h5>
   <div><a class="xref" href="SpiceSharp.Simulations.Simulation.html#SpiceSharp_Simulations_Simulation_Finish">Simulation.Finish()</a></div>
+  <h5 id="SpiceSharp_Simulations_BiasingSimulation_Finish_remarks">Remarks</h5>
+  <div class="markdown level1 remarks"><p>This method is also called if the execution throws an exception, or if it is stopped early.</p>
+</div>
   <a id="SpiceSharp_Simulations_BiasingSimulation_IsConvergent_" data-uid="SpiceSharp.Simulations.BiasingSimulation.IsConvergent*"></a>
   <h4 id="SpiceSharp_Simulations_BiasingSimulation_IsConvergent" data-uid="SpiceSharp.Simulations.BiasingSimulation.IsConvergent">IsConvergent()</h4>
   <div class="markdown level1 summary"><p>Checks that the solution converges to a solution.</p>
@@ -565,7 +637,7 @@
     </thead>
     <tbody>
       <tr>
-        <td><a class="xref" href="SpiceSharp.SpiceSharpException.html">SpiceSharpException</a></td>
+        <td><a class="xref" href="SpiceSharp.SolutionNotANumberException.html">SolutionNotANumberException</a></td>
         <td><p>Thrown if a solution is not a number (NaN).</p>
 </td>
       </tr>
@@ -614,6 +686,9 @@
       </tr>
     </tbody>
   </table>
+  <h5 id="SpiceSharp_Simulations_BiasingSimulation_Iterate_System_Int32__remarks">Remarks</h5>
+  <div class="markdown level1 remarks"><p>A solution that is not a number (NaN) is treated as a failure to converge, such that other methods can still be tried.</p>
+</div>
   <h5 class="exceptions">Exceptions</h5>
   <table class="table table-bordered table-condensed">
     <thead>
@@ -625,8 +700,7 @@
     <tbody>
       <tr>
         <td><a class="xref" href="SpiceSharp.SpiceSharpException.html">SpiceSharpException</a></td>
-        <td><p>Thrown if any behavior cannot load the matrix and/or right hand side vector, or if the solution
-is not a number (NaN).</p>
+        <td><p>Thrown if any behavior cannot load the matrix and/or right hand side vector.</p>
 </td>
       </tr>
       <tr>
@@ -930,6 +1004,15 @@ is not a number (NaN).</p>
   <h5 class="declaration">Declaration</h5>
   <div class="codewrapper">
     <pre><code class="lang-csharp hljs">protected void StoreSolution()</code></pre>
+  </div>
+  <a id="SpiceSharp_Simulations_BiasingSimulation_UpdateBehaviors_" data-uid="SpiceSharp.Simulations.BiasingSimulation.UpdateBehaviors*"></a>
+  <h4 id="SpiceSharp_Simulations_BiasingSimulation_UpdateBehaviors" data-uid="SpiceSharp.Simulations.BiasingSimulation.UpdateBehaviors">UpdateBehaviors()</h4>
+  <div class="markdown level1 summary"><p>Updates all behaviors that need the new solution after solving an iteration.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">protected void UpdateBehaviors()</code></pre>
   </div>
   <a id="SpiceSharp_Simulations_BiasingSimulation_Validate_" data-uid="SpiceSharp.Simulations.BiasingSimulation.Validate*"></a>
   <h4 id="SpiceSharp_Simulations_BiasingSimulation_Validate_SpiceSharp_Entities_IEntityCollection_" data-uid="SpiceSharp.Simulations.BiasingSimulation.Validate(SpiceSharp.Entities.IEntityCollection)">Validate(IEntityCollection)</h4>

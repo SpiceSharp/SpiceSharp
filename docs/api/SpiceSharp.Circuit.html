@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <!--[if IE]><![endif]-->
 <html>
 
@@ -17,7 +17,7 @@
     <link href="https://fonts.googleapis.com/css?family=Roboto" rel="stylesheet"> 
     <meta property="docfx:navrel" content="../toc.html">
     <meta property="docfx:tocrel" content="toc.html">
-    <script type="text/javascript" async="" src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+    <script type="text/javascript" async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
   
   
   
@@ -130,6 +130,33 @@
     <pre><code class="lang-csharp hljs">public Circuit()</code></pre>
   </div>
   <a id="SpiceSharp_Circuit__ctor_" data-uid="SpiceSharp.Circuit.#ctor*"></a>
+  <h4 id="SpiceSharp_Circuit__ctor_SpiceSharp_Entities_IEntity___" data-uid="SpiceSharp.Circuit.#ctor(SpiceSharp.Entities.IEntity[])">Circuit(params IEntity[])</h4>
+  <div class="markdown level1 summary"><p>Initializes a new instance of the <a class="xref" href="SpiceSharp.Circuit.html">Circuit</a> class.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public Circuit(params IEntity[] entities)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="SpiceSharp.Entities.IEntity.html">IEntity</a>[]</td>
+        <td><span class="parametername">entities</span></td>
+        <td><p>The entities describing the circuit.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="SpiceSharp_Circuit__ctor_" data-uid="SpiceSharp.Circuit.#ctor*"></a>
   <h4 id="SpiceSharp_Circuit__ctor_SpiceSharp_Entities_IEntityCollection_" data-uid="SpiceSharp.Circuit.#ctor(SpiceSharp.Entities.IEntityCollection)">Circuit(IEntityCollection)</h4>
   <div class="markdown level1 summary"><p>Initializes a new instance of the <a class="xref" href="SpiceSharp.Circuit.html">Circuit</a> class.</p>
 </div>
@@ -168,33 +195,6 @@
       <tr>
         <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></td>
         <td><p>Thrown if <code class="paramref">entities</code> is <code>null</code>.</p>
-</td>
-      </tr>
-    </tbody>
-  </table>
-  <a id="SpiceSharp_Circuit__ctor_" data-uid="SpiceSharp.Circuit.#ctor*"></a>
-  <h4 id="SpiceSharp_Circuit__ctor_SpiceSharp_Entities_IEntity___" data-uid="SpiceSharp.Circuit.#ctor(SpiceSharp.Entities.IEntity[])">Circuit(params IEntity[])</h4>
-  <div class="markdown level1 summary"><p>Initializes a new instance of the <a class="xref" href="SpiceSharp.Circuit.html">Circuit</a> class.</p>
-</div>
-  <div class="markdown level1 conceptual"></div>
-  <h5 class="declaration">Declaration</h5>
-  <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public Circuit(params IEntity[] entities)</code></pre>
-  </div>
-  <h5 class="parameters">Parameters</h5>
-  <table class="table table-bordered table-condensed">
-    <thead>
-      <tr>
-        <th>Type</th>
-        <th>Name</th>
-        <th>Description</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td><a class="xref" href="SpiceSharp.Entities.IEntity.html">IEntity</a>[]</td>
-        <td><span class="parametername">entities</span></td>
-        <td><p>The entities describing the circuit.</p>
 </td>
       </tr>
     </tbody>

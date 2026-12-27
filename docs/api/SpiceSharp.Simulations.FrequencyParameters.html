@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <!--[if IE]><![endif]-->
 <html>
 
@@ -17,7 +17,7 @@
     <link href="https://fonts.googleapis.com/css?family=Roboto" rel="stylesheet"> 
     <meta property="docfx:navrel" content="../toc.html">
     <meta property="docfx:tocrel" content="toc.html">
-    <script type="text/javascript" async="" src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+    <script type="text/javascript" async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
   
   
   
@@ -84,6 +84,8 @@
   <div class="implements">
     <h5>Implements</h5>
     <div><a class="xref" href="SpiceSharp.ICloneable-1.html">ICloneable</a>&lt;<a class="xref" href="SpiceSharp.Simulations.FrequencyParameters.html">FrequencyParameters</a>&gt;</div>
+    <div><a class="xref" href="SpiceSharp.ParameterSets.IImportParameterSet-1.html">IImportParameterSet</a>&lt;<a class="xref" href="SpiceSharp.Simulations.SolverTypes.html">SolverTypes</a>&gt;</div>
+    <div><a class="xref" href="SpiceSharp.ParameterSets.IExportPropertySet-1.html">IExportPropertySet</a>&lt;<a class="xref" href="SpiceSharp.Simulations.SolverTypes.html">SolverTypes</a>&gt;</div>
     <div><a class="xref" href="SpiceSharp.ParameterSets.IImportParameterSet-1.html">IImportParameterSet</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a>&gt;</div>
     <div><a class="xref" href="SpiceSharp.ParameterSets.IExportPropertySet-1.html">IExportPropertySet</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a>&gt;</div>
     <div><a class="xref" href="SpiceSharp.ParameterSets.IImportParameterSet-1.html">IImportParameterSet</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.double">double</a>&gt;</div>
@@ -136,7 +138,7 @@
   <h6><strong>Assembly</strong>: SpiceSharp.dll</h6>
   <h5 id="SpiceSharp_Simulations_FrequencyParameters_syntax">Syntax</h5>
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public class FrequencyParameters : ParameterSet, ICloneable&lt;FrequencyParameters&gt;, IImportParameterSet&lt;bool&gt;, IExportPropertySet&lt;bool&gt;, IImportParameterSet&lt;double&gt;, IExportPropertySet&lt;double&gt;, IParameterSet</code></pre>
+    <pre><code class="lang-csharp hljs">public class FrequencyParameters : ParameterSet, ICloneable&lt;FrequencyParameters&gt;, IImportParameterSet&lt;SolverTypes&gt;, IExportPropertySet&lt;SolverTypes&gt;, IImportParameterSet&lt;bool&gt;, IExportPropertySet&lt;bool&gt;, IImportParameterSet&lt;double&gt;, IExportPropertySet&lt;double&gt;, IParameterSet</code></pre>
   </div>
   <h3 id="constructors">Constructors
 </h3>
@@ -255,7 +257,8 @@ public double AbsolutePivotThreshold { get; set; }</code></pre>
   <div class="markdown level1 conceptual"></div>
   <h5 class="declaration">Declaration</h5>
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public bool KeepOpInfo { get; set; }</code></pre>
+    <pre><code class="lang-csharp hljs">[Obsolete(&quot;This property has no effect. Use the mask when running the simulation to choose whether the operating point is exported.&quot;)]
+public bool KeepOpInfo { get; set; }</code></pre>
   </div>
   <h5 class="propertyValue">Property Value</h5>
   <table class="table table-bordered table-condensed">
@@ -273,6 +276,10 @@ public double AbsolutePivotThreshold { get; set; }</code></pre>
       </tr>
     </tbody>
   </table>
+  <h5 id="SpiceSharp_Simulations_FrequencyParameters_KeepOpInfo_remarks">Remarks</h5>
+  <div class="markdown level1 remarks"><p>This property has no effect. Whether the operating point is exported depends on the mask that is used
+for running the simulation, for example <a class="xref" href="SpiceSharp.Simulations.AC.html#SpiceSharp_Simulations_AC_ExportOperatingPoint">ExportOperatingPoint</a>.</p>
+</div>
   <a id="SpiceSharp_Simulations_FrequencyParameters_RelativePivotThreshold_" data-uid="SpiceSharp.Simulations.FrequencyParameters.RelativePivotThreshold*"></a>
   <h4 id="SpiceSharp_Simulations_FrequencyParameters_RelativePivotThreshold" data-uid="SpiceSharp.Simulations.FrequencyParameters.RelativePivotThreshold">RelativePivotThreshold</h4>
   <div class="markdown level1 summary"><p>Gets or sets the relative threshold for choosing a pivot.</p>
@@ -313,6 +320,33 @@ public double RelativePivotThreshold { get; set; }</code></pre>
       <tr>
         <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentoutofrangeexception">ArgumentOutOfRangeException</a></td>
         <td><p>Thrown if the value is not greater than 0.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="SpiceSharp_Simulations_FrequencyParameters_Solver_" data-uid="SpiceSharp.Simulations.FrequencyParameters.Solver*"></a>
+  <h4 id="SpiceSharp_Simulations_FrequencyParameters_Solver" data-uid="SpiceSharp.Simulations.FrequencyParameters.Solver">Solver</h4>
+  <div class="markdown level1 summary"><p>Gets or sets the kind of solver used for the linear system.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">[ParameterName(&quot;frequency.solver&quot;)]
+[ParameterInfo(&quot;The kind of solver used for the linear system&quot;)]
+public SolverTypes Solver { get; set; }</code></pre>
+  </div>
+  <h5 class="propertyValue">Property Value</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="SpiceSharp.Simulations.SolverTypes.html">SolverTypes</a></td>
+        <td><p>The solver type. The default is <a class="xref" href="SpiceSharp.Simulations.SolverTypes.html#SpiceSharp_Simulations_SolverTypes_Automatic">Automatic</a>.</p>
 </td>
       </tr>
     </tbody>
@@ -396,9 +430,74 @@ public bool Validate { get; set; }</code></pre>
       </tr>
     </tbody>
   </table>
+  <a id="SpiceSharp_Simulations_FrequencyParameters_CreateSolver_" data-uid="SpiceSharp.Simulations.FrequencyParameters.CreateSolver*"></a>
+  <h4 id="SpiceSharp_Simulations_FrequencyParameters_CreateSolver_SpiceSharp_Simulations_SolverTypes_" data-uid="SpiceSharp.Simulations.FrequencyParameters.CreateSolver(SpiceSharp.Simulations.SolverTypes)">CreateSolver(SolverTypes)</h4>
+  <div class="markdown level1 summary"><p>Creates a solver of the given type, using the pivot thresholds of these parameters.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public ISparsePivotingSolver&lt;Complex&gt; CreateSolver(SolverTypes type)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="SpiceSharp.Simulations.SolverTypes.html">SolverTypes</a></td>
+        <td><span class="parametername">type</span></td>
+        <td><p>The kind of solver.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="returns">Returns</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="SpiceSharp.Algebra.ISparsePivotingSolver-1.html">ISparsePivotingSolver</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.numerics.complex">Complex</a>&gt;</td>
+        <td><p>A solver that can be used to solve equations.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="exceptions">Exceptions</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Condition</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.notimplementedexception">NotImplementedException</a></td>
+        <td><p>Thrown if the solver type is not recognized.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
   <h3 id="implements">Implements</h3>
   <div>
       <a class="xref" href="SpiceSharp.ICloneable-1.html">ICloneable&lt;T&gt;</a>
+  </div>
+  <div>
+      <a class="xref" href="SpiceSharp.ParameterSets.IImportParameterSet-1.html">IImportParameterSet&lt;P&gt;</a>
+  </div>
+  <div>
+      <a class="xref" href="SpiceSharp.ParameterSets.IExportPropertySet-1.html">IExportPropertySet&lt;P&gt;</a>
   </div>
   <div>
       <a class="xref" href="SpiceSharp.ParameterSets.IImportParameterSet-1.html">IImportParameterSet&lt;P&gt;</a>

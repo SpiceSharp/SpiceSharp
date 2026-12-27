@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <!--[if IE]><![endif]-->
 <html>
 
@@ -17,7 +17,7 @@
     <link href="https://fonts.googleapis.com/css?family=Roboto" rel="stylesheet"> 
     <meta property="docfx:navrel" content="../toc.html">
     <meta property="docfx:tocrel" content="toc.html">
-    <script type="text/javascript" async="" src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+    <script type="text/javascript" async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
   
   
   
@@ -82,7 +82,7 @@
     <div class="level2"><a class="xref" href="SpiceSharp.ParameterSets.ParameterSetCollection.html">ParameterSetCollection</a></div>
     <div class="level3"><span class="xref">PivotingSolver&lt;M, V, T&gt;</span></div>
       <div class="level4"><a class="xref" href="SpiceSharp.Algebra.Solve.DenseLUSolver-1.html">DenseLUSolver&lt;T&gt;</a></div>
-      <div class="level4"><a class="xref" href="SpiceSharp.Algebra.Solve.SparseLUSolver-1.html">SparseLUSolver&lt;T&gt;</a></div>
+      <div class="level4"><a class="xref" href="SpiceSharp.Algebra.Solve.SparsePivotingSolver-1.html">SparsePivotingSolver&lt;T&gt;</a></div>
   </div>
   <div class="implements">
     <h5>Implements</h5>
@@ -198,6 +198,50 @@
         <td><span class="xref">V</span></td>
         <td><span class="parametername">vector</span></td>
         <td></td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="SpiceSharp_Algebra_Solve_PivotingSolver_3__ctor_" data-uid="SpiceSharp.Algebra.Solve.PivotingSolver`3.#ctor*"></a>
+  <h4 id="SpiceSharp_Algebra_Solve_PivotingSolver_3__ctor_SpiceSharp_Algebra_Solve_PivotingSolver__0__1__2__" data-uid="SpiceSharp.Algebra.Solve.PivotingSolver`3.#ctor(SpiceSharp.Algebra.Solve.PivotingSolver{`0,`1,`2})">PivotingSolver(PivotingSolver&lt;M, V, T&gt;)</h4>
+  <div class="markdown level1 summary"><p>Initializes a new instance of the <a class="xref" href="SpiceSharp.Algebra.Solve.PivotingSolver-3.html">PivotingSolver&lt;M, V, T&gt;</a> class that takes over
+the equations of another solver.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">protected PivotingSolver(PivotingSolver&lt;M, V, T&gt; source)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="SpiceSharp.Algebra.Solve.PivotingSolver-3.html">PivotingSolver</a>&lt;M, V, T&gt;</td>
+        <td><span class="parametername">source</span></td>
+        <td><p>The other solver. It shares its equations, so it can't be used anymore.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="exceptions">Exceptions</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Condition</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></td>
+        <td><p>Thrown if <code class="paramref">source</code> is <code>null</code>.</p>
+</td>
       </tr>
     </tbody>
   </table>
@@ -584,6 +628,33 @@ public int PivotSearchReduction { get; set; }</code></pre>
       <tr>
         <td><a class="xref" href="SpiceSharp.Algebra.Solve.Translation.html">Translation</a></td>
         <td><p>The row translation.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="SpiceSharp_Algebra_Solve_PivotingSolver_3_SingularRow_" data-uid="SpiceSharp.Algebra.Solve.PivotingSolver`3.SingularRow*"></a>
+  <h4 id="SpiceSharp_Algebra_Solve_PivotingSolver_3_SingularRow" data-uid="SpiceSharp.Algebra.Solve.PivotingSolver`3.SingularRow">SingularRow</h4>
+  <div class="markdown level1 summary"><p>Gets the external row index of the equation for which the last call to <a class="xref" href="SpiceSharp.Algebra.IPivotingSolver-3.html#SpiceSharp_Algebra_IPivotingSolver_3_OrderAndFactor">OrderAndFactor()</a>
+could not find a pivot, or 0 if it succeeded. If multiple equations are left without a pivot, then
+this is one of them.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public int SingularRow { get; protected set; }</code></pre>
+  </div>
+  <h5 class="propertyValue">Property Value</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></td>
+        <td><p>The external row index.</p>
 </td>
       </tr>
     </tbody>
@@ -1039,6 +1110,10 @@ This method will reorder the matrix as it sees fit.</p>
       </tr>
     </tbody>
   </table>
+  <h5 id="SpiceSharp_Algebra_Solve_PivotingSolver_3_OrderAndFactor_remarks">Remarks</h5>
+  <div class="markdown level1 remarks"><p>The rows are not necessarily eliminated in their original order. Use <a class="xref" href="SpiceSharp.Algebra.IPivotingSolver-3.html#SpiceSharp_Algebra_IPivotingSolver_3_SingularRow">SingularRow</a> to
+find the original equation if not all rows could be eliminated.</p>
+</div>
   <a id="SpiceSharp_Algebra_Solve_PivotingSolver_3_Precondition_" data-uid="SpiceSharp.Algebra.Solve.PivotingSolver`3.Precondition*"></a>
   <h4 id="SpiceSharp_Algebra_Solve_PivotingSolver_3_Precondition_SpiceSharp_Algebra_PreconditioningMethod__0__1__2__" data-uid="SpiceSharp.Algebra.Solve.PivotingSolver`3.Precondition(SpiceSharp.Algebra.PreconditioningMethod{`0,`1,`2})">Precondition(PreconditioningMethod&lt;M, V, T&gt;)</h4>
   <div class="markdown level1 summary"><p>Preconditions the solver matrix and right hand side vector.</p>

@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <!--[if IE]><![endif]-->
 <html>
 
@@ -17,7 +17,7 @@
     <link href="https://fonts.googleapis.com/css?family=Roboto" rel="stylesheet"> 
     <meta property="docfx:navrel" content="../../toc.html">
     <meta property="docfx:tocrel" content="../toc.html">
-    <script type="text/javascript" async="" src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+    <script type="text/javascript" async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
   
   
   
@@ -89,11 +89,11 @@ var ckt = new Circuit(
     );
 
 // Sweep the base current and vce voltage
-var dc = new DC(&quot;DC 1&quot;, new[]
-{
+var dc = new DC(&quot;DC 1&quot;,
+[
     new ParameterSweep(&quot;Vgs&quot;, new LinearSweep(0, 3, 0.2)),
     new ParameterSweep(&quot;Vds&quot;, new LinearSweep(0, 5, 0.1)),
-});
+]);
 
 // Export the collector current
 var currentExport = new RealPropertyExport(dc, &quot;M1&quot;, &quot;id&quot;);

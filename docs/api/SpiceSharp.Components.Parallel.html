@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <!--[if IE]><![endif]-->
 <html>
 
@@ -17,7 +17,7 @@
     <link href="https://fonts.googleapis.com/css?family=Roboto" rel="stylesheet"> 
     <meta property="docfx:navrel" content="../toc.html">
     <meta property="docfx:tocrel" content="toc.html">
-    <script type="text/javascript" async="" src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+    <script type="text/javascript" async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
   
   
   
@@ -162,17 +162,6 @@
   <div class="codewrapper">
     <pre><code class="lang-csharp hljs">public class Parallel : Entity&lt;Parameters&gt;, IParameterized&lt;Parameters&gt;, IEntity, IParameterSetCollection, IParameterSet, ICloneable&lt;IEntity&gt;, IRuleSubject</code></pre>
   </div>
-  <h5 id="SpiceSharp_Components_Parallel_remarks"><strong>Remarks</strong></h5>
-  <div class="markdown level0 remarks"><p>Running entity behaviors in parallel requires shared resources to be locked. Running entities
-in parallel are not a good idea if the entities spend a lot of time accessing these
-shared resources compared to the time they spend actually computing. Especially since
-there is also some overhead in setting up these resources and structures for executing
-behaviors in parallel.</p>
-<p>It is possible to combine entities into a <a class="xref" href="SpiceSharp.Components.Subcircuit.html">Subcircuit</a> first, and having them use
-a local solver. This keeps the shared resources very limited, allowing each subcircuit to do
-its work without interference from read-write locking. This option is very advantageous if the
-subcircuits are large, but have only a few voltage nodes common with the outside.</p>
-</div>
   <h3 id="constructors">Constructors
 </h3>
   <a id="SpiceSharp_Components_Parallel__ctor_" data-uid="SpiceSharp.Components.Parallel.#ctor*"></a>

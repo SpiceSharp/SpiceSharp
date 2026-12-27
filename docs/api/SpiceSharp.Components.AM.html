@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <!--[if IE]><![endif]-->
 <html>
 
@@ -17,7 +17,7 @@
     <link href="https://fonts.googleapis.com/css?family=Roboto" rel="stylesheet"> 
     <meta property="docfx:navrel" content="../toc.html">
     <meta property="docfx:tocrel" content="toc.html">
-    <script type="text/javascript" async="" src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+    <script type="text/javascript" async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
   
   
   
@@ -278,7 +278,7 @@ public GivenParameter&lt;double&gt; CarrierFrequency { get; set; }</code></pre>
   <h5 class="declaration">Declaration</h5>
   <div class="codewrapper">
     <pre><code class="lang-csharp hljs">[ParameterName(&quot;phasec&quot;)]
-[ParameterInfo(&quot;Carrier phsae&quot;, Units = &quot;&#176;&quot;)]
+[ParameterInfo(&quot;Carrier phase&quot;, Units = &quot;&#176;&quot;)]
 public double CarrierPhase { get; set; }</code></pre>
   </div>
   <h5 class="propertyValue">Property Value</h5>
@@ -446,16 +446,16 @@ public double SignalPhase { get; set; }</code></pre>
       </tr>
     </tbody>
   </table>
-  <a id="SpiceSharp_Components_AM_SetSffm_" data-uid="SpiceSharp.Components.AM.SetSffm*"></a>
-  <h4 id="SpiceSharp_Components_AM_SetSffm_System_Double___" data-uid="SpiceSharp.Components.AM.SetSffm(System.Double[])">SetSffm(double[])</h4>
-  <div class="markdown level1 summary"><p>Sets all SFFM parameters.</p>
+  <a id="SpiceSharp_Components_AM_SetAm_" data-uid="SpiceSharp.Components.AM.SetAm*"></a>
+  <h4 id="SpiceSharp_Components_AM_SetAm_System_Double___" data-uid="SpiceSharp.Components.AM.SetAm(System.Double[])">SetAm(double[])</h4>
+  <div class="markdown level1 summary"><p>Sets all AM parameters.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
   <h5 class="declaration">Declaration</h5>
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">[ParameterName(&quot;sffm&quot;)]
+    <pre><code class="lang-csharp hljs">[ParameterName(&quot;am&quot;)]
 [ParameterInfo(&quot;Specify the waveform as a vector&quot;)]
-public void SetSffm(double[] sffm)</code></pre>
+public void SetAm(double[] am)</code></pre>
   </div>
   <h5 class="parameters">Parameters</h5>
   <table class="table table-bordered table-condensed">
@@ -469,8 +469,8 @@ public void SetSffm(double[] sffm)</code></pre>
     <tbody>
       <tr>
         <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.double">double</a>[]</td>
-        <td><span class="parametername">sffm</span></td>
-        <td><p>The SFFM parameters.</p>
+        <td><span class="parametername">am</span></td>
+        <td><p>The AM parameters.</p>
 </td>
       </tr>
     </tbody>
@@ -486,7 +486,7 @@ public void SetSffm(double[] sffm)</code></pre>
     <tbody>
       <tr>
         <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentexception">ArgumentException</a></td>
-        <td><p>Thrown if <code class="paramref">sffm</code> does not have 1 - 5 parameters.</p>
+        <td><p>Thrown if <code class="paramref">am</code> does not have 1 - 7 parameters.</p>
 </td>
       </tr>
     </tbody>

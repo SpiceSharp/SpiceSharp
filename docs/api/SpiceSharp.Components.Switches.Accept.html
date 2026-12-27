@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <!--[if IE]><![endif]-->
 <html>
 
@@ -17,7 +17,7 @@
     <link href="https://fonts.googleapis.com/css?family=Roboto" rel="stylesheet"> 
     <meta property="docfx:navrel" content="../toc.html">
     <meta property="docfx:tocrel" content="toc.html">
-    <script type="text/javascript" async="" src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+    <script type="text/javascript" async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
   
   
   
@@ -89,6 +89,7 @@
     <div><a class="xref" href="SpiceSharp.Behaviors.IBiasingBehavior.html">IBiasingBehavior</a></div>
     <div><a class="xref" href="SpiceSharp.ParameterSets.IParameterized-1.html">IParameterized</a>&lt;<a class="xref" href="SpiceSharp.Components.Switches.Parameters.html">Parameters</a>&gt;</div>
     <div><a class="xref" href="SpiceSharp.Behaviors.IAcceptBehavior.html">IAcceptBehavior</a></div>
+    <div><a class="xref" href="SpiceSharp.Behaviors.ITimeBehavior.html">ITimeBehavior</a></div>
     <div><a class="xref" href="SpiceSharp.Behaviors.IBehavior.html">IBehavior</a></div>
     <div><a class="xref" href="SpiceSharp.ParameterSets.IParameterSetCollection.html">IParameterSetCollection</a></div>
     <div><a class="xref" href="SpiceSharp.ParameterSets.IExportPropertySet-1.html">IExportPropertySet</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a>&gt;</div>
@@ -107,6 +108,9 @@
       <a class="xref" href="SpiceSharp.Components.Switches.Biasing.html#SpiceSharp_Components_Switches_Biasing_PreviousState">Biasing.PreviousState</a>
     </div>
     <div>
+      <a class="xref" href="SpiceSharp.Components.Switches.Biasing.html#SpiceSharp_Components_Switches_Biasing_AcceptedState">Biasing.AcceptedState</a>
+    </div>
+    <div>
       <a class="xref" href="SpiceSharp.Components.Switches.Biasing.html#SpiceSharp_Components_Switches_Biasing_UseOldState">Biasing.UseOldState</a>
     </div>
     <div>
@@ -123,6 +127,9 @@
     </div>
     <div>
       <a class="xref" href="SpiceSharp.Components.Switches.Biasing.html#SpiceSharp_Components_Switches_Biasing_Power">Biasing.Power</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Components.Switches.Biasing.html#SpiceSharp_Components_Switches_Biasing_ResetState">Biasing.ResetState()</a>
     </div>
     <div>
       <a class="xref" href="SpiceSharp.Behaviors.Behavior.html#SpiceSharp_Behaviors_Behavior_Name">Behavior.Name</a>
@@ -183,7 +190,7 @@
     <pre><code class="lang-csharp hljs">[BehaviorFor(typeof(CurrentSwitch))]
 [BehaviorFor(typeof(VoltageSwitch))]
 [AddBehaviorIfNo(typeof(IAcceptBehavior))]
-public class Accept : Biasing, IBiasingBehavior, IParameterized&lt;Parameters&gt;, IAcceptBehavior, IBehavior, IParameterSetCollection, IExportPropertySet&lt;bool&gt;, IExportPropertySet&lt;double&gt;, IParameterSet</code></pre>
+public class Accept : Biasing, IBiasingBehavior, IParameterized&lt;Parameters&gt;, IAcceptBehavior, ITimeBehavior, IBehavior, IParameterSetCollection, IExportPropertySet&lt;bool&gt;, IExportPropertySet&lt;double&gt;, IParameterSet</code></pre>
   </div>
   <h3 id="constructors">Constructors
 </h3>
@@ -239,6 +246,9 @@ public class Accept : Biasing, IBiasingBehavior, IParameterized&lt;Parameters&gt
   </div>
   <div>
       <a class="xref" href="SpiceSharp.Behaviors.IAcceptBehavior.html">IAcceptBehavior</a>
+  </div>
+  <div>
+      <a class="xref" href="SpiceSharp.Behaviors.ITimeBehavior.html">ITimeBehavior</a>
   </div>
   <div>
       <a class="xref" href="SpiceSharp.Behaviors.IBehavior.html">IBehavior</a>

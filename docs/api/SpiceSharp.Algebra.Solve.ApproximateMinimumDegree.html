@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<!--[if IE]><![endif]-->
+<html>
+
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <title>Class ApproximateMinimumDegree </title>
+    <meta name="viewport" content="width=device-width">
+    <meta name="title" content="Class ApproximateMinimumDegree ">
+    <meta name="generator" content="docfx ">
+  
+    <link rel="shortcut icon" href="../api/images/favicon.ico">
+    <link rel="stylesheet" href="../styles/docfx.vendor.css">
+    <link rel="stylesheet" href="../styles/docfx.css">
+    <link rel="stylesheet" href="../styles/main.css">
+    <link href="https://fonts.googleapis.com/css?family=Roboto" rel="stylesheet"> 
+    <meta property="docfx:navrel" content="../toc.html">
+    <meta property="docfx:tocrel" content="toc.html">
+    <script type="text/javascript" async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+  
+  
+  
+  </head>  <body data-spy="scroll" data-target="#affix" data-offset="120">
+    <div id="wrapper">
+      <header>
+
+        <nav id="autocollapse" class="navbar navbar-inverse ng-scope" role="navigation">
+          <div class="container">
+            <div class="navbar-header">
+              <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#navbar">
+                <span class="sr-only">Toggle navigation</span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+              </button>
+
+              <a class="navbar-brand" href="../index.html">
+                <img id="logo" class="svg" src="../api/images/favicon.svg" alt="">
+              </a>
+            </div>
+            <div class="collapse navbar-collapse" id="navbar">
+              <form class="navbar-form navbar-right" role="search" id="search">
+                <div class="form-group">
+                  <input type="text" class="form-control" id="search-query" placeholder="Search" autocomplete="off">
+                </div>
+              </form>
+            </div>
+          </div>
+        </nav>
+
+        <div class="subnav navbar navbar-default">
+          <div class="container hide-when-search" id="breadcrumb">
+            <ul class="breadcrumb">
+              <li></li>
+            </ul>
+          </div>
+        </div>
+      </header>
+      <div role="main" class="container body-content hide-when-search">
+
+        <div class="sidenav hide-when-search">
+          <a class="btn toc-toggle collapse" data-toggle="collapse" href="#sidetoggle" aria-expanded="false" aria-controls="sidetoggle">Show / Hide Table of Contents</a>
+          <div class="sidetoggle collapse" id="sidetoggle">
+            <div id="sidetoc"></div>
+          </div>
+        </div>
+        <div class="article row grid-right">
+          <div class="col-md-10">
+            <article class="content wrap" id="_content" data-uid="SpiceSharp.Algebra.Solve.ApproximateMinimumDegree">
+
+
+
+  <h1 id="SpiceSharp_Algebra_Solve_ApproximateMinimumDegree" data-uid="SpiceSharp.Algebra.Solve.ApproximateMinimumDegree" class="text-break">Class ApproximateMinimumDegree</h1>
+  <div class="markdown level0 summary"><p>Computes a fill-reducing ordering using the approximate minimum degree algorithm of
+Amestoy, Davis and Duff. This is the ordering KLU uses by default for the diagonal
+blocks it has to factor.</p>
+</div>
+  <div class="markdown level0 conceptual"></div>
+  <div class="inheritance">
+    <h5>Inheritance</h5>
+    <div class="level0"><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object">object</a></div>
+    <div class="level1"><span class="xref">ApproximateMinimumDegree</span></div>
+  </div>
+  <div class="inheritedMembers">
+    <h5>Inherited Members</h5>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.equals#system-object-equals(system-object)">object.Equals(object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.equals#system-object-equals(system-object-system-object)">object.Equals(object, object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.gethashcode">object.GetHashCode()</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.gettype">object.GetType()</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.memberwiseclone">object.MemberwiseClone()</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.referenceequals">object.ReferenceEquals(object, object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.tostring">object.ToString()</a>
+    </div>
+  </div>
+  <h6><strong>Namespace</strong>: <a class="xref" href="SpiceSharp.html">SpiceSharp</a>.<a class="xref" href="SpiceSharp.Algebra.html">Algebra</a>.<a class="xref" href="SpiceSharp.Algebra.Solve.html">Solve</a></h6>
+  <h6><strong>Assembly</strong>: SpiceSharp.dll</h6>
+  <h5 id="SpiceSharp_Algebra_Solve_ApproximateMinimumDegree_syntax">Syntax</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static class ApproximateMinimumDegree</code></pre>
+  </div>
+  <h5 id="SpiceSharp_Algebra_Solve_ApproximateMinimumDegree_remarks"><strong>Remarks</strong></h5>
+  <div class="markdown level0 remarks"><p>
+Eliminating the node of smallest degree first is a good fill-reducing heuristic, but
+keeping exact degrees up to date is the expensive part. The approximation instead keeps
+an upper bound on each degree that is cheap to maintain, and in practice the bound is
+tight enough that the ordering is as good as true minimum degree at a fraction of the
+cost.
+</p>
+<p>
+The graph is held in quotient form: eliminated nodes become "elements", each standing
+for the clique its elimination created, and a node's neighbours are stored as a list of
+elements it belongs to followed by a list of nodes it is still directly connected to.
+That representation never needs more memory than the original graph, because the
+cliques are named rather than expanded. On top of that, nodes whose neighbourhoods have
+become identical are merged into one supervariable, nodes left with no neighbours
+outside the current clique come out together with the pivot, and elements fully
+contained in the new clique are absorbed into it.
+</p>
+<p>
+The order in which nodes are eliminated is not the order they are returned in. Which
+nodes come out together is fixed by the elimination, but the groups themselves are
+free to move as long as each stays ahead of the group that absorbed it, and they are
+rearranged into a postorder of the assembly tree before being returned. That produces
+the same fill while factoring over the values far more locally.
+</p>
+<p>
+The last nodes can be pins, which stay at the end and are never eliminated. Nodes that
+are connected to a large part of the graph, like supplies, are placed just before them.
+</p>
+</div>
+  <h3 id="methods">Methods
+</h3>
+  <a id="SpiceSharp_Algebra_Solve_ApproximateMinimumDegree_Order_" data-uid="SpiceSharp.Algebra.Solve.ApproximateMinimumDegree.Order*"></a>
+  <h4 id="SpiceSharp_Algebra_Solve_ApproximateMinimumDegree_Order_SpiceSharp_Algebra_Solve_SymmetricPattern_System_Int32_System_Int32___" data-uid="SpiceSharp.Algebra.Solve.ApproximateMinimumDegree.Order(SpiceSharp.Algebra.Solve.SymmetricPattern,System.Int32,System.Int32[])">Order(SymmetricPattern, int, int[])</h4>
+  <div class="markdown level1 summary"><p>Computes a fill-reducing ordering for an already symmetrized pattern, of which the
+last nodes are pins that are not eliminated.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static void Order(SymmetricPattern pattern, int pins, int[] permutation)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="SpiceSharp.Algebra.Solve.SymmetricPattern.html">SymmetricPattern</a></td>
+        <td><span class="parametername">pattern</span></td>
+        <td><p>The symmetrized pattern, including the pins.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></td>
+        <td><span class="parametername">pins</span></td>
+        <td><p>The number of pins.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a>[]</td>
+        <td><span class="parametername">permutation</span></td>
+        <td><p>Receives the node that ends up at each position. The pins keep their place at the
+end. Needs at least <a class="xref" href="SpiceSharp.Algebra.Solve.SymmetricPattern.html#SpiceSharp_Algebra_Solve_SymmetricPattern_Size">Size</a> elements.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="exceptions">Exceptions</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Condition</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></td>
+        <td><p>Thrown if any argument is <code>null</code>.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentoutofrangeexception">ArgumentOutOfRangeException</a></td>
+        <td><p>Thrown if <code class="paramref">pins</code> is negative or larger than the size of the pattern.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="SpiceSharp_Algebra_Solve_ApproximateMinimumDegree_Order_" data-uid="SpiceSharp.Algebra.Solve.ApproximateMinimumDegree.Order*"></a>
+  <h4 id="SpiceSharp_Algebra_Solve_ApproximateMinimumDegree_Order_SpiceSharp_Algebra_Solve_SymmetricPattern_System_Int32___" data-uid="SpiceSharp.Algebra.Solve.ApproximateMinimumDegree.Order(SpiceSharp.Algebra.Solve.SymmetricPattern,System.Int32[])">Order(SymmetricPattern, int[])</h4>
+  <div class="markdown level1 summary"><p>Computes a fill-reducing ordering for an already symmetrized pattern.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static void Order(SymmetricPattern pattern, int[] permutation)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="SpiceSharp.Algebra.Solve.SymmetricPattern.html">SymmetricPattern</a></td>
+        <td><span class="parametername">pattern</span></td>
+        <td><p>The symmetrized pattern.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a>[]</td>
+        <td><span class="parametername">permutation</span></td>
+        <td><p>Receives the node that ends up at each position. Needs at least
+<a class="xref" href="SpiceSharp.Algebra.Solve.SymmetricPattern.html#SpiceSharp_Algebra_Solve_SymmetricPattern_Size">Size</a> elements.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="exceptions">Exceptions</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Condition</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></td>
+        <td><p>Thrown if any argument is <code>null</code>.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="SpiceSharp_Algebra_Solve_ApproximateMinimumDegree_Order_" data-uid="SpiceSharp.Algebra.Solve.ApproximateMinimumDegree.Order*"></a>
+  <h4 id="SpiceSharp_Algebra_Solve_ApproximateMinimumDegree_Order_System_Int32_System_Int32_System_Int32___System_Int32___System_Int32___" data-uid="SpiceSharp.Algebra.Solve.ApproximateMinimumDegree.Order(System.Int32,System.Int32,System.Int32[],System.Int32[],System.Int32[])">Order(int, int, int[], int[], int[])</h4>
+  <div class="markdown level1 summary"><p>Computes a fill-reducing ordering for the given sparsity pattern, of which the last
+nodes are pins that are not eliminated. The pattern does not have to be symmetric.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static void Order(int size, int pins, int[] columns, int[] rows, int[] permutation)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></td>
+        <td><span class="parametername">size</span></td>
+        <td><p>The number of rows and columns, including the pins.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></td>
+        <td><span class="parametername">pins</span></td>
+        <td><p>The number of pins.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a>[]</td>
+        <td><span class="parametername">columns</span></td>
+        <td><p>The column pointers, with <code class="paramref">size</code> + 1 elements.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a>[]</td>
+        <td><span class="parametername">rows</span></td>
+        <td><p>The row indices.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a>[]</td>
+        <td><span class="parametername">permutation</span></td>
+        <td><p>Receives the node that ends up at each position. The pins keep their place at the
+end. Needs at least <code class="paramref">size</code> elements.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="exceptions">Exceptions</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Condition</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></td>
+        <td><p>Thrown if any argument is <code>null</code>.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentoutofrangeexception">ArgumentOutOfRangeException</a></td>
+        <td><p>Thrown if <code class="paramref">pins</code> is negative or larger than <code class="paramref">size</code>.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="SpiceSharp_Algebra_Solve_ApproximateMinimumDegree_Order_" data-uid="SpiceSharp.Algebra.Solve.ApproximateMinimumDegree.Order*"></a>
+  <h4 id="SpiceSharp_Algebra_Solve_ApproximateMinimumDegree_Order_System_Int32_System_Int32___System_Int32___System_Int32___" data-uid="SpiceSharp.Algebra.Solve.ApproximateMinimumDegree.Order(System.Int32,System.Int32[],System.Int32[],System.Int32[])">Order(int, int[], int[], int[])</h4>
+  <div class="markdown level1 summary"><p>Computes a fill-reducing ordering for the given sparsity pattern. The pattern does
+not have to be symmetric; the ordering is computed for the pattern of the matrix
+plus its transpose.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static void Order(int size, int[] columns, int[] rows, int[] permutation)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></td>
+        <td><span class="parametername">size</span></td>
+        <td><p>The number of rows and columns.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a>[]</td>
+        <td><span class="parametername">columns</span></td>
+        <td><p>The column pointers, with <code class="paramref">size</code> + 1 elements.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a>[]</td>
+        <td><span class="parametername">rows</span></td>
+        <td><p>The row indices.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a>[]</td>
+        <td><span class="parametername">permutation</span></td>
+        <td><p>Receives the node that ends up at each position, so applying it to both the rows and
+the columns of the matrix keeps the diagonal in place. Needs at least
+<code class="paramref">size</code> elements.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="exceptions">Exceptions</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Condition</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></td>
+        <td><p>Thrown if any argument is <code>null</code>.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+
+</article>
+          </div>
+
+          <div class="hidden-sm col-md-2" role="complementary">
+            <div class="sideaffix">
+              <nav class="bs-docs-sidebar hidden-print hidden-xs hidden-sm affix" id="affix">
+                <h5>In this article</h5>
+                <div></div>
+              </nav>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer>
+        <div class="grad-bottom"></div>
+        <div class="footer">
+          <div class="container">
+            <span class="pull-right">
+              <a href="#top">Back to top</a>
+            </span>
+      
+      <span>Generated by <strong>DocFX</strong></span>
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <script type="text/javascript" src="../styles/docfx.vendor.min.js"></script>
+    <script type="text/javascript" src="../styles/docfx.js"></script>
+    <script type="text/javascript" src="../styles/main.js"></script>
+  </body>
+</html>

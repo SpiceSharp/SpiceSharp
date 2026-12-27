@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <!--[if IE]><![endif]-->
 <html>
 
@@ -17,7 +17,7 @@
     <link href="https://fonts.googleapis.com/css?family=Roboto" rel="stylesheet"> 
     <meta property="docfx:navrel" content="toc.html">
     <meta property="docfx:tocrel" content="toc.html">
-    <script type="text/javascript" async="" src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+    <script type="text/javascript" async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
   
   
   
@@ -108,7 +108,35 @@ namespace SpiceSimulation
 <p>Most standard Spice-components are available, and building your own custom components is also possible!</p>
 <h2 id="installation">Installation</h2>
 <p>Spice# is available as a <strong>NuGet Package</strong>.</p>
-<p><a href="https://www.nuget.org/packages/SpiceSharp/"><img src="https://buildstats.info/nuget/spicesharp" alt="NuGet Badge"></a> SpiceSharp</p>
+<p><a href="https://www.nuget.org/packages/SpiceSharp/"><img src="https://img.shields.io/nuget/dt/SpiceSharp?label=Spice%23" alt="NuGet Downloads"></a></p>
+<h2 id="contribution">Contribution</h2>
+<p>I am open for contributions, but with the following constraints:</p>
+<ul>
+<li>All commits must be verified (<a href="https://docs.github.com/en/authentication/managing-commit-signature-verification/about-commit-signature-verification">About commit signature verification</a>).</li>
+<li>If you file a pull request, it must be to the <code>development</code> branch.
+<ul>
+<li>A pull request from <code>development</code> to <code>master</code> will happen at regular intervals, and are typically one-way.</li>
+<li>The only exception for PRs to the <code>master</code> branch are in the event of hot fixes, after which a merge with the <code>development</code> branch will happen. This process should be a rare occurrence.</li>
+<li>When the <code>master</code> branch is ready for the next version (core library or generator), a tag is added to the relevant commit.</li>
+</ul>
+</li>
+<li>All pull requests must be reviewed by the main author.
+<ul>
+<li>Try to keep commits relatively small where possible to make it as obvious as possible as to what has changed.</li>
+</ul>
+</li>
+</ul>
+<p><strong>Strategic vision</strong></p>
+<p>This library represents the core library. The aim is to keep this library relatively small while still allowing it to be used on its own for relatively simple projects. I made a selection of the more basic models that most SPICE simulators support. In addition, you can use the following points as a guide:</p>
+<ul>
+<li>The solver is considered a core feature (e.g., sparse, KLU solver).</li>
+<li>Managing compute and memory is considered a core feature (e.g., multithreading).</li>
+<li>Simulations are mostly considered a core feature (e.g., OP, DC, transient, AC, ...).</li>
+<li>Elementary devices are considered a core feature (e.g., RLC, delays and ideal transmission line). There is some grey zone here (e.g., BJT, MOS, JFET) where my main goal is mostly demonstration on how to organize Spice# model entities and behaviors.</li>
+<li>Specialized models are <strong>not</strong> considered a core feature (e.g., BSIM models or other transistor models, device physics based models, ...).</li>
+<li>Anything that involves parsing is <strong>not</strong> considered a core feature (e.g., SPICE netlist or value parser, Verilog-A, ...). Please refer to the <a href="https://github.com/SpiceSharp/SpiceSharpParser">Spice# parser</a> if you wish to parse netlists.</li>
+<li>If you wish to implement a larger feature, please consider starting a discussion or issue first to see if your work fits in the strategic vision of this project.</li>
+</ul>
 <h2 id="current-build-status">Current build status</h2>
 <table>
 <thead>
@@ -142,11 +170,7 @@ namespace SpiceSimulation
 <li><strong>Performance</strong>, but still completely managed code. Nobody wants a slow simulator.</li>
 </ul>
 <h2 id="what-spice-is-not">What Spice# is not</h2>
-<p>Having been implemented in the .NET framework does have some limitations:</p>
-<ul>
-<li>Unmanaged C/C++ code can often be optimized more than managed code.</li>
-<li>Spice# uses <em>Reflection</em> to give you a better experience. However if you decide to use reflection, you may feel some performance hit.</li>
-</ul>
+<p>Having been implemented in the .NET framework does have some limitations. Unmanaged C/C++ code can often be optimized more than managed code.</p>
 
 </article>
           </div>

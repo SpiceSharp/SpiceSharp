@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <!--[if IE]><![endif]-->
 <html>
 
@@ -17,7 +17,7 @@
     <link href="https://fonts.googleapis.com/css?family=Roboto" rel="stylesheet"> 
     <meta property="docfx:navrel" content="../../../toc.html">
     <meta property="docfx:tocrel" content="../../toc.html">
-    <script type="text/javascript" async="" src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+    <script type="text/javascript" async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
   
   
   
@@ -78,23 +78,22 @@
 <p>In the equation that describes the diode, we can see that we have two parameters: <span class="math">\(I_{SS}\)</span> and <span class="math">\(\eta\)</span>. The factor <span class="math">\(V_T = \frac{k\cdot T}{q}\)</span> is in fact only determined by constants (the Boltzmann constant <span class="math">\(k\)</span>, electron charge <span class="math">\(q\)</span> and temperature <span class="math">\(T\)</span>).</p>
 <pre><code class="lang-csharp" name="Circuit">using SpiceSharp.ParameterSets;
 
-namespace SpiceSharpTest.DiodeBehaviors
+namespace SpiceSharpTest.DiodeBehaviors;
+
+/// &lt;summary&gt;
+/// Parameters used for our diode model.
+/// &lt;/summary&gt;
+public class DiodeParameters : ParameterSet&lt;DiodeParameters&gt;
 {
     /// &lt;summary&gt;
-    /// Parameters used for our diode model.
+    /// Gets or sets the ideality factor eta.
     /// &lt;/summary&gt;
-    public class DiodeParameters : ParameterSet&lt;DiodeParameters&gt;
-    {
-        /// &lt;summary&gt;
-        /// Gets or sets the ideality factor eta.
-        /// &lt;/summary&gt;
-        public double Eta { get; set; }
+    public double Eta { get; set; }
 
-        /// &lt;summary&gt;
-        /// Gets or sets the saturation current.
-        /// &lt;/summary&gt;
-        public double Iss { get; set; }
-    }
+    /// &lt;summary&gt;
+    /// Gets or sets the saturation current.
+    /// &lt;/summary&gt;
+    public double Iss { get; set; }
 }
 </code></pre>
 </article>

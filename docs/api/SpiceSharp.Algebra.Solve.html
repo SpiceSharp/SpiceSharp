@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <!--[if IE]><![endif]-->
 <html>
 
@@ -17,7 +17,7 @@
     <link href="https://fonts.googleapis.com/css?family=Roboto" rel="stylesheet"> 
     <meta property="docfx:navrel" content="../toc.html">
     <meta property="docfx:tocrel" content="toc.html">
-    <script type="text/javascript" async="" src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+    <script type="text/javascript" async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
   
   
   
@@ -76,6 +76,29 @@
     <h3 id="classes">
 Classes
 </h3>
+      <h4><a class="xref" href="SpiceSharp.Algebra.Solve.ApproximateMinimumDegree.html">ApproximateMinimumDegree</a></h4>
+      <section><p>Computes a fill-reducing ordering using the approximate minimum degree algorithm of
+Amestoy, Davis and Duff. This is the ordering KLU uses by default for the diagonal
+blocks it has to factor.</p>
+</section>
+      <h4><a class="xref" href="SpiceSharp.Algebra.Solve.AutomaticSolver-1.html">AutomaticSolver&lt;T&gt;</a></h4>
+      <section><p>A solver that chooses between other solvers by looking at the number of equations. The
+choice is made when the equations are factored for the first time, because the size isn't
+known before that.</p>
+</section>
+      <h4><a class="xref" href="SpiceSharp.Algebra.Solve.BlockTriangularForm.html">BlockTriangularForm</a></h4>
+      <section><p>Permutes a sparse matrix to block upper triangular form. Circuit matrices very often
+fall apart into many small blocks this way, which is where most of the advantage of
+KLU over a general sparse solver comes from: only the diagonal blocks ever have to be
+factored, and everything above them is handled by a substitution.</p>
+</section>
+      <h4><a class="xref" href="SpiceSharp.Algebra.Solve.ColumnApproximateMinimumDegree.html">ColumnApproximateMinimumDegree</a></h4>
+      <section><p>Computes a fill-reducing column ordering using the column approximate minimum degree
+algorithm of Davis, Gilbert, Larimore and Ng. Unlike
+<a class="xref" href="SpiceSharp.Algebra.Solve.ApproximateMinimumDegree.html">ApproximateMinimumDegree</a> it makes no assumption that the pattern is close
+to symmetric, which makes it the better choice when rows and columns are structured
+quite differently.</p>
+</section>
       <h4><a class="xref" href="SpiceSharp.Algebra.Solve.DenseLUSolver-1.html">DenseLUSolver&lt;T&gt;</a></h4>
       <section><p>An base class for dense linear systems that can be solved using LU decomposition.
 Pivoting is controlled by the</p>
@@ -85,6 +108,25 @@ Pivoting is controlled by the</p>
 </section>
       <h4><a class="xref" href="SpiceSharp.Algebra.Solve.DenseLUSolver-1.ReorderedVector.html">DenseLUSolver&lt;T&gt;.ReorderedVector</a></h4>
       <section><p>A vector that keeps everything synchronized for our solver.</p>
+</section>
+      <h4><a class="xref" href="SpiceSharp.Algebra.Solve.KluParameters.html">KluParameters</a></h4>
+      <section><p>Parameters that control how a <a class="xref" href="SpiceSharp.Algebra.Solve.KluSolver-1.html">KluSolver&lt;T&gt;</a> orders and factors its matrix.</p>
+</section>
+      <h4><a class="xref" href="SpiceSharp.Algebra.Solve.KluSolver-1.html">KluSolver&lt;T&gt;</a></h4>
+      <section><p>A base class for sparse linear systems solved the way KLU solves them: the sparsity
+pattern is analysed once, up front, and every factorization after that reuses the
+resulting ordering. Circuit simulation factors the same pattern over and over with only
+the values changing, so paying for the analysis once and then only recomputing numbers is
+what makes this fast.</p>
+</section>
+      <h4><a class="xref" href="SpiceSharp.Algebra.Solve.KluSymbolic.html">KluSymbolic</a></h4>
+      <section><p>The result of analysing a sparsity pattern: how to permute the matrix so that it falls
+apart into diagonal blocks, and in what order to eliminate within each block. This
+depends only on which entries exist, not on their values, so it survives for as long as
+the pattern does and every subsequent factorization can reuse it.</p>
+</section>
+      <h4><a class="xref" href="SpiceSharp.Algebra.Solve.Markowitz-1.html">Markowitz&lt;T&gt;</a></h4>
+      <section><p>A search strategy based on methods outlined by Markowitz.</p>
 </section>
       <h4><a class="xref" href="SpiceSharp.Algebra.Solve.MarkowitzDiagonal-1.html">MarkowitzDiagonal&lt;T&gt;</a></h4>
       <section><p>Markowitz-count based strategy for finding a pivot. Searches the whole diagonal of the submatrix.</p>
@@ -103,8 +145,11 @@ used for implementing the strategy outlined by Markowitz.</p>
       <section><p>Markowitz-count based strategy for finding a pivot. This strategy will search for
 singletons (rows or columns with only one element), these can be found rather cheaply.</p>
 </section>
-      <h4><a class="xref" href="SpiceSharp.Algebra.Solve.Markowitz-1.html">Markowitz&lt;T&gt;</a></h4>
-      <section><p>A search strategy based on methods outlined by Markowitz.</p>
+      <h4><a class="xref" href="SpiceSharp.Algebra.Solve.MaximumTransversal.html">MaximumTransversal</a></h4>
+      <section><p>Finds a maximum transversal (a maximum matching between rows and columns) of a
+sparse matrix pattern. The result is the largest possible set of nonzero entries
+that share no row and no column, which is the first half of permuting a matrix to
+block triangular form.</p>
 </section>
       <h4><a class="xref" href="SpiceSharp.Algebra.Solve.PivotingSolver-3.html">PivotingSolver&lt;M, V, T&gt;</a></h4>
       <section><p>A standard implementation for pivoting solvers.</p>
@@ -114,11 +159,27 @@ singletons (rows or columns with only one element), these can be found rather ch
 Pivoting is controlled by the <a class="xref" href="SpiceSharp.Algebra.Solve.SparseLUSolver-1.html#SpiceSharp_Algebra_Solve_SparseLUSolver_1_Parameters">Parameters</a> property. The implementation
 is optimized for sparse matrices through the <a class="xref" href="SpiceSharp.Algebra.ISparseMatrix-1.html">ISparseMatrix&lt;T&gt;</a> interface.</p>
 </section>
-      <h4><a class="xref" href="SpiceSharp.Algebra.Solve.SparseLUSolver-1.ReorderedMatrix.html">SparseLUSolver&lt;T&gt;.ReorderedMatrix</a></h4>
+      <h4><a class="xref" href="SpiceSharp.Algebra.Solve.SparsePivotingSolver-1.html">SparsePivotingSolver&lt;T&gt;</a></h4>
+      <section><p>A base class for solvers that keep their equations in a sparse matrix and a sparse
+right hand side vector, and that are allowed to reorder them. It takes care of handing
+out element references, of translating between the indices the outside world uses and
+the ones the reordered system uses, and of exposing the system for preconditioning.
+How the system is actually factored is left to the derived class.</p>
+</section>
+      <h4><a class="xref" href="SpiceSharp.Algebra.Solve.SparsePivotingSolver-1.ReorderedMatrix.html">SparsePivotingSolver&lt;T&gt;.ReorderedMatrix</a></h4>
       <section><p>A sparse matrix that keeps both the matrix and right hand side vector synchronized for our solver.</p>
 </section>
-      <h4><a class="xref" href="SpiceSharp.Algebra.Solve.SparseLUSolver-1.ReorderedVector.html">SparseLUSolver&lt;T&gt;.ReorderedVector</a></h4>
+      <h4><a class="xref" href="SpiceSharp.Algebra.Solve.SparsePivotingSolver-1.ReorderedVector.html">SparsePivotingSolver&lt;T&gt;.ReorderedVector</a></h4>
       <section><p>A sparse vector that keeps both the matrix and right hand side vector synchronized for our solver.</p>
+</section>
+      <h4><a class="xref" href="SpiceSharp.Algebra.Solve.StronglyConnectedComponents.html">StronglyConnectedComponents</a></h4>
+      <section><p>Finds the strongly connected components of the directed graph that a sparse matrix
+describes once its nonzero diagonal has been established by a maximum transversal.
+The components are the diagonal blocks of the block triangular form.</p>
+</section>
+      <h4><a class="xref" href="SpiceSharp.Algebra.Solve.SymmetricPattern.html">SymmetricPattern</a></h4>
+      <section><p>The sparsity pattern of a matrix plus its transpose, with the diagonal left out.
+This is the undirected graph that a symmetric fill-reducing ordering works on.</p>
 </section>
       <h4><a class="xref" href="SpiceSharp.Algebra.Solve.Translation.html">Translation</a></h4>
       <section><p>This class can map external to internal indices and vice-versa.</p>
@@ -132,6 +193,12 @@ Structs
     <h3 id="enums">
 Enums
 </h3>
+      <h4><a class="xref" href="SpiceSharp.Algebra.Solve.KluOrdering.html">KluOrdering</a></h4>
+      <section><p>The fill-reducing ordering applied to each diagonal block.</p>
+</section>
+      <h4><a class="xref" href="SpiceSharp.Algebra.Solve.KluScaling.html">KluScaling</a></h4>
+      <section><p>How rows are scaled before the matrix is factored.</p>
+</section>
       <h4><a class="xref" href="SpiceSharp.Algebra.Solve.PivotInfo.html">PivotInfo</a></h4>
       <section><p>Kinds of pivots.</p>
 </section>

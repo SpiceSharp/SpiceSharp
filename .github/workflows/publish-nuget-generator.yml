@@ -1,15 +1,15 @@
-name: Publish to NuGet
+name: Publish SpiceSharpGenerator to NuGet
 
 on:
   release:
-    branches: [ master ]
     types: [ published ]
-    tags:
-      - 'generator-v*'
 
 jobs:
   build:
     runs-on: windows-latest
+
+    # The release event does not support tag filters, so filter here instead.
+    if: startsWith(github.event.release.tag_name, 'generator-v')
 
     permissions:
       contents: read
@@ -17,6 +17,8 @@ jobs:
 
     steps:
     - uses: actions/checkout@v4
+      with:
+        fetch-depth: 0 # GitInfo needs the tags to determine the version
 
     - name: Setup dotnet tooling
       uses: actions/setup-dotnet@v4

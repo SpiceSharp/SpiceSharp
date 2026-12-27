@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <!--[if IE]><![endif]-->
 <html>
 
@@ -17,7 +17,7 @@
     <link href="https://fonts.googleapis.com/css?family=Roboto" rel="stylesheet"> 
     <meta property="docfx:navrel" content="../toc.html">
     <meta property="docfx:tocrel" content="toc.html">
-    <script type="text/javascript" async="" src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+    <script type="text/javascript" async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
   
   
   
@@ -119,6 +119,39 @@ is equal to the current out of the other.</p>
   <h3 id="constructors">Constructors
 </h3>
   <a id="SpiceSharp_Components_CommonBehaviors_OnePort_1__ctor_" data-uid="SpiceSharp.Components.CommonBehaviors.OnePort`1.#ctor*"></a>
+  <h4 id="SpiceSharp_Components_CommonBehaviors_OnePort_1__ctor_SpiceSharp_Simulations_IVariable__0__SpiceSharp_Simulations_IVariable__0__" data-uid="SpiceSharp.Components.CommonBehaviors.OnePort`1.#ctor(SpiceSharp.Simulations.IVariable{`0},SpiceSharp.Simulations.IVariable{`0})">OnePort(IVariable&lt;T&gt;, IVariable&lt;T&gt;)</h4>
+  <div class="markdown level1 summary"><p>Initializes a new instance of the <a class="xref" href="SpiceSharp.Components.CommonBehaviors.OnePort-1.html">OnePort&lt;T&gt;</a> struct.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public OnePort(IVariable&lt;T&gt; positive, IVariable&lt;T&gt; negative)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="SpiceSharp.Simulations.IVariable-1.html">IVariable</a>&lt;T&gt;</td>
+        <td><span class="parametername">positive</span></td>
+        <td><p>The positive.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="SpiceSharp.Simulations.IVariable-1.html">IVariable</a>&lt;T&gt;</td>
+        <td><span class="parametername">negative</span></td>
+        <td><p>The negative.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="SpiceSharp_Components_CommonBehaviors_OnePort_1__ctor_" data-uid="SpiceSharp.Components.CommonBehaviors.OnePort`1.#ctor*"></a>
   <h4 id="SpiceSharp_Components_CommonBehaviors_OnePort_1__ctor_SpiceSharp_Simulations_IVariableFactory_SpiceSharp_Simulations_IVariable__0___SpiceSharp_Components_IComponentBindingContext_" data-uid="SpiceSharp.Components.CommonBehaviors.OnePort`1.#ctor(SpiceSharp.Simulations.IVariableFactory{SpiceSharp.Simulations.IVariable{`0}},SpiceSharp.Components.IComponentBindingContext)">OnePort(IVariableFactory&lt;IVariable&lt;T&gt;&gt;, IComponentBindingContext)</h4>
   <div class="markdown level1 summary"><p>Initializes a new instance of the <a class="xref" href="SpiceSharp.Components.CommonBehaviors.OnePort-1.html">OnePort&lt;T&gt;</a> struct.</p>
 </div>
@@ -168,39 +201,6 @@ is equal to the current out of the other.</p>
       <tr>
         <td><a class="xref" href="SpiceSharp.NodeMismatchException.html">NodeMismatchException</a></td>
         <td><p>Thrown if <code class="paramref">context</code> does not define exactly 2 nodes.</p>
-</td>
-      </tr>
-    </tbody>
-  </table>
-  <a id="SpiceSharp_Components_CommonBehaviors_OnePort_1__ctor_" data-uid="SpiceSharp.Components.CommonBehaviors.OnePort`1.#ctor*"></a>
-  <h4 id="SpiceSharp_Components_CommonBehaviors_OnePort_1__ctor_SpiceSharp_Simulations_IVariable__0__SpiceSharp_Simulations_IVariable__0__" data-uid="SpiceSharp.Components.CommonBehaviors.OnePort`1.#ctor(SpiceSharp.Simulations.IVariable{`0},SpiceSharp.Simulations.IVariable{`0})">OnePort(IVariable&lt;T&gt;, IVariable&lt;T&gt;)</h4>
-  <div class="markdown level1 summary"><p>Initializes a new instance of the <a class="xref" href="SpiceSharp.Components.CommonBehaviors.OnePort-1.html">OnePort&lt;T&gt;</a> struct.</p>
-</div>
-  <div class="markdown level1 conceptual"></div>
-  <h5 class="declaration">Declaration</h5>
-  <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public OnePort(IVariable&lt;T&gt; positive, IVariable&lt;T&gt; negative)</code></pre>
-  </div>
-  <h5 class="parameters">Parameters</h5>
-  <table class="table table-bordered table-condensed">
-    <thead>
-      <tr>
-        <th>Type</th>
-        <th>Name</th>
-        <th>Description</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td><a class="xref" href="SpiceSharp.Simulations.IVariable-1.html">IVariable</a>&lt;T&gt;</td>
-        <td><span class="parametername">positive</span></td>
-        <td><p>The positive.</p>
-</td>
-      </tr>
-      <tr>
-        <td><a class="xref" href="SpiceSharp.Simulations.IVariable-1.html">IVariable</a>&lt;T&gt;</td>
-        <td><span class="parametername">negative</span></td>
-        <td><p>The negative.</p>
 </td>
       </tr>
     </tbody>
