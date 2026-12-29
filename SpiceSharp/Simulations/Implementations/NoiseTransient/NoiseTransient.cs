@@ -1,6 +1,8 @@
 using SpiceSharp.Behaviors;
 using SpiceSharp.Entities;
 using SpiceSharp.ParameterSets;
+using System.Collections.Generic;
+
 namespace SpiceSharp.Simulations;
 
 /// <summary>
@@ -96,11 +98,26 @@ public partial class NoiseTransient : Transient,
     }
 
     /// <inheritdoc/>
+    protected override IEnumerable<int> Execute(int mask = Exports)
+    {
+        // The devices stamp their noise current whenever they are loaded, which includes the
+        // operating point. The realization that a previous execution ended with has to be gone by
+        // then, or it would bias the circuit.
+        _state.Reset();
+        foreach (int exportType in base.Execute(mask))
+            yield return exportType;
+    }
+
+    /// <inheritdoc/>
     protected override void InitializeStates()
     {
-        // The devices compute their noise densities from the operating point first, so that the
-        // stationary realization that is drawn here already has the right amplitude.
         base.InitializeStates();
+
+        // The devices compute their noise densities from the operating point first, so that the
+        // stationary realization that is drawn here already has the right amplitude. Probing does
+        // that, and whatever it does to the shaping states and streams over a timestep of 0 is
+        // discarded when the sources are restarted.
+        ProbeNoise(0.0);
         _state.Initialize();
     }
 
@@ -108,9 +125,17 @@ public partial class NoiseTransient : Transient,
     protected override void Probe()
     {
         base.Probe();
+        ProbeNoise(_method.GetPreviousTimestep(0));
+    }
 
+    /// <summary>
+    /// Probes all noise behaviors for a timestep.
+    /// </summary>
+    /// <param name="delta">The timestep, in seconds.</param>
+    private void ProbeNoise(double delta)
+    {
         // Set noise shaping coefficients, then pass this to all noise sources
-        _state.SetCurrentPoint(_method.GetPreviousTimestep(0));
+        _state.SetCurrentPoint(delta);
         foreach (var behavior in _noiseBehaviors)
             behavior.ProbeNoise();
     }

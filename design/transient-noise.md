@@ -831,7 +831,7 @@ covered by `When_Rerun_Expect_SameRealization` in
 ### `Rerun` for transient analyses — **done**
 
 An ensemble is a loop over `Rerun` with a new seed per run, and §1 promises the caller that much
-even though it builds the loop itself. `Rerun` did not hold up its end: four pieces of state
+even though it builds the loop itself. `Rerun` did not hold up its end: five pieces of state
 survived a run and were never rewound.
 
 - **The integration method.** `Transient` only called `IIntegrationMethod.Initialize()` from
@@ -848,6 +848,17 @@ survived a run and were never rewound.
   the t = 0 probe, along with their breakpoint slope tracking.
 - **The `Sampler` point enumerator**, which the first run leaves exhausted. Restarted from
   `InitializeStates`.
+- **The frozen noise currents.** Devices stamp their noise from `Load`, which the operating point
+  goes through as well. The sources are only redrawn in `InitializeStates`, after the operating
+  point, so a rerun was biased with the last realization of the previous run. `NoiseTransient`
+  overrides `Execute` to silence every registered source through `TimeNoiseSource.Reset()` first.
+
+The noise reported at t = 0 differed between runs as well, without affecting the solution. Only the
+resistor computed its density in `ITimeBehavior.InitializeStates`; the semiconductors do so in
+`ProbeNoise`, so their sources were silent at t = 0 of the first run and used the last densities of the
+previous run in a rerun. The mosfets cannot follow the resistor, because their `TimeNoise` is not their
+time behavior. `NoiseTransient.InitializeStates` instead probes every noise behavior over a timestep of
+0 before it restarts the sources. The restart reseeds the streams, so realizations are unaffected.
 
 One thing deliberately not reset is the biasing solution, so a rerun warm-starts its operating
 point from the previous one. That matches what `DC` and `AC` already do, and the reruns still
@@ -1097,7 +1108,8 @@ public override void Load()
 
 Everything else follows from it. `NoiseTransient` no longer touches `AfterLoad` and overrides nothing
 but `Probe`, so the simulation has one job left — freeze the realization once per timepoint — and the
-`Execute` override that scoped the event handler is gone with it. Neither composite needs a load hook:
+`Execute` override that scoped the event handler is gone with it. (`Execute` is overridden again since,
+but only to silence the sources before the operating point of a rerun, see the `Rerun` section above.) Neither composite needs a load hook:
 a subcircuit's noise sources are already in the `IBiasingBehavior` list its `LoadBehaviors` walks, and
 a parallel component's are already in the distributed load workload that runs in between resetting and
 applying the parallel solver. `Subcircuits.TimeNoise` and `ParallelComponents.TimeNoise` are left

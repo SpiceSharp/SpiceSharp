@@ -127,6 +127,15 @@ public partial class NoiseTransient
         }
 
         /// <summary>
+        /// Silences every registered noise source until it is restarted by <see cref="Initialize"/>.
+        /// </summary>
+        public void Reset()
+        {
+            foreach (var source in _sources.Values)
+                source.Reset();
+        }
+
+        /// <summary>
         /// Restarts every registered noise source. The seed of a source is derived from the master
         /// seed and from the name that the source was registered under.
         /// </summary>

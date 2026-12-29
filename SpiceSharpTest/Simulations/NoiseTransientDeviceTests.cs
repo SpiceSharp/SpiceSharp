@@ -6,6 +6,8 @@ using SpiceSharp.Entities;
 using SpiceSharp.Simulations;
 using SpiceSharp.Simulations.IntegrationMethods;
 using System;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace SpiceSharpTest.Simulations;
 
@@ -396,6 +398,46 @@ public class NoiseTransientDeviceTests
         double expected = m * kf * Math.Pow(BiasCurrent / m, af) / (width * length * cox * cox);
         Assert.That(behavior.GetProperty<ITimeNoiseSource>("flicker").NoiseDensity,
             Is.EqualTo(expected).Within(1.0).Percent);
+    }
+
+    [Test]
+    [TestCase("D1")]
+    [TestCase("Q1")]
+    [TestCase("M1", 1)]
+    [TestCase("M1", 2)]
+    [TestCase("M1", 3)]
+    public void When_Rerun_Expect_SameInitialNoise(string name, int level = 0)
+    {
+        // The densities of these devices follow from the operating point, so they have to be known
+        // as soon as there is one. Otherwise the sources are silent at t = 0 in the first run, and
+        // start from the densities that the previous run ended with in any other run.
+        var ckt = name switch
+        {
+            "D1" => CreateDiodeCircuit(),
+            "Q1" => CreateDiodeConnectedBipolarCircuit(),
+            _ => CreateDiodeConnectedMosfetCircuit(level)
+        };
+        var tran = CreateSimulation(BiasCurrent / Constants.Vt0, 2, 10);
+        const int mask = Transient.ExportOperatingPoint | Transient.ExportTransient;
+
+        (double Density, double Current)[] Collect(IEnumerable<int> run)
+            => [.. run.Select(_ =>
+            {
+                var behavior = tran.EntityBehaviors[name].GetValue<ITimeNoiseBehavior>();
+                return (behavior.NoiseDensity, behavior.Current);
+            })];
+
+        var first = Collect(tran.Run(ckt, mask));
+        var second = Collect(tran.Rerun(mask));
+
+        // The node barely moves, so the density at the operating point is also that of the last timepoint
+        Assert.Multiple(() =>
+        {
+            Assert.That(first[0].Density, Is.EqualTo(first[^1].Density).Within(1.0).Percent, "density");
+            Assert.That(first[0].Current, Is.Not.Zero, "current");
+            Assert.That(second.Select(p => p.Density), Is.EqualTo(first.Select(p => p.Density)).Within(0.1).Percent, "density of the rerun");
+            Assert.That(second.Select(p => p.Current), Is.EqualTo(first.Select(p => p.Current)).Within(0.1).Percent, "current of the rerun");
+        });
     }
 
     [Test]

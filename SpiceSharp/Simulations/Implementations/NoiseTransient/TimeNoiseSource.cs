@@ -95,6 +95,15 @@ public abstract class TimeNoiseSource : ITimeNoiseSource, IIntegrationState
     }
 
     /// <summary>
+    /// Silences the noise source, such that it does not contribute to the circuit until a new
+    /// realization is drawn. This is called before the operating point is calculated.
+    /// </summary>
+    public virtual void Reset()
+    {
+        Current = 0.0;
+    }
+
+    /// <summary>
     /// Restarts the noise source: reseeds its random stream, and draws a fresh shaping state from
     /// the stationary distribution of the shaping filter.
     /// </summary>
