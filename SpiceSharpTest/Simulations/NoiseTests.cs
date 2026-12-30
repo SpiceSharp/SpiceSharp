@@ -180,6 +180,16 @@ public class NoiseTests
             yield return new TestCaseData(new Circuit(bipolar,
                 new BipolarJunctionTransistor("X1", "out", "out", "0", "0", "M"))).SetArgDisplayNames("Bipolar");
 
+            var jfet = new JFETModel("M");
+            jfet.SetParameter("vto", 1.0);
+            jfet.SetParameter("beta", 1e-3);
+            jfet.SetParameter("rd", 10.0);
+            jfet.SetParameter("rs", 10.0);
+            jfet.SetParameter("cgs", 1e-9);
+            jfet.SetParameter("kf", 1e-12);
+            yield return new TestCaseData(new Circuit(jfet,
+                new JFET("X1", "out", "out", "0", "M"))).SetArgDisplayNames("JFET");
+
             var mos1 = new Mosfet1Model("M");
             var mos2 = new Mosfet2Model("M");
             var mos3 = new Mosfet3Model("M");
@@ -200,6 +210,14 @@ public class NoiseTests
                 d.SetParameter("l", 10e-6);
                 yield return new TestCaseData(new Circuit(m, d)).SetArgDisplayNames($"Mosfet{i + 1}");
             }
+
+            // The current through the controlling source is negative
+            yield return new TestCaseData(new Circuit(
+                new VoltageSwitchModel("M").SetParameter("vt", 0.5).SetParameter("ron", 1e3),
+                new VoltageSwitch("X1", "out", "0", "in", "0", "M"))).SetArgDisplayNames("VoltageSwitch");
+            yield return new TestCaseData(new Circuit(
+                new CurrentSwitchModel("M").SetParameter("it", -1.0).SetParameter("ron", 1e3),
+                new CurrentSwitch("X1", "out", "0", "V1") { Model = "M" })).SetArgDisplayNames("CurrentSwitch");
         }
     }
 
@@ -242,5 +260,88 @@ public class NoiseTests
         Assert.That(totalOutput, Is.EqualTo(output).Within(1e-3 * output));
         Assert.That(totalInput, Is.EqualTo(input).Within(1e-3 * input));
         Assert.That(totalDevice, Is.EqualTo(deviceOutput).Within(1e-3 * deviceOutput));
+    }
+
+    [TestCaseSource(nameof(DeviceCircuits))]
+    public void When_NoiseNamedExports_Expect_CircuitTotals(Circuit ckt)
+    {
+        // The resistor and the device are the only noise sources, so together they make up the noise of the circuit
+        ckt.Add(new VoltageSource("V1", "in", "0", 5.0));
+        ckt.Add(new Resistor("R1", "in", "out", 1e3));
+        ckt.Add(new Capacitor("C1", "out", "0", 1e-9));
+        var noise = new Noise("noise", "V1", "out", new DecadeSweep(1, 1e7, 5));
+        string[] entities = ["R1", "X1"];
+        var densities = Array.ConvertAll(entities, name => new RealPropertyExport(noise, name, "noise"));
+        var outputs = Array.ConvertAll(entities, name => new RealPropertyExport(noise, name, "onoise"));
+        var inputs = Array.ConvertAll(entities, name => new RealPropertyExport(noise, name, "inoise"));
+
+        int points = 0;
+        foreach (int _ in noise.Run(ckt, Noise.ExportNoise))
+        {
+            var state = noise.GetState<INoiseSimulationState>();
+            foreach (var export in densities)
+                Assert.That(export.Value, Is.GreaterThan(0.0));
+            Assert.That(densities[0].Value + densities[1].Value, Is.EqualTo(state.OutputNoiseDensity).Within(1e-9).Percent);
+
+            // The integrated noise is still zero at the first point
+            if (points > 0)
+            {
+                foreach (var export in outputs)
+                    Assert.That(export.Value, Is.GreaterThan(0.0));
+                foreach (var export in inputs)
+                    Assert.That(export.Value, Is.GreaterThan(0.0));
+            }
+            Assert.That(outputs[0].Value + outputs[1].Value, Is.EqualTo(state.TotalOutputNoise).Within(1e-9).Percent);
+            Assert.That(inputs[0].Value + inputs[1].Value, Is.EqualTo(state.TotalInputNoise).Within(1e-9).Percent);
+            points++;
+        }
+        Assert.That(points, Is.GreaterThan(1));
+    }
+
+    [Test]
+    public void When_Switch_Expect_ResistorNoise([Values] bool currentControlled, [Values] bool on, [Values(1.0, 3.0)] double m)
+    {
+        // The temperature is not the default one, because switches have to follow the simulation
+        const double ron = 1e3, roff = 1e5;
+        (double Output, double Total)[] Run(params SpiceSharp.Entities.IEntity[] entities)
+        {
+            var ckt = new Circuit(entities)
+            {
+                new VoltageSource("V1", "in", "0", 5.0),
+                new Resistor("R1", "in", "out", 1e3),
+                new Capacitor("C1", "out", "0", 1e-9)
+            };
+            var noise = new Noise("noise", "V1", "out", new DecadeSweep(1, 1e7, 5));
+            noise.BiasingParameters.Temperature = 400.0;
+            var results = new List<(double, double)>();
+            foreach (int _ in noise.Run(ckt, Noise.ExportNoise))
+            {
+                var behavior = noise.EntityBehaviors["X1"].GetValue<INoiseBehavior>();
+                results.Add((behavior.OutputNoiseDensity, behavior.TotalOutputNoise));
+            }
+            return [.. results];
+        }
+
+        double control = on ? 1.0 : 0.0;
+        var expected = Run(new Resistor("X1", "out", "0", (on ? ron : roff) / m));
+        var actual = currentControlled ?
+            Run(new CurrentSwitchModel("M").SetParameter("it", 0.5).SetParameter("ron", ron).SetParameter("roff", roff),
+                new CurrentSource("Ic", "0", "c", control),
+                new VoltageSource("Vc", "c", "0", 0.0),
+                new CurrentSwitch("X1", "out", "0", "Vc") { Model = "M" }.SetParameter("m", m)) :
+            Run(new VoltageSwitchModel("M").SetParameter("vt", 0.5).SetParameter("ron", ron).SetParameter("roff", roff),
+                new VoltageSource("Vc", "c", "0", control),
+                new VoltageSwitch("X1", "out", "0", "c", "0", "M").SetParameter("m", m));
+
+        Assert.That(actual, Has.Length.EqualTo(expected.Length));
+        Assert.Multiple(() =>
+        {
+            for (int i = 0; i < expected.Length; i++)
+            {
+                Assert.That(expected[i].Output, Is.GreaterThan(0.0));
+                Assert.That(actual[i].Output, Is.EqualTo(expected[i].Output).Within(1e-6).Percent);
+                Assert.That(actual[i].Total, Is.EqualTo(expected[i].Total).Within(1e-6).Percent);
+            }
+        });
     }
 }

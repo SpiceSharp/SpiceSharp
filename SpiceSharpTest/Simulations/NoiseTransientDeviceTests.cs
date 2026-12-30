@@ -13,8 +13,8 @@ namespace SpiceSharpTest.Simulations;
 
 /// <summary>
 /// Tests for the device coverage of the <see cref="NoiseTransient"/> analysis: the thermal and shot
-/// noise sources of a <see cref="Diode"/>, a <see cref="BipolarJunctionTransistor"/> and the three
-/// mosfet levels.
+/// noise sources of a <see cref="Diode"/>, a <see cref="BipolarJunctionTransistor"/>, a
+/// <see cref="JFET"/>, the three mosfet levels and the switches.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -162,6 +162,20 @@ public class NoiseTransientDeviceTests
     }
 
     /// <summary>
+    /// A JFET with its gate tied to its drain. The threshold voltage is positive to have the channel
+    /// saturated, and the gate junctions are too small to carry any current of importance.
+    /// </summary>
+    private static Circuit CreateDiodeConnectedJFETCircuit()
+        => new(
+            new CurrentSource("I1", "0", "out", BiasCurrent),
+            new JFET("J1", "out", "out", "0", "JM"),
+            new Capacitor("C1", "out", "0", Capacitance),
+            new JFETModel("JM")
+                .SetParameter("vto", 0.1)
+                .SetParameter("beta", 1e-2)
+                .SetParameter("is", 1e-18));
+
+    /// <summary>
     /// A mosfet with its gate tied to its drain, so that the node it drives has a conductance of
     /// <c>gm + gds</c> and the channel noise of <c>4kT*(2/3)*gm</c> charges it.
     /// </summary>
@@ -190,6 +204,35 @@ public class NoiseTransientDeviceTests
             new Capacitor("C1", "out", "0", Capacitance),
             model);
     }
+
+    /// <summary>
+    /// Creates a switch with the name "S1" between the output and ground, with everything that is
+    /// needed to control it. The switch is on if the control waveform is above 0.5.
+    /// </summary>
+    private static Circuit CreateSwitchCircuit(bool currentControlled, IWaveformDescription control, double ron, double roff)
+    {
+        if (currentControlled)
+        {
+            return new Circuit(
+                new CurrentSource("Ic", "0", "c", control),
+                new VoltageSource("Vc", "c", "0", 0.0),
+                new CurrentSwitch("S1", "out", "0", "Vc") { Model = "SM" },
+                new CurrentSwitchModel("SM")
+                    .SetParameter("it", 0.5)
+                    .SetParameter("ron", ron)
+                    .SetParameter("roff", roff));
+        }
+        return new Circuit(
+            new VoltageSource("Vc", "c", "0", control),
+            new VoltageSwitch("S1", "out", "0", "c", "0", "SM"),
+            new VoltageSwitchModel("SM")
+                .SetParameter("vt", 0.5)
+                .SetParameter("ron", ron)
+                .SetParameter("roff", roff));
+    }
+
+    private static Pwl CreateConstant(double value)
+        => new() { Points = [new(0.0, value), new(1.0, value)] };
 
     [Test]
     [TestCase(1)]
@@ -248,6 +291,22 @@ public class NoiseTransientDeviceTests
         var ckt = CreateDiodeConnectedMosfetCircuit(level);
         double gm = OperatingPoint(ckt, "M1", "gm");
         double conductance = gm + OperatingPoint(ckt, "M1", "gds");
+        double density = 4.0 * Constants.Boltzmann * Constants.ReferenceTemperature * (2.0 / 3.0) * gm;
+
+        var tran = CreateSimulation(conductance, 2);
+        double expected = ExpectedVariance(density, conductance, tran.NoiseParameters.MaximumNoiseFrequency, 2);
+
+        var (_, variance) = Measure(tran, ckt, "out");
+        Assert.That(variance, Is.EqualTo(expected).Within(12.0).Percent);
+    }
+
+    [Test]
+    public void When_DiodeConnectedJFET_Expect_ChannelNoiseVariance()
+    {
+        // The channel noise of a JFET is the thermal noise of 2/3 of its transconductance
+        var ckt = CreateDiodeConnectedJFETCircuit();
+        double gm = OperatingPoint(ckt, "J1", "gm");
+        double conductance = gm + OperatingPoint(ckt, "J1", "gds");
         double density = 4.0 * Constants.Boltzmann * Constants.ReferenceTemperature * (2.0 / 3.0) * gm;
 
         var tran = CreateSimulation(conductance, 2);
@@ -350,6 +409,78 @@ public class NoiseTransientDeviceTests
     }
 
     [Test]
+    public void When_JFET_Expect_NoiseDensities([Values(1.0, 4.0)] double m, [Values(1.0, 2.0)] double area)
+    {
+        // The drain current is that of all parallel transistors, while the flicker noise density is
+        // m times the one of a single transistor.
+        var ckt = CreateDiodeConnectedJFETCircuit();
+        ckt["J1"].SetParameter("m", m);
+        ckt["J1"].SetParameter("area", area);
+        ckt["JM"].SetParameter("rd", 20.0);
+        ckt["JM"].SetParameter("rs", 5.0);
+        ckt["JM"].SetParameter("kf", 1e-14);
+        ckt["JM"].SetParameter("af", 1.5);
+        double gm = OperatingPoint(ckt, "J1", "gm");
+        var tran = CreateSimulation(gm, 2, timeConstants: 20);
+        var behavior = RunAndGetBehavior(tran, ckt, "J1");
+
+        double kt = Constants.Boltzmann * Constants.ReferenceTemperature;
+        Assert.Multiple(() =>
+        {
+            Assert.That(behavior.GetProperty<ITimeNoiseSource>("rd").NoiseDensity,
+                Is.EqualTo(m * area * 4.0 * kt / 20.0).Within(1e-6).Percent, "rd");
+            Assert.That(behavior.GetProperty<ITimeNoiseSource>("rs").NoiseDensity,
+                Is.EqualTo(m * area * 4.0 * kt / 5.0).Within(1e-6).Percent, "rs");
+            Assert.That(behavior.GetProperty<ITimeNoiseSource>("id").NoiseDensity,
+                Is.EqualTo(4.0 * kt * (2.0 / 3.0) * gm).Within(0.5).Percent, "id");
+            Assert.That(behavior.GetProperty<ITimeNoiseSource>("flicker").NoiseDensity,
+                Is.EqualTo(m * 1e-14 * Math.Pow(BiasCurrent / m, 1.5)).Within(0.5).Percent, "flicker");
+        });
+    }
+
+    [Test]
+    public void When_JFET_Expect_NoiseDensitiesOfNoiseAnalysis()
+    {
+        // The current through the device is fixed, so without capacitors the gain of each noise source
+        // to the output only depends on the resistances and the conductances of the channel.
+        const double frequency = 10.0, m = 4.0;
+        var ckt = CreateDiodeConnectedJFETCircuit();
+        ckt["J1"].SetParameter("m", m);
+        ckt["JM"].SetParameter("lambda", 0.1);
+        ckt["JM"].SetParameter("rd", 20.0);
+        ckt["JM"].SetParameter("rs", 5.0);
+        ckt["JM"].SetParameter("kf", 1e-14);
+        ckt["JM"].SetParameter("af", 1.5);
+        double gm = OperatingPoint(ckt, "J1", "gm"), gds = OperatingPoint(ckt, "J1", "gds");
+        var gains = new Dictionary<string, double>
+        {
+            ["rd"] = 20.0 / m * gds / (gm + gds),
+            ["rs"] = 5.0 / m,
+            ["id"] = 1.0 / (gm + gds),
+            ["flicker"] = 1.0 / (gm + gds)
+        };
+
+        var behavior = RunAndGetBehavior(CreateSimulation(gm, 2, timeConstants: 20), ckt, "J1");
+        var expected = gains.ToDictionary(p => p.Key,
+            p => behavior.GetProperty<ITimeNoiseSource>(p.Key).NoiseDensity * p.Value * p.Value);
+        expected["flicker"] /= frequency;
+
+        ckt.Remove("C1");
+        var noise = new Noise("noise", "I1", "out", new[] { frequency });
+        foreach (int _ in noise.Run(ckt, Noise.ExportNoise))
+        {
+            Assert.Multiple(() =>
+            {
+                foreach (var pair in expected)
+                {
+                    Assert.That(noise.EntityBehaviors["J1"].GetProperty<INoiseSource>(pair.Key).OutputNoiseDensity,
+                        Is.EqualTo(pair.Value).Within(0.5).Percent, pair.Key);
+                }
+            });
+        }
+    }
+
+    [Test]
     [TestCase(1)]
     [TestCase(2)]
     [TestCase(3)]
@@ -403,6 +534,8 @@ public class NoiseTransientDeviceTests
     [Test]
     [TestCase("D1")]
     [TestCase("Q1")]
+    [TestCase("J1")]
+    [TestCase("S1")]
     [TestCase("M1", 1)]
     [TestCase("M1", 2)]
     [TestCase("M1", 3)]
@@ -415,6 +548,11 @@ public class NoiseTransientDeviceTests
         {
             "D1" => CreateDiodeCircuit(),
             "Q1" => CreateDiodeConnectedBipolarCircuit(),
+            "J1" => CreateDiodeConnectedJFETCircuit(),
+            "S1" => new Circuit(CreateSwitchCircuit(false, CreateConstant(1.0), 25.0, 1e6))
+            {
+                new Capacitor("C1", "out", "0", Capacitance)
+            },
             _ => CreateDiodeConnectedMosfetCircuit(level)
         };
         var tran = CreateSimulation(BiasCurrent / Constants.Vt0, 2, 10);
@@ -438,6 +576,82 @@ public class NoiseTransientDeviceTests
             Assert.That(second.Select(p => p.Density), Is.EqualTo(first.Select(p => p.Density)).Within(0.1).Percent, "density of the rerun");
             Assert.That(second.Select(p => p.Current), Is.EqualTo(first.Select(p => p.Current)).Within(0.1).Percent, "current of the rerun");
         });
+    }
+
+    [Test]
+    public void When_Switch_Expect_ThermalNoiseOfResistor([Values] bool currentControlled, [Values] bool on)
+    {
+        // The temperature is not the default one, because switches have to follow the simulation
+        const double ron = 1e3, roff = 1e5, m = 2.0, temperature = 400.0;
+        double conductance = m / (on ? ron : roff);
+        var ckt = CreateSwitchCircuit(currentControlled, CreateConstant(on ? 1.0 : 0.0), ron, roff);
+        ckt["S1"].SetParameter("m", m);
+        ckt.Add(new Capacitor("C1", "out", "0", Capacitance));
+
+        var reference = CreateSimulation(conductance, 2, 20);
+        reference.BiasingParameters.Temperature = temperature;
+        var resistor = RunAndGetBehavior(reference, new Circuit(
+            new Resistor("R1", "out", "0", 1.0 / conductance),
+            new Capacitor("C1", "out", "0", Capacitance)), "R1");
+
+        var tran = CreateSimulation(conductance, 2);
+        tran.BiasingParameters.Temperature = temperature;
+        double density = 4.0 * Constants.Boltzmann * temperature * conductance;
+        double expected = ExpectedVariance(density, conductance, tran.NoiseParameters.MaximumNoiseFrequency, 2);
+        var (_, variance) = Measure(tran, ckt, "out");
+        double actualDensity = tran.EntityBehaviors["S1"].GetValue<ITimeNoiseBehavior>().NoiseDensity;
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(resistor.NoiseDensity, Is.EqualTo(density).Within(1e-6).Percent, "resistor");
+            Assert.That(actualDensity, Is.EqualTo(density).Within(1e-6).Percent, "density");
+            Assert.That(variance, Is.EqualTo(expected).Within(12.0).Percent, "variance");
+        });
+    }
+
+    [Test]
+    public void When_SwitchToggles_Expect_NoiseOfState([Values] bool currentControlled)
+    {
+        // The noise current has to follow the state at the timepoint itself. If the noise current of
+        // the on state is still there when the switch opens, it causes a large spike over the off
+        // resistance: a factor sqrt(roff / ron) larger than the noise of the off resistance.
+        const double ron = 1.0, roff = 1e6, frequency = 1e6;
+        var ckt = CreateSwitchCircuit(currentControlled,
+            new Pulse(0.0, 1.0, 1e-5, 1e-7, 1e-7, 1e-5, 2e-5), ron, roff);
+        var tran = new NoiseTransient("tran", new Trapezoidal { InitialStep = 1e-7, MaxStep = 1e-7, StopTime = 2e-4 });
+        tran.NoiseParameters.MaximumNoiseFrequency = frequency;
+        tran.NoiseParameters.Seed = Seed;
+
+        double kt = Constants.Boltzmann * Constants.ReferenceTemperature;
+        bool previous = false;
+        int opened = 0, closed = 0;
+        foreach (int _ in tran.Run(ckt, Transient.ExportTransient))
+        {
+            var behaviors = tran.EntityBehaviors["S1"];
+            bool state = behaviors.GetProperty<bool>("state");
+            var behavior = behaviors.GetValue<ITimeNoiseBehavior>();
+            if (state != previous)
+            {
+                if (state)
+                    closed++;
+                else
+                    opened++;
+            }
+            previous = state;
+
+            // The band limit is at most pi/2 times the maximum frequency, and 6 sigma leaves enough margin
+            double resistance = state ? ron : roff;
+            double limit = 6.0 * Math.Sqrt(4.0 * kt * resistance * frequency * Math.PI / 2.0);
+            double voltage = tran.GetVoltage("out");
+            Assert.That(behavior.NoiseDensity, Is.EqualTo(4.0 * kt / resistance).Within(1e-6).Percent, $"density at {tran.Time} s");
+            Assert.That(Math.Abs(voltage), Is.LessThan(limit), $"voltage at {tran.Time} s");
+
+            // The first point is the operating point, which does not have any noise
+            if (tran.Time > 0.0)
+                Assert.That(voltage, Is.EqualTo(-behavior.Current * resistance).Within(1e-9), $"current at {tran.Time} s");
+        }
+        Assert.That(opened, Is.GreaterThan(5));
+        Assert.That(closed, Is.GreaterThan(5));
     }
 
     [Test]

@@ -92,11 +92,12 @@ public partial class TimeNoise : Biasing,
         double coxSquared = _properties.OxideCapFactor == 0.0 ? 3.9 * 8.854214871e-12 / 1e-7 : _properties.OxideCapFactor;
         coxSquared *= coxSquared;
 
+        // The current through the capacitances does not carry flicker noise.
         double m = Parameters.ParallelMultiplier;
         _flicker.Compute(
             m * ModelParameters.FlickerNoiseCoefficient /
             (Parameters.Width * (Parameters.Length - (2 * ModelParameters.LateralDiffusion)) * coxSquared),
-            ModelParameters.FlickerNoiseExponent, Id / m);
+            ModelParameters.FlickerNoiseExponent, DrainConductionCurrent / m);
 
         _rd.ProbeNoise();
         _rs.ProbeNoise();

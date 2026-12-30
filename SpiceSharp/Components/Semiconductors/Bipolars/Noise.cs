@@ -19,14 +19,17 @@ public partial class Noise : Frequency, INoiseBehavior
     private readonly NoiseGain _flicker;
 
     /// <inheritdoc/>
+    [ParameterName("noise"), ParameterInfo("The total output noise density")]
     public double OutputNoiseDensity => _rc.OutputNoiseDensity + _rb.OutputNoiseDensity + _re.OutputNoiseDensity +
         _ic.OutputNoiseDensity + _ib.OutputNoiseDensity + _flicker.OutputNoiseDensity;
 
     /// <inheritdoc/>
+    [ParameterName("onoise"), ParameterInfo("The total integrated output noise")]
     public double TotalOutputNoise => _rc.TotalOutputNoise + _rb.TotalOutputNoise + _re.TotalOutputNoise +
         _ic.TotalOutputNoise + _ib.TotalOutputNoise + _flicker.TotalOutputNoise;
 
     /// <inheritdoc/>
+    [ParameterName("inoise"), ParameterInfo("The total integrated input noise")]
     public double TotalInputNoise => _rc.TotalInputNoise + _rb.TotalInputNoise + _re.TotalInputNoise +
         _ic.TotalInputNoise + _ib.TotalInputNoise + _flicker.TotalInputNoise;
 

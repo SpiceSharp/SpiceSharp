@@ -17,7 +17,7 @@ public class Frequency : Dynamic,
     IFrequencyBehavior
 {
     private readonly ElementSet<Complex> _elements;
-    private readonly Complex[] _values = new Complex[23];
+    private readonly Complex[] _values = new Complex[24];
     private readonly IComplexSimulationState _complex;
     private readonly int _collectorNode, _baseNode, _emitterNode, _collectorPrimeNode, _basePrimeNode, _emitterPrimeNode, _substrateNode;
 
@@ -119,17 +119,14 @@ public class Frequency : Dynamic,
             new MatrixLocation(_collectorPrimeNode, _substrateNode),
             new MatrixLocation(_substrateNode, _collectorPrimeNode),
             new MatrixLocation(_baseNode, _collectorPrimeNode),
-            new MatrixLocation(_collectorPrimeNode, _baseNode));
+            new MatrixLocation(_collectorPrimeNode, _baseNode),
+            new MatrixLocation(_baseNode, _emitterPrimeNode));
     }
 
     /// <inheritdoc/>
     void IFrequencyBehavior.InitializeParameters()
     {
-        double vbe = VoltageBe;
-        double vbc = VoltageBc;
-        double vbx = ModelParameters.BipolarType * (BiasingState.Solution[_baseNode] - BiasingState.Solution[_collectorPrimeNode]);
-        double vcs = ModelParameters.BipolarType * (BiasingState.Solution[_substrateNode] - BiasingState.Solution[_collectorPrimeNode]);
-        CalculateCapacitances(vbe, vbc, vbx, vcs);
+        CalculateCapacitances(VoltageBe, VoltageBc, VoltageBx, VoltageCs);
     }
 
     /// <inheritdoc/>
@@ -152,6 +149,8 @@ public class Frequency : Dynamic,
             gm -= go;
         }
         double gx = ConductanceX;
+        double gxbe = ConductanceXBe;
+        double gxbc = ConductanceXBc;
         var xcpi = LocalCapBe * cstate.Laplace;
         var xcmu = LocalCapBc * cstate.Laplace;
         var xcbx = LocalCapBx * cstate.Laplace;
@@ -163,25 +162,26 @@ public class Frequency : Dynamic,
         _values[1] = (gx + xcbx) * m;
         _values[2] = gepr * m;
         _values[3] = (gmu + go + gcpr + xcmu + xccs + xcbx) * m;
-        _values[4] = (gx + gpi + gmu + xcpi + xcmu + xcmcb) * m;
+        _values[4] = (gx - gxbe - gxbc + gpi + gmu + xcpi + xcmu + xcmcb) * m;
         _values[5] = (gpi + gepr + gm + go + xcpi) * m;
         _values[6] = -gcpr * m;
-        _values[7] = -gx * m;
+        _values[7] = (-gx + gxbe + gxbc) * m;
         _values[8] = -gepr * m;
         _values[9] = -gcpr * m;
         _values[10] = (-gmu + gm - xcmu) * m;
         _values[11] = (-gm - go) * m;
         _values[12] = -gx * m;
-        _values[13] = (-gmu - xcmu - xcmcb) * m;
-        _values[14] = (-gpi - xcpi) * m;
+        _values[13] = (-gmu + gxbc - xcmu - xcmcb) * m;
+        _values[14] = (-gpi + gxbe - xcpi) * m;
         _values[15] = -gepr * m;
         _values[16] = (-go + xcmcb) * m;
         _values[17] = (-gpi - gm - xcpi - xcmcb) * m;
         _values[18] = xccs * m;
         _values[19] = -xccs * m;
         _values[20] = -xccs * m;
-        _values[21] = -xcbx * m;
+        _values[21] = (-gxbc - xcbx) * m;
         _values[22] = -xcbx * m;
+        _values[23] = -gxbe * m;
         _elements.Add(_values);
     }
 }

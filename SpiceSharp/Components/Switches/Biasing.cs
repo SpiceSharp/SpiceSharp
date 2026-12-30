@@ -126,7 +126,12 @@ public partial class Biasing : Behavior, IBiasingBehavior,
     }
 
     /// <inheritdoc/>
-    void IBiasingBehavior.Load()
+    void IBiasingBehavior.Load() => Load();
+
+    /// <summary>
+    /// Loads the Y-matrix and Rhs-vector.
+    /// </summary>
+    protected virtual void Load()
     {
         bool currentState;
 
