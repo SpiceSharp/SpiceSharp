@@ -3,6 +3,7 @@ using SpiceSharp;
 using SpiceSharp.Components;
 using SpiceSharp.Entities;
 using SpiceSharp.Simulations;
+using Level3Versions = SpiceSharp.Components.Mosfets.Level3.ModelParameters.Versions;
 
 namespace SpiceSharpTest.Models;
 
@@ -92,6 +93,30 @@ public class MosfetBodyEffectTests : Framework
         var model = new Mosfet2Model("MM");
         ApplyParameters(model, "vto=0.7 kp=1e-4 gamma=0.5 phi=0.7 is=1e-60 " + parameters);
         model.SetParameter("nmos", true);
+        AssertConductancesMatchCurrentSlopes(mos, model, vds, vgs, vbs);
+    }
+
+    [Test]
+    public void When_Mosfet3Biased_Expect_ConductancesMatchCurrentSlopes(
+        [Values] Level3Versions version,
+        [Values("", "tox=2e-8 delta=1", "tox=2e-8 delta=1 nfs=1e11", "tox=2e-8 delta=1 nsub=1e16 xj=2e-7 kappa=0")] string parameters,
+        [Values(0.2, 2.0)] double vds,
+        [Values(0.55, 1.0, 1.5)] double vgs,
+        [Values(-0.5, 0.3, 0.5, 0.8)] double vbs)
+    {
+        var mos = new Mosfet3("M1") { Model = "MM" };
+        mos.Connect("d", "g", "0", "b");
+        mos.SetParameter("w", 10e-6);
+        mos.SetParameter("l", 2e-6);
+        var model = new Mosfet3Model("MM");
+        ApplyParameters(model, "vto=0.7 kp=1e-4 gamma=0.5 phi=0.7 is=1e-60 " + parameters);
+        model.SetParameter("nmos", true);
+        model.Parameters.Version = version;
+        AssertConductancesMatchCurrentSlopes(mos, model, vds, vgs, vbs);
+    }
+
+    private static void AssertConductancesMatchCurrentSlopes(IEntity mos, IEntity model, double vds, double vgs, double vbs)
+    {
         var ckt = new Circuit(
             new VoltageSource("Vd", "d", "0", vds),
             new VoltageSource("Vg", "g", "0", vgs),

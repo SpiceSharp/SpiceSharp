@@ -256,6 +256,7 @@ public partial class Biasing : Temperature,
             double oneoverxl;   /* 1/effective length */
             double eta; /* eta from model after length factor */
             double phibs;   /* phi - vbs */
+            double dphdvb;  /* derivative of phibs to vbs */
             double sqphbs;  /* square root of phibs */
             double dsqdvb;  /*  */
             double sqphis;  /* square root of phi */
@@ -358,6 +359,7 @@ public partial class Biasing : Temperature,
                 phibs = Properties.TempPhi - (Mode > 0 ? vbs : vbd);
                 sqphbs = Math.Sqrt(phibs);
                 dsqdvb = -0.5 / sqphbs;
+                dphdvb = -1.0;
             }
             else
             {
@@ -367,6 +369,7 @@ public partial class Biasing : Temperature,
                          (Properties.TempPhi + Properties.TempPhi));
                 phibs = sqphbs * sqphbs;
                 dsqdvb = -phibs / (sqphs3 + sqphs3);
+                dphdvb = 2.0 * sqphbs * dsqdvb;
             }
 
             // Short channel effect factor
@@ -400,7 +403,7 @@ public partial class Biasing : Temperature,
             onfbdy = 1.0 / (1.0 + fbody);
             dfbdvb = -fbodys * dsqdvb / sqphbs + fbodys * dfsdvb / fshort;
             qbonco = gammas * sqphbs + ModelTemperature.Properties.NarrowFactor * phibs / Properties.EffectiveWidth;
-            dqbdvb = gammas * dsqdvb + ModelParameters.Gamma * dfsdvb * sqphbs - ModelTemperature.Properties.NarrowFactor / Properties.EffectiveWidth;
+            dqbdvb = gammas * dsqdvb + ModelParameters.Gamma * dfsdvb * sqphbs + ModelTemperature.Properties.NarrowFactor * dphdvb / Properties.EffectiveWidth;
 
             // Static feedback effect
             vbix = Properties.TempVbi * ModelParameters.MosfetType - eta * (Mode * vds);
