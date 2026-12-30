@@ -232,6 +232,7 @@ public partial class Biasing : Temperature,
             double d2bdb2;
             double factor;
             double dbrgdb;
+            double bargd; // Derivative of barg^3 / 1.5 to vds, equal to barg if the junction is not forward biased
             double eta;
             double vbin;
             double argd = 0.0;
@@ -307,6 +308,7 @@ public partial class Biasing : Temperature,
             double delta4;
             double xvalid = 0;
             double bsarg = 0;
+            double bsargd = 0; // Derivative of bsarg^3 / 1.5 to vdsat, equal to bsarg if not forward biased
             double dbsrdb;
             double bodys = 0;
             double gdbdvs = 0;
@@ -377,6 +379,7 @@ public partial class Biasing : Temperature,
             if ((lvbs - lvds) <= 0)
             {
                 barg = Math.Sqrt(phiMinVbs + lvds);
+                bargd = barg;
                 dbrgdb = -0.5 / barg;
                 d2bdb2 = 0.5 * dbrgdb / (phiMinVbs + lvds);
             }
@@ -387,6 +390,7 @@ public partial class Biasing : Temperature,
                 barg = sphi / (1.0 + 0.5 * (lvbs - lvds) / Properties.TempPhi);
                 tmp = barg / sphi3;
                 dbrgdb = -0.5 * barg * tmp;
+                bargd = -2.0 * barg * barg * dbrgdb;
                 d2bdb2 = -dbrgdb * tmp;
             }
             /*
@@ -494,9 +498,9 @@ public partial class Biasing : Temperature,
             if (ModelParameters.FastSurfaceStateDensity == 0.0) goto line400;
             if (Properties.OxideCap == 0.0)
                 goto line410;
-            dxndvb = 2.0 * dgdvbs * dsrgdb + gammad * d2sdb2 + dgddb2 * sarg;
+            dxndvb = -(2.0 * dgdvbs * dsrgdb + gammad * d2sdb2 + dgddb2 * sarg);
             dodvbs += vt * dxndvb;
-            dxndvd = dgdvds * dsrgdb;
+            dxndvd = -dgdvds * dsrgdb;
             dodvds = dgdvds * sarg + vt * dxndvd;
         /*
          *  evaluate effective mobility and its derivatives
@@ -546,10 +550,19 @@ public partial class Biasing : Temperature,
                 {
                     arg = Math.Sqrt(1.0 + 4.0 * argv / gammd2);
                     vdsat = (vgsx - vbin) / eta + gammd2 * (1.0 - arg) / 2.0;
-                    vdsat = Math.Max(vdsat, 0.0);
-                    dsdvgs = (1.0 - 1.0 / arg) / eta;
-                    dsdvbs = (gammad * (1.0 - arg) + 2.0 * argv / (gammad * arg)) /
-                        eta * dgdvbs + 1.0 / arg + factor * dsdvgs;
+                    if (vdsat <= 0.0)
+                    {
+                        // Cutoff, the clamped voltage does not change anymore
+                        vdsat = 0.0;
+                        dsdvgs = 0.0;
+                        dsdvbs = 0.0;
+                    }
+                    else
+                    {
+                        dsdvgs = (1.0 - 1.0 / arg) / eta;
+                        dsdvbs = (gammad * (1.0 - arg) + 2.0 * argv / (gammad * arg)) /
+                            eta * dgdvbs + 1.0 / arg + factor * dsdvgs;
+                    }
                 }
             }
             else
@@ -647,6 +660,7 @@ public partial class Biasing : Temperature,
                 if ((lvbs - vdsat) <= 0)
                 {
                     bsarg = Math.Sqrt(vdsat + phiMinVbs);
+                    bsargd = bsarg;
                     dbsrdb = -0.5 / bsarg;
                 }
                 else
@@ -655,6 +669,7 @@ public partial class Biasing : Temperature,
                     sphi3 = Properties.TempPhi * sphi;/* added by HT 050523 */
                     bsarg = sphi / (1.0 + 0.5 * (lvbs - vdsat) / Properties.TempPhi);
                     dbsrdb = -0.5 * bsarg * bsarg / sphi3;
+                    bsargd = -2.0 * bsarg * bsarg * dbsrdb;
                 }
                 bodys = bsarg * bsarg * bsarg - sarg3;
                 gdbdvs = 2.0 * gammad * (bsarg * bsarg * dbsrdb - sarg * sarg * dsrgdb);
@@ -684,15 +699,28 @@ public partial class Biasing : Temperature,
                     argv = (vgsx - vbin) / eta - vdsat;
                     xdv = ModelTemperature.Properties.Xd / Math.Sqrt(ModelParameters.ChannelCharge);
                     xlv = ModelParameters.MaxDriftVelocity * xdv / (2.0 * ueff);
-                    vqchan = argv - gammad * bsarg;
-                    dqdsat = -1.0 + gammad * dbsrdb;
+
+                    // The equation for vdsat always uses the real square root, also if the junction is forward biased
+                    double bsat = bsarg, dbsat = dbsrdb, bodysat = bodys, gdbsat = gdbdvs;
+                    if (lvbs > vdsat && vdsat + phiMinVbs > 0.0)
+                    {
+                        bsat = Math.Sqrt(vdsat + phiMinVbs);
+                        dbsat = -0.5 / bsat;
+                        bodysat = bsat * bsat * bsat - sarg3;
+                        gdbsat = 2.0 * gammad * (bsat * bsat * dbsat - sarg * sarg * dsrgdb);
+                    }
+                    vqchan = argv - gammad * bsat;
+                    dqdsat = -1.0 + gammad * dbsat;
                     vl = ModelParameters.MaxDriftVelocity * Properties.EffectiveLength;
                     dfunds = vl * dqdsat - ueff * vqchan;
                     dfundg = (vl - ueff * vdsat) / eta;
                     dfundb = -vl * (1.0 + dqdsat - factor / eta) + ueff *
-                        (gdbdvs - dgdvbs * bodys / 1.5) / eta;
-                    dsdvgs = -dfundg / dfunds;
-                    dsdvbs = -dfundb / dfunds;
+                        (gdbsat - dgdvbs * bodysat / 1.5) / eta;
+                    if (!vdsat.Equals(0.0))
+                    {
+                        dsdvgs = -dfundg / dfunds;
+                        dsdvbs = -dfundb / dfunds;
+                    }
                     if (ModelParameters.SubstrateDoping == 0.0 || xlamda > 0.0)
                     {
                         dldvgs = 0.0;
@@ -704,7 +732,7 @@ public partial class Biasing : Temperature,
                         argv = lvds - vdsat;
                         argv = Math.Max(argv, 0.0);
                         xls = Math.Sqrt(xlv * xlv + argv);
-                        dldsat = xdv / (2.0 * xls);
+                        dldsat = argv > 0.0 ? xdv / (2.0 * xls) : 0.0; // No channel shortening in the linear region
                         xlfact = xdv / (Properties.EffectiveLength * lvds);
                         xlamda = xlfact * (xls - xlv);
                         dldsat /= Properties.EffectiveLength;
@@ -748,20 +776,28 @@ public partial class Biasing : Temperature,
             dgdvbs = dgddvb;
             if (lvds <= 1.0e-10)
             {
+                // There is no current for any drain-source voltage if the channel is always pinched off
+                if (vdsat <= 0.0)
+                {
+                    con.Ds.G = 0.0;
+                    goto line1050;
+                }
+
                 if (lvgs <= von)
                 {
                     if ((ModelParameters.FastSurfaceStateDensity == 0.0) || (Properties.OxideCap == 0.0))
                     {
-                        con.Ds.G = 0.0;
+                        // The channel can already conduct below von if the junctions are forward biased
+                        con.Ds.G = beta1 * Math.Max(0.0, lvgs - vbin - gammad * bargd);
                         goto line1050;
                     }
 
-                    con.Ds.G = beta1 * (von - vbin - gammad * sarg) * Math.Exp(argg *
+                    con.Ds.G = beta1 * (von - vbin - gammad * bargd) * Math.Exp(argg *
                         (lvgs - von));
                     goto line1050;
                 }
 
-                con.Ds.G = beta1 * (lvgs - vbin - gammad * sarg);
+                con.Ds.G = beta1 * (lvgs - vbin - gammad * bargd);
                 goto line1050;
             }
 
@@ -790,24 +826,22 @@ public partial class Biasing : Temperature,
             vdson = Math.Min(vdsat, lvds);
             if (lvds > vdsat)
             {
-                barg = bsarg;
+                bargd = bsargd;
                 body = bodys;
                 gdbdv = gdbdvs;
             }
             cdson = beta1 * ((von - vbin - eta * vdson * 0.5) * vdson - gammad * body / 1.5);
-            didvds = beta1 * (von - vbin - eta * vdson - gammad * barg);
-            gdson = -cdson * dldvds / clfact - beta1 * dgdvds * body / 1.5;
+            didvds = beta1 * (von - vbin - eta * vdson - gammad * bargd);
+            gdson = -cdson * dldvds / clfact + beta1 * (dodvds * vdson - dgdvds * body / 1.5);
             if (lvds < vdsat)
                 gdson += didvds;
             gbson = -cdson * dldvbs / clfact + beta1 * (dodvbs * vdson + factor * vdson - dgdvbs * body / 1.5 - gdbdv);
             if (lvds > vdsat)
-                gbson += didvds * dsdvbs;
+                gbson += didvds * (dsdvbs + dsdvgs * dodvbs); // vdsat follows von instead of vgs here
             expg = Math.Exp(argg * (lvgs - von));
             con.Ds.C = cdson * expg;
             gmw = con.Ds.C * argg;
             Gm = gmw;
-            if (lvds > vdsat)
-                Gm = gmw + didvds * dsdvgs * expg;
             tmp = gmw * (lvgs - von) / xn;
             con.Ds.G = gdson * expg - Gm * dodvds - tmp * dxndvd;
             Gmbs = gbson * expg - Gm * dodvbs - tmp * dxndvb;
@@ -821,7 +855,7 @@ public partial class Biasing : Temperature,
                 arg = con.Ds.C * (dudvgs / ufact - dldvgs / clfact);
                 Gm = arg + beta1 * lvds;
                 arg = con.Ds.C * (dudvds / ufact - dldvds / clfact);
-                con.Ds.G = arg + beta1 * (lvgs - vbin - eta * lvds - gammad * barg - dgdvds * body / 1.5);
+                con.Ds.G = arg + beta1 * (lvgs - vbin - eta * lvds - gammad * bargd - dgdvds * body / 1.5);
                 arg = con.Ds.C * (dudvbs / ufact - dldvbs / clfact);
                 Gmbs = arg - beta1 * (gdbdv + dgdvbs * body / 1.5 - factor * lvds);
             }
@@ -830,10 +864,10 @@ public partial class Biasing : Temperature,
                 // Saturation region
                 con.Ds.C = beta1 * ((lvgs - vbin - eta * vdsat / 2.0) * vdsat - gammad * bodys / 1.5);
                 arg = con.Ds.C * (dudvgs / ufact - dldvgs / clfact);
-                Gm = arg + beta1 * vdsat + beta1 * (lvgs - vbin - eta * vdsat - gammad * bsarg) * dsdvgs;
+                Gm = arg + beta1 * vdsat + beta1 * (lvgs - vbin - eta * vdsat - gammad * bsargd) * dsdvgs;
                 con.Ds.G = -con.Ds.C * dldvds / clfact - beta1 * dgdvds * bodys / 1.5;
                 arg = con.Ds.C * (dudvbs / ufact - dldvbs / clfact);
-                Gmbs = arg - beta1 * (gdbdvs + dgdvbs * bodys / 1.5 - factor * vdsat) + beta1 * (lvgs - vbin - eta * vdsat - gammad * bsarg) * dsdvbs;
+                Gmbs = arg - beta1 * (gdbdvs + dgdvbs * bodys / 1.5 - factor * vdsat) + beta1 * (lvgs - vbin - eta * vdsat - gammad * bsargd) * dsdvbs;
             }
             // Compute charges for "on" region
             goto doneval;
