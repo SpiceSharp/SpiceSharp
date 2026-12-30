@@ -1,6 +1,6 @@
 # Behavior consistency — plan
 
-Status: issue 5 is implemented for the existing noise behaviors, the rest is planned.
+Status: issues 1 and 5 are implemented, the rest is planned.
 
 ## 1. Goal
 
@@ -123,7 +123,7 @@ One commit per step, each with its tests and a full run of the test suite.
 
 1. Issue 5, so the new behaviors start from the complete pattern. Done; the behaviors of issues 1 and 2
    add the names themselves.
-2. Issue 1.
+2. Issue 1. Done.
 3. Issue 2.
 4. Issue 3, after its decision.
 5. Issue 4, after its decision. Last, because it changes values users may already read.

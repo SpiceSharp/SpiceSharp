@@ -180,6 +180,16 @@ public class NoiseTests
             yield return new TestCaseData(new Circuit(bipolar,
                 new BipolarJunctionTransistor("X1", "out", "out", "0", "0", "M"))).SetArgDisplayNames("Bipolar");
 
+            var jfet = new JFETModel("M");
+            jfet.SetParameter("vto", 1.0);
+            jfet.SetParameter("beta", 1e-3);
+            jfet.SetParameter("rd", 10.0);
+            jfet.SetParameter("rs", 10.0);
+            jfet.SetParameter("cgs", 1e-9);
+            jfet.SetParameter("kf", 1e-12);
+            yield return new TestCaseData(new Circuit(jfet,
+                new JFET("X1", "out", "out", "0", "M"))).SetArgDisplayNames("JFET");
+
             var mos1 = new Mosfet1Model("M");
             var mos2 = new Mosfet2Model("M");
             var mos3 = new Mosfet3Model("M");
