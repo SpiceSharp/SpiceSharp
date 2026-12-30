@@ -34,6 +34,11 @@ public partial class Time : Dynamic,
     protected double LocalCapCurrent => _capCharge.Derivative;
 
     /// <summary>
+    /// The conduction current of a single diode (not including parallel or series multipliers).
+    /// </summary>
+    protected double LocalConductionCurrent { get; private set; }
+
+    /// <summary>
     /// Initializes a new instance of the <see cref="Time"/> class.
     /// </summary>
     /// <param name="context">The context.</param>
@@ -57,6 +62,7 @@ public partial class Time : Dynamic,
         // Without an operating point, the bias point is still the one of a previous execution
         if (_time.UseIc)
             ResetBias();
+        LocalConductionCurrent = LocalCurrent;
 
         double vd = _time.UseIc && Parameters.InitCond.Given ?
             Parameters.InitCond.Value / Parameters.SeriesMultiplier :
@@ -69,6 +75,7 @@ public partial class Time : Dynamic,
     protected override void Load()
     {
         base.Load();
+        LocalConductionCurrent = LocalCurrent;
         if (_time.UseDc)
             return;
 

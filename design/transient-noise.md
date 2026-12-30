@@ -928,8 +928,9 @@ Six things worth recording:
   exactly the resistor case §4.4 describes.
 - **The diode's shot noise uses the conduction current, not `LocalCurrent`.** `Diodes.Time.Load`
   folds the capacitor current into `LocalCurrent`, and a displacement current carries no shot noise,
-  so the behavior subtracts `CapCurrent` again. The other devices need no such correction, because
-  they keep the conduction current apart from the reported one: `LocalCollectorCurrent` and
+  so the behavior uses `LocalConductionCurrent`. Subtracting the capacitor current again does not work,
+  because the integration states have already moved on when the noise is probed. The other devices also
+  keep the conduction current apart from the reported one: `LocalCollectorCurrent` and
   `LocalBaseCurrent` for the bipolar, `LocalCd` for the JFET and `DrainConductionCurrent` for the
   mosfets.
 

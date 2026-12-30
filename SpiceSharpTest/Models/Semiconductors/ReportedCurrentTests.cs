@@ -199,7 +199,7 @@ public class ReportedCurrentTests : Framework
 
     [Test]
     public void When_TransientNoise_Expect_NoNoiseOfCapacitiveCurrents(
-        [Values("bjt", "jfet", "mos1", "mos2", "mos3")] string device)
+        [Values("diode", "bjt", "jfet", "mos1", "mos2", "mos3")] string device)
     {
         // The terminal voltages are fixed, so the capacitances do not change the conduction currents
         List<double> Simulate(bool capacitances)

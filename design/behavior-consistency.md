@@ -113,7 +113,8 @@ include it everywhere, so a reported current is the current through the terminal
 Values change for existing users in transient analysis, so it belongs in the release notes. The
 simulated voltages do not change: the convergence checks still use the same currents as before. The shot
 and flicker noise in the `TimeNoise` behaviors keep using the conduction current, for which the MOSFETs
-have a separate value.
+and the diode have a separate value. The diode used to subtract the capacitive part again, but used the
+wrong timepoint for it, so its noise was wrong if the capacitive current changed.
 
 Tests: the reported current against the current of the voltage source on that terminal during a ramp,
 for every device, and in an operating point. The noise densities with and without capacitances, for the
