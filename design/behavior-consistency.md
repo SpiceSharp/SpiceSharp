@@ -1,6 +1,6 @@
 # Behavior consistency — plan
 
-Status: issues 1 and 5 are implemented, the rest is planned.
+Status: issues 1, 2 and 5 are implemented, the rest is planned.
 
 ## 1. Goal
 
@@ -51,10 +51,13 @@ Fix: add `Noise` and `TimeNoise` behaviors for both switches, with thermal noise
 conductance, whichever applies.
 
 - The switch has no temperature parameter, so use the temperature of the simulation.
-- Transient noise computes its densities once per timepoint, so a switch that toggles needs a test
-  that the density follows the state.
+- Transient noise freezes its currents before a timepoint is solved, but a switch can toggle while
+  solving it. The noise current of the on state would then flow into the off resistance for one
+  timestep. The switches therefore have a separate source for each state, and only inject the one of the
+  state that is loaded.
 
 Tests: on and off state against a resistor of the same value, for both switch types and both analyses.
+For transient noise, also that the noise follows the state of a switch that toggles.
 
 ### Issue 3: AC ignores how the BJT base resistance varies with bias
 
@@ -124,7 +127,7 @@ One commit per step, each with its tests and a full run of the test suite.
 1. Issue 5, so the new behaviors start from the complete pattern. Done; the behaviors of issues 1 and 2
    add the names themselves.
 2. Issue 1. Done.
-3. Issue 2.
+3. Issue 2. Done.
 4. Issue 3, after its decision.
 5. Issue 4, after its decision. Last, because it changes values users may already read.
 
