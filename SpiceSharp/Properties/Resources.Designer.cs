@@ -655,6 +655,15 @@ namespace SpiceSharp.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to {0}: the minimum noise frequency has to be lower than the maximum noise frequency..
+        /// </summary>
+        public static string Simulations_NoiseTransient_InvalidMinimumFrequency {
+            get {
+                return ResourceManager.GetString("Simulations.NoiseTransient.InvalidMinimumFrequency", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to {0}: a transient noise analysis needs a maximum noise frequency..
         /// </summary>
         public static string Simulations_NoiseTransient_NoMaximumFrequency {

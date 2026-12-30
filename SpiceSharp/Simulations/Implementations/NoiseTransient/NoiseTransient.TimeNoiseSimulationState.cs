@@ -46,7 +46,7 @@ public partial class NoiseTransient
         /// <param name="name">The name.</param>
         /// <param name="method">The integration method that the shaping states are registered with.</param>
         /// <param name="parameters">The parameters of the transient noise analysis.</param>
-        /// <param name="stopTime">The length of the run, in seconds. Its reciprocal is the lowest frequency at which a flicker noise source can carry any power.</param>
+        /// <param name="stopTime">The length of the run, in seconds. Its reciprocal is the minimum noise frequency if <paramref name="parameters"/> does not specify one.</param>
         /// <exception cref="ArgumentNullException">Thrown if <paramref name="name"/>,
         /// <paramref name="method"/> or <paramref name="parameters"/> is <c>null</c>.</exception>
         public TimeNoiseSimulationState(string name, IIntegrationMethod method, NoiseTransientParameters parameters, double stopTime)
@@ -68,16 +68,20 @@ public partial class NoiseTransient
         }
 
         /// <summary>
-        /// Computes the rates of the flicker noise ladder, logarithmically spaced from the reciprocal
-        /// of the run length - extended downward by the configured guard decades - up to the band
-        /// limit.
+        /// Computes the rates of the flicker noise ladder, logarithmically spaced from the minimum
+        /// noise frequency - extended downward by the configured guard decades - up to the band limit.
+        /// The minimum noise frequency defaults to the reciprocal of the run length.
         /// </summary>
         /// <param name="stopTime">The length of the run, in seconds.</param>
         /// <returns>The rates of the ladder sections, in rad/s.</returns>
         private double[] CreateFlickerRates(double stopTime)
         {
             double maximum = _lambda;
-            double minimum = stopTime > 0.0 ? 2.0 * Math.PI / stopTime : maximum;
+            double minimum;
+            if (_parameters.MinimumNoiseFrequency.Given)
+                minimum = 2.0 * Math.PI * _parameters.MinimumNoiseFrequency.Value;
+            else
+                minimum = stopTime > 0.0 ? 2.0 * Math.PI / stopTime : maximum;
             minimum /= Math.Pow(10.0, _parameters.FlickerGuardDecades);
 
             // A run that is shorter than one period of the band limit leaves no decades to spread the

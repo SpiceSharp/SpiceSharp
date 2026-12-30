@@ -73,7 +73,8 @@ public partial class NoiseTransient : Transient,
     }
 
     /// <inheritdoc />
-    /// <exception cref="SpiceSharpException">Thrown if no maximum noise frequency was specified.</exception>
+    /// <exception cref="SpiceSharpException">Thrown if no maximum noise frequency was specified, or if the
+    /// minimum noise frequency is not below it.</exception>
     protected override void CreateStates()
     {
         base.CreateStates();
@@ -82,11 +83,13 @@ public partial class NoiseTransient : Transient,
         // instead of quietly producing a noiseless transient analysis.
         if (!(NoiseParameters.MaximumNoiseFrequency > 0.0))
             throw new SpiceSharpException(Properties.Resources.Simulations_NoiseTransient_NoMaximumFrequency.FormatString(Name));
+        if (NoiseParameters.MinimumNoiseFrequency.Given && NoiseParameters.MinimumNoiseFrequency.Value >= NoiseParameters.MaximumNoiseFrequency)
+            throw new SpiceSharpException(Properties.Resources.Simulations_NoiseTransient_InvalidMinimumFrequency.FormatString(Name));
 
         _method = GetState<IIntegrationMethod>();
 
-        // The run length is what sets the lowest frequency of the flicker noise ladder: a run cannot
-        // show any power below its own reciprocal.
+        // Unless a minimum noise frequency is given, the run length is what sets the lowest frequency
+        // of the flicker noise ladder: a run cannot resolve any frequency below its own reciprocal.
         _state = new TimeNoiseSimulationState(Name, _method, NoiseParameters, TimeParameters.StopTime);
     }
 

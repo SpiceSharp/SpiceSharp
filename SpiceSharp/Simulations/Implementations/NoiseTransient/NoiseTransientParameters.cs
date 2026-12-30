@@ -24,6 +24,19 @@ public partial class NoiseTransientParameters : ParameterSet, ICloneable<NoiseTr
     private double _maximumNoiseFrequency;
 
     /// <summary>
+    /// Gets or sets the minimum noise frequency, in Hz, down to which flicker noise sources follow their
+    /// density. If not given, the reciprocal of the run length is used. The flicker noise ladder still
+    /// extends <see cref="FlickerGuardDecades"/> below this frequency.
+    /// </summary>
+    /// <value>
+    /// The minimum noise frequency.
+    /// </value>
+    /// <exception cref="System.ArgumentOutOfRangeException">Thrown if the value is not positive.</exception>
+    [ParameterName("fmin"), ParameterName("minfreq"), ParameterInfo("The minimum noise frequency. The default is 1/StopTime.")]
+    [GreaterThan(0), Finite]
+    private GivenParameter<double> _minimumNoiseFrequency;
+
+    /// <summary>
     /// Gets or sets the number of poles of the shaping filter that band-limits every noise source.
     /// Higher order will allow a more favorable timestep truncation, at the expense of some loss
     /// in noise power.
@@ -51,14 +64,15 @@ public partial class NoiseTransientParameters : ParameterSet, ICloneable<NoiseTr
     private double _flickerSectionsPerDecade = 2.0;
 
     /// <summary>
-    /// Gets or sets the number of decades that the flicker noise ladder extends below the reciprocal
-    /// of the run length.
+    /// Gets or sets the number of decades that the flicker noise ladder extends below the minimum
+    /// noise frequency, which is <see cref="MinimumNoiseFrequency"/> if given, or the reciprocal of the
+    /// run length otherwise.
     /// </summary>
     /// <value>
     /// The number of guard decades.
     /// </value>
     /// <exception cref="System.ArgumentOutOfRangeException">Thrown if the value is negative.</exception>
-    [ParameterName("flickerguard"), ParameterInfo("The number of decades the flicker noise ladder extends below 1/StopTime.")]
+    [ParameterName("flickerguard"), ParameterInfo("The number of decades the flicker noise ladder extends below the minimum noise frequency.")]
     [GreaterThanOrEquals(0), Finite]
     private double _flickerGuardDecades = 1.0;
 
