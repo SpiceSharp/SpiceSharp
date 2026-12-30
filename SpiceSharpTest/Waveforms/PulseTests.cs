@@ -4,6 +4,7 @@ using SpiceSharp.Components;
 using SpiceSharp.Simulations;
 using System;
 using System.Collections.Generic;
+using System.Security.Cryptography;
 
 namespace SpiceSharpTest.Waveforms;
 
@@ -70,6 +71,39 @@ public class PulseTests
         Assert.That(risenHit);
         Assert.That(fallHit);
         Assert.That(fallenHit);
+    }
+
+    [Test]
+    public void When_ZeroPulseWidth_Expect_Reference()
+    {
+        var ckt = new Circuit(
+            new VoltageSource("V1", "in", "0", new Pulse(0, 1, 0, 0.1, 0.1, 0.0, 1.0)));
+        var tran = new Transient("tran", 0.01, 1.0);
+        var vout = new RealVoltageExport(tran, "in");
+
+        foreach (int _ in tran.Run(ckt))
+        {
+            if (tran.Time < 0.1)
+                Assert.That(Math.Abs(vout.Value - tran.Time / 0.1 * 1.0), Is.LessThan(1e-9));
+            else if (tran.Time < 0.2)
+                Assert.That(Math.Abs(vout.Value - 1.0 + (tran.Time - 0.1) / 0.1 * 1.0), Is.LessThan(1e-9));
+            else
+                Assert.That(Math.Abs(vout.Value), Is.LessThan(1e-9));
+        }
+    }
+
+    [Test]
+    public void When_ZeroActive_Expect_Reference()
+    {
+        var ckt = new Circuit(
+            new VoltageSource("V1", "in", "0", new Pulse(0, 1, 0, 0, 0, 0, 1.0)));
+        var tran = new Transient("tran", 0.01, 1.0);
+        var vout = new RealVoltageExport(tran, "in");
+
+        foreach (int _ in tran.Run(ckt))
+        {
+            Assert.That(Math.Abs(vout.Value), Is.LessThan(1e-9));
+        }
     }
 
     [Test]

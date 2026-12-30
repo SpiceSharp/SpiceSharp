@@ -70,7 +70,7 @@ public partial class Pulse : ParameterSet<IWaveformDescription>,
     /// The pulse width.
     /// </value>
     [ParameterName("pw"), ParameterInfo("The pulse width", Units = "s")]
-    [GreaterThan(0)]
+    [GreaterThanOrEquals(0)]
     private double _pulseWidth = double.PositiveInfinity;
 
     /// <summary>
