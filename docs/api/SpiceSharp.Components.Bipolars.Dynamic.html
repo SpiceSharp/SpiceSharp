@@ -149,7 +149,19 @@
       <a class="xref" href="SpiceSharp.Components.Bipolars.Biasing.html#SpiceSharp_Components_Bipolars_Biasing_ConductanceX">Biasing.ConductanceX</a>
     </div>
     <div>
+      <a class="xref" href="SpiceSharp.Components.Bipolars.Biasing.html#SpiceSharp_Components_Bipolars_Biasing_ConductanceXBe">Biasing.ConductanceXBe</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Components.Bipolars.Biasing.html#SpiceSharp_Components_Bipolars_Biasing_ConductanceXBc">Biasing.ConductanceXBc</a>
+    </div>
+    <div>
       <a class="xref" href="SpiceSharp.Components.Bipolars.Biasing.html#SpiceSharp_Components_Bipolars_Biasing_Power">Biasing.Power</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Components.Bipolars.Biasing.html#SpiceSharp_Components_Bipolars_Biasing_Base">Biasing.Base</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Components.Bipolars.Biasing.html#SpiceSharp_Components_Bipolars_Biasing_Substrate">Biasing.Substrate</a>
     </div>
     <div>
       <a class="xref" href="SpiceSharp.Components.Bipolars.Biasing.html#SpiceSharp_Components_Bipolars_Biasing_CollectorPrime">Biasing.CollectorPrime</a>
@@ -183,9 +195,6 @@
     </div>
     <div>
       <a class="xref" href="SpiceSharp.Components.Bipolars.Biasing.html#SpiceSharp_Components_Bipolars_Biasing_Iteration">Biasing.Iteration</a>
-    </div>
-    <div>
-      <a class="xref" href="SpiceSharp.Components.Bipolars.Biasing.html#SpiceSharp_Components_Bipolars_Biasing_Load">Biasing.Load()</a>
     </div>
     <div>
       <a class="xref" href="SpiceSharp.Components.Bipolars.Biasing.html#SpiceSharp_Components_Bipolars_Biasing_ResetBias">Biasing.ResetBias()</a>
@@ -794,6 +803,56 @@ public double ChargeCs { get; }</code></pre>
       </tr>
     </tbody>
   </table>
+  <a id="SpiceSharp_Components_Bipolars_Dynamic_VoltageBx_" data-uid="SpiceSharp.Components.Bipolars.Dynamic.VoltageBx*"></a>
+  <h4 id="SpiceSharp_Components_Bipolars_Dynamic_VoltageBx" data-uid="SpiceSharp.Components.Bipolars.Dynamic.VoltageBx">VoltageBx</h4>
+  <div class="markdown level1 summary"><p>Gets the voltage between the external base and the internal collector.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">protected double VoltageBx { get; }</code></pre>
+  </div>
+  <h5 class="propertyValue">Property Value</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.double">double</a></td>
+        <td><p>The base-X voltage.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="SpiceSharp_Components_Bipolars_Dynamic_VoltageCs_" data-uid="SpiceSharp.Components.Bipolars.Dynamic.VoltageCs*"></a>
+  <h4 id="SpiceSharp_Components_Bipolars_Dynamic_VoltageCs" data-uid="SpiceSharp.Components.Bipolars.Dynamic.VoltageCs">VoltageCs</h4>
+  <div class="markdown level1 summary"><p>Gets the voltage between the substrate and the internal collector.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">protected double VoltageCs { get; }</code></pre>
+  </div>
+  <h5 class="propertyValue">Property Value</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.double">double</a></td>
+        <td><p>The collector-substrate voltage.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
   <h3 id="methods">Methods
 </h3>
   <a id="SpiceSharp_Components_Bipolars_Dynamic_CalculateCapacitances_" data-uid="SpiceSharp.Components.Bipolars.Dynamic.CalculateCapacitances*"></a>
@@ -841,6 +900,16 @@ public double ChargeCs { get; }</code></pre>
       </tr>
     </tbody>
   </table>
+  <a id="SpiceSharp_Components_Bipolars_Dynamic_Load_" data-uid="SpiceSharp.Components.Bipolars.Dynamic.Load*"></a>
+  <h4 id="SpiceSharp_Components_Bipolars_Dynamic_Load" data-uid="SpiceSharp.Components.Bipolars.Dynamic.Load">Load()</h4>
+  <div class="markdown level1 summary"></div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">protected override void Load()</code></pre>
+  </div>
+  <h5 class="overrides">Overrides</h5>
+  <div><a class="xref" href="SpiceSharp.Components.Bipolars.Biasing.html#SpiceSharp_Components_Bipolars_Biasing_Load">Biasing.Load()</a></div>
   <h3 id="implements">Implements</h3>
   <div>
       <a class="xref" href="SpiceSharp.Behaviors.ITemperatureBehavior.html">ITemperatureBehavior</a>

@@ -157,7 +157,7 @@
       <tr>
         <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.double">double</a></td>
         <td><span class="parametername">stopTime</span></td>
-        <td><p>The length of the run, in seconds. Its reciprocal is the lowest frequency at which a flicker noise source can carry any power.</p>
+        <td><p>The length of the run, in seconds. Its reciprocal is the minimum noise frequency if <code class="paramref">parameters</code> does not specify one.</p>
 </td>
       </tr>
     </tbody>
@@ -470,6 +470,15 @@ with the integration method, and seeds its random stream from the master seed an
       </tr>
     </tbody>
   </table>
+  <a id="SpiceSharp_Simulations_NoiseTransient_TimeNoiseSimulationState_Reset_" data-uid="SpiceSharp.Simulations.NoiseTransient.TimeNoiseSimulationState.Reset*"></a>
+  <h4 id="SpiceSharp_Simulations_NoiseTransient_TimeNoiseSimulationState_Reset" data-uid="SpiceSharp.Simulations.NoiseTransient.TimeNoiseSimulationState.Reset">Reset()</h4>
+  <div class="markdown level1 summary"><p>Silences every registered noise source until it is restarted by <a class="xref" href="SpiceSharp.Simulations.NoiseTransient.TimeNoiseSimulationState.html#SpiceSharp_Simulations_NoiseTransient_TimeNoiseSimulationState_Initialize">Initialize()</a>.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public void Reset()</code></pre>
+  </div>
   <a id="SpiceSharp_Simulations_NoiseTransient_TimeNoiseSimulationState_SetCurrentPoint_" data-uid="SpiceSharp.Simulations.NoiseTransient.TimeNoiseSimulationState.SetCurrentPoint*"></a>
   <h4 id="SpiceSharp_Simulations_NoiseTransient_TimeNoiseSimulationState_SetCurrentPoint_System_Double_" data-uid="SpiceSharp.Simulations.NoiseTransient.TimeNoiseSimulationState.SetCurrentPoint(System.Double)">SetCurrentPoint(double)</h4>
   <div class="markdown level1 summary"><p>Computes the band-limit shaping coefficients for the timestep that is being probed.</p>

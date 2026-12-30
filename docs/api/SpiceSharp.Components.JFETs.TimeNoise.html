@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<!--[if IE]><![endif]-->
+<html>
+
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <title>Class TimeNoise </title>
+    <meta name="viewport" content="width=device-width">
+    <meta name="title" content="Class TimeNoise ">
+    <meta name="generator" content="docfx ">
+  
+    <link rel="shortcut icon" href="../api/images/favicon.ico">
+    <link rel="stylesheet" href="../styles/docfx.vendor.css">
+    <link rel="stylesheet" href="../styles/docfx.css">
+    <link rel="stylesheet" href="../styles/main.css">
+    <link href="https://fonts.googleapis.com/css?family=Roboto" rel="stylesheet"> 
+    <meta property="docfx:navrel" content="../toc.html">
+    <meta property="docfx:tocrel" content="toc.html">
+    <script type="text/javascript" async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+  
+  
+  
+  </head>  <body data-spy="scroll" data-target="#affix" data-offset="120">
+    <div id="wrapper">
+      <header>
+
+        <nav id="autocollapse" class="navbar navbar-inverse ng-scope" role="navigation">
+          <div class="container">
+            <div class="navbar-header">
+              <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#navbar">
+                <span class="sr-only">Toggle navigation</span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+              </button>
+
+              <a class="navbar-brand" href="../index.html">
+                <img id="logo" class="svg" src="../api/images/favicon.svg" alt="">
+              </a>
+            </div>
+            <div class="collapse navbar-collapse" id="navbar">
+              <form class="navbar-form navbar-right" role="search" id="search">
+                <div class="form-group">
+                  <input type="text" class="form-control" id="search-query" placeholder="Search" autocomplete="off">
+                </div>
+              </form>
+            </div>
+          </div>
+        </nav>
+
+        <div class="subnav navbar navbar-default">
+          <div class="container hide-when-search" id="breadcrumb">
+            <ul class="breadcrumb">
+              <li></li>
+            </ul>
+          </div>
+        </div>
+      </header>
+      <div role="main" class="container body-content hide-when-search">
+
+        <div class="sidenav hide-when-search">
+          <a class="btn toc-toggle collapse" data-toggle="collapse" href="#sidetoggle" aria-expanded="false" aria-controls="sidetoggle">Show / Hide Table of Contents</a>
+          <div class="sidetoggle collapse" id="sidetoggle">
+            <div id="sidetoc"></div>
+          </div>
+        </div>
+        <div class="article row grid-right">
+          <div class="col-md-10">
+            <article class="content wrap" id="_content" data-uid="SpiceSharp.Components.JFETs.TimeNoise">
+
+
+
+  <h1 id="SpiceSharp_Components_JFETs_TimeNoise" data-uid="SpiceSharp.Components.JFETs.TimeNoise" class="text-break">Class TimeNoise</h1>
+  <div class="markdown level0 summary"><p>Transient noise behavior for a <a class="xref" href="SpiceSharp.Components.JFET.html">JFET</a>.</p>
+</div>
+  <div class="markdown level0 conceptual"></div>
+  <div class="inheritance">
+    <h5>Inheritance</h5>
+    <div class="level0"><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object">object</a></div>
+    <div class="level1"><a class="xref" href="SpiceSharp.ParameterSets.ParameterSet.html">ParameterSet</a></div>
+    <div class="level2"><a class="xref" href="SpiceSharp.ParameterSets.ParameterSetCollection.html">ParameterSetCollection</a></div>
+    <div class="level3"><a class="xref" href="SpiceSharp.Behaviors.Behavior.html">Behavior</a></div>
+    <div class="level4"><a class="xref" href="SpiceSharp.Components.JFETs.Temperature.html">Temperature</a></div>
+    <div class="level5"><a class="xref" href="SpiceSharp.Components.JFETs.Biasing.html">Biasing</a></div>
+    <div class="level6"><a class="xref" href="SpiceSharp.Components.JFETs.Time.html">Time</a></div>
+    <div class="level7"><span class="xref">TimeNoise</span></div>
+  </div>
+  <div class="implements">
+    <h5>Implements</h5>
+    <div><a class="xref" href="SpiceSharp.ParameterSets.IParameterized-1.html">IParameterized</a>&lt;<a class="xref" href="SpiceSharp.Components.JFETs.Parameters.html">Parameters</a>&gt;</div>
+    <div><a class="xref" href="SpiceSharp.Behaviors.ITemperatureBehavior.html">ITemperatureBehavior</a></div>
+    <div><a class="xref" href="SpiceSharp.Behaviors.IConvergenceBehavior.html">IConvergenceBehavior</a></div>
+    <div><a class="xref" href="SpiceSharp.Behaviors.ITimeBehavior.html">ITimeBehavior</a></div>
+    <div><a class="xref" href="SpiceSharp.Behaviors.ITimeNoiseBehavior.html">ITimeNoiseBehavior</a></div>
+    <div><a class="xref" href="SpiceSharp.Simulations.ITimeNoiseSource.html">ITimeNoiseSource</a></div>
+    <div><a class="xref" href="SpiceSharp.Behaviors.IBiasingBehavior.html">IBiasingBehavior</a></div>
+    <div><a class="xref" href="SpiceSharp.Behaviors.IBehavior.html">IBehavior</a></div>
+    <div><a class="xref" href="SpiceSharp.ParameterSets.IParameterSetCollection.html">IParameterSetCollection</a></div>
+    <div><a class="xref" href="SpiceSharp.ParameterSets.IExportPropertySet-1.html">IExportPropertySet</a>&lt;<a class="xref" href="SpiceSharp.Simulations.ITimeNoiseSource.html">ITimeNoiseSource</a>&gt;</div>
+    <div><a class="xref" href="SpiceSharp.ParameterSets.IExportPropertySet-1.html">IExportPropertySet</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.double">double</a>&gt;</div>
+    <div><a class="xref" href="SpiceSharp.ParameterSets.IParameterSet.html">IParameterSet</a></div>
+  </div>
+  <div class="inheritedMembers">
+    <h5>Inherited Members</h5>
+    <div>
+      <a class="xref" href="SpiceSharp.Components.JFETs.Time.html#SpiceSharp_Components_JFETs_Time_Cg">Time.Cg</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Components.JFETs.Time.html#SpiceSharp_Components_JFETs_Time_Cd">Time.Cd</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Components.JFETs.Time.html#SpiceSharp_Components_JFETs_Time_Cgd">Time.Cgd</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Components.JFETs.Time.html#SpiceSharp_Components_JFETs_Time_CapGs">Time.CapGs</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Components.JFETs.Time.html#SpiceSharp_Components_JFETs_Time_LocalCapGs">Time.LocalCapGs</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Components.JFETs.Time.html#SpiceSharp_Components_JFETs_Time_CapGd">Time.CapGd</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Components.JFETs.Time.html#SpiceSharp_Components_JFETs_Time_LocalCapGd">Time.LocalCapGd</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Components.JFETs.Biasing.html#SpiceSharp_Components_JFETs_Biasing_BiasingParameters">Biasing.BiasingParameters</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Components.JFETs.Biasing.html#SpiceSharp_Components_JFETs_Biasing_DrainPrime">Biasing.DrainPrime</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Components.JFETs.Biasing.html#SpiceSharp_Components_JFETs_Biasing_SourcePrime">Biasing.SourcePrime</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Components.JFETs.Biasing.html#SpiceSharp_Components_JFETs_Biasing_Vgs">Biasing.Vgs</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Components.JFETs.Biasing.html#SpiceSharp_Components_JFETs_Biasing_Vgd">Biasing.Vgd</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Components.JFETs.Biasing.html#SpiceSharp_Components_JFETs_Biasing_LocalCg">Biasing.LocalCg</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Components.JFETs.Biasing.html#SpiceSharp_Components_JFETs_Biasing_LocalCd">Biasing.LocalCd</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Components.JFETs.Biasing.html#SpiceSharp_Components_JFETs_Biasing_LocalCgd">Biasing.LocalCgd</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Components.JFETs.Biasing.html#SpiceSharp_Components_JFETs_Biasing_Gm">Biasing.Gm</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Components.JFETs.Biasing.html#SpiceSharp_Components_JFETs_Biasing_LocalGm">Biasing.LocalGm</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Components.JFETs.Biasing.html#SpiceSharp_Components_JFETs_Biasing_Gds">Biasing.Gds</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Components.JFETs.Biasing.html#SpiceSharp_Components_JFETs_Biasing_LocalGds">Biasing.LocalGds</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Components.JFETs.Biasing.html#SpiceSharp_Components_JFETs_Biasing_Ggs">Biasing.Ggs</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Components.JFETs.Biasing.html#SpiceSharp_Components_JFETs_Biasing_LocalGgs">Biasing.LocalGgs</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Components.JFETs.Biasing.html#SpiceSharp_Components_JFETs_Biasing_Ggd">Biasing.Ggd</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Components.JFETs.Biasing.html#SpiceSharp_Components_JFETs_Biasing_LocalGgd">Biasing.LocalGgd</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Components.JFETs.Biasing.html#SpiceSharp_Components_JFETs_Biasing_ResetBias">Biasing.ResetBias()</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Components.JFETs.Biasing.html#SpiceSharp_Components_JFETs_Biasing_Initialize_System_Double__System_Double__System_Boolean__">Biasing.Initialize(out double, out double, out bool)</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Components.JFETs.Temperature.html#SpiceSharp_Components_JFETs_Temperature_Parameters">Temperature.Parameters</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Components.JFETs.Temperature.html#SpiceSharp_Components_JFETs_Temperature_ModelParameters">Temperature.ModelParameters</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Components.JFETs.Temperature.html#SpiceSharp_Components_JFETs_Temperature_ModelTemperature">Temperature.ModelTemperature</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Components.JFETs.Temperature.html#SpiceSharp_Components_JFETs_Temperature_TempSaturationCurrent">Temperature.TempSaturationCurrent</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Components.JFETs.Temperature.html#SpiceSharp_Components_JFETs_Temperature_TempCapGs">Temperature.TempCapGs</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Components.JFETs.Temperature.html#SpiceSharp_Components_JFETs_Temperature_TempCapGd">Temperature.TempCapGd</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Components.JFETs.Temperature.html#SpiceSharp_Components_JFETs_Temperature_TempGatePotential">Temperature.TempGatePotential</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Components.JFETs.Temperature.html#SpiceSharp_Components_JFETs_Temperature_CorDepCap">Temperature.CorDepCap</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Components.JFETs.Temperature.html#SpiceSharp_Components_JFETs_Temperature_F1">Temperature.F1</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Components.JFETs.Temperature.html#SpiceSharp_Components_JFETs_Temperature_Vcrit">Temperature.Vcrit</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Components.JFETs.Temperature.html#SpiceSharp_Components_JFETs_Temperature_BiasingState">Temperature.BiasingState</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Behaviors.Behavior.html#SpiceSharp_Behaviors_Behavior_Name">Behavior.Name</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.ParameterSets.ParameterSetCollection.html#SpiceSharp_ParameterSets_ParameterSetCollection_GetParameterSet__1">ParameterSetCollection.GetParameterSet&lt;P&gt;()</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.ParameterSets.ParameterSetCollection.html#SpiceSharp_ParameterSets_ParameterSetCollection_TryGetParameterSet__1___0__">ParameterSetCollection.TryGetParameterSet&lt;P&gt;(out P)</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.ParameterSets.ParameterSetCollection.html#SpiceSharp_ParameterSets_ParameterSetCollection_ParameterSets">ParameterSetCollection.ParameterSets</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.ParameterSets.ParameterSetCollection.html#SpiceSharp_ParameterSets_ParameterSetCollection_SetParameter__1_System_String___0_">ParameterSetCollection.SetParameter&lt;P&gt;(string, P)</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.ParameterSets.ParameterSetCollection.html#SpiceSharp_ParameterSets_ParameterSetCollection_TrySetParameter__1_System_String___0_">ParameterSetCollection.TrySetParameter&lt;P&gt;(string, P)</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.ParameterSets.ParameterSetCollection.html#SpiceSharp_ParameterSets_ParameterSetCollection_GetProperty__1_System_String_">ParameterSetCollection.GetProperty&lt;P&gt;(string)</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.ParameterSets.ParameterSetCollection.html#SpiceSharp_ParameterSets_ParameterSetCollection_TryGetProperty__1_System_String___0__">ParameterSetCollection.TryGetProperty&lt;P&gt;(string, out P)</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.ParameterSets.ParameterSetCollection.html#SpiceSharp_ParameterSets_ParameterSetCollection_CreateParameterSetter__1_System_String_">ParameterSetCollection.CreateParameterSetter&lt;P&gt;(string)</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.ParameterSets.ParameterSetCollection.html#SpiceSharp_ParameterSets_ParameterSetCollection_CreatePropertyGetter__1_System_String_">ParameterSetCollection.CreatePropertyGetter&lt;P&gt;(string)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.equals#system-object-equals(system-object)">object.Equals(object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.equals#system-object-equals(system-object-system-object)">object.Equals(object, object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.gethashcode">object.GetHashCode()</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.gettype">object.GetType()</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.memberwiseclone">object.MemberwiseClone()</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.referenceequals">object.ReferenceEquals(object, object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.tostring">object.ToString()</a>
+    </div>
+  </div>
+  <h6><strong>Namespace</strong>: <a class="xref" href="SpiceSharp.html">SpiceSharp</a>.<a class="xref" href="SpiceSharp.Components.html">Components</a>.<a class="xref" href="SpiceSharp.Components.JFETs.html">JFETs</a></h6>
+  <h6><strong>Assembly</strong>: SpiceSharp.dll</h6>
+  <h5 id="SpiceSharp_Components_JFETs_TimeNoise_syntax">Syntax</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">[BehaviorFor(typeof(JFET))]
+[AddBehaviorIfNo(typeof(ITimeNoiseBehavior))]
+public class TimeNoise : Time, IParameterized&lt;Parameters&gt;, ITemperatureBehavior, IConvergenceBehavior, ITimeBehavior, ITimeNoiseBehavior, ITimeNoiseSource, IBiasingBehavior, IBehavior, IParameterSetCollection, IExportPropertySet&lt;ITimeNoiseSource&gt;, IExportPropertySet&lt;double&gt;, IParameterSet</code></pre>
+  </div>
+  <h3 id="constructors">Constructors
+</h3>
+  <a id="SpiceSharp_Components_JFETs_TimeNoise__ctor_" data-uid="SpiceSharp.Components.JFETs.TimeNoise.#ctor*"></a>
+  <h4 id="SpiceSharp_Components_JFETs_TimeNoise__ctor_SpiceSharp_Components_IComponentBindingContext_" data-uid="SpiceSharp.Components.JFETs.TimeNoise.#ctor(SpiceSharp.Components.IComponentBindingContext)">TimeNoise(IComponentBindingContext)</h4>
+  <div class="markdown level1 summary"><p>Initializes a new instance of the <a class="xref" href="SpiceSharp.Components.JFETs.TimeNoise.html">TimeNoise</a> class.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public TimeNoise(IComponentBindingContext context)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="SpiceSharp.Components.IComponentBindingContext.html">IComponentBindingContext</a></td>
+        <td><span class="parametername">context</span></td>
+        <td><p>The context.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="exceptions">Exceptions</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Condition</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></td>
+        <td><p>Thrown if <code class="paramref">context</code> is <code>null</code>.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h3 id="properties">Properties
+</h3>
+  <a id="SpiceSharp_Components_JFETs_TimeNoise_ChannelDrainCurrent_" data-uid="SpiceSharp.Components.JFETs.TimeNoise.ChannelDrainCurrent*"></a>
+  <h4 id="SpiceSharp_Components_JFETs_TimeNoise_ChannelDrainCurrent" data-uid="SpiceSharp.Components.JFETs.TimeNoise.ChannelDrainCurrent">ChannelDrainCurrent</h4>
+  <div class="markdown level1 summary"><p>Gets the thermal noise source of the channel.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">[ParameterName(&quot;id&quot;)]
+[ParameterInfo(&quot;The channel noise of the drain current&quot;)]
+public ITimeNoiseSource ChannelDrainCurrent { get; }</code></pre>
+  </div>
+  <h5 class="propertyValue">Property Value</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="SpiceSharp.Simulations.ITimeNoiseSource.html">ITimeNoiseSource</a></td>
+        <td><p>The channel noise source.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="SpiceSharp_Components_JFETs_TimeNoise_Current_" data-uid="SpiceSharp.Components.JFETs.TimeNoise.Current*"></a>
+  <h4 id="SpiceSharp_Components_JFETs_TimeNoise_Current" data-uid="SpiceSharp.Components.JFETs.TimeNoise.Current">Current</h4>
+  <div class="markdown level1 summary"><p>Gets the frozen current realization for the probed timepoint, in A.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public double Current { get; }</code></pre>
+  </div>
+  <h5 class="propertyValue">Property Value</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.double">double</a></td>
+        <td><p>The noise current.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 id="SpiceSharp_Components_JFETs_TimeNoise_Current_remarks">Remarks</h5>
+  <div class="markdown level1 remarks"><p>The sources sit across different node pairs, so the sum is an export convenience rather than
+a current that is injected anywhere.</p>
+</div>
+  <a id="SpiceSharp_Components_JFETs_TimeNoise_Flicker_" data-uid="SpiceSharp.Components.JFETs.TimeNoise.Flicker*"></a>
+  <h4 id="SpiceSharp_Components_JFETs_TimeNoise_Flicker" data-uid="SpiceSharp.Components.JFETs.TimeNoise.Flicker">Flicker</h4>
+  <div class="markdown level1 summary"><p>Gets the flicker noise source.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">[ParameterName(&quot;flicker&quot;)]
+[ParameterInfo(&quot;The flicker noise&quot;)]
+public ITimeNoiseSource Flicker { get; }</code></pre>
+  </div>
+  <h5 class="propertyValue">Property Value</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="SpiceSharp.Simulations.ITimeNoiseSource.html">ITimeNoiseSource</a></td>
+        <td><p>The flicker noise source.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="SpiceSharp_Components_JFETs_TimeNoise_NoiseDensity_" data-uid="SpiceSharp.Components.JFETs.TimeNoise.NoiseDensity*"></a>
+  <h4 id="SpiceSharp_Components_JFETs_TimeNoise_NoiseDensity" data-uid="SpiceSharp.Components.JFETs.TimeNoise.NoiseDensity">NoiseDensity</h4>
+  <div class="markdown level1 summary"><p>Gets the one-sided power spectral density at the last accepted operating point, in A^2/Hz.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public double NoiseDensity { get; }</code></pre>
+  </div>
+  <h5 class="propertyValue">Property Value</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.double">double</a></td>
+        <td><p>The noise density.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="SpiceSharp_Components_JFETs_TimeNoise_ThermalDrain_" data-uid="SpiceSharp.Components.JFETs.TimeNoise.ThermalDrain*"></a>
+  <h4 id="SpiceSharp_Components_JFETs_TimeNoise_ThermalDrain" data-uid="SpiceSharp.Components.JFETs.TimeNoise.ThermalDrain">ThermalDrain</h4>
+  <div class="markdown level1 summary"><p>Gets the thermal noise source of the drain resistor.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">[ParameterName(&quot;rd&quot;)]
+[ParameterInfo(&quot;The thermal noise of the drain resistor&quot;)]
+public ITimeNoiseSource ThermalDrain { get; }</code></pre>
+  </div>
+  <h5 class="propertyValue">Property Value</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="SpiceSharp.Simulations.ITimeNoiseSource.html">ITimeNoiseSource</a></td>
+        <td><p>The thermal noise source.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="SpiceSharp_Components_JFETs_TimeNoise_ThermalSource_" data-uid="SpiceSharp.Components.JFETs.TimeNoise.ThermalSource*"></a>
+  <h4 id="SpiceSharp_Components_JFETs_TimeNoise_ThermalSource" data-uid="SpiceSharp.Components.JFETs.TimeNoise.ThermalSource">ThermalSource</h4>
+  <div class="markdown level1 summary"><p>Gets the thermal noise source of the source resistor.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">[ParameterName(&quot;rs&quot;)]
+[ParameterInfo(&quot;The thermal noise of the source resistor&quot;)]
+public ITimeNoiseSource ThermalSource { get; }</code></pre>
+  </div>
+  <h5 class="propertyValue">Property Value</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="SpiceSharp.Simulations.ITimeNoiseSource.html">ITimeNoiseSource</a></td>
+        <td><p>The thermal noise source.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h3 id="methods">Methods
+</h3>
+  <a id="SpiceSharp_Components_JFETs_TimeNoise_Load_" data-uid="SpiceSharp.Components.JFETs.TimeNoise.Load*"></a>
+  <h4 id="SpiceSharp_Components_JFETs_TimeNoise_Load" data-uid="SpiceSharp.Components.JFETs.TimeNoise.Load">Load()</h4>
+  <div class="markdown level1 summary"></div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">protected override void Load()</code></pre>
+  </div>
+  <h5 class="overrides">Overrides</h5>
+  <div><a class="xref" href="SpiceSharp.Components.JFETs.Time.html#SpiceSharp_Components_JFETs_Time_Load">Time.Load()</a></div>
+  <h3 id="implements">Implements</h3>
+  <div>
+      <a class="xref" href="SpiceSharp.ParameterSets.IParameterized-1.html">IParameterized&lt;P&gt;</a>
+  </div>
+  <div>
+      <a class="xref" href="SpiceSharp.Behaviors.ITemperatureBehavior.html">ITemperatureBehavior</a>
+  </div>
+  <div>
+      <a class="xref" href="SpiceSharp.Behaviors.IConvergenceBehavior.html">IConvergenceBehavior</a>
+  </div>
+  <div>
+      <a class="xref" href="SpiceSharp.Behaviors.ITimeBehavior.html">ITimeBehavior</a>
+  </div>
+  <div>
+      <a class="xref" href="SpiceSharp.Behaviors.ITimeNoiseBehavior.html">ITimeNoiseBehavior</a>
+  </div>
+  <div>
+      <a class="xref" href="SpiceSharp.Simulations.ITimeNoiseSource.html">ITimeNoiseSource</a>
+  </div>
+  <div>
+      <a class="xref" href="SpiceSharp.Behaviors.IBiasingBehavior.html">IBiasingBehavior</a>
+  </div>
+  <div>
+      <a class="xref" href="SpiceSharp.Behaviors.IBehavior.html">IBehavior</a>
+  </div>
+  <div>
+      <a class="xref" href="SpiceSharp.ParameterSets.IParameterSetCollection.html">IParameterSetCollection</a>
+  </div>
+  <div>
+      <a class="xref" href="SpiceSharp.ParameterSets.IExportPropertySet-1.html">IExportPropertySet&lt;P&gt;</a>
+  </div>
+  <div>
+      <a class="xref" href="SpiceSharp.ParameterSets.IExportPropertySet-1.html">IExportPropertySet&lt;P&gt;</a>
+  </div>
+  <div>
+      <a class="xref" href="SpiceSharp.ParameterSets.IParameterSet.html">IParameterSet</a>
+  </div>
+  <h3 id="extensionmethods">Extension Methods</h3>
+  <div>
+      <a class="xref" href="SpiceSharp.Utility.html#SpiceSharp_Utility_ThrowIfNull__1___0_System_String_">Utility.ThrowIfNull&lt;T&gt;(T, string)</a>
+  </div>
+  <div>
+      <a class="xref" href="SpiceSharp.Documentation.Documentation.html#SpiceSharp_Documentation_Documentation_ParameterValues__1_SpiceSharp_ParameterSets_IParameterSet_System_Boolean_">Documentation.ParameterValues&lt;T&gt;(IParameterSet, bool)</a>
+  </div>
+  <div>
+      <a class="xref" href="SpiceSharp.Documentation.Documentation.html#SpiceSharp_Documentation_Documentation_Parameters_SpiceSharp_ParameterSets_IParameterSet_">Documentation.Parameters(IParameterSet)</a>
+  </div>
+  <div>
+      <a class="xref" href="SpiceSharp.Documentation.Documentation.html#SpiceSharp_Documentation_Documentation_ParameterValues__1_SpiceSharp_ParameterSets_IParameterSetCollection_System_Boolean_">Documentation.ParameterValues&lt;T&gt;(IParameterSetCollection, bool)</a>
+  </div>
+  <div>
+      <a class="xref" href="SpiceSharp.Documentation.Documentation.html#SpiceSharp_Documentation_Documentation_Parameters_SpiceSharp_ParameterSets_IParameterSetCollection_">Documentation.Parameters(IParameterSetCollection)</a>
+  </div>
+  <h3 id="seealso">See Also</h3>
+  <div class="seealso">
+      <div><a class="xref" href="SpiceSharp.Components.JFETs.Time.html">Time</a></div>
+      <div><a class="xref" href="SpiceSharp.Behaviors.ITimeNoiseBehavior.html">ITimeNoiseBehavior</a></div>
+  </div>
+
+</article>
+          </div>
+
+          <div class="hidden-sm col-md-2" role="complementary">
+            <div class="sideaffix">
+              <nav class="bs-docs-sidebar hidden-print hidden-xs hidden-sm affix" id="affix">
+                <h5>In this article</h5>
+                <div></div>
+              </nav>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer>
+        <div class="grad-bottom"></div>
+        <div class="footer">
+          <div class="container">
+            <span class="pull-right">
+              <a href="#top">Back to top</a>
+            </span>
+      
+      <span>Generated by <strong>DocFX</strong></span>
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <script type="text/javascript" src="../styles/docfx.vendor.min.js"></script>
+    <script type="text/javascript" src="../styles/docfx.js"></script>
+    <script type="text/javascript" src="../styles/main.js"></script>
+  </body>
+</html>

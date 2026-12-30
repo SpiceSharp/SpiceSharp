@@ -88,6 +88,8 @@
     <div><a class="xref" href="SpiceSharp.ParameterSets.IExportPropertySet-1.html">IExportPropertySet</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a>&gt;</div>
     <div><a class="xref" href="SpiceSharp.ParameterSets.IImportParameterSet-1.html">IImportParameterSet</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.double">double</a>&gt;</div>
     <div><a class="xref" href="SpiceSharp.ParameterSets.IExportPropertySet-1.html">IExportPropertySet</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.double">double</a>&gt;</div>
+    <div><a class="xref" href="SpiceSharp.ParameterSets.IImportParameterSet-1.html">IImportParameterSet</a>&lt;<a class="xref" href="SpiceSharp.GivenParameter-1.html">GivenParameter</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.double">double</a>&gt;&gt;</div>
+    <div><a class="xref" href="SpiceSharp.ParameterSets.IExportPropertySet-1.html">IExportPropertySet</a>&lt;<a class="xref" href="SpiceSharp.GivenParameter-1.html">GivenParameter</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.double">double</a>&gt;&gt;</div>
     <div><a class="xref" href="SpiceSharp.ParameterSets.IParameterSet.html">IParameterSet</a></div>
   </div>
   <div class="inheritedMembers">
@@ -136,7 +138,7 @@
   <h6><strong>Assembly</strong>: SpiceSharp.dll</h6>
   <h5 id="SpiceSharp_Simulations_NoiseTransientParameters_syntax">Syntax</h5>
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public class NoiseTransientParameters : ParameterSet, ICloneable&lt;NoiseTransientParameters&gt;, IImportParameterSet&lt;int&gt;, IExportPropertySet&lt;int&gt;, IImportParameterSet&lt;double&gt;, IExportPropertySet&lt;double&gt;, IParameterSet</code></pre>
+    <pre><code class="lang-csharp hljs">public class NoiseTransientParameters : ParameterSet, ICloneable&lt;NoiseTransientParameters&gt;, IImportParameterSet&lt;int&gt;, IExportPropertySet&lt;int&gt;, IImportParameterSet&lt;double&gt;, IExportPropertySet&lt;double&gt;, IImportParameterSet&lt;GivenParameter&lt;double&gt;&gt;, IExportPropertySet&lt;GivenParameter&lt;double&gt;&gt;, IParameterSet</code></pre>
   </div>
   <h3 id="properties">Properties
 </h3>
@@ -190,14 +192,15 @@ public int BandLimitOrder { get; set; }</code></pre>
   </table>
   <a id="SpiceSharp_Simulations_NoiseTransientParameters_FlickerGuardDecades_" data-uid="SpiceSharp.Simulations.NoiseTransientParameters.FlickerGuardDecades*"></a>
   <h4 id="SpiceSharp_Simulations_NoiseTransientParameters_FlickerGuardDecades" data-uid="SpiceSharp.Simulations.NoiseTransientParameters.FlickerGuardDecades">FlickerGuardDecades</h4>
-  <div class="markdown level1 summary"><p>Gets or sets the number of decades that the flicker noise ladder extends below the reciprocal
-of the run length.</p>
+  <div class="markdown level1 summary"><p>Gets or sets the number of decades that the flicker noise ladder extends below the minimum
+noise frequency, which is <a class="xref" href="SpiceSharp.Simulations.NoiseTransientParameters.html#SpiceSharp_Simulations_NoiseTransientParameters_MinimumNoiseFrequency">MinimumNoiseFrequency</a> if given, or the reciprocal of the
+run length otherwise.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
   <h5 class="declaration">Declaration</h5>
   <div class="codewrapper">
     <pre><code class="lang-csharp hljs">[ParameterName(&quot;flickerguard&quot;)]
-[ParameterInfo(&quot;The number of decades the flicker noise ladder extends below 1/StopTime.&quot;)]
+[ParameterInfo(&quot;The number of decades the flicker noise ladder extends below the minimum noise frequency.&quot;)]
 [GreaterThanOrEquals(0)]
 [Finite]
 public double FlickerGuardDecades { get; set; }</code></pre>
@@ -329,6 +332,54 @@ public double MaximumNoiseFrequency { get; set; }</code></pre>
       </tr>
     </tbody>
   </table>
+  <a id="SpiceSharp_Simulations_NoiseTransientParameters_MinimumNoiseFrequency_" data-uid="SpiceSharp.Simulations.NoiseTransientParameters.MinimumNoiseFrequency*"></a>
+  <h4 id="SpiceSharp_Simulations_NoiseTransientParameters_MinimumNoiseFrequency" data-uid="SpiceSharp.Simulations.NoiseTransientParameters.MinimumNoiseFrequency">MinimumNoiseFrequency</h4>
+  <div class="markdown level1 summary"><p>Gets or sets the minimum noise frequency, in Hz, down to which flicker noise sources follow their
+density. If not given, the reciprocal of the run length is used. The flicker noise ladder still
+extends <a class="xref" href="SpiceSharp.Simulations.NoiseTransientParameters.html#SpiceSharp_Simulations_NoiseTransientParameters_FlickerGuardDecades">FlickerGuardDecades</a> below this frequency.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">[ParameterName(&quot;fmin&quot;)]
+[ParameterName(&quot;minfreq&quot;)]
+[ParameterInfo(&quot;The minimum noise frequency. The default is 1/StopTime.&quot;)]
+[GreaterThan(0)]
+[Finite]
+public GivenParameter&lt;double&gt; MinimumNoiseFrequency { get; set; }</code></pre>
+  </div>
+  <h5 class="propertyValue">Property Value</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="SpiceSharp.GivenParameter-1.html">GivenParameter</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.double">double</a>&gt;</td>
+        <td><p>The minimum noise frequency.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="exceptions">Exceptions</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Condition</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentoutofrangeexception">ArgumentOutOfRangeException</a></td>
+        <td><p>Thrown if the value is not positive.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
   <a id="SpiceSharp_Simulations_NoiseTransientParameters_Seed_" data-uid="SpiceSharp.Simulations.NoiseTransientParameters.Seed*"></a>
   <h4 id="SpiceSharp_Simulations_NoiseTransientParameters_Seed" data-uid="SpiceSharp.Simulations.NoiseTransientParameters.Seed">Seed</h4>
   <div class="markdown level1 summary"><p>Gets or sets the master seed of the analysis.</p>
@@ -386,6 +437,12 @@ public int Seed { get; set; }</code></pre>
   <h3 id="implements">Implements</h3>
   <div>
       <a class="xref" href="SpiceSharp.ICloneable-1.html">ICloneable&lt;T&gt;</a>
+  </div>
+  <div>
+      <a class="xref" href="SpiceSharp.ParameterSets.IImportParameterSet-1.html">IImportParameterSet&lt;P&gt;</a>
+  </div>
+  <div>
+      <a class="xref" href="SpiceSharp.ParameterSets.IExportPropertySet-1.html">IExportPropertySet&lt;P&gt;</a>
   </div>
   <div>
       <a class="xref" href="SpiceSharp.ParameterSets.IImportParameterSet-1.html">IImportParameterSet&lt;P&gt;</a>

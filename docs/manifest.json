@@ -2899,6 +2899,20 @@
     },
     {
       "type": "ManagedReference",
+      "source_relative_path": "SpiceSharp/bin/api/SpiceSharp.Components.JFETs.Noise.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/SpiceSharp.Components.JFETs.Noise.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "SpiceSharp.Components.JFETs.Noise",
+      "Summary": "<p sourcefile=\"SpiceSharp/bin/api/SpiceSharp.Components.JFETs.Noise.yml\" sourcestartlinenumber=\"1\">Noise behavior for a <xref href=\"SpiceSharp.Components.JFET\" data-throw-if-not-resolved=\"false\"></xref>.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
       "source_relative_path": "SpiceSharp/bin/api/SpiceSharp.Components.JFETs.Parameters.yml",
       "output": {
         ".html": {
@@ -2938,6 +2952,20 @@
       "IsMRef": true,
       "Title": "SpiceSharp.Components.JFETs.Time",
       "Summary": "<p sourcefile=\"SpiceSharp/bin/api/SpiceSharp.Components.JFETs.Time.yml\" sourcestartlinenumber=\"1\">Transient behavior for a <xref href=\"SpiceSharp.Components.JFET\" data-throw-if-not-resolved=\"false\"></xref>.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "SpiceSharp/bin/api/SpiceSharp.Components.JFETs.TimeNoise.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/SpiceSharp.Components.JFETs.TimeNoise.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "SpiceSharp.Components.JFETs.TimeNoise",
+      "Summary": "<p sourcefile=\"SpiceSharp/bin/api/SpiceSharp.Components.JFETs.TimeNoise.yml\" sourcestartlinenumber=\"1\">Transient noise behavior for a <xref href=\"SpiceSharp.Components.JFET\" data-throw-if-not-resolved=\"false\"></xref>.</p>\n"
     },
     {
       "type": "ManagedReference",
@@ -5153,6 +5181,20 @@
     },
     {
       "type": "ManagedReference",
+      "source_relative_path": "SpiceSharp/bin/api/SpiceSharp.Components.Switches.Noise.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/SpiceSharp.Components.Switches.Noise.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "SpiceSharp.Components.Switches.Noise",
+      "Summary": "<p sourcefile=\"SpiceSharp/bin/api/SpiceSharp.Components.Switches.Noise.yml\" sourcestartlinenumber=\"1\">Noise behavior for switches.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
       "source_relative_path": "SpiceSharp/bin/api/SpiceSharp.Components.Switches.Parameters.yml",
       "output": {
         ".html": {
@@ -5164,6 +5206,20 @@
       "IsMRef": true,
       "Title": "SpiceSharp.Components.Switches.Parameters",
       "Summary": "<p sourcefile=\"SpiceSharp/bin/api/SpiceSharp.Components.Switches.Parameters.yml\" sourcestartlinenumber=\"1\">Base parameters for a switch.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "SpiceSharp/bin/api/SpiceSharp.Components.Switches.TimeNoise.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/SpiceSharp.Components.Switches.TimeNoise.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "SpiceSharp.Components.Switches.TimeNoise",
+      "Summary": "<p sourcefile=\"SpiceSharp/bin/api/SpiceSharp.Components.Switches.TimeNoise.yml\" sourcestartlinenumber=\"1\">Transient noise behavior for switches.</p>\n"
     },
     {
       "type": "ManagedReference",
@@ -8718,6 +8774,16 @@
       "output": {
         "resource": {
           "relative_path": "api/images/favicon.svg"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Resource",
+      "source_relative_path": "api/images/logo_full.png",
+      "output": {
+        "resource": {
+          "relative_path": "api/images/logo_full.png"
         }
       },
       "version": ""
