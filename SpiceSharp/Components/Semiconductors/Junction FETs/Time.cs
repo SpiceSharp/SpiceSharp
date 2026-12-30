@@ -20,6 +20,16 @@ public class Time : Biasing,
     private readonly ITimeSimulationState _time;
     private readonly ElementSet<double> _elements;
     private readonly IDerivative _qgs, _qgd;
+    private double _capCurrentGs, _capCurrentGd;
+
+    /// <inheritdoc/>
+    public override double Cg => base.Cg + (_capCurrentGs + _capCurrentGd) * Parameters.ParallelMultiplier;
+
+    /// <inheritdoc/>
+    public override double Cd => base.Cd - _capCurrentGd * Parameters.ParallelMultiplier;
+
+    /// <inheritdoc/>
+    public override double Cgd => base.Cgd + _capCurrentGd * Parameters.ParallelMultiplier;
 
     /// <summary>
     /// Gets the gate-source capacitance.
@@ -85,6 +95,7 @@ public class Time : Biasing,
         // Without an operating point, the bias point is still the one of a previous execution
         if (_time.UseIc)
             ResetBias();
+        _capCurrentGs = _capCurrentGd = 0;
 
         double vgs = _time.UseIc && Parameters.InitialVgs.Given ?
             ModelParameters.JFETType * Parameters.InitialVgs.Value : Vgs;
@@ -99,7 +110,10 @@ public class Time : Biasing,
     {
         base.Load();
         if (_time.UseDc)
+        {
+            _capCurrentGs = _capCurrentGd = 0;
             return;
+        }
 
         // Calculate the states
         double vgs = Vgs;
@@ -115,6 +129,8 @@ public class Time : Biasing,
         cg += _qgd.Derivative;
         double cd = -_qgd.Derivative;
         double cgd = _qgd.Derivative;
+        _capCurrentGs = _qgs.Derivative;
+        _capCurrentGd = _qgd.Derivative;
 
         double ceqgd = ModelParameters.JFETType * (cgd - ggd * vgd);
         double ceqgs = ModelParameters.JFETType * (cg - cgd - ggs * vgs);

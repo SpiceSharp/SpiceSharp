@@ -1,6 +1,6 @@
 # Behavior consistency — plan
 
-Status: issues 1, 2, 3 and 5 are implemented, issue 4 is planned.
+Status: all issues are implemented.
 
 ## 1. Goal
 
@@ -85,7 +85,7 @@ Tests: AC at low frequency against the numerical DC slope, for `rb` with `rbm`, 
 
 ### Issue 4: Reported transient currents differ per device
 
-| Property | Includes capacitive current |
+| Property | Included capacitive current |
 |---|---|
 | Diode `i` | yes |
 | MOSFET `ibd`, `ibs` | yes |
@@ -98,19 +98,26 @@ capacitive part is added to it. With the drain ramped at 1 V/ms and
 `cbd` = 1 nF, MOS1 `id` reported 32.0 µA while 32.5 µA flowed into the drain. The simulation itself is
 right; only the reported values differ.
 
-**Decision:** pick one rule for all devices.
+**Decision:** pick one rule for all devices: include it everywhere, or exclude it everywhere. Decided:
+include it everywhere, so a reported current is the current through the terminal.
 
-- **A (recommended): include it everywhere**, so a reported current is the current through the
-  terminal. ngspice does this for the MOS1 bulk-drain part of `id`.
-- **B: exclude it everywhere**, so a reported current is the conduction current. This changes the
-  diode and the MOSFET bulk currents.
+- MOSFET `id` includes the bulk-drain and the gate-drain capacitance. ngspice only includes the
+  bulk-drain part, which is not the complete current through the drain.
+- BJT `ic` includes the base-collector and collector-substrate capacitances, `ib` the base-emitter and
+  base-collector ones. Both include the part of the base-collector capacitance outside the base
+  resistance (`xcjc`).
+- BJT `p` follows from these currents. It now also includes the current into the substrate, so it is the
+  power that is delivered through all terminals, including the power that charges the capacitances.
+- JFET `id`, `ig` and `igd` include the gate-source and gate-drain capacitances where they apply.
 
-Either way, values change for existing users in transient analysis, so it belongs in the release notes.
-The shot and flicker noise in the `TimeNoise` behaviors must keep using the conduction current. The
-diode already subtracts the capacitive part; under A the MOSFETs need a separate value.
+Values change for existing users in transient analysis, so it belongs in the release notes. The
+simulated voltages do not change: the convergence checks still use the same currents as before. The shot
+and flicker noise in the `TimeNoise` behaviors keep using the conduction current, for which the MOSFETs
+have a separate value.
 
 Tests: the reported current against the current of the voltage source on that terminal during a ramp,
-for every device, and unchanged values in an operating point.
+for every device, and in an operating point. The noise densities with and without capacitances, for the
+same terminal voltages.
 
 ### Issue 5: Only MOSFETs name their total noise properties
 
@@ -130,7 +137,7 @@ One commit per step, each with its tests and a full run of the test suite.
 2. Issue 1. Done.
 3. Issue 2. Done.
 4. Issue 3. Done.
-5. Issue 4, after its decision. Last, because it changes values users may already read.
+5. Issue 4. Done. Last, because it changes values users may already read.
 
 ## 4. What was checked
 

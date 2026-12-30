@@ -20,10 +20,28 @@ public partial class Time : Dynamic,
     private readonly IDerivative _biasingStateChargeBe, _biasingStateChargeBc, _biasingStateChargeCs, _biasingStateChargeBx;
     private readonly StateValue<double> _biasingStateExcessPhaseCurrentBc;
     private readonly IIntegrationMethod _method;
-    private readonly int _baseNode, _substrateNode, _collectorPrimeNode, _basePrimeNode, _emitterPrimeNode;
+    private readonly int _baseNode, _emitterNode, _substrateNode, _collectorPrimeNode, _basePrimeNode, _emitterPrimeNode;
     private readonly ITimeSimulationState _time;
     private readonly ElementSet<double> _elements;
     private readonly double[] _values = new double[19];
+    private double _capCurrentCollector, _capCurrentBase, _capCurrentSubstrate;
+
+    /// <inheritdoc/>
+    public override double CollectorCurrent => base.CollectorCurrent + _capCurrentCollector * Parameters.ParallelMultiplier;
+
+    /// <inheritdoc/>
+    public override double BaseCurrent => base.BaseCurrent + _capCurrentBase * Parameters.ParallelMultiplier;
+
+    /// <inheritdoc/>
+    public override double Power
+    {
+        get
+        {
+            // The current into the substrate also leaves through the emitter
+            double substrate = ModelParameters.BipolarType * _capCurrentSubstrate * Parameters.ParallelMultiplier;
+            return base.Power + substrate * (BiasingState.Solution[_substrateNode] - BiasingState.Solution[_emitterNode]);
+        }
+    }
 
     /// <summary>
     /// Gets the base-emitter capacitor current.
@@ -109,6 +127,7 @@ public partial class Time : Dynamic,
         _time = context.GetState<ITimeSimulationState>();
 
         _baseNode = BiasingState.Map[BiasingState.GetSharedVariable(context.Nodes[1])];
+        _emitterNode = BiasingState.Map[BiasingState.GetSharedVariable(context.Nodes[2])];
         _substrateNode = BiasingState.Map[BiasingState.GetSharedVariable(context.Nodes[3])];
         _collectorPrimeNode = BiasingState.Map[CollectorPrime];
         _basePrimeNode = BiasingState.Map[BasePrime];
@@ -148,6 +167,8 @@ public partial class Time : Dynamic,
     /// <inheritdoc/>
     void ITimeBehavior.InitializeStates()
     {
+        _capCurrentCollector = _capCurrentBase = _capCurrentSubstrate = 0;
+
         // Calculate capacitances
         double vbe, vbc, vbx, vcs;
         if (_time.UseIc)
@@ -184,7 +205,10 @@ public partial class Time : Dynamic,
     {
         base.Load();
         if (_time.UseDc)
+        {
+            _capCurrentCollector = _capCurrentBase = _capCurrentSubstrate = 0;
             return;
+        }
         double gpi = 0.0;
         double gmu = 0.0;
         double cb = 0.0;
@@ -211,6 +235,11 @@ public partial class Time : Dynamic,
         double gccs = _biasingStateChargeCs.GetContributions(LocalCapCs).Jacobian;
         _biasingStateChargeBx.Derive();
         double geqbx = _biasingStateChargeBx.GetContributions(LocalCapBx).Jacobian;
+
+        // Store the capacitive currents that flow into the terminals
+        _capCurrentCollector = cc - _biasingStateChargeCs.Derivative - _biasingStateChargeBx.Derivative;
+        _capCurrentBase = cb + _biasingStateChargeBx.Derivative;
+        _capCurrentSubstrate = _biasingStateChargeCs.Derivative;
 
         // Load current excitation vector
         double ceqcs = ModelParameters.BipolarType * (_biasingStateChargeCs.Derivative - vcs * gccs);

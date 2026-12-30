@@ -95,8 +95,8 @@ public partial class TimeNoise : Time,
         _rs.Compute(ModelParameters.SourceConductance * m * Parameters.Area, Parameters.Temperature);
         _id.Compute(2.0 / 3.0 * Math.Abs(Gm), Parameters.Temperature);
 
-        // The drain current does not include the current through the capacitances, which does not
-        // carry flicker noise.
+        // This is the conduction current, because the current through the capacitances does not carry
+        // flicker noise.
         _flicker.Compute(ModelParameters.FnCoefficient * m,
             ModelParameters.FnExponent, LocalCd);
 

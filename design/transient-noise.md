@@ -928,8 +928,10 @@ Six things worth recording:
   exactly the resistor case §4.4 describes.
 - **The diode's shot noise uses the conduction current, not `LocalCurrent`.** `Diodes.Time.Load`
   folds the capacitor current into `LocalCurrent`, and a displacement current carries no shot noise,
-  so the behavior subtracts `CapCurrent` again. The bipolar needs no such correction — its
-  `CollectorCurrent` and `BaseCurrent` are set by `Biasing.Load` and left alone by `Time.Load`.
+  so the behavior subtracts `CapCurrent` again. The other devices need no such correction, because
+  they keep the conduction current apart from the reported one: `LocalCollectorCurrent` and
+  `LocalBaseCurrent` for the bipolar, `LocalCd` for the JFET and `DrainConductionCurrent` for the
+  mosfets.
 
 Validation coverage. Each device is biased by an ideal, and therefore noiseless, current source and
 loaded by a capacitor, so its node has a single pole and the captured fraction of §3 applies

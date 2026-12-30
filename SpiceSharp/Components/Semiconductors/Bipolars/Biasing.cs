@@ -55,10 +55,10 @@ public partial class Biasing : Temperature,
     /// The collector current.
     /// </value>
     [ParameterName("cc"), ParameterName("ic"), ParameterInfo("Current at collector node")]
-    public double CollectorCurrent => LocalCollectorCurrent * Parameters.ParallelMultiplier;
+    public virtual double CollectorCurrent => LocalCollectorCurrent * Parameters.ParallelMultiplier;
 
     /// <summary>
-    /// The collector current of a single transistor (not including the parallel multiplier).
+    /// The collector conduction current of a single transistor (not including the parallel multiplier).
     /// </summary>
     protected double LocalCollectorCurrent { get; set; }
 
@@ -69,10 +69,10 @@ public partial class Biasing : Temperature,
     /// The base current.
     /// </value>
     [ParameterName("cb"), ParameterName("ib"), ParameterInfo("Current at base node")]
-    public double BaseCurrent => LocalBaseCurrent * Parameters.ParallelMultiplier;
+    public virtual double BaseCurrent => LocalBaseCurrent * Parameters.ParallelMultiplier;
 
     /// <summary>
-    /// The base current of a single transistor (not including the parallel multiplier).
+    /// The base conduction current of a single transistor (not including the parallel multiplier).
     /// </summary>
     protected double LocalBaseCurrent { get; set; }
 

@@ -55,6 +55,14 @@ public partial class Biasing : Temperature,
     [ParameterName("id"), ParameterName("cd"), ParameterInfo("Drain current")]
     public double Id { get; private set; }
 
+    /// <summary>
+    /// Gets the drain current without the current through the capacitances.
+    /// </summary>
+    /// <value>
+    /// The drain conduction current.
+    /// </value>
+    protected double DrainConductionCurrent { get; private set; }
+
     /// <inheritdoc/>
     [ParameterName("ibs"), ParameterInfo("B-S junction current")]
     public double Ibs { get; private set; }
@@ -143,7 +151,7 @@ public partial class Biasing : Temperature,
         Mode = 1;
         Von = Vdsat = 0;
         Vgs = Vds = Vbs = Vbd = 0;
-        Id = Ibs = Ibd = 0;
+        Id = DrainConductionCurrent = Ibs = Ibd = 0;
         Gm = Gmbs = Gds = Gbs = Gbd = 0;
     }
 
@@ -714,7 +722,7 @@ public partial class Biasing : Temperature,
 
         // COMPUTE EQUIVALENT DRAIN CURRENT SOURCE
         Gds = con.Ds.G;
-        Id = Mode * con.Ds.C - con.Bd.C;
+        DrainConductionCurrent = Mode * con.Ds.C - con.Bd.C;
 
         Vbs = vbs;
         Vbd = vbd;
@@ -723,6 +731,9 @@ public partial class Biasing : Temperature,
 
         // Update with time-dependent calculations
         UpdateContributions?.Invoke(this, _args);
+
+        // The bulk-drain current now includes its capacitance, the gate-drain capacitance is already linearized
+        Id = Mode * con.Ds.C - con.Bd.C - (con.Gd.C + con.Gd.G * vgd);
 
         // Check convergence
         if (!Parameters.Off || _iteration.Mode != IterationModes.Fix)
@@ -886,19 +897,19 @@ public partial class Biasing : Temperature,
         // these are needed for convergence testing
         if (Mode >= 0)
         {
-            cdhat = Id - Gbd * delvbd + Gmbs * delvbs +
+            cdhat = DrainConductionCurrent - Gbd * delvbd + Gmbs * delvbs +
                 Gm * delvgs + Gds * delvds;
         }
         else
         {
-            cdhat = Id - (Gbd - Gmbs) * delvbd -
+            cdhat = DrainConductionCurrent - (Gbd - Gmbs) * delvbd -
                 Gm * delvgd + Gds * delvds;
         }
         double cbhat = Ibs + Ibd + Gbd * delvbd + Gbs * delvbs;
 
         // Check convergence
-        double tol = _config.RelativeTolerance * Math.Max(Math.Abs(cdhat), Math.Abs(Id)) + _config.AbsoluteTolerance;
-        if (Math.Abs(cdhat - Id) >= tol)
+        double tol = _config.RelativeTolerance * Math.Max(Math.Abs(cdhat), Math.Abs(DrainConductionCurrent)) + _config.AbsoluteTolerance;
+        if (Math.Abs(cdhat - DrainConductionCurrent) >= tol)
         {
             _iteration.IsConvergent = false;
             return false;
