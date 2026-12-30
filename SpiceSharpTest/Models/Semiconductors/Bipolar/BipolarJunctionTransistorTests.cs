@@ -869,4 +869,73 @@ public class BipolarJunctionTransistorTests : Framework
             }
         });
     }
+
+    [Test]
+    public void When_ReverseBiased_Expect_CapacitancesOfBias(
+        [Values("npn", "pnp")] string type,
+        [Values(false, true)] bool dcSweep,
+        [Values(false, true)] bool transistorFirst,
+        [Values(false, true)] bool connectSubstrate)
+    {
+        // The transistor has internal nodes, and the substrate node may be created after them. The
+        // capacitances should not depend on the order in which nodes are created.
+        double sign = type == "npn" ? 1 : -1;
+        var entities = new List<IEntity>
+        {
+            new VoltageSource("VB", "b", "0", 0.0).SetParameter("acmag", 1.0),
+            new VoltageSource("VC", "c", "0", sign * 5.0)
+        };
+        if (connectSubstrate)
+            entities.Add(new VoltageSource("VS", "s", "0", sign * -2.0));
+        entities.Insert(transistorFirst ? 0 : entities.Count, CreateBJT("Q1", "c", "b", "0", "s", "QM"));
+        var model = CreateBJTModel("QM", "RB=100 RC=10 CJC=1e-12 VJC=0.6 MJC=0.3 XCJC=0.4 CJS=2e-12 VJS=0.7 MJS=0.5");
+        model.SetParameter(type, true);
+        entities.Add(model);
+
+        Simulation simulation;
+        int mask;
+        if (dcSweep)
+        {
+            var dc = new DC("dc", "VC", sign * 5.0, sign * 5.0, 1.0);
+            dc.DCParameters.FrequencyBehaviors = true;
+            (simulation, mask) = (dc, DC.ExportSweep);
+        }
+        else
+            (simulation, mask) = (new AC("ac", new[] { 1e3 }), AC.ExportSmallSignal);
+
+        // An unconnected substrate is considered to be at 0V
+        double vcs = connectSubstrate ? -7.0 : -5.0;
+        int points = 0;
+        foreach (int _ in simulation.Run(new Circuit(entities), mask))
+        {
+            var behavior = (SpiceSharp.Components.Bipolars.Frequency)simulation.EntityBehaviors["Q1"].GetValue<IFrequencyBehavior>();
+            Assert.That(behavior.CapBx, Is.EqualTo(0.6e-12 * System.Math.Pow(1 + 5.0 / 0.6, -0.3)).Within(1e-4).Percent);
+            Assert.That(behavior.CapCs, Is.EqualTo(2e-12 * System.Math.Pow(1 - vcs / 0.7, -0.5)).Within(1e-4).Percent);
+            points++;
+        }
+        Assert.That(points, Is.EqualTo(1));
+    }
+
+    [Test]
+    public void When_SubcircuitSubstrate_Expect_CapacitanceOfBias([Values(false, true)] bool localSolver)
+    {
+        // The resistor makes sure that the substrate is a part of the local solver
+        const double frequency = 1e6;
+        var definition = new SubcircuitDefinition(new Circuit(
+            CreateBJT("Q1", "c", "b", "0", "s", "QM"),
+            new Resistor("R1", "s", "0", 1e6),
+            CreateBJTModel("QM", "RB=100 RC=10 CJS=2e-12 VJS=0.7 MJS=0.5")), "c", "b", "s");
+        var ckt = new Circuit(
+            new Subcircuit("X1", definition, "c", "b", "sub").SetParameter("localsolver", localSolver),
+            new VoltageSource("VB", "b", "0", 0.0),
+            new VoltageSource("VC", "c", "0", 5.0),
+            new VoltageSource("VS", "sub", "0", -2.0).SetParameter("acmag", 1.0));
+
+        var ac = new AC("ac", new[] { frequency });
+        var current = new ComplexPropertyExport(ac, "VS", "i");
+        double actual = double.NaN;
+        foreach (int _ in ac.Run(ckt, AC.ExportSmallSignal))
+            actual = -current.Value.Imaginary / (2.0 * System.Math.PI * frequency);
+        Assert.That(actual, Is.EqualTo(2e-12 * System.Math.Pow(1 + 7.0 / 0.7, -0.5)).Within(1e-2).Percent);
+    }
 }

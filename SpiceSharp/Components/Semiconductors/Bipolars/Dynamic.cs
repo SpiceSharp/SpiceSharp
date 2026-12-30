@@ -10,6 +10,22 @@ namespace SpiceSharp.Components.Bipolars;
 public abstract class Dynamic : Biasing
 {
     /// <summary>
+    /// Gets the voltage between the external base and the internal collector.
+    /// </summary>
+    /// <value>
+    /// The base-X voltage.
+    /// </value>
+    protected double VoltageBx { get; private set; }
+
+    /// <summary>
+    /// Gets the voltage between the substrate and the internal collector.
+    /// </summary>
+    /// <value>
+    /// The collector-substrate voltage.
+    /// </value>
+    protected double VoltageCs { get; private set; }
+
+    /// <summary>
     /// Gets the internal base-emitter capacitance.
     /// </summary>
     /// <value>
@@ -137,6 +153,14 @@ public abstract class Dynamic : Biasing
     protected Dynamic(IComponentBindingContext context)
         : base(context)
     {
+    }
+
+    /// <inheritdoc/>
+    protected override void Load()
+    {
+        base.Load();
+        VoltageBx = ModelParameters.BipolarType * (Base.Value - CollectorPrime.Value);
+        VoltageCs = ModelParameters.BipolarType * (Substrate.Value - CollectorPrime.Value);
     }
 
     /// <summary>

@@ -22,6 +22,8 @@ public partial class Biasing : Temperature,
     private readonly int _collectorNode, _baseNode, _emitterNode, _collectorPrimeNode, _basePrimeNode, _emitterPrimeNode;
     private readonly ElementSet<double> _elements;
     private readonly double[] _values = new double[21];
+    private readonly string _substrateName;
+    private IVariable<double> _substrate;
 
     /// <summary>
     /// Gets the base configuration of the simulation.
@@ -188,6 +190,27 @@ public partial class Biasing : Temperature,
     }
 
     /// <summary>
+    /// Gets the external base node.
+    /// </summary>
+    /// <value>
+    /// The external base node.
+    /// </value>
+    protected IVariable<double> Base { get; private set; }
+
+    /// <summary>
+    /// Gets the substrate node.
+    /// </summary>
+    /// <value>
+    /// The substrate node.
+    /// </value>
+    /// <remarks>
+    /// The biasing behavior does not load anything on the substrate, so the node is not created here: the
+    /// matrix would be singular if nothing else is connected to it. The substrate is ground in that case.
+    /// This should only be used after all behaviors have been created.
+    /// </remarks>
+    protected IVariable<double> Substrate => _substrate ??= FindSubstrate();
+
+    /// <summary>
     /// Gets the internal collector node.
     /// </summary>
     /// <value>
@@ -299,10 +322,12 @@ public partial class Biasing : Temperature,
         // Get states
         Iteration = context.GetState<IIterationSimulationState>();
         CollectorPrime = BiasingState.GetSharedVariable(context.Nodes[0]);
-        BasePrime = BiasingState.GetSharedVariable(context.Nodes[1]);
+        Base = BiasingState.GetSharedVariable(context.Nodes[1]);
+        BasePrime = Base;
         EmitterPrime = BiasingState.GetSharedVariable(context.Nodes[2]);
         _collectorNode = BiasingState.Map[CollectorPrime];
-        _baseNode = BiasingState.Map[BasePrime];
+        _substrateName = context.Nodes[3];
+        _baseNode = BiasingState.Map[Base];
         _emitterNode = BiasingState.Map[EmitterPrime];
 
         // Add a series collector node if necessary
@@ -341,6 +366,15 @@ public partial class Biasing : Temperature,
             new MatrixLocation(_emitterPrimeNode, _collectorPrimeNode),
             new MatrixLocation(_emitterPrimeNode, _basePrimeNode)
         ], [_collectorPrimeNode, _basePrimeNode, _emitterPrimeNode]);
+    }
+
+    private IVariable<double> FindSubstrate()
+    {
+        // A node that is not used in any equation is not a part of the solution
+        if (BiasingState.TryGetValue(_substrateName, out var variable) &&
+            BiasingState.Map[variable] <= BiasingState.Solution.Length)
+            return variable;
+        return BiasingState.GetSharedVariable(Constants.Ground);
     }
 
     /// <inheritdoc/>

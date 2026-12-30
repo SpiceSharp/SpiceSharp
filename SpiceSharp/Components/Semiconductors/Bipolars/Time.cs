@@ -185,7 +185,6 @@ public partial class Time : Dynamic,
         base.Load();
         if (_time.UseDc)
             return;
-        var state = BiasingState;
         double gpi = 0.0;
         double gmu = 0.0;
         double cb = 0.0;
@@ -193,8 +192,8 @@ public partial class Time : Dynamic,
 
         double vbe = VoltageBe;
         double vbc = VoltageBc;
-        double vbx = ModelParameters.BipolarType * (state.Solution[_baseNode] - state.Solution[_collectorPrimeNode]);
-        double vcs = ModelParameters.BipolarType * (state.Solution[_substrateNode] - state.Solution[_collectorPrimeNode]);
+        double vbx = VoltageBx;
+        double vcs = VoltageCs;
         CalculateCapacitances(vbe, vbc, vbx, vcs);
 
         _biasingStateChargeBe.Derive();

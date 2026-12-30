@@ -126,11 +126,7 @@ public class Frequency : Dynamic,
     /// <inheritdoc/>
     void IFrequencyBehavior.InitializeParameters()
     {
-        double vbe = VoltageBe;
-        double vbc = VoltageBc;
-        double vbx = ModelParameters.BipolarType * (BiasingState.Solution[_baseNode] - BiasingState.Solution[_collectorPrimeNode]);
-        double vcs = ModelParameters.BipolarType * (BiasingState.Solution[_substrateNode] - BiasingState.Solution[_collectorPrimeNode]);
-        CalculateCapacitances(vbe, vbc, vbx, vcs);
+        CalculateCapacitances(VoltageBe, VoltageBc, VoltageBx, VoltageCs);
     }
 
     /// <inheritdoc/>
