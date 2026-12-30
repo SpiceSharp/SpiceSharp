@@ -1,6 +1,6 @@
 # Behavior consistency — plan
 
-Status: planned, nothing implemented.
+Status: issue 5 is implemented for the existing noise behaviors, the rest is planned.
 
 ## 1. Goal
 
@@ -121,7 +121,8 @@ Tests: the named exports of all devices in a circuit add up to the total output 
 
 One commit per step, each with its tests and a full run of the test suite.
 
-1. Issue 5, so the new behaviors start from the complete pattern.
+1. Issue 5, so the new behaviors start from the complete pattern. Done; the behaviors of issues 1 and 2
+   add the names themselves.
 2. Issue 1.
 3. Issue 2.
 4. Issue 3, after its decision.

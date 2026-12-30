@@ -243,4 +243,40 @@ public class NoiseTests
         Assert.That(totalInput, Is.EqualTo(input).Within(1e-3 * input));
         Assert.That(totalDevice, Is.EqualTo(deviceOutput).Within(1e-3 * deviceOutput));
     }
+
+    [TestCaseSource(nameof(DeviceCircuits))]
+    public void When_NoiseNamedExports_Expect_CircuitTotals(Circuit ckt)
+    {
+        // The resistor and the device are the only noise sources, so together they make up the noise of the circuit
+        ckt.Add(new VoltageSource("V1", "in", "0", 5.0));
+        ckt.Add(new Resistor("R1", "in", "out", 1e3));
+        ckt.Add(new Capacitor("C1", "out", "0", 1e-9));
+        var noise = new Noise("noise", "V1", "out", new DecadeSweep(1, 1e7, 5));
+        string[] entities = ["R1", "X1"];
+        var densities = Array.ConvertAll(entities, name => new RealPropertyExport(noise, name, "noise"));
+        var outputs = Array.ConvertAll(entities, name => new RealPropertyExport(noise, name, "onoise"));
+        var inputs = Array.ConvertAll(entities, name => new RealPropertyExport(noise, name, "inoise"));
+
+        int points = 0;
+        foreach (int _ in noise.Run(ckt, Noise.ExportNoise))
+        {
+            var state = noise.GetState<INoiseSimulationState>();
+            foreach (var export in densities)
+                Assert.That(export.Value, Is.GreaterThan(0.0));
+            Assert.That(densities[0].Value + densities[1].Value, Is.EqualTo(state.OutputNoiseDensity).Within(1e-9).Percent);
+
+            // The integrated noise is still zero at the first point
+            if (points > 0)
+            {
+                foreach (var export in outputs)
+                    Assert.That(export.Value, Is.GreaterThan(0.0));
+                foreach (var export in inputs)
+                    Assert.That(export.Value, Is.GreaterThan(0.0));
+            }
+            Assert.That(outputs[0].Value + outputs[1].Value, Is.EqualTo(state.TotalOutputNoise).Within(1e-9).Percent);
+            Assert.That(inputs[0].Value + inputs[1].Value, Is.EqualTo(state.TotalInputNoise).Within(1e-9).Percent);
+            points++;
+        }
+        Assert.That(points, Is.GreaterThan(1));
+    }
 }
