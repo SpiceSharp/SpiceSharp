@@ -242,6 +242,44 @@ public class FlickerNoiseTests
     }
 
     [Test]
+    [TestCase(1e2)]
+    [TestCase(1e5)]
+    public void When_MinimumFrequencyGiven_Expect_LadderFromMinimumFrequency(double minimumFrequency)
+    {
+        // The minimum frequency replaces the reciprocal of the run length (1e4 Hz here), whether it is
+        // below or above it. The guard decades still extend the ladder downward from there.
+        const double guard = 1.0;
+        var ckt = new Circuit(
+            new Resistor("R1", "out", "0", 1e3),
+            new Capacitor("C1", "out", "0", 1e-9),
+            new FlickerInjector("N1", "out", "0", 1e-20, 1.0));
+        var tran = CreateSimulation(1e-4, 1e-8, 1e7);
+        tran.NoiseParameters.SetParameter("fmin", minimumFrequency);
+        tran.NoiseParameters.FlickerGuardDecades = guard;
+        tran.RunToEnd(ckt);
+
+        var state = tran.GetState<ITimeNoiseSimulationState>();
+        double lowest = 2.0 * Math.PI * minimumFrequency / Math.Pow(10.0, guard);
+        Assert.Multiple(() =>
+        {
+            Assert.That(state.FlickerRates[0], Is.EqualTo(lowest).Within(1e-9).Percent, "lowest pole");
+            Assert.That(state.FlickerRates[state.FlickerRates.Count - 1], Is.EqualTo(2.0 * Math.PI * 1e7).Within(1e-9).Percent, "highest pole");
+        });
+    }
+
+    [Test]
+    public void When_MinimumFrequencyInvalid_Expect_Exception()
+    {
+        var tran = CreateSimulation(1e-5, 1e-8, 1e7);
+        Assert.Throws<ArgumentOutOfRangeException>(() => tran.NoiseParameters.MinimumNoiseFrequency = 0.0);
+
+        // A minimum at or above the band limit leaves no band for the flicker noise.
+        tran.NoiseParameters.MinimumNoiseFrequency = 1e7;
+        var ckt = new Circuit(new Resistor("R1", "out", "0", 1e3));
+        Assert.Throws<SpiceSharpException>(() => tran.RunToEnd(ckt));
+    }
+
+    [Test]
     [TestCase(0.8)]
     [TestCase(1.0)]
     [TestCase(1.3)]

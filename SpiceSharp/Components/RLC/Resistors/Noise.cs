@@ -19,12 +19,15 @@ public partial class Noise : Frequency, INoiseBehavior
     private readonly NoiseThermal _thermal;
 
     /// <inheritdoc/>
+    [ParameterName("noise"), ParameterInfo("The total output noise density")]
     public double OutputNoiseDensity => _thermal.OutputNoiseDensity;
 
     /// <inheritdoc/>
+    [ParameterName("onoise"), ParameterInfo("The total integrated output noise")]
     public double TotalOutputNoise => _thermal.TotalOutputNoise;
 
     /// <inheritdoc/>
+    [ParameterName("inoise"), ParameterInfo("The total integrated input noise")]
     public double TotalInputNoise => _thermal.TotalInputNoise;
 
     /// <summary>

@@ -274,7 +274,7 @@ public class Biasing : Temperature, IParameterized&lt;Parameters&gt;, ITemperatu
     <pre><code class="lang-csharp hljs">[ParameterName(&quot;id&quot;)]
 [ParameterName(&quot;cd&quot;)]
 [ParameterInfo(&quot;Current at drain node&quot;)]
-public double Cd { get; }</code></pre>
+public virtual double Cd { get; }</code></pre>
   </div>
   <h5 class="propertyValue">Property Value</h5>
   <table class="table table-bordered table-condensed">
@@ -302,7 +302,7 @@ public double Cd { get; }</code></pre>
     <pre><code class="lang-csharp hljs">[ParameterName(&quot;ig&quot;)]
 [ParameterName(&quot;cg&quot;)]
 [ParameterInfo(&quot;Current at gate node&quot;)]
-public double Cg { get; }</code></pre>
+public virtual double Cg { get; }</code></pre>
   </div>
   <h5 class="propertyValue">Property Value</h5>
   <table class="table table-bordered table-condensed">
@@ -329,7 +329,7 @@ public double Cg { get; }</code></pre>
   <div class="codewrapper">
     <pre><code class="lang-csharp hljs">[ParameterName(&quot;igd&quot;)]
 [ParameterInfo(&quot;Current G-D&quot;)]
-public double Cgd { get; }</code></pre>
+public virtual double Cgd { get; }</code></pre>
   </div>
   <h5 class="propertyValue">Property Value</h5>
   <table class="table table-bordered table-condensed">
@@ -482,7 +482,7 @@ public double Gm { get; }</code></pre>
   </table>
   <a id="SpiceSharp_Components_JFETs_Biasing_LocalCd_" data-uid="SpiceSharp.Components.JFETs.Biasing.LocalCd*"></a>
   <h4 id="SpiceSharp_Components_JFETs_Biasing_LocalCd" data-uid="SpiceSharp.Components.JFETs.Biasing.LocalCd">LocalCd</h4>
-  <div class="markdown level1 summary"><p>The drain current of a single transistor (not including the parallel multiplier).</p>
+  <div class="markdown level1 summary"><p>The drain conduction current of a single transistor (not including the parallel multiplier).</p>
 </div>
   <div class="markdown level1 conceptual"></div>
   <h5 class="declaration">Declaration</h5>
@@ -506,7 +506,7 @@ public double Gm { get; }</code></pre>
   </table>
   <a id="SpiceSharp_Components_JFETs_Biasing_LocalCg_" data-uid="SpiceSharp.Components.JFETs.Biasing.LocalCg*"></a>
   <h4 id="SpiceSharp_Components_JFETs_Biasing_LocalCg" data-uid="SpiceSharp.Components.JFETs.Biasing.LocalCg">LocalCg</h4>
-  <div class="markdown level1 summary"><p>The gate current of a single transistor (not including the parallel multiplier).</p>
+  <div class="markdown level1 summary"><p>The gate conduction current of a single transistor (not including the parallel multiplier).</p>
 </div>
   <div class="markdown level1 conceptual"></div>
   <h5 class="declaration">Declaration</h5>
@@ -530,7 +530,7 @@ public double Gm { get; }</code></pre>
   </table>
   <a id="SpiceSharp_Components_JFETs_Biasing_LocalCgd_" data-uid="SpiceSharp.Components.JFETs.Biasing.LocalCgd*"></a>
   <h4 id="SpiceSharp_Components_JFETs_Biasing_LocalCgd" data-uid="SpiceSharp.Components.JFETs.Biasing.LocalCgd">LocalCgd</h4>
-  <div class="markdown level1 summary"><p>The gate-drain current of a single transistor (not including the parallel multiplier).</p>
+  <div class="markdown level1 summary"><p>The gate-drain conduction current of a single transistor (not including the parallel multiplier).</p>
 </div>
   <div class="markdown level1 conceptual"></div>
   <h5 class="declaration">Declaration</h5>

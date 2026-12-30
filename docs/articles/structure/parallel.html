@@ -128,6 +128,7 @@
 </tbody>
 </table>
 <p>If only the first one is registered, then the second half of solving and the convergence checks still run one partition at a time. The convergence checks return a result, so they need a <a class="xref" href="../../api/SpiceSharp.Components.ParallelComponents.TPLBooleanAndWorkDistributor.html">TPLBooleanAndWorkDistributor</a>.</p>
+<p>A work distributor for <code>IAcceptBehavior</code> is only used for probing new timepoints. Accepting a timepoint can change the breakpoints of the integration method, so that always runs one behavior at a time.</p>
 <pre><code class="lang-csharp">var parallel = new Parallel(&quot;PC1&quot;, subcircuits);
 var distributor = new TPLWorkDistributor();
 parallel.Parameters.WorkDistributors[typeof(IBiasingBehavior)] = distributor;

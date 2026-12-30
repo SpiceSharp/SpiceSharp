@@ -96,9 +96,9 @@
     <div><a class="xref" href="SpiceSharp.Simulations.INoiseSource.html">INoiseSource</a></div>
     <div><a class="xref" href="SpiceSharp.Behaviors.IBehavior.html">IBehavior</a></div>
     <div><a class="xref" href="SpiceSharp.ParameterSets.IParameterSetCollection.html">IParameterSetCollection</a></div>
+    <div><a class="xref" href="SpiceSharp.ParameterSets.IExportPropertySet-1.html">IExportPropertySet</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.double">double</a>&gt;</div>
     <div><a class="xref" href="SpiceSharp.ParameterSets.IExportPropertySet-1.html">IExportPropertySet</a>&lt;<a class="xref" href="SpiceSharp.Simulations.INoiseSource.html">INoiseSource</a>&gt;</div>
     <div><a class="xref" href="SpiceSharp.ParameterSets.IExportPropertySet-1.html">IExportPropertySet</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.numerics.complex">Complex</a>&gt;</div>
-    <div><a class="xref" href="SpiceSharp.ParameterSets.IExportPropertySet-1.html">IExportPropertySet</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.double">double</a>&gt;</div>
     <div><a class="xref" href="SpiceSharp.ParameterSets.IParameterSet.html">IParameterSet</a></div>
   </div>
   <div class="inheritedMembers">
@@ -188,7 +188,7 @@
   <div class="codewrapper">
     <pre><code class="lang-csharp hljs">[BehaviorFor(typeof(Resistor))]
 [AddBehaviorIfNo(typeof(INoiseBehavior))]
-public class Noise : Frequency, ITemperatureBehavior, IParameterized&lt;Parameters&gt;, IBiasingBehavior, IFrequencyBehavior, INoiseBehavior, INoiseSource, IBehavior, IParameterSetCollection, IExportPropertySet&lt;INoiseSource&gt;, IExportPropertySet&lt;Complex&gt;, IExportPropertySet&lt;double&gt;, IParameterSet</code></pre>
+public class Noise : Frequency, ITemperatureBehavior, IParameterized&lt;Parameters&gt;, IBiasingBehavior, IFrequencyBehavior, INoiseBehavior, INoiseSource, IBehavior, IParameterSetCollection, IExportPropertySet&lt;double&gt;, IExportPropertySet&lt;INoiseSource&gt;, IExportPropertySet&lt;Complex&gt;, IParameterSet</code></pre>
   </div>
   <h3 id="constructors">Constructors
 </h3>
@@ -244,7 +244,9 @@ public class Noise : Frequency, ITemperatureBehavior, IParameterized&lt;Paramete
   <div class="markdown level1 conceptual"></div>
   <h5 class="declaration">Declaration</h5>
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public double OutputNoiseDensity { get; }</code></pre>
+    <pre><code class="lang-csharp hljs">[ParameterName(&quot;noise&quot;)]
+[ParameterInfo(&quot;The total output noise density&quot;)]
+public double OutputNoiseDensity { get; }</code></pre>
   </div>
   <h5 class="propertyValue">Property Value</h5>
   <table class="table table-bordered table-condensed">
@@ -296,7 +298,9 @@ public INoiseSource Thermal { get; }</code></pre>
   <div class="markdown level1 conceptual"></div>
   <h5 class="declaration">Declaration</h5>
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public double TotalInputNoise { get; }</code></pre>
+    <pre><code class="lang-csharp hljs">[ParameterName(&quot;inoise&quot;)]
+[ParameterInfo(&quot;The total integrated input noise&quot;)]
+public double TotalInputNoise { get; }</code></pre>
   </div>
   <h5 class="propertyValue">Property Value</h5>
   <table class="table table-bordered table-condensed">
@@ -321,7 +325,9 @@ public INoiseSource Thermal { get; }</code></pre>
   <div class="markdown level1 conceptual"></div>
   <h5 class="declaration">Declaration</h5>
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public double TotalOutputNoise { get; }</code></pre>
+    <pre><code class="lang-csharp hljs">[ParameterName(&quot;onoise&quot;)]
+[ParameterInfo(&quot;The total integrated output noise&quot;)]
+public double TotalOutputNoise { get; }</code></pre>
   </div>
   <h5 class="propertyValue">Property Value</h5>
   <table class="table table-bordered table-condensed">

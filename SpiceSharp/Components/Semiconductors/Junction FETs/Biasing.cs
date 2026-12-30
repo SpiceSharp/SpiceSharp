@@ -76,10 +76,10 @@ public partial class Biasing : Temperature,
     /// The gate current.
     /// </value>
     [ParameterName("ig"), ParameterName("cg"), ParameterInfo("Current at gate node")]
-    public double Cg => LocalCg * Parameters.ParallelMultiplier;
+    public virtual double Cg => LocalCg * Parameters.ParallelMultiplier;
 
     /// <summary>
-    /// The gate current of a single transistor (not including the parallel multiplier).
+    /// The gate conduction current of a single transistor (not including the parallel multiplier).
     /// </summary>
     protected double LocalCg { get; private set; }
 
@@ -90,10 +90,10 @@ public partial class Biasing : Temperature,
     /// The drain current.
     /// </value>
     [ParameterName("id"), ParameterName("cd"), ParameterInfo("Current at drain node")]
-    public double Cd => LocalCd * Parameters.ParallelMultiplier;
+    public virtual double Cd => LocalCd * Parameters.ParallelMultiplier;
 
     /// <summary>
-    /// The drain current of a single transistor (not including the parallel multiplier).
+    /// The drain conduction current of a single transistor (not including the parallel multiplier).
     /// </summary>
     protected double LocalCd { get; private set; }
 
@@ -104,10 +104,10 @@ public partial class Biasing : Temperature,
     /// The gate-drain current.
     /// </value>
     [ParameterName("igd"), ParameterInfo("Current G-D")]
-    public double Cgd => LocalCgd * Parameters.ParallelMultiplier;
+    public virtual double Cgd => LocalCgd * Parameters.ParallelMultiplier;
 
     /// <summary>
-    /// The gate-drain current of a single transistor (not including the parallel multiplier).
+    /// The gate-drain conduction current of a single transistor (not including the parallel multiplier).
     /// </summary>
     protected double LocalCgd { get; private set; }
 

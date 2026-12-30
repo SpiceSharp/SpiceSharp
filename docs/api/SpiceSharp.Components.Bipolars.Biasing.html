@@ -262,6 +262,31 @@ public class Biasing : Temperature, ITemperatureBehavior, IParameterized&lt;Para
   </table>
   <h3 id="properties">Properties
 </h3>
+  <a id="SpiceSharp_Components_Bipolars_Biasing_Base_" data-uid="SpiceSharp.Components.Bipolars.Biasing.Base*"></a>
+  <h4 id="SpiceSharp_Components_Bipolars_Biasing_Base" data-uid="SpiceSharp.Components.Bipolars.Biasing.Base">Base</h4>
+  <div class="markdown level1 summary"><p>Gets the external base node.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">protected IVariable&lt;double&gt; Base { get; }</code></pre>
+  </div>
+  <h5 class="propertyValue">Property Value</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="SpiceSharp.Simulations.IVariable-1.html">IVariable</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.double">double</a>&gt;</td>
+        <td><p>The external base node.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
   <a id="SpiceSharp_Components_Bipolars_Biasing_BaseCharge_" data-uid="SpiceSharp.Components.Bipolars.Biasing.BaseCharge*"></a>
   <h4 id="SpiceSharp_Components_Bipolars_Biasing_BaseCharge" data-uid="SpiceSharp.Components.Bipolars.Biasing.BaseCharge">BaseCharge</h4>
   <div class="markdown level1 summary"><p>Gets the base charge.</p>
@@ -321,7 +346,7 @@ public class Biasing : Temperature, ITemperatureBehavior, IParameterized&lt;Para
     <pre><code class="lang-csharp hljs">[ParameterName(&quot;cb&quot;)]
 [ParameterName(&quot;ib&quot;)]
 [ParameterInfo(&quot;Current at base node&quot;)]
-public double BaseCurrent { get; }</code></pre>
+public virtual double BaseCurrent { get; }</code></pre>
   </div>
   <h5 class="propertyValue">Property Value</h5>
   <table class="table table-bordered table-condensed">
@@ -374,7 +399,7 @@ public double BaseCurrent { get; }</code></pre>
     <pre><code class="lang-csharp hljs">[ParameterName(&quot;cc&quot;)]
 [ParameterName(&quot;ic&quot;)]
 [ParameterInfo(&quot;Current at collector node&quot;)]
-public double CollectorCurrent { get; }</code></pre>
+public virtual double CollectorCurrent { get; }</code></pre>
   </div>
   <h5 class="propertyValue">Property Value</h5>
   <table class="table table-bordered table-condensed">
@@ -555,6 +580,66 @@ public double ConductancePi { get; }</code></pre>
   <h5 id="SpiceSharp_Components_Bipolars_Biasing_ConductanceX_remarks">Remarks</h5>
   <div class="markdown level1 remarks"><p>This is the value of a single transistor (not including the parallel multiplier).</p>
 </div>
+  <a id="SpiceSharp_Components_Bipolars_Biasing_ConductanceXBc_" data-uid="SpiceSharp.Components.Bipolars.Biasing.ConductanceXBc*"></a>
+  <h4 id="SpiceSharp_Components_Bipolars_Biasing_ConductanceXBc" data-uid="SpiceSharp.Components.Bipolars.Biasing.ConductanceXBc">ConductanceXBc</h4>
+  <div class="markdown level1 summary"><p>Gets the derivative of the current through the base resistance to the base-collector voltage, because
+the base resistance depends on it.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">protected double ConductanceXBc { get; }</code></pre>
+  </div>
+  <h5 class="propertyValue">Property Value</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.double">double</a></td>
+        <td><p>The derivative to the base-collector voltage.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 id="SpiceSharp_Components_Bipolars_Biasing_ConductanceXBc_remarks">Remarks</h5>
+  <div class="markdown level1 remarks"><p>This is the value of a single transistor (not including the parallel multiplier). It is not part of
+the biasing Y-matrix, which only affects convergence, but the small-signal behavior needs it.</p>
+</div>
+  <a id="SpiceSharp_Components_Bipolars_Biasing_ConductanceXBe_" data-uid="SpiceSharp.Components.Bipolars.Biasing.ConductanceXBe*"></a>
+  <h4 id="SpiceSharp_Components_Bipolars_Biasing_ConductanceXBe" data-uid="SpiceSharp.Components.Bipolars.Biasing.ConductanceXBe">ConductanceXBe</h4>
+  <div class="markdown level1 summary"><p>Gets the derivative of the current through the base resistance to the base-emitter voltage, because
+the base resistance depends on it.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">protected double ConductanceXBe { get; }</code></pre>
+  </div>
+  <h5 class="propertyValue">Property Value</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.double">double</a></td>
+        <td><p>The derivative to the base-emitter voltage.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 id="SpiceSharp_Components_Bipolars_Biasing_ConductanceXBe_remarks">Remarks</h5>
+  <div class="markdown level1 remarks"><p>This is the value of a single transistor (not including the parallel multiplier). It is not part of
+the biasing Y-matrix, which only affects convergence, but the small-signal behavior needs it.</p>
+</div>
   <a id="SpiceSharp_Components_Bipolars_Biasing_CurrentBc_" data-uid="SpiceSharp.Components.Bipolars.Biasing.CurrentBc*"></a>
   <h4 id="SpiceSharp_Components_Bipolars_Biasing_CurrentBc" data-uid="SpiceSharp.Components.Bipolars.Biasing.CurrentBc">CurrentBc</h4>
   <div class="markdown level1 summary"><p>Gets the base-collector current.</p>
@@ -713,7 +798,7 @@ Gets or sets the charge to emitter voltage derivative.</p>
   </table>
   <a id="SpiceSharp_Components_Bipolars_Biasing_LocalBaseCurrent_" data-uid="SpiceSharp.Components.Bipolars.Biasing.LocalBaseCurrent*"></a>
   <h4 id="SpiceSharp_Components_Bipolars_Biasing_LocalBaseCurrent" data-uid="SpiceSharp.Components.Bipolars.Biasing.LocalBaseCurrent">LocalBaseCurrent</h4>
-  <div class="markdown level1 summary"><p>The base current of a single transistor (not including the parallel multiplier).</p>
+  <div class="markdown level1 summary"><p>The base conduction current of a single transistor (not including the parallel multiplier).</p>
 </div>
   <div class="markdown level1 conceptual"></div>
   <h5 class="declaration">Declaration</h5>
@@ -737,7 +822,7 @@ Gets or sets the charge to emitter voltage derivative.</p>
   </table>
   <a id="SpiceSharp_Components_Bipolars_Biasing_LocalCollectorCurrent_" data-uid="SpiceSharp.Components.Bipolars.Biasing.LocalCollectorCurrent*"></a>
   <h4 id="SpiceSharp_Components_Bipolars_Biasing_LocalCollectorCurrent" data-uid="SpiceSharp.Components.Bipolars.Biasing.LocalCollectorCurrent">LocalCollectorCurrent</h4>
-  <div class="markdown level1 summary"><p>The collector current of a single transistor (not including the parallel multiplier).</p>
+  <div class="markdown level1 summary"><p>The collector conduction current of a single transistor (not including the parallel multiplier).</p>
 </div>
   <div class="markdown level1 conceptual"></div>
   <h5 class="declaration">Declaration</h5>
@@ -909,6 +994,36 @@ public virtual double Power { get; }</code></pre>
       </tr>
     </tbody>
   </table>
+  <a id="SpiceSharp_Components_Bipolars_Biasing_Substrate_" data-uid="SpiceSharp.Components.Bipolars.Biasing.Substrate*"></a>
+  <h4 id="SpiceSharp_Components_Bipolars_Biasing_Substrate" data-uid="SpiceSharp.Components.Bipolars.Biasing.Substrate">Substrate</h4>
+  <div class="markdown level1 summary"><p>Gets the substrate node.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">protected IVariable&lt;double&gt; Substrate { get; }</code></pre>
+  </div>
+  <h5 class="propertyValue">Property Value</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="SpiceSharp.Simulations.IVariable-1.html">IVariable</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.double">double</a>&gt;</td>
+        <td><p>The substrate node.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 id="SpiceSharp_Components_Bipolars_Biasing_Substrate_remarks">Remarks</h5>
+  <div class="markdown level1 remarks"><p>The biasing behavior does not load anything on the substrate, so the node is not created here: the
+matrix would be singular if nothing else is connected to it. The substrate is ground in that case.
+This should only be used after all behaviors have been created.</p>
+</div>
   <a id="SpiceSharp_Components_Bipolars_Biasing_Transconductance_" data-uid="SpiceSharp.Components.Bipolars.Biasing.Transconductance*"></a>
   <h4 id="SpiceSharp_Components_Bipolars_Biasing_Transconductance" data-uid="SpiceSharp.Components.Bipolars.Biasing.Transconductance">Transconductance</h4>
   <div class="markdown level1 summary"><p>Gets the transconductance.</p>

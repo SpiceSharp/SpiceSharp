@@ -1029,6 +1029,74 @@ public class JFETTests : Framework
         Assert.That(System.Math.Abs(second), Is.LessThan(0.95 * System.Math.Abs(first)));
     }
 
+    [Test]
+    public void When_ParallelMultiplierNoise_Expect_ParallelDevices(
+        [Values("njf", "pjf")] string type, [Values] bool reversed)
+    {
+        // One JFET with a parallel multiplier has the same noise as separate JFETs with external
+        // resistors. The sources are compared one by one, because a large one could hide the others.
+        double sign = type == "njf" ? 1.0 : -1.0;
+        string[] sources = ["rd", "rs", "id", "flicker"];
+        List<double[]> Run(int count, double multiplier, bool external)
+        {
+            var model = CreateJFETModel("JX", "IS=1e-14 BETA=1e-3 VTO=-2 LAMBDA=0.05 CGS=5e-12 CGD=2e-12 KF=1e-14 AF=1.5");
+            model.SetParameter(type, true);
+            if (!external)
+                ApplyParameters(model, "RD=200 RS=100");
+            var ckt = new Circuit(
+                new VoltageSource("Vg", "g", "0", sign * -0.5).SetParameter("acmag", 1.0),
+                new VoltageSource("Vd", "vdd", "0", sign * 5.0),
+                new Resistor("Rl", "vdd", "out", 500.0),
+                model);
+            string drain = reversed ? "0" : "out", source = reversed ? "out" : "0";
+            for (int i = 1; i <= count; i++)
+            {
+                string d = external ? "d" + i : drain, s = external ? "s" + i : source;
+                ckt.Add(CreateJFET("J" + i, d, "g", s, "JX").SetParameter("m", multiplier));
+                if (external)
+                {
+                    ckt.Add(new Resistor("Rd" + i, drain, d, 200.0));
+                    ckt.Add(new Resistor("Rs" + i, source, s, 100.0));
+                }
+            }
+
+            var noise = new Noise("noise", "Vg", "out", new DecadeSweep(10, 1e9, 2));
+            noise.BiasingParameters.Gmin = 0.0; // May interfere with comparison
+            var results = new List<double[]>();
+            foreach (int _ in noise.Run(ckt, Noise.ExportNoise))
+            {
+                double[] densities = new double[sources.Length];
+                for (int i = 1; i <= count; i++)
+                {
+                    for (int k = 0; k < sources.Length; k++)
+                    {
+                        densities[k] += external && k < 2 ?
+                            noise.EntityBehaviors[(k == 0 ? "Rd" : "Rs") + i].GetValue<INoiseBehavior>().OutputNoiseDensity :
+                            noise.EntityBehaviors["J" + i].GetProperty<INoiseSource>(sources[k]).OutputNoiseDensity;
+                    }
+                }
+                results.Add(densities);
+            }
+            return results;
+        }
+
+        var expected = Run(3, 1.0, true);
+        var actual = Run(1, 3.0, false);
+        Assert.That(actual, Is.Not.Empty);
+        Assert.That(actual, Has.Count.EqualTo(expected.Count));
+        Assert.Multiple(() =>
+        {
+            for (int i = 0; i < expected.Count; i++)
+            {
+                for (int k = 0; k < sources.Length; k++)
+                {
+                    Assert.That(expected[i][k], Is.GreaterThan(0.0), sources[k]);
+                    Assert.That(actual[i][k], Is.EqualTo(expected[i][k]).Within(0.1).Percent, sources[k]);
+                }
+            }
+        });
+    }
+
     /// <summary>
     /// Checks that the values with a parallel multiplier of 2 are twice those of a single device.
     /// </summary>

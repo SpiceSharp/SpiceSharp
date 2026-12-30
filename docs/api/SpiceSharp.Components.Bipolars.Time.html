@@ -102,6 +102,12 @@
   <div class="inheritedMembers">
     <h5>Inherited Members</h5>
     <div>
+      <a class="xref" href="SpiceSharp.Components.Bipolars.Dynamic.html#SpiceSharp_Components_Bipolars_Dynamic_VoltageBx">Dynamic.VoltageBx</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Components.Bipolars.Dynamic.html#SpiceSharp_Components_Bipolars_Dynamic_VoltageCs">Dynamic.VoltageCs</a>
+    </div>
+    <div>
       <a class="xref" href="SpiceSharp.Components.Bipolars.Dynamic.html#SpiceSharp_Components_Bipolars_Dynamic_CapBe">Dynamic.CapBe</a>
     </div>
     <div>
@@ -153,13 +159,7 @@
       <a class="xref" href="SpiceSharp.Components.Bipolars.Biasing.html#SpiceSharp_Components_Bipolars_Biasing_VoltageBc">Biasing.VoltageBc</a>
     </div>
     <div>
-      <a class="xref" href="SpiceSharp.Components.Bipolars.Biasing.html#SpiceSharp_Components_Bipolars_Biasing_CollectorCurrent">Biasing.CollectorCurrent</a>
-    </div>
-    <div>
       <a class="xref" href="SpiceSharp.Components.Bipolars.Biasing.html#SpiceSharp_Components_Bipolars_Biasing_LocalCollectorCurrent">Biasing.LocalCollectorCurrent</a>
-    </div>
-    <div>
-      <a class="xref" href="SpiceSharp.Components.Bipolars.Biasing.html#SpiceSharp_Components_Bipolars_Biasing_BaseCurrent">Biasing.BaseCurrent</a>
     </div>
     <div>
       <a class="xref" href="SpiceSharp.Components.Bipolars.Biasing.html#SpiceSharp_Components_Bipolars_Biasing_LocalBaseCurrent">Biasing.LocalBaseCurrent</a>
@@ -192,7 +192,16 @@
       <a class="xref" href="SpiceSharp.Components.Bipolars.Biasing.html#SpiceSharp_Components_Bipolars_Biasing_ConductanceX">Biasing.ConductanceX</a>
     </div>
     <div>
-      <a class="xref" href="SpiceSharp.Components.Bipolars.Biasing.html#SpiceSharp_Components_Bipolars_Biasing_Power">Biasing.Power</a>
+      <a class="xref" href="SpiceSharp.Components.Bipolars.Biasing.html#SpiceSharp_Components_Bipolars_Biasing_ConductanceXBe">Biasing.ConductanceXBe</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Components.Bipolars.Biasing.html#SpiceSharp_Components_Bipolars_Biasing_ConductanceXBc">Biasing.ConductanceXBc</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Components.Bipolars.Biasing.html#SpiceSharp_Components_Bipolars_Biasing_Base">Biasing.Base</a>
+    </div>
+    <div>
+      <a class="xref" href="SpiceSharp.Components.Bipolars.Biasing.html#SpiceSharp_Components_Bipolars_Biasing_Substrate">Biasing.Substrate</a>
     </div>
     <div>
       <a class="xref" href="SpiceSharp.Components.Bipolars.Biasing.html#SpiceSharp_Components_Bipolars_Biasing_CollectorPrime">Biasing.CollectorPrime</a>
@@ -397,6 +406,33 @@ public class Time : Dynamic, ITemperatureBehavior, IParameterized&lt;Parameters&
   </table>
   <h3 id="properties">Properties
 </h3>
+  <a id="SpiceSharp_Components_Bipolars_Time_BaseCurrent_" data-uid="SpiceSharp.Components.Bipolars.Time.BaseCurrent*"></a>
+  <h4 id="SpiceSharp_Components_Bipolars_Time_BaseCurrent" data-uid="SpiceSharp.Components.Bipolars.Time.BaseCurrent">BaseCurrent</h4>
+  <div class="markdown level1 summary"><p>Gets the base current.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public override double BaseCurrent { get; }</code></pre>
+  </div>
+  <h5 class="propertyValue">Property Value</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.double">double</a></td>
+        <td><p>The base current.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="overrides">Overrides</h5>
+  <div><a class="xref" href="SpiceSharp.Components.Bipolars.Biasing.html#SpiceSharp_Components_Bipolars_Biasing_BaseCurrent">Biasing.BaseCurrent</a></div>
   <a id="SpiceSharp_Components_Bipolars_Time_CapCurrentBc_" data-uid="SpiceSharp.Components.Bipolars.Time.CapCurrentBc*"></a>
   <h4 id="SpiceSharp_Components_Bipolars_Time_CapCurrentBc" data-uid="SpiceSharp.Components.Bipolars.Time.CapCurrentBc">CapCurrentBc</h4>
   <div class="markdown level1 summary"><p>Gets the base-collector capacitor current.</p>
@@ -505,6 +541,33 @@ public double CapCurrentCs { get; }</code></pre>
       </tr>
     </tbody>
   </table>
+  <a id="SpiceSharp_Components_Bipolars_Time_CollectorCurrent_" data-uid="SpiceSharp.Components.Bipolars.Time.CollectorCurrent*"></a>
+  <h4 id="SpiceSharp_Components_Bipolars_Time_CollectorCurrent" data-uid="SpiceSharp.Components.Bipolars.Time.CollectorCurrent">CollectorCurrent</h4>
+  <div class="markdown level1 summary"><p>Gets the collector current.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public override double CollectorCurrent { get; }</code></pre>
+  </div>
+  <h5 class="propertyValue">Property Value</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.double">double</a></td>
+        <td><p>The collector current.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="overrides">Overrides</h5>
+  <div><a class="xref" href="SpiceSharp.Components.Bipolars.Biasing.html#SpiceSharp_Components_Bipolars_Biasing_CollectorCurrent">Biasing.CollectorCurrent</a></div>
   <a id="SpiceSharp_Components_Bipolars_Time_CurrentExBc_" data-uid="SpiceSharp.Components.Bipolars.Time.CurrentExBc*"></a>
   <h4 id="SpiceSharp_Components_Bipolars_Time_CurrentExBc" data-uid="SpiceSharp.Components.Bipolars.Time.CurrentExBc">CurrentExBc</h4>
   <div class="markdown level1 summary"><p>Gets the excess phase base-X capacitor current.</p>
@@ -636,6 +699,33 @@ public double CurrentExBc { get; }</code></pre>
   </table>
   <h5 class="overrides">Overrides</h5>
   <div><a class="xref" href="SpiceSharp.Components.Bipolars.Dynamic.html#SpiceSharp_Components_Bipolars_Dynamic_LocalChargeCs">Dynamic.LocalChargeCs</a></div>
+  <a id="SpiceSharp_Components_Bipolars_Time_Power_" data-uid="SpiceSharp.Components.Bipolars.Time.Power*"></a>
+  <h4 id="SpiceSharp_Components_Bipolars_Time_Power" data-uid="SpiceSharp.Components.Bipolars.Time.Power">Power</h4>
+  <div class="markdown level1 summary"><p>Gets the instantaneously dissipated power.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public override double Power { get; }</code></pre>
+  </div>
+  <h5 class="propertyValue">Property Value</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.double">double</a></td>
+        <td><p>The instantaneously dissipated power.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="overrides">Overrides</h5>
+  <div><a class="xref" href="SpiceSharp.Components.Bipolars.Biasing.html#SpiceSharp_Components_Bipolars_Biasing_Power">Biasing.Power</a></div>
   <h3 id="methods">Methods
 </h3>
   <a id="SpiceSharp_Components_Bipolars_Time_ExcessPhaseCalculation_" data-uid="SpiceSharp.Components.Bipolars.Time.ExcessPhaseCalculation*"></a>
@@ -723,7 +813,7 @@ public double CurrentExBc { get; }</code></pre>
     <pre><code class="lang-csharp hljs">protected override void Load()</code></pre>
   </div>
   <h5 class="overrides">Overrides</h5>
-  <div><a class="xref" href="SpiceSharp.Components.Bipolars.Biasing.html#SpiceSharp_Components_Bipolars_Biasing_Load">Biasing.Load()</a></div>
+  <div><a class="xref" href="SpiceSharp.Components.Bipolars.Dynamic.html#SpiceSharp_Components_Bipolars_Dynamic_Load">Dynamic.Load()</a></div>
   <h3 id="implements">Implements</h3>
   <div>
       <a class="xref" href="SpiceSharp.Behaviors.ITemperatureBehavior.html">ITemperatureBehavior</a>

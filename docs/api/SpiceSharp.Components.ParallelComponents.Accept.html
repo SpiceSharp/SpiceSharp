@@ -151,6 +151,10 @@
   <div class="codewrapper">
     <pre><code class="lang-csharp hljs">public class Accept : Behavior, IParallelBehavior, IAcceptBehavior, IBehavior, IParameterSetCollection, IParameterSet</code></pre>
   </div>
+  <h5 id="SpiceSharp_Components_ParallelComponents_Accept_remarks"><strong>Remarks</strong></h5>
+  <div class="markdown level0 remarks"><p>A work distributor for this behavior is only used for probing timepoints. Accepting a timepoint can change the
+breakpoints of the integration method, which are shared, so that is always done in order.</p>
+</div>
   <h3 id="constructors">Constructors
 </h3>
   <a id="SpiceSharp_Components_ParallelComponents_Accept__ctor_" data-uid="SpiceSharp.Components.ParallelComponents.Accept.#ctor*"></a>

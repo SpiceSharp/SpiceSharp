@@ -11220,6 +11220,19 @@ references:
   fullName.vb: SpiceSharp.Components.Bipolars.Biasing.New
   nameWithType: Biasing.Biasing
   nameWithType.vb: Biasing.New
+- uid: SpiceSharp.Components.Bipolars.Biasing.Base
+  name: Base
+  href: api/SpiceSharp.Components.Bipolars.Biasing.html#SpiceSharp_Components_Bipolars_Biasing_Base
+  commentId: P:SpiceSharp.Components.Bipolars.Biasing.Base
+  fullName: SpiceSharp.Components.Bipolars.Biasing.Base
+  nameWithType: Biasing.Base
+- uid: SpiceSharp.Components.Bipolars.Biasing.Base*
+  name: Base
+  href: api/SpiceSharp.Components.Bipolars.Biasing.html#SpiceSharp_Components_Bipolars_Biasing_Base_
+  commentId: Overload:SpiceSharp.Components.Bipolars.Biasing.Base
+  isSpec: "True"
+  fullName: SpiceSharp.Components.Bipolars.Biasing.Base
+  nameWithType: Biasing.Base
 - uid: SpiceSharp.Components.Bipolars.Biasing.BaseCharge
   name: BaseCharge
   href: api/SpiceSharp.Components.Bipolars.Biasing.html#SpiceSharp_Components_Bipolars_Biasing_BaseCharge
@@ -11379,6 +11392,32 @@ references:
   isSpec: "True"
   fullName: SpiceSharp.Components.Bipolars.Biasing.ConductanceX
   nameWithType: Biasing.ConductanceX
+- uid: SpiceSharp.Components.Bipolars.Biasing.ConductanceXBc
+  name: ConductanceXBc
+  href: api/SpiceSharp.Components.Bipolars.Biasing.html#SpiceSharp_Components_Bipolars_Biasing_ConductanceXBc
+  commentId: P:SpiceSharp.Components.Bipolars.Biasing.ConductanceXBc
+  fullName: SpiceSharp.Components.Bipolars.Biasing.ConductanceXBc
+  nameWithType: Biasing.ConductanceXBc
+- uid: SpiceSharp.Components.Bipolars.Biasing.ConductanceXBc*
+  name: ConductanceXBc
+  href: api/SpiceSharp.Components.Bipolars.Biasing.html#SpiceSharp_Components_Bipolars_Biasing_ConductanceXBc_
+  commentId: Overload:SpiceSharp.Components.Bipolars.Biasing.ConductanceXBc
+  isSpec: "True"
+  fullName: SpiceSharp.Components.Bipolars.Biasing.ConductanceXBc
+  nameWithType: Biasing.ConductanceXBc
+- uid: SpiceSharp.Components.Bipolars.Biasing.ConductanceXBe
+  name: ConductanceXBe
+  href: api/SpiceSharp.Components.Bipolars.Biasing.html#SpiceSharp_Components_Bipolars_Biasing_ConductanceXBe
+  commentId: P:SpiceSharp.Components.Bipolars.Biasing.ConductanceXBe
+  fullName: SpiceSharp.Components.Bipolars.Biasing.ConductanceXBe
+  nameWithType: Biasing.ConductanceXBe
+- uid: SpiceSharp.Components.Bipolars.Biasing.ConductanceXBe*
+  name: ConductanceXBe
+  href: api/SpiceSharp.Components.Bipolars.Biasing.html#SpiceSharp_Components_Bipolars_Biasing_ConductanceXBe_
+  commentId: Overload:SpiceSharp.Components.Bipolars.Biasing.ConductanceXBe
+  isSpec: "True"
+  fullName: SpiceSharp.Components.Bipolars.Biasing.ConductanceXBe
+  nameWithType: Biasing.ConductanceXBe
 - uid: SpiceSharp.Components.Bipolars.Biasing.CurrentBc
   name: CurrentBc
   href: api/SpiceSharp.Components.Bipolars.Biasing.html#SpiceSharp_Components_Bipolars_Biasing_CurrentBc
@@ -11619,6 +11658,19 @@ references:
   isSpec: "True"
   fullName: SpiceSharp.Components.Bipolars.Biasing.ResetBias
   nameWithType: Biasing.ResetBias
+- uid: SpiceSharp.Components.Bipolars.Biasing.Substrate
+  name: Substrate
+  href: api/SpiceSharp.Components.Bipolars.Biasing.html#SpiceSharp_Components_Bipolars_Biasing_Substrate
+  commentId: P:SpiceSharp.Components.Bipolars.Biasing.Substrate
+  fullName: SpiceSharp.Components.Bipolars.Biasing.Substrate
+  nameWithType: Biasing.Substrate
+- uid: SpiceSharp.Components.Bipolars.Biasing.Substrate*
+  name: Substrate
+  href: api/SpiceSharp.Components.Bipolars.Biasing.html#SpiceSharp_Components_Bipolars_Biasing_Substrate_
+  commentId: Overload:SpiceSharp.Components.Bipolars.Biasing.Substrate
+  isSpec: "True"
+  fullName: SpiceSharp.Components.Bipolars.Biasing.Substrate
+  nameWithType: Biasing.Substrate
 - uid: SpiceSharp.Components.Bipolars.Biasing.Transconductance
   name: Transconductance
   href: api/SpiceSharp.Components.Bipolars.Biasing.html#SpiceSharp_Components_Bipolars_Biasing_Transconductance
@@ -11816,6 +11868,19 @@ references:
   isSpec: "True"
   fullName: SpiceSharp.Components.Bipolars.Dynamic.Geqcb
   nameWithType: Dynamic.Geqcb
+- uid: SpiceSharp.Components.Bipolars.Dynamic.Load
+  name: Load()
+  href: api/SpiceSharp.Components.Bipolars.Dynamic.html#SpiceSharp_Components_Bipolars_Dynamic_Load
+  commentId: M:SpiceSharp.Components.Bipolars.Dynamic.Load
+  fullName: SpiceSharp.Components.Bipolars.Dynamic.Load()
+  nameWithType: Dynamic.Load()
+- uid: SpiceSharp.Components.Bipolars.Dynamic.Load*
+  name: Load
+  href: api/SpiceSharp.Components.Bipolars.Dynamic.html#SpiceSharp_Components_Bipolars_Dynamic_Load_
+  commentId: Overload:SpiceSharp.Components.Bipolars.Dynamic.Load
+  isSpec: "True"
+  fullName: SpiceSharp.Components.Bipolars.Dynamic.Load
+  nameWithType: Dynamic.Load
 - uid: SpiceSharp.Components.Bipolars.Dynamic.LocalCapBc
   name: LocalCapBc
   href: api/SpiceSharp.Components.Bipolars.Dynamic.html#SpiceSharp_Components_Bipolars_Dynamic_LocalCapBc
@@ -11920,6 +11985,32 @@ references:
   isSpec: "True"
   fullName: SpiceSharp.Components.Bipolars.Dynamic.LocalChargeCs
   nameWithType: Dynamic.LocalChargeCs
+- uid: SpiceSharp.Components.Bipolars.Dynamic.VoltageBx
+  name: VoltageBx
+  href: api/SpiceSharp.Components.Bipolars.Dynamic.html#SpiceSharp_Components_Bipolars_Dynamic_VoltageBx
+  commentId: P:SpiceSharp.Components.Bipolars.Dynamic.VoltageBx
+  fullName: SpiceSharp.Components.Bipolars.Dynamic.VoltageBx
+  nameWithType: Dynamic.VoltageBx
+- uid: SpiceSharp.Components.Bipolars.Dynamic.VoltageBx*
+  name: VoltageBx
+  href: api/SpiceSharp.Components.Bipolars.Dynamic.html#SpiceSharp_Components_Bipolars_Dynamic_VoltageBx_
+  commentId: Overload:SpiceSharp.Components.Bipolars.Dynamic.VoltageBx
+  isSpec: "True"
+  fullName: SpiceSharp.Components.Bipolars.Dynamic.VoltageBx
+  nameWithType: Dynamic.VoltageBx
+- uid: SpiceSharp.Components.Bipolars.Dynamic.VoltageCs
+  name: VoltageCs
+  href: api/SpiceSharp.Components.Bipolars.Dynamic.html#SpiceSharp_Components_Bipolars_Dynamic_VoltageCs
+  commentId: P:SpiceSharp.Components.Bipolars.Dynamic.VoltageCs
+  fullName: SpiceSharp.Components.Bipolars.Dynamic.VoltageCs
+  nameWithType: Dynamic.VoltageCs
+- uid: SpiceSharp.Components.Bipolars.Dynamic.VoltageCs*
+  name: VoltageCs
+  href: api/SpiceSharp.Components.Bipolars.Dynamic.html#SpiceSharp_Components_Bipolars_Dynamic_VoltageCs_
+  commentId: Overload:SpiceSharp.Components.Bipolars.Dynamic.VoltageCs
+  isSpec: "True"
+  fullName: SpiceSharp.Components.Bipolars.Dynamic.VoltageCs
+  nameWithType: Dynamic.VoltageCs
 - uid: SpiceSharp.Components.Bipolars.ExcessPhaseEventArgs
   name: ExcessPhaseEventArgs
   href: api/SpiceSharp.Components.Bipolars.ExcessPhaseEventArgs.html
@@ -13488,6 +13579,19 @@ references:
   fullName.vb: SpiceSharp.Components.Bipolars.Time.New
   nameWithType: Time.Time
   nameWithType.vb: Time.New
+- uid: SpiceSharp.Components.Bipolars.Time.BaseCurrent
+  name: BaseCurrent
+  href: api/SpiceSharp.Components.Bipolars.Time.html#SpiceSharp_Components_Bipolars_Time_BaseCurrent
+  commentId: P:SpiceSharp.Components.Bipolars.Time.BaseCurrent
+  fullName: SpiceSharp.Components.Bipolars.Time.BaseCurrent
+  nameWithType: Time.BaseCurrent
+- uid: SpiceSharp.Components.Bipolars.Time.BaseCurrent*
+  name: BaseCurrent
+  href: api/SpiceSharp.Components.Bipolars.Time.html#SpiceSharp_Components_Bipolars_Time_BaseCurrent_
+  commentId: Overload:SpiceSharp.Components.Bipolars.Time.BaseCurrent
+  isSpec: "True"
+  fullName: SpiceSharp.Components.Bipolars.Time.BaseCurrent
+  nameWithType: Time.BaseCurrent
 - uid: SpiceSharp.Components.Bipolars.Time.CapCurrentBc
   name: CapCurrentBc
   href: api/SpiceSharp.Components.Bipolars.Time.html#SpiceSharp_Components_Bipolars_Time_CapCurrentBc
@@ -13540,6 +13644,19 @@ references:
   isSpec: "True"
   fullName: SpiceSharp.Components.Bipolars.Time.CapCurrentCs
   nameWithType: Time.CapCurrentCs
+- uid: SpiceSharp.Components.Bipolars.Time.CollectorCurrent
+  name: CollectorCurrent
+  href: api/SpiceSharp.Components.Bipolars.Time.html#SpiceSharp_Components_Bipolars_Time_CollectorCurrent
+  commentId: P:SpiceSharp.Components.Bipolars.Time.CollectorCurrent
+  fullName: SpiceSharp.Components.Bipolars.Time.CollectorCurrent
+  nameWithType: Time.CollectorCurrent
+- uid: SpiceSharp.Components.Bipolars.Time.CollectorCurrent*
+  name: CollectorCurrent
+  href: api/SpiceSharp.Components.Bipolars.Time.html#SpiceSharp_Components_Bipolars_Time_CollectorCurrent_
+  commentId: Overload:SpiceSharp.Components.Bipolars.Time.CollectorCurrent
+  isSpec: "True"
+  fullName: SpiceSharp.Components.Bipolars.Time.CollectorCurrent
+  nameWithType: Time.CollectorCurrent
 - uid: SpiceSharp.Components.Bipolars.Time.CurrentExBc
   name: CurrentExBc
   href: api/SpiceSharp.Components.Bipolars.Time.html#SpiceSharp_Components_Bipolars_Time_CurrentExBc
@@ -13650,6 +13767,19 @@ references:
   isSpec: "True"
   fullName: SpiceSharp.Components.Bipolars.Time.LocalChargeCs
   nameWithType: Time.LocalChargeCs
+- uid: SpiceSharp.Components.Bipolars.Time.Power
+  name: Power
+  href: api/SpiceSharp.Components.Bipolars.Time.html#SpiceSharp_Components_Bipolars_Time_Power
+  commentId: P:SpiceSharp.Components.Bipolars.Time.Power
+  fullName: SpiceSharp.Components.Bipolars.Time.Power
+  nameWithType: Time.Power
+- uid: SpiceSharp.Components.Bipolars.Time.Power*
+  name: Power
+  href: api/SpiceSharp.Components.Bipolars.Time.html#SpiceSharp_Components_Bipolars_Time_Power_
+  commentId: Overload:SpiceSharp.Components.Bipolars.Time.Power
+  isSpec: "True"
+  fullName: SpiceSharp.Components.Bipolars.Time.Power
+  nameWithType: Time.Power
 - uid: SpiceSharp.Components.Bipolars.TimeNoise
   name: TimeNoise
   href: api/SpiceSharp.Components.Bipolars.TimeNoise.html
@@ -17788,6 +17918,19 @@ references:
   isSpec: "True"
   fullName: SpiceSharp.Components.Diodes.Time.LocalCapCurrent
   nameWithType: Time.LocalCapCurrent
+- uid: SpiceSharp.Components.Diodes.Time.LocalConductionCurrent
+  name: LocalConductionCurrent
+  href: api/SpiceSharp.Components.Diodes.Time.html#SpiceSharp_Components_Diodes_Time_LocalConductionCurrent
+  commentId: P:SpiceSharp.Components.Diodes.Time.LocalConductionCurrent
+  fullName: SpiceSharp.Components.Diodes.Time.LocalConductionCurrent
+  nameWithType: Time.LocalConductionCurrent
+- uid: SpiceSharp.Components.Diodes.Time.LocalConductionCurrent*
+  name: LocalConductionCurrent
+  href: api/SpiceSharp.Components.Diodes.Time.html#SpiceSharp_Components_Diodes_Time_LocalConductionCurrent_
+  commentId: Overload:SpiceSharp.Components.Diodes.Time.LocalConductionCurrent
+  isSpec: "True"
+  fullName: SpiceSharp.Components.Diodes.Time.LocalConductionCurrent
+  nameWithType: Time.LocalConductionCurrent
 - uid: SpiceSharp.Components.Diodes.TimeNoise
   name: TimeNoise
   href: api/SpiceSharp.Components.Diodes.TimeNoise.html
@@ -19794,6 +19937,122 @@ references:
   isSpec: "True"
   fullName: SpiceSharp.Components.JFETs.ModelTemperature.Xfc
   nameWithType: ModelTemperature.Xfc
+- uid: SpiceSharp.Components.JFETs.Noise
+  name: Noise
+  href: api/SpiceSharp.Components.JFETs.Noise.html
+  commentId: T:SpiceSharp.Components.JFETs.Noise
+  fullName: SpiceSharp.Components.JFETs.Noise
+  nameWithType: Noise
+- uid: SpiceSharp.Components.JFETs.Noise.#ctor(SpiceSharp.Components.IComponentBindingContext)
+  name: Noise(IComponentBindingContext)
+  href: api/SpiceSharp.Components.JFETs.Noise.html#SpiceSharp_Components_JFETs_Noise__ctor_SpiceSharp_Components_IComponentBindingContext_
+  commentId: M:SpiceSharp.Components.JFETs.Noise.#ctor(SpiceSharp.Components.IComponentBindingContext)
+  name.vb: New(IComponentBindingContext)
+  fullName: SpiceSharp.Components.JFETs.Noise.Noise(SpiceSharp.Components.IComponentBindingContext)
+  fullName.vb: SpiceSharp.Components.JFETs.Noise.New(SpiceSharp.Components.IComponentBindingContext)
+  nameWithType: Noise.Noise(IComponentBindingContext)
+  nameWithType.vb: Noise.New(IComponentBindingContext)
+- uid: SpiceSharp.Components.JFETs.Noise.#ctor*
+  name: Noise
+  href: api/SpiceSharp.Components.JFETs.Noise.html#SpiceSharp_Components_JFETs_Noise__ctor_
+  commentId: Overload:SpiceSharp.Components.JFETs.Noise.#ctor
+  isSpec: "True"
+  name.vb: New
+  fullName: SpiceSharp.Components.JFETs.Noise.Noise
+  fullName.vb: SpiceSharp.Components.JFETs.Noise.New
+  nameWithType: Noise.Noise
+  nameWithType.vb: Noise.New
+- uid: SpiceSharp.Components.JFETs.Noise.ChannelDrainCurrent
+  name: ChannelDrainCurrent
+  href: api/SpiceSharp.Components.JFETs.Noise.html#SpiceSharp_Components_JFETs_Noise_ChannelDrainCurrent
+  commentId: P:SpiceSharp.Components.JFETs.Noise.ChannelDrainCurrent
+  fullName: SpiceSharp.Components.JFETs.Noise.ChannelDrainCurrent
+  nameWithType: Noise.ChannelDrainCurrent
+- uid: SpiceSharp.Components.JFETs.Noise.ChannelDrainCurrent*
+  name: ChannelDrainCurrent
+  href: api/SpiceSharp.Components.JFETs.Noise.html#SpiceSharp_Components_JFETs_Noise_ChannelDrainCurrent_
+  commentId: Overload:SpiceSharp.Components.JFETs.Noise.ChannelDrainCurrent
+  isSpec: "True"
+  fullName: SpiceSharp.Components.JFETs.Noise.ChannelDrainCurrent
+  nameWithType: Noise.ChannelDrainCurrent
+- uid: SpiceSharp.Components.JFETs.Noise.Flicker
+  name: Flicker
+  href: api/SpiceSharp.Components.JFETs.Noise.html#SpiceSharp_Components_JFETs_Noise_Flicker
+  commentId: P:SpiceSharp.Components.JFETs.Noise.Flicker
+  fullName: SpiceSharp.Components.JFETs.Noise.Flicker
+  nameWithType: Noise.Flicker
+- uid: SpiceSharp.Components.JFETs.Noise.Flicker*
+  name: Flicker
+  href: api/SpiceSharp.Components.JFETs.Noise.html#SpiceSharp_Components_JFETs_Noise_Flicker_
+  commentId: Overload:SpiceSharp.Components.JFETs.Noise.Flicker
+  isSpec: "True"
+  fullName: SpiceSharp.Components.JFETs.Noise.Flicker
+  nameWithType: Noise.Flicker
+- uid: SpiceSharp.Components.JFETs.Noise.OutputNoiseDensity
+  name: OutputNoiseDensity
+  href: api/SpiceSharp.Components.JFETs.Noise.html#SpiceSharp_Components_JFETs_Noise_OutputNoiseDensity
+  commentId: P:SpiceSharp.Components.JFETs.Noise.OutputNoiseDensity
+  fullName: SpiceSharp.Components.JFETs.Noise.OutputNoiseDensity
+  nameWithType: Noise.OutputNoiseDensity
+- uid: SpiceSharp.Components.JFETs.Noise.OutputNoiseDensity*
+  name: OutputNoiseDensity
+  href: api/SpiceSharp.Components.JFETs.Noise.html#SpiceSharp_Components_JFETs_Noise_OutputNoiseDensity_
+  commentId: Overload:SpiceSharp.Components.JFETs.Noise.OutputNoiseDensity
+  isSpec: "True"
+  fullName: SpiceSharp.Components.JFETs.Noise.OutputNoiseDensity
+  nameWithType: Noise.OutputNoiseDensity
+- uid: SpiceSharp.Components.JFETs.Noise.ThermalDrain
+  name: ThermalDrain
+  href: api/SpiceSharp.Components.JFETs.Noise.html#SpiceSharp_Components_JFETs_Noise_ThermalDrain
+  commentId: P:SpiceSharp.Components.JFETs.Noise.ThermalDrain
+  fullName: SpiceSharp.Components.JFETs.Noise.ThermalDrain
+  nameWithType: Noise.ThermalDrain
+- uid: SpiceSharp.Components.JFETs.Noise.ThermalDrain*
+  name: ThermalDrain
+  href: api/SpiceSharp.Components.JFETs.Noise.html#SpiceSharp_Components_JFETs_Noise_ThermalDrain_
+  commentId: Overload:SpiceSharp.Components.JFETs.Noise.ThermalDrain
+  isSpec: "True"
+  fullName: SpiceSharp.Components.JFETs.Noise.ThermalDrain
+  nameWithType: Noise.ThermalDrain
+- uid: SpiceSharp.Components.JFETs.Noise.ThermalSource
+  name: ThermalSource
+  href: api/SpiceSharp.Components.JFETs.Noise.html#SpiceSharp_Components_JFETs_Noise_ThermalSource
+  commentId: P:SpiceSharp.Components.JFETs.Noise.ThermalSource
+  fullName: SpiceSharp.Components.JFETs.Noise.ThermalSource
+  nameWithType: Noise.ThermalSource
+- uid: SpiceSharp.Components.JFETs.Noise.ThermalSource*
+  name: ThermalSource
+  href: api/SpiceSharp.Components.JFETs.Noise.html#SpiceSharp_Components_JFETs_Noise_ThermalSource_
+  commentId: Overload:SpiceSharp.Components.JFETs.Noise.ThermalSource
+  isSpec: "True"
+  fullName: SpiceSharp.Components.JFETs.Noise.ThermalSource
+  nameWithType: Noise.ThermalSource
+- uid: SpiceSharp.Components.JFETs.Noise.TotalInputNoise
+  name: TotalInputNoise
+  href: api/SpiceSharp.Components.JFETs.Noise.html#SpiceSharp_Components_JFETs_Noise_TotalInputNoise
+  commentId: P:SpiceSharp.Components.JFETs.Noise.TotalInputNoise
+  fullName: SpiceSharp.Components.JFETs.Noise.TotalInputNoise
+  nameWithType: Noise.TotalInputNoise
+- uid: SpiceSharp.Components.JFETs.Noise.TotalInputNoise*
+  name: TotalInputNoise
+  href: api/SpiceSharp.Components.JFETs.Noise.html#SpiceSharp_Components_JFETs_Noise_TotalInputNoise_
+  commentId: Overload:SpiceSharp.Components.JFETs.Noise.TotalInputNoise
+  isSpec: "True"
+  fullName: SpiceSharp.Components.JFETs.Noise.TotalInputNoise
+  nameWithType: Noise.TotalInputNoise
+- uid: SpiceSharp.Components.JFETs.Noise.TotalOutputNoise
+  name: TotalOutputNoise
+  href: api/SpiceSharp.Components.JFETs.Noise.html#SpiceSharp_Components_JFETs_Noise_TotalOutputNoise
+  commentId: P:SpiceSharp.Components.JFETs.Noise.TotalOutputNoise
+  fullName: SpiceSharp.Components.JFETs.Noise.TotalOutputNoise
+  nameWithType: Noise.TotalOutputNoise
+- uid: SpiceSharp.Components.JFETs.Noise.TotalOutputNoise*
+  name: TotalOutputNoise
+  href: api/SpiceSharp.Components.JFETs.Noise.html#SpiceSharp_Components_JFETs_Noise_TotalOutputNoise_
+  commentId: Overload:SpiceSharp.Components.JFETs.Noise.TotalOutputNoise
+  isSpec: "True"
+  fullName: SpiceSharp.Components.JFETs.Noise.TotalOutputNoise
+  nameWithType: Noise.TotalOutputNoise
 - uid: SpiceSharp.Components.JFETs.Parameters
   name: Parameters
   href: api/SpiceSharp.Components.JFETs.Parameters.html
@@ -20126,6 +20385,45 @@ references:
   isSpec: "True"
   fullName: SpiceSharp.Components.JFETs.Time.CapGs
   nameWithType: Time.CapGs
+- uid: SpiceSharp.Components.JFETs.Time.Cd
+  name: Cd
+  href: api/SpiceSharp.Components.JFETs.Time.html#SpiceSharp_Components_JFETs_Time_Cd
+  commentId: P:SpiceSharp.Components.JFETs.Time.Cd
+  fullName: SpiceSharp.Components.JFETs.Time.Cd
+  nameWithType: Time.Cd
+- uid: SpiceSharp.Components.JFETs.Time.Cd*
+  name: Cd
+  href: api/SpiceSharp.Components.JFETs.Time.html#SpiceSharp_Components_JFETs_Time_Cd_
+  commentId: Overload:SpiceSharp.Components.JFETs.Time.Cd
+  isSpec: "True"
+  fullName: SpiceSharp.Components.JFETs.Time.Cd
+  nameWithType: Time.Cd
+- uid: SpiceSharp.Components.JFETs.Time.Cg
+  name: Cg
+  href: api/SpiceSharp.Components.JFETs.Time.html#SpiceSharp_Components_JFETs_Time_Cg
+  commentId: P:SpiceSharp.Components.JFETs.Time.Cg
+  fullName: SpiceSharp.Components.JFETs.Time.Cg
+  nameWithType: Time.Cg
+- uid: SpiceSharp.Components.JFETs.Time.Cg*
+  name: Cg
+  href: api/SpiceSharp.Components.JFETs.Time.html#SpiceSharp_Components_JFETs_Time_Cg_
+  commentId: Overload:SpiceSharp.Components.JFETs.Time.Cg
+  isSpec: "True"
+  fullName: SpiceSharp.Components.JFETs.Time.Cg
+  nameWithType: Time.Cg
+- uid: SpiceSharp.Components.JFETs.Time.Cgd
+  name: Cgd
+  href: api/SpiceSharp.Components.JFETs.Time.html#SpiceSharp_Components_JFETs_Time_Cgd
+  commentId: P:SpiceSharp.Components.JFETs.Time.Cgd
+  fullName: SpiceSharp.Components.JFETs.Time.Cgd
+  nameWithType: Time.Cgd
+- uid: SpiceSharp.Components.JFETs.Time.Cgd*
+  name: Cgd
+  href: api/SpiceSharp.Components.JFETs.Time.html#SpiceSharp_Components_JFETs_Time_Cgd_
+  commentId: Overload:SpiceSharp.Components.JFETs.Time.Cgd
+  isSpec: "True"
+  fullName: SpiceSharp.Components.JFETs.Time.Cgd
+  nameWithType: Time.Cgd
 - uid: SpiceSharp.Components.JFETs.Time.Load
   name: Load()
   href: api/SpiceSharp.Components.JFETs.Time.html#SpiceSharp_Components_JFETs_Time_Load
@@ -20165,6 +20463,122 @@ references:
   isSpec: "True"
   fullName: SpiceSharp.Components.JFETs.Time.LocalCapGs
   nameWithType: Time.LocalCapGs
+- uid: SpiceSharp.Components.JFETs.TimeNoise
+  name: TimeNoise
+  href: api/SpiceSharp.Components.JFETs.TimeNoise.html
+  commentId: T:SpiceSharp.Components.JFETs.TimeNoise
+  fullName: SpiceSharp.Components.JFETs.TimeNoise
+  nameWithType: TimeNoise
+- uid: SpiceSharp.Components.JFETs.TimeNoise.#ctor(SpiceSharp.Components.IComponentBindingContext)
+  name: TimeNoise(IComponentBindingContext)
+  href: api/SpiceSharp.Components.JFETs.TimeNoise.html#SpiceSharp_Components_JFETs_TimeNoise__ctor_SpiceSharp_Components_IComponentBindingContext_
+  commentId: M:SpiceSharp.Components.JFETs.TimeNoise.#ctor(SpiceSharp.Components.IComponentBindingContext)
+  name.vb: New(IComponentBindingContext)
+  fullName: SpiceSharp.Components.JFETs.TimeNoise.TimeNoise(SpiceSharp.Components.IComponentBindingContext)
+  fullName.vb: SpiceSharp.Components.JFETs.TimeNoise.New(SpiceSharp.Components.IComponentBindingContext)
+  nameWithType: TimeNoise.TimeNoise(IComponentBindingContext)
+  nameWithType.vb: TimeNoise.New(IComponentBindingContext)
+- uid: SpiceSharp.Components.JFETs.TimeNoise.#ctor*
+  name: TimeNoise
+  href: api/SpiceSharp.Components.JFETs.TimeNoise.html#SpiceSharp_Components_JFETs_TimeNoise__ctor_
+  commentId: Overload:SpiceSharp.Components.JFETs.TimeNoise.#ctor
+  isSpec: "True"
+  name.vb: New
+  fullName: SpiceSharp.Components.JFETs.TimeNoise.TimeNoise
+  fullName.vb: SpiceSharp.Components.JFETs.TimeNoise.New
+  nameWithType: TimeNoise.TimeNoise
+  nameWithType.vb: TimeNoise.New
+- uid: SpiceSharp.Components.JFETs.TimeNoise.ChannelDrainCurrent
+  name: ChannelDrainCurrent
+  href: api/SpiceSharp.Components.JFETs.TimeNoise.html#SpiceSharp_Components_JFETs_TimeNoise_ChannelDrainCurrent
+  commentId: P:SpiceSharp.Components.JFETs.TimeNoise.ChannelDrainCurrent
+  fullName: SpiceSharp.Components.JFETs.TimeNoise.ChannelDrainCurrent
+  nameWithType: TimeNoise.ChannelDrainCurrent
+- uid: SpiceSharp.Components.JFETs.TimeNoise.ChannelDrainCurrent*
+  name: ChannelDrainCurrent
+  href: api/SpiceSharp.Components.JFETs.TimeNoise.html#SpiceSharp_Components_JFETs_TimeNoise_ChannelDrainCurrent_
+  commentId: Overload:SpiceSharp.Components.JFETs.TimeNoise.ChannelDrainCurrent
+  isSpec: "True"
+  fullName: SpiceSharp.Components.JFETs.TimeNoise.ChannelDrainCurrent
+  nameWithType: TimeNoise.ChannelDrainCurrent
+- uid: SpiceSharp.Components.JFETs.TimeNoise.Current
+  name: Current
+  href: api/SpiceSharp.Components.JFETs.TimeNoise.html#SpiceSharp_Components_JFETs_TimeNoise_Current
+  commentId: P:SpiceSharp.Components.JFETs.TimeNoise.Current
+  fullName: SpiceSharp.Components.JFETs.TimeNoise.Current
+  nameWithType: TimeNoise.Current
+- uid: SpiceSharp.Components.JFETs.TimeNoise.Current*
+  name: Current
+  href: api/SpiceSharp.Components.JFETs.TimeNoise.html#SpiceSharp_Components_JFETs_TimeNoise_Current_
+  commentId: Overload:SpiceSharp.Components.JFETs.TimeNoise.Current
+  isSpec: "True"
+  fullName: SpiceSharp.Components.JFETs.TimeNoise.Current
+  nameWithType: TimeNoise.Current
+- uid: SpiceSharp.Components.JFETs.TimeNoise.Flicker
+  name: Flicker
+  href: api/SpiceSharp.Components.JFETs.TimeNoise.html#SpiceSharp_Components_JFETs_TimeNoise_Flicker
+  commentId: P:SpiceSharp.Components.JFETs.TimeNoise.Flicker
+  fullName: SpiceSharp.Components.JFETs.TimeNoise.Flicker
+  nameWithType: TimeNoise.Flicker
+- uid: SpiceSharp.Components.JFETs.TimeNoise.Flicker*
+  name: Flicker
+  href: api/SpiceSharp.Components.JFETs.TimeNoise.html#SpiceSharp_Components_JFETs_TimeNoise_Flicker_
+  commentId: Overload:SpiceSharp.Components.JFETs.TimeNoise.Flicker
+  isSpec: "True"
+  fullName: SpiceSharp.Components.JFETs.TimeNoise.Flicker
+  nameWithType: TimeNoise.Flicker
+- uid: SpiceSharp.Components.JFETs.TimeNoise.Load
+  name: Load()
+  href: api/SpiceSharp.Components.JFETs.TimeNoise.html#SpiceSharp_Components_JFETs_TimeNoise_Load
+  commentId: M:SpiceSharp.Components.JFETs.TimeNoise.Load
+  fullName: SpiceSharp.Components.JFETs.TimeNoise.Load()
+  nameWithType: TimeNoise.Load()
+- uid: SpiceSharp.Components.JFETs.TimeNoise.Load*
+  name: Load
+  href: api/SpiceSharp.Components.JFETs.TimeNoise.html#SpiceSharp_Components_JFETs_TimeNoise_Load_
+  commentId: Overload:SpiceSharp.Components.JFETs.TimeNoise.Load
+  isSpec: "True"
+  fullName: SpiceSharp.Components.JFETs.TimeNoise.Load
+  nameWithType: TimeNoise.Load
+- uid: SpiceSharp.Components.JFETs.TimeNoise.NoiseDensity
+  name: NoiseDensity
+  href: api/SpiceSharp.Components.JFETs.TimeNoise.html#SpiceSharp_Components_JFETs_TimeNoise_NoiseDensity
+  commentId: P:SpiceSharp.Components.JFETs.TimeNoise.NoiseDensity
+  fullName: SpiceSharp.Components.JFETs.TimeNoise.NoiseDensity
+  nameWithType: TimeNoise.NoiseDensity
+- uid: SpiceSharp.Components.JFETs.TimeNoise.NoiseDensity*
+  name: NoiseDensity
+  href: api/SpiceSharp.Components.JFETs.TimeNoise.html#SpiceSharp_Components_JFETs_TimeNoise_NoiseDensity_
+  commentId: Overload:SpiceSharp.Components.JFETs.TimeNoise.NoiseDensity
+  isSpec: "True"
+  fullName: SpiceSharp.Components.JFETs.TimeNoise.NoiseDensity
+  nameWithType: TimeNoise.NoiseDensity
+- uid: SpiceSharp.Components.JFETs.TimeNoise.ThermalDrain
+  name: ThermalDrain
+  href: api/SpiceSharp.Components.JFETs.TimeNoise.html#SpiceSharp_Components_JFETs_TimeNoise_ThermalDrain
+  commentId: P:SpiceSharp.Components.JFETs.TimeNoise.ThermalDrain
+  fullName: SpiceSharp.Components.JFETs.TimeNoise.ThermalDrain
+  nameWithType: TimeNoise.ThermalDrain
+- uid: SpiceSharp.Components.JFETs.TimeNoise.ThermalDrain*
+  name: ThermalDrain
+  href: api/SpiceSharp.Components.JFETs.TimeNoise.html#SpiceSharp_Components_JFETs_TimeNoise_ThermalDrain_
+  commentId: Overload:SpiceSharp.Components.JFETs.TimeNoise.ThermalDrain
+  isSpec: "True"
+  fullName: SpiceSharp.Components.JFETs.TimeNoise.ThermalDrain
+  nameWithType: TimeNoise.ThermalDrain
+- uid: SpiceSharp.Components.JFETs.TimeNoise.ThermalSource
+  name: ThermalSource
+  href: api/SpiceSharp.Components.JFETs.TimeNoise.html#SpiceSharp_Components_JFETs_TimeNoise_ThermalSource
+  commentId: P:SpiceSharp.Components.JFETs.TimeNoise.ThermalSource
+  fullName: SpiceSharp.Components.JFETs.TimeNoise.ThermalSource
+  nameWithType: TimeNoise.ThermalSource
+- uid: SpiceSharp.Components.JFETs.TimeNoise.ThermalSource*
+  name: ThermalSource
+  href: api/SpiceSharp.Components.JFETs.TimeNoise.html#SpiceSharp_Components_JFETs_TimeNoise_ThermalSource_
+  commentId: Overload:SpiceSharp.Components.JFETs.TimeNoise.ThermalSource
+  isSpec: "True"
+  fullName: SpiceSharp.Components.JFETs.TimeNoise.ThermalSource
+  nameWithType: TimeNoise.ThermalSource
 - uid: SpiceSharp.Components.LosslessTransmissionLine
   name: LosslessTransmissionLine
   href: api/SpiceSharp.Components.LosslessTransmissionLine.html
@@ -21492,6 +21906,19 @@ references:
   fullName.vb: SpiceSharp.Components.Mosfets.Level1.Biasing.New
   nameWithType: Biasing.Biasing
   nameWithType.vb: Biasing.New
+- uid: SpiceSharp.Components.Mosfets.Level1.Biasing.DrainConductionCurrent
+  name: DrainConductionCurrent
+  href: api/SpiceSharp.Components.Mosfets.Level1.Biasing.html#SpiceSharp_Components_Mosfets_Level1_Biasing_DrainConductionCurrent
+  commentId: P:SpiceSharp.Components.Mosfets.Level1.Biasing.DrainConductionCurrent
+  fullName: SpiceSharp.Components.Mosfets.Level1.Biasing.DrainConductionCurrent
+  nameWithType: Biasing.DrainConductionCurrent
+- uid: SpiceSharp.Components.Mosfets.Level1.Biasing.DrainConductionCurrent*
+  name: DrainConductionCurrent
+  href: api/SpiceSharp.Components.Mosfets.Level1.Biasing.html#SpiceSharp_Components_Mosfets_Level1_Biasing_DrainConductionCurrent_
+  commentId: Overload:SpiceSharp.Components.Mosfets.Level1.Biasing.DrainConductionCurrent
+  isSpec: "True"
+  fullName: SpiceSharp.Components.Mosfets.Level1.Biasing.DrainConductionCurrent
+  nameWithType: Biasing.DrainConductionCurrent
 - uid: SpiceSharp.Components.Mosfets.Level1.Biasing.Gbd
   name: Gbd
   href: api/SpiceSharp.Components.Mosfets.Level1.Biasing.html#SpiceSharp_Components_Mosfets_Level1_Biasing_Gbd
@@ -22201,6 +22628,19 @@ references:
   fullName.vb: SpiceSharp.Components.Mosfets.Level2.Biasing.New
   nameWithType: Biasing.Biasing
   nameWithType.vb: Biasing.New
+- uid: SpiceSharp.Components.Mosfets.Level2.Biasing.DrainConductionCurrent
+  name: DrainConductionCurrent
+  href: api/SpiceSharp.Components.Mosfets.Level2.Biasing.html#SpiceSharp_Components_Mosfets_Level2_Biasing_DrainConductionCurrent
+  commentId: P:SpiceSharp.Components.Mosfets.Level2.Biasing.DrainConductionCurrent
+  fullName: SpiceSharp.Components.Mosfets.Level2.Biasing.DrainConductionCurrent
+  nameWithType: Biasing.DrainConductionCurrent
+- uid: SpiceSharp.Components.Mosfets.Level2.Biasing.DrainConductionCurrent*
+  name: DrainConductionCurrent
+  href: api/SpiceSharp.Components.Mosfets.Level2.Biasing.html#SpiceSharp_Components_Mosfets_Level2_Biasing_DrainConductionCurrent_
+  commentId: Overload:SpiceSharp.Components.Mosfets.Level2.Biasing.DrainConductionCurrent
+  isSpec: "True"
+  fullName: SpiceSharp.Components.Mosfets.Level2.Biasing.DrainConductionCurrent
+  nameWithType: Biasing.DrainConductionCurrent
 - uid: SpiceSharp.Components.Mosfets.Level2.Biasing.EpsilonSilicon
   name: EpsilonSilicon
   href: api/SpiceSharp.Components.Mosfets.Level2.Biasing.html#SpiceSharp_Components_Mosfets_Level2_Biasing_EpsilonSilicon
@@ -23045,6 +23485,19 @@ references:
   fullName.vb: SpiceSharp.Components.Mosfets.Level3.Biasing.New
   nameWithType: Biasing.Biasing
   nameWithType.vb: Biasing.New
+- uid: SpiceSharp.Components.Mosfets.Level3.Biasing.DrainConductionCurrent
+  name: DrainConductionCurrent
+  href: api/SpiceSharp.Components.Mosfets.Level3.Biasing.html#SpiceSharp_Components_Mosfets_Level3_Biasing_DrainConductionCurrent
+  commentId: P:SpiceSharp.Components.Mosfets.Level3.Biasing.DrainConductionCurrent
+  fullName: SpiceSharp.Components.Mosfets.Level3.Biasing.DrainConductionCurrent
+  nameWithType: Biasing.DrainConductionCurrent
+- uid: SpiceSharp.Components.Mosfets.Level3.Biasing.DrainConductionCurrent*
+  name: DrainConductionCurrent
+  href: api/SpiceSharp.Components.Mosfets.Level3.Biasing.html#SpiceSharp_Components_Mosfets_Level3_Biasing_DrainConductionCurrent_
+  commentId: Overload:SpiceSharp.Components.Mosfets.Level3.Biasing.DrainConductionCurrent
+  isSpec: "True"
+  fullName: SpiceSharp.Components.Mosfets.Level3.Biasing.DrainConductionCurrent
+  nameWithType: Biasing.DrainConductionCurrent
 - uid: SpiceSharp.Components.Mosfets.Level3.Biasing.EpsilonSilicon
   name: EpsilonSilicon
   href: api/SpiceSharp.Components.Mosfets.Level3.Biasing.html#SpiceSharp_Components_Mosfets_Level3_Biasing_EpsilonSilicon
@@ -32437,6 +32890,19 @@ references:
   isSpec: "True"
   fullName: SpiceSharp.Components.Switches.Biasing.CurrentState
   nameWithType: Biasing.CurrentState
+- uid: SpiceSharp.Components.Switches.Biasing.Load
+  name: Load()
+  href: api/SpiceSharp.Components.Switches.Biasing.html#SpiceSharp_Components_Switches_Biasing_Load
+  commentId: M:SpiceSharp.Components.Switches.Biasing.Load
+  fullName: SpiceSharp.Components.Switches.Biasing.Load()
+  nameWithType: Biasing.Load()
+- uid: SpiceSharp.Components.Switches.Biasing.Load*
+  name: Load
+  href: api/SpiceSharp.Components.Switches.Biasing.html#SpiceSharp_Components_Switches_Biasing_Load_
+  commentId: Overload:SpiceSharp.Components.Switches.Biasing.Load
+  isSpec: "True"
+  fullName: SpiceSharp.Components.Switches.Biasing.Load
+  nameWithType: Biasing.Load
 - uid: SpiceSharp.Components.Switches.Biasing.ModelTemperature
   name: ModelTemperature
   href: api/SpiceSharp.Components.Switches.Biasing.html#SpiceSharp_Components_Switches_Biasing_ModelTemperature
@@ -32822,6 +33288,83 @@ references:
   isSpec: "True"
   fullName: SpiceSharp.Components.Switches.ModelTemperature.Temperature
   nameWithType: ModelTemperature.Temperature
+- uid: SpiceSharp.Components.Switches.Noise
+  name: Noise
+  href: api/SpiceSharp.Components.Switches.Noise.html
+  commentId: T:SpiceSharp.Components.Switches.Noise
+  fullName: SpiceSharp.Components.Switches.Noise
+  nameWithType: Noise
+- uid: SpiceSharp.Components.Switches.Noise.#ctor(SpiceSharp.Components.Switches.ISwitchBindingContext)
+  name: Noise(ISwitchBindingContext)
+  href: api/SpiceSharp.Components.Switches.Noise.html#SpiceSharp_Components_Switches_Noise__ctor_SpiceSharp_Components_Switches_ISwitchBindingContext_
+  commentId: M:SpiceSharp.Components.Switches.Noise.#ctor(SpiceSharp.Components.Switches.ISwitchBindingContext)
+  name.vb: New(ISwitchBindingContext)
+  fullName: SpiceSharp.Components.Switches.Noise.Noise(SpiceSharp.Components.Switches.ISwitchBindingContext)
+  fullName.vb: SpiceSharp.Components.Switches.Noise.New(SpiceSharp.Components.Switches.ISwitchBindingContext)
+  nameWithType: Noise.Noise(ISwitchBindingContext)
+  nameWithType.vb: Noise.New(ISwitchBindingContext)
+- uid: SpiceSharp.Components.Switches.Noise.#ctor*
+  name: Noise
+  href: api/SpiceSharp.Components.Switches.Noise.html#SpiceSharp_Components_Switches_Noise__ctor_
+  commentId: Overload:SpiceSharp.Components.Switches.Noise.#ctor
+  isSpec: "True"
+  name.vb: New
+  fullName: SpiceSharp.Components.Switches.Noise.Noise
+  fullName.vb: SpiceSharp.Components.Switches.Noise.New
+  nameWithType: Noise.Noise
+  nameWithType.vb: Noise.New
+- uid: SpiceSharp.Components.Switches.Noise.OutputNoiseDensity
+  name: OutputNoiseDensity
+  href: api/SpiceSharp.Components.Switches.Noise.html#SpiceSharp_Components_Switches_Noise_OutputNoiseDensity
+  commentId: P:SpiceSharp.Components.Switches.Noise.OutputNoiseDensity
+  fullName: SpiceSharp.Components.Switches.Noise.OutputNoiseDensity
+  nameWithType: Noise.OutputNoiseDensity
+- uid: SpiceSharp.Components.Switches.Noise.OutputNoiseDensity*
+  name: OutputNoiseDensity
+  href: api/SpiceSharp.Components.Switches.Noise.html#SpiceSharp_Components_Switches_Noise_OutputNoiseDensity_
+  commentId: Overload:SpiceSharp.Components.Switches.Noise.OutputNoiseDensity
+  isSpec: "True"
+  fullName: SpiceSharp.Components.Switches.Noise.OutputNoiseDensity
+  nameWithType: Noise.OutputNoiseDensity
+- uid: SpiceSharp.Components.Switches.Noise.Thermal
+  name: Thermal
+  href: api/SpiceSharp.Components.Switches.Noise.html#SpiceSharp_Components_Switches_Noise_Thermal
+  commentId: P:SpiceSharp.Components.Switches.Noise.Thermal
+  fullName: SpiceSharp.Components.Switches.Noise.Thermal
+  nameWithType: Noise.Thermal
+- uid: SpiceSharp.Components.Switches.Noise.Thermal*
+  name: Thermal
+  href: api/SpiceSharp.Components.Switches.Noise.html#SpiceSharp_Components_Switches_Noise_Thermal_
+  commentId: Overload:SpiceSharp.Components.Switches.Noise.Thermal
+  isSpec: "True"
+  fullName: SpiceSharp.Components.Switches.Noise.Thermal
+  nameWithType: Noise.Thermal
+- uid: SpiceSharp.Components.Switches.Noise.TotalInputNoise
+  name: TotalInputNoise
+  href: api/SpiceSharp.Components.Switches.Noise.html#SpiceSharp_Components_Switches_Noise_TotalInputNoise
+  commentId: P:SpiceSharp.Components.Switches.Noise.TotalInputNoise
+  fullName: SpiceSharp.Components.Switches.Noise.TotalInputNoise
+  nameWithType: Noise.TotalInputNoise
+- uid: SpiceSharp.Components.Switches.Noise.TotalInputNoise*
+  name: TotalInputNoise
+  href: api/SpiceSharp.Components.Switches.Noise.html#SpiceSharp_Components_Switches_Noise_TotalInputNoise_
+  commentId: Overload:SpiceSharp.Components.Switches.Noise.TotalInputNoise
+  isSpec: "True"
+  fullName: SpiceSharp.Components.Switches.Noise.TotalInputNoise
+  nameWithType: Noise.TotalInputNoise
+- uid: SpiceSharp.Components.Switches.Noise.TotalOutputNoise
+  name: TotalOutputNoise
+  href: api/SpiceSharp.Components.Switches.Noise.html#SpiceSharp_Components_Switches_Noise_TotalOutputNoise
+  commentId: P:SpiceSharp.Components.Switches.Noise.TotalOutputNoise
+  fullName: SpiceSharp.Components.Switches.Noise.TotalOutputNoise
+  nameWithType: Noise.TotalOutputNoise
+- uid: SpiceSharp.Components.Switches.Noise.TotalOutputNoise*
+  name: TotalOutputNoise
+  href: api/SpiceSharp.Components.Switches.Noise.html#SpiceSharp_Components_Switches_Noise_TotalOutputNoise_
+  commentId: Overload:SpiceSharp.Components.Switches.Noise.TotalOutputNoise
+  isSpec: "True"
+  fullName: SpiceSharp.Components.Switches.Noise.TotalOutputNoise
+  nameWithType: Noise.TotalOutputNoise
 - uid: SpiceSharp.Components.Switches.Parameters
   name: Parameters
   href: api/SpiceSharp.Components.Switches.Parameters.html
@@ -32886,6 +33429,70 @@ references:
   isSpec: "True"
   fullName: SpiceSharp.Components.Switches.Parameters.ZeroState
   nameWithType: Parameters.ZeroState
+- uid: SpiceSharp.Components.Switches.TimeNoise
+  name: TimeNoise
+  href: api/SpiceSharp.Components.Switches.TimeNoise.html
+  commentId: T:SpiceSharp.Components.Switches.TimeNoise
+  fullName: SpiceSharp.Components.Switches.TimeNoise
+  nameWithType: TimeNoise
+- uid: SpiceSharp.Components.Switches.TimeNoise.#ctor(SpiceSharp.Components.Switches.ISwitchBindingContext)
+  name: TimeNoise(ISwitchBindingContext)
+  href: api/SpiceSharp.Components.Switches.TimeNoise.html#SpiceSharp_Components_Switches_TimeNoise__ctor_SpiceSharp_Components_Switches_ISwitchBindingContext_
+  commentId: M:SpiceSharp.Components.Switches.TimeNoise.#ctor(SpiceSharp.Components.Switches.ISwitchBindingContext)
+  name.vb: New(ISwitchBindingContext)
+  fullName: SpiceSharp.Components.Switches.TimeNoise.TimeNoise(SpiceSharp.Components.Switches.ISwitchBindingContext)
+  fullName.vb: SpiceSharp.Components.Switches.TimeNoise.New(SpiceSharp.Components.Switches.ISwitchBindingContext)
+  nameWithType: TimeNoise.TimeNoise(ISwitchBindingContext)
+  nameWithType.vb: TimeNoise.New(ISwitchBindingContext)
+- uid: SpiceSharp.Components.Switches.TimeNoise.#ctor*
+  name: TimeNoise
+  href: api/SpiceSharp.Components.Switches.TimeNoise.html#SpiceSharp_Components_Switches_TimeNoise__ctor_
+  commentId: Overload:SpiceSharp.Components.Switches.TimeNoise.#ctor
+  isSpec: "True"
+  name.vb: New
+  fullName: SpiceSharp.Components.Switches.TimeNoise.TimeNoise
+  fullName.vb: SpiceSharp.Components.Switches.TimeNoise.New
+  nameWithType: TimeNoise.TimeNoise
+  nameWithType.vb: TimeNoise.New
+- uid: SpiceSharp.Components.Switches.TimeNoise.Load
+  name: Load()
+  href: api/SpiceSharp.Components.Switches.TimeNoise.html#SpiceSharp_Components_Switches_TimeNoise_Load
+  commentId: M:SpiceSharp.Components.Switches.TimeNoise.Load
+  fullName: SpiceSharp.Components.Switches.TimeNoise.Load()
+  nameWithType: TimeNoise.Load()
+- uid: SpiceSharp.Components.Switches.TimeNoise.Load*
+  name: Load
+  href: api/SpiceSharp.Components.Switches.TimeNoise.html#SpiceSharp_Components_Switches_TimeNoise_Load_
+  commentId: Overload:SpiceSharp.Components.Switches.TimeNoise.Load
+  isSpec: "True"
+  fullName: SpiceSharp.Components.Switches.TimeNoise.Load
+  nameWithType: TimeNoise.Load
+- uid: SpiceSharp.Components.Switches.TimeNoise.NoiseDensity
+  name: NoiseDensity
+  href: api/SpiceSharp.Components.Switches.TimeNoise.html#SpiceSharp_Components_Switches_TimeNoise_NoiseDensity
+  commentId: P:SpiceSharp.Components.Switches.TimeNoise.NoiseDensity
+  fullName: SpiceSharp.Components.Switches.TimeNoise.NoiseDensity
+  nameWithType: TimeNoise.NoiseDensity
+- uid: SpiceSharp.Components.Switches.TimeNoise.NoiseDensity*
+  name: NoiseDensity
+  href: api/SpiceSharp.Components.Switches.TimeNoise.html#SpiceSharp_Components_Switches_TimeNoise_NoiseDensity_
+  commentId: Overload:SpiceSharp.Components.Switches.TimeNoise.NoiseDensity
+  isSpec: "True"
+  fullName: SpiceSharp.Components.Switches.TimeNoise.NoiseDensity
+  nameWithType: TimeNoise.NoiseDensity
+- uid: SpiceSharp.Components.Switches.TimeNoise.Thermal
+  name: Thermal
+  href: api/SpiceSharp.Components.Switches.TimeNoise.html#SpiceSharp_Components_Switches_TimeNoise_Thermal
+  commentId: P:SpiceSharp.Components.Switches.TimeNoise.Thermal
+  fullName: SpiceSharp.Components.Switches.TimeNoise.Thermal
+  nameWithType: TimeNoise.Thermal
+- uid: SpiceSharp.Components.Switches.TimeNoise.Thermal*
+  name: Thermal
+  href: api/SpiceSharp.Components.Switches.TimeNoise.html#SpiceSharp_Components_Switches_TimeNoise_Thermal_
+  commentId: Overload:SpiceSharp.Components.Switches.TimeNoise.Thermal
+  isSpec: "True"
+  fullName: SpiceSharp.Components.Switches.TimeNoise.Thermal
+  nameWithType: TimeNoise.Thermal
 - uid: SpiceSharp.Components.Switches.VoltageModelParameters
   name: VoltageModelParameters
   href: api/SpiceSharp.Components.Switches.VoltageModelParameters.html
@@ -39401,6 +40008,19 @@ references:
   isSpec: "True"
   fullName: SpiceSharp.Properties.Resources.Simulations_NoiseTransient_FlickerLadderTooShort
   nameWithType: Resources.Simulations_NoiseTransient_FlickerLadderTooShort
+- uid: SpiceSharp.Properties.Resources.Simulations_NoiseTransient_InvalidMinimumFrequency
+  name: Simulations_NoiseTransient_InvalidMinimumFrequency
+  href: api/SpiceSharp.Properties.Resources.html#SpiceSharp_Properties_Resources_Simulations_NoiseTransient_InvalidMinimumFrequency
+  commentId: P:SpiceSharp.Properties.Resources.Simulations_NoiseTransient_InvalidMinimumFrequency
+  fullName: SpiceSharp.Properties.Resources.Simulations_NoiseTransient_InvalidMinimumFrequency
+  nameWithType: Resources.Simulations_NoiseTransient_InvalidMinimumFrequency
+- uid: SpiceSharp.Properties.Resources.Simulations_NoiseTransient_InvalidMinimumFrequency*
+  name: Simulations_NoiseTransient_InvalidMinimumFrequency
+  href: api/SpiceSharp.Properties.Resources.html#SpiceSharp_Properties_Resources_Simulations_NoiseTransient_InvalidMinimumFrequency_
+  commentId: Overload:SpiceSharp.Properties.Resources.Simulations_NoiseTransient_InvalidMinimumFrequency
+  isSpec: "True"
+  fullName: SpiceSharp.Properties.Resources.Simulations_NoiseTransient_InvalidMinimumFrequency
+  nameWithType: Resources.Simulations_NoiseTransient_InvalidMinimumFrequency
 - uid: SpiceSharp.Properties.Resources.Simulations_NoiseTransient_NoMaximumFrequency
   name: Simulations_NoiseTransient_NoMaximumFrequency
   href: api/SpiceSharp.Properties.Resources.html#SpiceSharp_Properties_Resources_Simulations_NoiseTransient_NoMaximumFrequency
@@ -48799,6 +49419,22 @@ references:
   isSpec: "True"
   fullName: SpiceSharp.Simulations.NoiseTransient.CreateStates
   nameWithType: NoiseTransient.CreateStates
+- uid: SpiceSharp.Simulations.NoiseTransient.Execute(System.Int32)
+  name: Execute(int)
+  href: api/SpiceSharp.Simulations.NoiseTransient.html#SpiceSharp_Simulations_NoiseTransient_Execute_System_Int32_
+  commentId: M:SpiceSharp.Simulations.NoiseTransient.Execute(System.Int32)
+  name.vb: Execute(Integer)
+  fullName: SpiceSharp.Simulations.NoiseTransient.Execute(int)
+  fullName.vb: SpiceSharp.Simulations.NoiseTransient.Execute(Integer)
+  nameWithType: NoiseTransient.Execute(int)
+  nameWithType.vb: NoiseTransient.Execute(Integer)
+- uid: SpiceSharp.Simulations.NoiseTransient.Execute*
+  name: Execute
+  href: api/SpiceSharp.Simulations.NoiseTransient.html#SpiceSharp_Simulations_NoiseTransient_Execute_
+  commentId: Overload:SpiceSharp.Simulations.NoiseTransient.Execute
+  isSpec: "True"
+  fullName: SpiceSharp.Simulations.NoiseTransient.Execute
+  nameWithType: NoiseTransient.Execute
 - uid: SpiceSharp.Simulations.NoiseTransient.InitializeStates
   name: InitializeStates()
   href: api/SpiceSharp.Simulations.NoiseTransient.html#SpiceSharp_Simulations_NoiseTransient_InitializeStates
@@ -48999,6 +49635,19 @@ references:
   isSpec: "True"
   fullName: SpiceSharp.Simulations.NoiseTransient.TimeNoiseSimulationState.Register
   nameWithType: NoiseTransient.TimeNoiseSimulationState.Register
+- uid: SpiceSharp.Simulations.NoiseTransient.TimeNoiseSimulationState.Reset
+  name: Reset()
+  href: api/SpiceSharp.Simulations.NoiseTransient.TimeNoiseSimulationState.html#SpiceSharp_Simulations_NoiseTransient_TimeNoiseSimulationState_Reset
+  commentId: M:SpiceSharp.Simulations.NoiseTransient.TimeNoiseSimulationState.Reset
+  fullName: SpiceSharp.Simulations.NoiseTransient.TimeNoiseSimulationState.Reset()
+  nameWithType: NoiseTransient.TimeNoiseSimulationState.Reset()
+- uid: SpiceSharp.Simulations.NoiseTransient.TimeNoiseSimulationState.Reset*
+  name: Reset
+  href: api/SpiceSharp.Simulations.NoiseTransient.TimeNoiseSimulationState.html#SpiceSharp_Simulations_NoiseTransient_TimeNoiseSimulationState_Reset_
+  commentId: Overload:SpiceSharp.Simulations.NoiseTransient.TimeNoiseSimulationState.Reset
+  isSpec: "True"
+  fullName: SpiceSharp.Simulations.NoiseTransient.TimeNoiseSimulationState.Reset
+  nameWithType: NoiseTransient.TimeNoiseSimulationState.Reset
 - uid: SpiceSharp.Simulations.NoiseTransient.TimeNoiseSimulationState.SetCurrentPoint(System.Double)
   name: SetCurrentPoint(double)
   href: api/SpiceSharp.Simulations.NoiseTransient.TimeNoiseSimulationState.html#SpiceSharp_Simulations_NoiseTransient_TimeNoiseSimulationState_SetCurrentPoint_System_Double_
@@ -49086,6 +49735,19 @@ references:
   isSpec: "True"
   fullName: SpiceSharp.Simulations.NoiseTransientParameters.MaximumNoiseFrequency
   nameWithType: NoiseTransientParameters.MaximumNoiseFrequency
+- uid: SpiceSharp.Simulations.NoiseTransientParameters.MinimumNoiseFrequency
+  name: MinimumNoiseFrequency
+  href: api/SpiceSharp.Simulations.NoiseTransientParameters.html#SpiceSharp_Simulations_NoiseTransientParameters_MinimumNoiseFrequency
+  commentId: P:SpiceSharp.Simulations.NoiseTransientParameters.MinimumNoiseFrequency
+  fullName: SpiceSharp.Simulations.NoiseTransientParameters.MinimumNoiseFrequency
+  nameWithType: NoiseTransientParameters.MinimumNoiseFrequency
+- uid: SpiceSharp.Simulations.NoiseTransientParameters.MinimumNoiseFrequency*
+  name: MinimumNoiseFrequency
+  href: api/SpiceSharp.Simulations.NoiseTransientParameters.html#SpiceSharp_Simulations_NoiseTransientParameters_MinimumNoiseFrequency_
+  commentId: Overload:SpiceSharp.Simulations.NoiseTransientParameters.MinimumNoiseFrequency
+  isSpec: "True"
+  fullName: SpiceSharp.Simulations.NoiseTransientParameters.MinimumNoiseFrequency
+  nameWithType: NoiseTransientParameters.MinimumNoiseFrequency
 - uid: SpiceSharp.Simulations.NoiseTransientParameters.Seed
   name: Seed
   href: api/SpiceSharp.Simulations.NoiseTransientParameters.html#SpiceSharp_Simulations_NoiseTransientParameters_Seed
@@ -51234,6 +51896,19 @@ references:
   isSpec: "True"
   fullName: SpiceSharp.Simulations.TimeNoiseSource.Propagate
   nameWithType: TimeNoiseSource.Propagate
+- uid: SpiceSharp.Simulations.TimeNoiseSource.Reset
+  name: Reset()
+  href: api/SpiceSharp.Simulations.TimeNoiseSource.html#SpiceSharp_Simulations_TimeNoiseSource_Reset
+  commentId: M:SpiceSharp.Simulations.TimeNoiseSource.Reset
+  fullName: SpiceSharp.Simulations.TimeNoiseSource.Reset()
+  nameWithType: TimeNoiseSource.Reset()
+- uid: SpiceSharp.Simulations.TimeNoiseSource.Reset*
+  name: Reset
+  href: api/SpiceSharp.Simulations.TimeNoiseSource.html#SpiceSharp_Simulations_TimeNoiseSource_Reset_
+  commentId: Overload:SpiceSharp.Simulations.TimeNoiseSource.Reset
+  isSpec: "True"
+  fullName: SpiceSharp.Simulations.TimeNoiseSource.Reset
+  nameWithType: TimeNoiseSource.Reset
 - uid: SpiceSharp.Simulations.TimeNoiseSource.Sections
   name: Sections
   href: api/SpiceSharp.Simulations.TimeNoiseSource.html#SpiceSharp_Simulations_TimeNoiseSource_Sections

@@ -22,6 +22,8 @@ public partial class Biasing : Temperature,
     private readonly int _collectorNode, _baseNode, _emitterNode, _collectorPrimeNode, _basePrimeNode, _emitterPrimeNode;
     private readonly ElementSet<double> _elements;
     private readonly double[] _values = new double[21];
+    private readonly string _substrateName;
+    private IVariable<double> _substrate;
 
     /// <summary>
     /// Gets the base configuration of the simulation.
@@ -53,10 +55,10 @@ public partial class Biasing : Temperature,
     /// The collector current.
     /// </value>
     [ParameterName("cc"), ParameterName("ic"), ParameterInfo("Current at collector node")]
-    public double CollectorCurrent => LocalCollectorCurrent * Parameters.ParallelMultiplier;
+    public virtual double CollectorCurrent => LocalCollectorCurrent * Parameters.ParallelMultiplier;
 
     /// <summary>
-    /// The collector current of a single transistor (not including the parallel multiplier).
+    /// The collector conduction current of a single transistor (not including the parallel multiplier).
     /// </summary>
     protected double LocalCollectorCurrent { get; set; }
 
@@ -67,10 +69,10 @@ public partial class Biasing : Temperature,
     /// The base current.
     /// </value>
     [ParameterName("cb"), ParameterName("ib"), ParameterInfo("Current at base node")]
-    public double BaseCurrent => LocalBaseCurrent * Parameters.ParallelMultiplier;
+    public virtual double BaseCurrent => LocalBaseCurrent * Parameters.ParallelMultiplier;
 
     /// <summary>
-    /// The base current of a single transistor (not including the parallel multiplier).
+    /// The base conduction current of a single transistor (not including the parallel multiplier).
     /// </summary>
     protected double LocalBaseCurrent { get; set; }
 
@@ -142,6 +144,32 @@ public partial class Biasing : Temperature,
     public double ConductanceX { get; protected set; }
 
     /// <summary>
+    /// Gets the derivative of the current through the base resistance to the base-emitter voltage, because
+    /// the base resistance depends on it.
+    /// </summary>
+    /// <value>
+    /// The derivative to the base-emitter voltage.
+    /// </value>
+    /// <remarks>
+    /// This is the value of a single transistor (not including the parallel multiplier). It is not part of
+    /// the biasing Y-matrix, which only affects convergence, but the small-signal behavior needs it.
+    /// </remarks>
+    protected double ConductanceXBe { get; private set; }
+
+    /// <summary>
+    /// Gets the derivative of the current through the base resistance to the base-collector voltage, because
+    /// the base resistance depends on it.
+    /// </summary>
+    /// <value>
+    /// The derivative to the base-collector voltage.
+    /// </value>
+    /// <remarks>
+    /// This is the value of a single transistor (not including the parallel multiplier). It is not part of
+    /// the biasing Y-matrix, which only affects convergence, but the small-signal behavior needs it.
+    /// </remarks>
+    protected double ConductanceXBc { get; private set; }
+
+    /// <summary>
     /// Gets the instantaneously dissipated power.
     /// </summary>
     /// <value>
@@ -160,6 +188,27 @@ public partial class Biasing : Temperature,
             return ModelParameters.BipolarType * value;
         }
     }
+
+    /// <summary>
+    /// Gets the external base node.
+    /// </summary>
+    /// <value>
+    /// The external base node.
+    /// </value>
+    protected IVariable<double> Base { get; private set; }
+
+    /// <summary>
+    /// Gets the substrate node.
+    /// </summary>
+    /// <value>
+    /// The substrate node.
+    /// </value>
+    /// <remarks>
+    /// The biasing behavior does not load anything on the substrate, so the node is not created here: the
+    /// matrix would be singular if nothing else is connected to it. The substrate is ground in that case.
+    /// This should only be used after all behaviors have been created.
+    /// </remarks>
+    protected IVariable<double> Substrate => _substrate ??= FindSubstrate();
 
     /// <summary>
     /// Gets the internal collector node.
@@ -273,10 +322,12 @@ public partial class Biasing : Temperature,
         // Get states
         Iteration = context.GetState<IIterationSimulationState>();
         CollectorPrime = BiasingState.GetSharedVariable(context.Nodes[0]);
-        BasePrime = BiasingState.GetSharedVariable(context.Nodes[1]);
+        Base = BiasingState.GetSharedVariable(context.Nodes[1]);
+        BasePrime = Base;
         EmitterPrime = BiasingState.GetSharedVariable(context.Nodes[2]);
         _collectorNode = BiasingState.Map[CollectorPrime];
-        _baseNode = BiasingState.Map[BasePrime];
+        _substrateName = context.Nodes[3];
+        _baseNode = BiasingState.Map[Base];
         _emitterNode = BiasingState.Map[EmitterPrime];
 
         // Add a series collector node if necessary
@@ -317,6 +368,15 @@ public partial class Biasing : Temperature,
         ], [_collectorPrimeNode, _basePrimeNode, _emitterPrimeNode]);
     }
 
+    private IVariable<double> FindSubstrate()
+    {
+        // A node that is not used in any equation is not a part of the solution
+        if (BiasingState.TryGetValue(_substrateName, out var variable) &&
+            BiasingState.Map[variable] <= BiasingState.Solution.Length)
+            return variable;
+        return BiasingState.GetSharedVariable(Constants.Ground);
+    }
+
     /// <inheritdoc/>
     protected virtual void Load()
     {
@@ -342,18 +402,37 @@ public partial class Biasing : Temperature,
         // Determine dc incremental conductances
         cc = cc + (cex - CurrentBc) / BaseCharge - CurrentBc / TempBetaReverse - cbcn;
         double cb = CurrentBe / TempBetaForward + cben + CurrentBc / TempBetaReverse + cbcn;
+        double gpi = CondBe / TempBetaForward + gben;
+        double gmu = CondBc / TempBetaReverse + gbcn;
+
+        // Determine the base resistance and its derivatives
         double gx = rbpr + rbpi / BaseCharge;
+        double drdvbe = 0.0, drdvbc = 0.0;
         if (!xjrb.Equals(0)) // Avoid calculations
         {
             double arg1 = Math.Max(cb / xjrb, 1e-9);
-            double arg2 = (-1 + Math.Sqrt(1 + 14.59025 * arg1)) / 2.4317 / Math.Sqrt(arg1);
-            arg1 = Math.Tan(arg2);
-            gx = rbpr + 3 * rbpi * (arg1 - arg2) / arg2 / arg1 / arg1;
+            double sqarg = Math.Sqrt(1 + 14.59025 * arg1);
+            double arg2 = (-1 + sqarg) / 2.4317 / Math.Sqrt(arg1);
+            double tan = Math.Tan(arg2);
+            gx = rbpr + 3 * rbpi * (tan - arg2) / arg2 / tan / tan;
+            if (!rbpi.Equals(0) && arg1 > 1e-9) // The resistance is constant otherwise
+            {
+                double dtan = 1 + tan * tan;
+                double drdarg2 = 3 * rbpi * (2 * dtan / tan - (tan + arg2 * dtan) / (arg2 * arg2)) / (tan * tan);
+                double drdcb = drdarg2 * arg2 / (2 * arg1 * sqarg) / xjrb;
+                drdvbe = drdcb * gpi;
+                drdvbc = drdcb * gmu;
+            }
+        }
+        else if (!rbpi.Equals(0))
+        {
+            double drdqb = -rbpi / BaseCharge / BaseCharge;
+            drdvbe = drdqb * Dqbdve;
+            drdvbc = drdqb * Dqbdvc;
         }
         if (!gx.Equals(0)) // Do not divide by 0
             gx = 1 / gx;
-        double gpi = CondBe / TempBetaForward + gben;
-        double gmu = CondBc / TempBetaReverse + gbcn;
+        double vrb = ModelParameters.BipolarType * (BiasingState.Solution[_baseNode] - BiasingState.Solution[_basePrimeNode]);
         double go = (CondBc + (cex - CurrentBc) * Dqbdvc / BaseCharge) / BaseCharge;
         double gm = (gex - (cex - CurrentBc) * Dqbdve / BaseCharge) / BaseCharge - go;
 
@@ -366,6 +445,8 @@ public partial class Biasing : Temperature,
         LocalTransconductance = gm;
         LocalOutputConductance = go;
         ConductanceX = gx;
+        ConductanceXBe = -gx * gx * vrb * drdvbe;
+        ConductanceXBc = -gx * gx * vrb * drdvbc;
 
         // Load current excitation vector
         double ceqbe = ModelParameters.BipolarType * (cc + cb - vbe * (gm + go + gpi) + vbc * go);
@@ -412,7 +493,7 @@ public partial class Biasing : Temperature,
         LocalCollectorCurrent = LocalBaseCurrent = 0;
         LocalConductancePi = LocalConductanceMu = 0;
         LocalTransconductance = LocalOutputConductance = 0;
-        ConductanceX = 0;
+        ConductanceX = ConductanceXBe = ConductanceXBc = 0;
     }
 
     /// <summary>

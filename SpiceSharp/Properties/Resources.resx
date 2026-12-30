@@ -312,6 +312,9 @@
   <data name="Simulations.NoiseTransient.FlickerLadderTooShort" xml:space="preserve">
     <value>A flicker noise ladder needs at least two sections.</value>
   </data>
+  <data name="Simulations.NoiseTransient.InvalidMinimumFrequency" xml:space="preserve">
+    <value>{0}: the minimum noise frequency has to be lower than the maximum noise frequency.</value>
+  </data>
   <data name="Simulations.NoiseTransient.NoMaximumFrequency" xml:space="preserve">
     <value>{0}: a transient noise analysis needs a maximum noise frequency.</value>
   </data>

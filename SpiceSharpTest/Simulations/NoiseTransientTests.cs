@@ -26,6 +26,31 @@ public class NoiseTransientTests
     private static double PoleFrequency => 1.0 / (2.0 * Math.PI * Resistance * Capacitance);
 
     /// <summary>
+    /// Circuits that are driven by nothing but noise, for checking that a rerun starts out clean.
+    /// </summary>
+    private static IEnumerable<TestCaseData> RerunCircuits
+    {
+        get
+        {
+            yield return new TestCaseData(CreateRcCircuit()).SetArgDisplayNames("Resistor");
+
+            var ckt = CreateRcCircuit();
+            ckt.Add(new NoiseInjector("N1", "out", "0", 1e-18));
+            yield return new TestCaseData(ckt).SetArgDisplayNames("Custom source");
+
+            ckt = CreateRcCircuit();
+            ckt.Add(new FlickerInjector("N1", "out", "0", 1e-18, 1.0));
+            yield return new TestCaseData(ckt).SetArgDisplayNames("Custom flicker source");
+
+            var definition = new SubcircuitDefinition(new Circuit(new Resistor("R1", "a", "b", Resistance)), "a", "b");
+            ckt = new Circuit(
+                new Subcircuit("X1", definition, "out", "0").SetParameter("localsolver", true),
+                new Capacitor("C1", "out", "0", Capacitance));
+            yield return new TestCaseData(ckt).SetArgDisplayNames("Subcircuit with local solver");
+        }
+    }
+
+    /// <summary>
     /// The output variance of an RC lowpass driven by the thermal noise of its own resistor, if the
     /// noise were not band-limited. It does not depend on the resistance.
     /// </summary>
@@ -221,6 +246,38 @@ public class NoiseTransientTests
             Assert.That(same, Is.EqualTo(reference), "same seed");
             Assert.That(other, Has.Count.EqualTo(reference.Count), "different seed, count");
             Assert.That(other, Is.Not.EqualTo(reference), "different seed");
+        });
+    }
+
+    [TestCaseSource(nameof(RerunCircuits))]
+    public void When_Rerun_Expect_NoiselessOperatingPoint(Circuit ckt)
+    {
+        // Nothing but noise drives these circuits, so any voltage at the operating point comes from
+        // a realization of the previous run that is still being stamped.
+        var tran = CreateSimulation(0x5EED);
+        const int mask = Transient.ExportOperatingPoint | Transient.ExportTransient;
+
+        var reference = new List<double>();
+        foreach (int _ in tran.Run(ckt, mask))
+            reference.Add(tran.GetVoltage("out"));
+        Assert.That(reference, Has.Count.GreaterThan(100));
+        Assert.That(reference[0], Is.Zero, "operating point of the run");
+        Assert.That(reference[^1], Is.Not.Zero, "last timepoint of the run");
+
+        // A run that is abandoned halfway leaves a realization behind just as well
+        foreach (int _ in tran.Rerun(mask))
+        {
+            if (tran.Time > 5e-6)
+                break;
+        }
+
+        var actual = new List<double>();
+        foreach (int _ in tran.Rerun(mask))
+            actual.Add(tran.GetVoltage("out"));
+        Assert.Multiple(() =>
+        {
+            Assert.That(actual[0], Is.Zero, "operating point of the rerun");
+            Assert.That(actual, Is.EqualTo(reference).Within(1e-9).Percent, "rerun");
         });
     }
 
