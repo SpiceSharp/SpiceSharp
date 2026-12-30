@@ -785,4 +785,88 @@ public class BipolarJunctionTransistorTests : Framework
         }
         Assert.That(points, Is.EqualTo(1));
     }
+
+    [Test]
+    public void When_BaseResistance_Expect_LowFrequencyAdmittanceMatchesDcSlope(
+        [Values("npn", "pnp")] string type,
+        [Values(
+            "rb=1000",
+            "rb=1000 rbm=10",
+            "rb=1000 rbm=10 xcjc=0.5",
+            "rb=1000 rbm=10 irb=1e-5",
+            "rb=1000 rbm=10 irb=1e-5 xcjc=0.5",
+            "rb=1000 rbm=0 irb=1e-5",
+            "rb=1000 rbm=10 irb=1e-2")] string parameters,
+        [Values(3.0, 0.1, -3.0)] double vce)
+    {
+        // The base resistance depends on the base charge, or on the base current if irb is given
+        const double delta = 1e-4;
+        double sign = type == "npn" ? 1 : -1;
+        var bjt = CreateBJT("Q1", "c", "b", "e", "0", "QM");
+        bjt.SetParameter("area", 2.0);
+        bjt.SetParameter("m", 3.0);
+        var model = CreateBJTModel("QM",
+            "is=1e-15 bf=100 br=5 vaf=20 var=10 ikf=1e-3 ikr=1e-3 ise=1e-14 isc=1e-14 rc=10 re=1 cje=1e-12 cjc=1e-12 tf=1e-10 " + parameters);
+        model.SetParameter(type, true);
+
+        // Swap the bias of the collector and emitter in reverse, such that the device is always on
+        var bias = new Dictionary<string, double>
+        {
+            ["VB"] = sign * 0.85,
+            ["VC"] = sign * System.Math.Max(vce, 0.0),
+            ["VE"] = sign * System.Math.Max(-vce, 0.0)
+        };
+        string[] sources = ["VB", "VC", "VE"];
+        var ckt = new Circuit(
+            new VoltageSource("VB", "b", "0", bias["VB"]),
+            new VoltageSource("VC", "c", "0", bias["VC"]),
+            new VoltageSource("VE", "e", "0", bias["VE"]),
+            bjt, model);
+
+        void SetAccuracy(BiasingParameters parameters)
+        {
+            parameters.RelativeTolerance = 1e-10;
+            parameters.VoltageTolerance = 1e-12;
+            parameters.AbsoluteTolerance = 1e-16;
+            parameters.DcMaxIterations = 1000;
+        }
+
+        double[] Currents()
+        {
+            var op = new OP("op");
+            SetAccuracy(op.BiasingParameters);
+            var exports = Array.ConvertAll(sources, name => new RealPropertyExport(op, name, "i"));
+            double[] result = null;
+            foreach (int _ in op.Run(ckt, OP.ExportOperatingPoint))
+                result = Array.ConvertAll(exports, export => export.Value);
+            return result;
+        }
+
+        Assert.Multiple(() =>
+        {
+            foreach (string input in sources)
+            {
+                ckt[input].SetParameter("dc", bias[input] + delta);
+                double[] high = Currents();
+                ckt[input].SetParameter("dc", bias[input] - delta);
+                double[] low = Currents();
+                ckt[input].SetParameter("dc", bias[input]);
+
+                var ac = new AC("ac", new[] { 1e-3 });
+                SetAccuracy(ac.BiasingParameters);
+                ckt[input].SetParameter("acmag", 1.0);
+                var exports = Array.ConvertAll(sources, name => new ComplexPropertyExport(ac, name, "i"));
+                foreach (int _ in ac.Run(ckt, AC.ExportSmallSignal))
+                {
+                    for (int i = 0; i < sources.Length; i++)
+                    {
+                        double slope = (high[i] - low[i]) / (2 * delta);
+                        Assert.That(System.Math.Abs(slope), Is.GreaterThan(1e-9));
+                        Assert.That(exports[i].Value.Real, Is.EqualTo(slope).Within(1e-2).Percent, $"{sources[i]} to {input}");
+                    }
+                }
+                ckt[input].SetParameter("acmag", 0.0);
+            }
+        });
+    }
 }

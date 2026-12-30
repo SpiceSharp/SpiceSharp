@@ -1,6 +1,6 @@
 # Behavior consistency — plan
 
-Status: issues 1, 2 and 5 are implemented, the rest is planned.
+Status: issues 1, 2, 3 and 5 are implemented, issue 4 is planned.
 
 ## 1. Goal
 
@@ -77,7 +77,8 @@ stays as it is: a missing derivative there affects the path to convergence, not 
 it alone keeps DC results identical. The noise analysis follows, because it uses the AC matrix.
 
 **Decision:** ngspice makes the same approximation, so this fix makes AC results differ from ngspice
-for these models. Recommended: fix it, as was done for the MOSFET conductances.
+for these models. Decided: fix it, as was done for the MOSFET conductances. This belongs in the release
+notes.
 
 Tests: AC at low frequency against the numerical DC slope, for `rb` with `rbm`, with `irb`, with
 `xcjc`, and for a PNP.
@@ -128,7 +129,7 @@ One commit per step, each with its tests and a full run of the test suite.
    add the names themselves.
 2. Issue 1. Done.
 3. Issue 2. Done.
-4. Issue 3, after its decision.
+4. Issue 3. Done.
 5. Issue 4, after its decision. Last, because it changes values users may already read.
 
 ## 4. What was checked
