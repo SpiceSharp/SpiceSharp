@@ -224,20 +224,18 @@ public partial class Biasing : Temperature,
             if ((Mode > 0 ? vbs : vbd) <= 0)
             {
                 sarg = Math.Sqrt(Properties.TempPhi - (Mode > 0 ? vbs : vbd));
+                arg = sarg <= 0 ? 0 : ModelParameters.Gamma / (sarg + sarg);
             }
             else
             {
-                sarg = Math.Sqrt(Properties.TempPhi);
-                sarg -= (Mode > 0 ? vbs : vbd) / (sarg + sarg);
-                sarg = Math.Max(0, sarg);
+                // The square root is linearized for forward bias, so its slope is the one at zero bias until it is clamped
+                double sphi = Math.Sqrt(Properties.TempPhi);
+                sarg = Math.Max(0, sphi - (Mode > 0 ? vbs : vbd) / (sphi + sphi));
+                arg = sarg <= 0 ? 0 : ModelParameters.Gamma / (sphi + sphi);
             }
             double von = (Properties.TempVbi * ModelParameters.MosfetType) + ModelParameters.Gamma * sarg;
             vgst = (Mode > 0 ? vgs : vgd) - von;
             double vdsat = Math.Max(vgst, 0);
-            if (sarg <= 0)
-                arg = 0;
-            else
-                arg = ModelParameters.Gamma / (sarg + sarg);
             if (vgst <= 0)
             {
                 // Cutoff region
